@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3章 同値関係と商集合 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #week-table th,
+  #week-table td,
+  #rel-table th,
+  #rel-table td {
+    padding: 0.2rem 0.25rem;
+    border: 0;
+    text-align: center;
+  }
+  #week-table th.hit {
+    background: var(--ex-bg);
+    color: var(--ex);
+  }
+  .widget #week-table button,
+  .widget #rel-table button {
+    width: 2.7rem;
+    height: 2.1rem;
+    vertical-align: top;
+    padding: 0;
+    border-color: var(--rule);
+  }
+  .widget #week-table button.is-x {
+    background: var(--shade);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .widget #week-table button.is-y {
+    background: var(--shade-2);
+    border-color: var(--accent-2);
+    font-weight: 700;
+  }
+  .widget #week-table button.is-x.is-y {
+    background: linear-gradient(135deg, var(--shade) 50%, var(--shade-2) 50%);
+  }
+  .widget #rel-table button.on { background: var(--rule); }
+  .widget #rel-table button.k0 { background: var(--shade); }
+  .widget #rel-table button.k1 { background: var(--shade-2); }
+  .widget #rel-table button.k2 { background: var(--thm-bg); border-color: var(--thm); }
+  .widget #rel-table button.k3 { background: var(--hist-bg); border-color: var(--hist); }
+  .widget #rel-table button.k4 { background: var(--ex-bg); border-color: var(--ex); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">集合と写像</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">集合と写像 第 3 章</p>
+  <h1>同値関係と商集合</h1>
+  <p class="subtitle">「同じとみなす」を数学にする</p>
+  <p class="lead">
+    違うものを、ある観点から「同じ」とみなす。分数の約分も、曜日の計算も、図形の合同も、そうしている。この章では、「同じとみなしてよい」ための条件を取り出し、同じものどうしをまとめて新しい集合を作る。抽象的に見えるが、数学が新しい対象を作るときに最もよく使う方法である。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>ある関係が同値関係であるかどうかを、3 つの条件で判定できる</li>
+      <li>同値関係から同値類と商集合を作り、具体的に書き表せる</li>
+      <li>商集合の上の写像や演算が、きちんと定まっているかを確かめられる</li>
+      <li>整数の組から有理数を作る手順を説明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 曜日どうしは足せるか</h2>
+
+<p>
+  ある日曜日を 0 日目とし、日に番号をつける。10 日目は水曜日、19 日目は金曜日で、$10 + 19 = 29$ 日目は月曜日である。では、<strong>「水曜日 + 金曜日 = 月曜日」</strong>と言ってよいだろうか。水曜日は 10 日目だけではない。3 日目も、17 日目も、24 日目も水曜日である。どの水曜日とどの金曜日を選んでも、答えは月曜日になるだろうか。</p>
+
+<div class="widget" id="week">
+  <p class="widget-title"><span class="tag">図 3.1 操作できます</span>日を選び直しても、結果の曜日は変わらないか</p>
+  <p class="note">
+    表の日を押すと、$x$ と $y$ を順に選べる。「選び直す」を押すと、$x$ と $y$ がそれぞれ同じ曜日の別の日に替わる。計算を 3 種類から選び、結果の曜日がいつも同じになるかを試してみよう。</p>
+  <div class="row">
+    <label>計算 <select id="week-op"><option value="0">x + y</option><option value="1">x × y</option><option value="2">x と y の大きいほう</option></select></label>
+    <button type="button" id="week-one">選び直す</button>
+    <button type="button" id="week-many">50 回選び直す</button>
+  </div>
+  <div class="scroll"><table id="week-table"></table></div>
+  <p class="note" id="week-now"></p>
+  <p class="verdict" id="week-verdict" role="status"></p>
+</div>
+
+<p>
+  足し算と掛け算では、何度選び直しても結果の曜日は変わらない。一方、「大きいほう」では、選び方によって結果が変わってしまう。つまり、曜日どうしの足し算と掛け算には意味があるが、「水曜日と金曜日の大きいほう」には意味がない。</p>
+<p>
+  この違いはどこから来るのか。そもそも、「10 日目と 17 日目を同じとみなす」とは、正確には何をすることなのか。この章では、この 2 つに順に答える。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 「同じ」を取り出す</h2>
+
+<ol class="timeline">
+  <li>
+    <time>紀元前 300 年ごろ</time>
+    ユークリッドの『原論』が、公理の 1 つとして「同じものに等しいものは、互いにも等しい」を挙げる。</li>
+  <li>
+    <time>1801 年</time>
+    ガウスが『整数論』で、差が $n$ で割り切れる 2 つの整数を「合同」と呼び、記号 $\equiv$ を導入する。等号に似た記号を選んだのは、等式と同じように計算できるからだった。</li>
+  <li>
+    <time>1872 年ごろ</time>
+    カントールやデデキントが、有理数から実数を作る方法を発表する。カントールの方法では、「同じ数に近づく」有理数の列どうしを同じとみなす。</li>
+  <li>
+    <time>1884 年</time>
+    フレーゲが『算術の基礎』で、「直線 $a$ の方向」とは何かを論じる。「$a$ と $b$ は平行である」を「$a$ の方向と $b$ の方向は等しい」と言い換えることで、方向という新しい対象が得られる、という考察である。</li>
+  <li>
+    <time>20 世紀前半</time>
+    同値関係と商集合が、代数や位相幾何に共通の道具として整理され、現在の形で教科書に載るようになる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>「方向」とは何か</p>
+  <p>
+    平行な直線がたくさんあるとき、私たちは「同じ方向を向いている」と言う。では、方向というものは、どこにあるのだろうか。フレーゲの答えは、現代の言葉ではこう言える。<strong>方向とは、互いに平行な直線をすべて集めた集合である。</strong>
+    正体の分からないものを探す代わりに、「同じ方向である」とはどういうことかを決め、同じものを集めて、その集まりを方向と呼ぶ。この章で学ぶ商集合は、この発想を一般化したものである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="relations"><span class="sec-no">3</span>同値関係</h2>
+
+<p>「同じとみなす」を扱う前に、2 つのものの「関係」を集合の言葉で書いておく。</p>
+
+<div class="box def" id="def-relation">
+  <p class="box-title"><span class="box-kind">定義 3.1</span>関係</p>
+  <p>
+    集合 $X$ の要素の組 $(x, y)$ のそれぞれについて、成り立つか成り立たないかがはっきり決まっているものを、$X$ 上の<span class="term">関係</span>という。関係を記号 $\sim$ で表すとき、$x$ と $y$ について成り立つことを $x \sim y$、成り立たないことを $x \not\sim y$ と書く。</p>
+</div>
+
+<p>
+  たとえば、$\mathbb{R}$ 上の $=$, $\lt$, $\le$ はどれも関係である。関係を決めることは、成り立つ組の全体 $\{(x, y) \in X \times X \mid x \sim y\}$ を決めることと同じなので、関係とは $X \times X$ の部分集合のことである、と定義してもよい。</p>
+
+<p>関係のなかで、「同じ」と呼ぶにふさわしいものは、次の 3 つの条件を満たすはずである。</p>
+
+<div class="box def" id="def-equivalence">
+  <p class="box-title"><span class="box-kind">定義 3.2</span>同値関係</p>
+  <p>$X$ 上の関係 $\sim$ が次の 3 つを満たすとき、$\sim$ を<span class="term">同値関係</span>という。$x$, $y$, $z$ は $X$ の任意の要素とする。</p>
+  <ul>
+    <li><span class="term">反射律</span>: $x \sim x$</li>
+    <li><span class="term">対称律</span>: $x \sim y$ ならば $y \sim x$</li>
+    <li><span class="term">推移律</span>: $x \sim y$ かつ $y \sim z$ ならば $x \sim z$</li>
+  </ul>
+  <p>$x \sim y$ のとき、$x$ と $y$ は<span class="term">同値</span>であるという。</p>
+</div>
+
+<p>自分自身とは同じ。相手が自分と同じなら、自分も相手と同じ。同じものを介してつながれば同じ。どれも、「同じ」という言葉に当然期待する性質である。</p>
+
+<div class="box ex" id="ex-equivalences">
+  <p class="box-title"><span class="box-kind">例 3.3</span>同値関係の例</p>
+  <ul>
+    <li><strong>等しい</strong>: どんな集合でも、$=$ は同値関係である。いちばん厳しい「同じ」である。</li>
+    <li><strong>同じ曜日</strong>: 日の番号について「曜日が同じ」。</li>
+    <li><strong>平行</strong>: 平面上の直線について「$a$ と $b$ は平行であるか、一致する」。</li>
+    <li><strong>値が同じ</strong>: 写像 $f : X \to Y$ があるとき、$X$ 上の「$f(x) = f(x')$」。じつは、これがすべての同値関係の代表であることを第 5 節で見る。</li>
+  </ul>
+</div>
+
+<div class="box ex" id="ex-not-equivalences">
+  <p class="box-title"><span class="box-kind">例 3.4</span>同値関係でない例</p>
+  <ul>
+    <li>$\mathbb{R}$ 上の $x \le y$: 対称律が成り立たない。$1 \le 2$ だが $2 \le 1$ ではない。</li>
+    <li>
+      $\mathbb{R}$ 上の「$|x - y| \le 1$」: 推移律が成り立たない。$0$ と $1$、$1$ と $2$ は関係があるが、$0$ と $2$ にはない。「ほぼ同じ」は、つないでいくと遠くまで行けてしまうので、「同じ」とは違う。</li>
+  </ul>
+</div>
+
+<div class="widget" id="rel">
+  <p class="widget-title"><span class="tag">図 3.2 操作できます</span>同値関係を作ってみる</p>
+  <p class="note">
+    集合 $\{1, 2, 3, 4, 5\}$ 上の関係を表で示す。行 $x$、列 $y$ のマスの ○ は $x \sim y$ を表す（押すと切り替わる）。同値関係になると、同値なものどうしが同じ色のまとまりで塗られる。</p>
+  <div class="row">
+    <span class="note">例を表示:</span>
+    <button type="button" data-rel="0">3 で割った余りが同じ</button>
+    <button type="button" data-rel="1">x ≤ y</button>
+    <button type="button" data-rel="2">差が 1 以下</button>
+    <button type="button" data-rel="3">1 つもなし</button>
+  </div>
+  <div class="scroll"><table id="rel-table"></table></div>
+  <ul id="rel-list"></ul>
+  <div class="row"><button type="button" class="primary" id="rel-close">同値関係になるまで ○ を足す</button></div>
+  <p class="verdict" id="rel-verdict" role="status"></p>
+</div>
+
+<p>
+  「差が 1 以下」を表示して「○ を足す」を押すと、すべてのマスが ○ になる。隣どうしを同じとみなすと、推移律によって全部が同じになってしまうのである。</p>
+
+<h3>合同</h3>
+
+<p>「曜日が同じ」を、一般の整数で書いたものが、この章の主役になる。</p>
+
+<div class="box def" id="def-congruence">
+  <p class="box-title"><span class="box-kind">定義 3.5</span>合同</p>
+  <p>
+    $n$ を自然数とする。整数 $a$, $b$ について、$a - b$ が $n$ で割り切れるとき、$a$ と $b$ は $n$ を<span class="term">法</span>として<span class="term">合同</span>であるといい、次のように書く。</p>
+  $$a \equiv b \pmod{n}$$
+</div>
+
+<div class="box thm" id="thm-congruence">
+  <p class="box-title"><span class="box-kind">定理 3.6</span>合同は同値関係である</p>
+  <p>(1) $n$ を法とする合同は、$\mathbb{Z}$ 上の同値関係である。(2) $a \equiv b \pmod{n}$ であることは、$a$ と $b$ を $n$ で割った余りが等しいことと同値である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は 3 つの条件を順に確かめる。(2) は割り算の式を引き算する。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 反射律: $a - a = 0$ は $n$ で割り切れる。対称律: $a - b = nk$（$k$ は整数）なら、$b - a = n(-k)$ である。推移律: $a - b = nk$, $b - c = nl$ なら、$a - c = (a - b) + (b - c) = n(k + l)$ である。</p>
+  <p>
+    (2) $a = nq + r$, $b = nq' + r'$（$0 \le r, r' \lt n$）とする。$a - b = n(q - q') + (r - r')$ だから、$a - b$ が $n$ で割り切れることは、$r - r'$ が $n$ で割り切れることと同値である。$-n \lt r - r' \lt n$ なので、これは $r - r' = 0$ と同値である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="classes"><span class="sec-no">4</span>同値類と分割</h2>
+
+<p>同じとみなすものを、1 つの集合にまとめよう。</p>
+
+<div class="box def" id="def-class">
+  <p class="box-title"><span class="box-kind">定義 3.7</span>同値類</p>
+  <p>
+    $\sim$ を $X$ 上の同値関係とする。$a \in X$ に対して、$a$ と同値な要素全体の集合
+  </p>
+  $$[a] = \{x \in X \mid x \sim a\}$$
+  <p>を、$a$ の<span class="term">同値類</span>という。同値類の要素を 1 つ選んだとき、それをその同値類の<span class="term">代表元</span>という。</p>
+</div>
+
+<p>7 を法とする合同なら、$[3] = \{\dots, -11, -4, 3, 10, 17, 24, \dots\}$ である。これは「水曜日の全体」にほかならない。$[10]$ も $[-4]$ も、まったく同じ集合になる。</p>
+
+<div class="box thm" id="thm-classes">
+  <p class="box-title"><span class="box-kind">定理 3.8</span>同値類の性質</p>
+  <p>$\sim$ を $X$ 上の同値関係とし、$a, b \in X$ とする。</p>
+  <ul>
+    <li>(1) $a \in [a]$ である。</li>
+    <li>(2) $a \sim b$ であることと、$[a] = [b]$ であることは同値である。</li>
+    <li>(3) $[a] \cap [b] \ne \varnothing$ ならば $[a] = [b]$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は反射律そのもの。(2) では推移律と対称律を使って両方の包含を示す。(3) は共通の要素を通して (2) に帰着する。</p>
+  <p><span class="proof-head">証明</span>(1) 反射律により $a \sim a$ だから、$a \in [a]$ である。</p>
+  <p>
+    (2)（⇒）$a \sim b$ とする。$x \in [a]$ なら、$x \sim a$ と $a \sim b$ から、推移律により $x \sim b$、つまり $x \in [b]$ である。よって $[a] \subset [b]$ である。対称律により $b \sim a$ だから、同じ議論で $[b] \subset [a]$ も成り立つ。（⇐）$[a] = [b]$ とする。(1) により $a \in [a] = [b]$ だから、$a \sim b$ である。</p>
+  <p>
+    (3) $c \in [a] \cap [b]$ とする。$c \sim a$ と $c \sim b$ が成り立つので、(2) により $[a] = [c] = [b]$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (3) は、「2 つの同値類は、完全に一致するか、まったく重ならないかのどちらかである」と読める。中途半端に重なることはない。(2) は、<strong>同値 $\sim$ が、同値類の世界では本物の等号になる</strong>ことを述べている。「同じとみなす」が、文字どおり「同じ」に変わるのである。</p>
+
+<div class="box def" id="def-partition">
+  <p class="box-title"><span class="box-kind">定義 3.9</span>分割</p>
+  <p>集合 $X$ の部分集合をいくつか（無限個でもよい）集めた集合 $\mathcal{D}$ が次を満たすとき、$\mathcal{D}$ を $X$ の<span class="term">分割</span>という。</p>
+  <ul>
+    <li>$\mathcal{D}$ の要素は、どれも空集合でない。</li>
+    <li>$X$ のどの要素も、$\mathcal{D}$ のある要素に属する。</li>
+    <li>$\mathcal{D}$ の異なる 2 つの要素は、互いに素である。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-partition">
+  <p class="box-title"><span class="box-kind">定理 3.10</span>同値関係と分割は同じものである</p>
+  <ul>
+    <li>(1) $\sim$ が $X$ 上の同値関係ならば、同値類全体の集合は $X$ の分割である。</li>
+    <li>(2) $\mathcal{D}$ が $X$ の分割ならば、「$x$ と $y$ が $\mathcal{D}$ の同じ要素に属する」という関係は同値関係であり、その同値類全体の集合は $\mathcal{D}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は定理 3.8 から出る。(2) は 3 つの条件を確かめる。推移律で「互いに素」を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 定理 3.8 (1) により、どの同値類も空でなく、どの $x \in X$ も $[x]$ に属する。定理 3.8 (3) により、異なる同値類は互いに素である。</p>
+  <p>
+    (2) 反射律: どの $x$ も $\mathcal{D}$ のある要素に属するので、$x \sim x$ である。対称律: 「$x$ と $y$ が同じ要素に属する」は、$x$ と $y$ を入れ替えても変わらない。推移律: $x, y \in D$, $y, z \in D'$（$D, D' \in \mathcal{D}$）とすると、$y \in D \cap D'$ だから $D = D'$ である。よって $x$ と $z$ は同じ要素に属する。</p>
+  <p>
+    $x$ が $D \in \mathcal{D}$ に属するとき、$x$ と同値な要素の全体は $D$ にほかならないので、$[x] = D$ である。$D$ は空でないから、$\mathcal{D}$ のどの要素もある $x$ の同値類として現れる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  クラス分けをすれば「同じクラス」という同値関係ができ、同値関係があればクラス分けができる。3 つの条件は、<strong>重なりも漏れもなく仲間分けできるための条件</strong>だったのである。図 3.2 で同値関係のときだけ色のまとまりができたのも、このためである。</p>
+
+<!-- ================================================================ -->
+<h2 id="quotient"><span class="sec-no">5</span>商集合</h2>
+
+<p>ここで、発想を 1 段上げる。同値類を、<strong>それぞれ 1 つの要素とみなして</strong>、新しい集合を作る。</p>
+
+<div class="box def" id="def-quotient">
+  <p class="box-title"><span class="box-kind">定義 3.11</span>商集合、自然な射影</p>
+  <p>$\sim$ を $X$ 上の同値関係とする。同値類全体の集合を、$X$ の $\sim$ による<span class="term">商集合</span>といい、$X/{\sim}$ と書く。</p>
+  $$X/{\sim} = \{[x] \mid x \in X\}$$
+  <p>各要素をその同値類に写す写像 $\pi : X \to X/{\sim}$, $\pi(x) = [x]$ を、<span class="term">自然な射影</span>という。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 540 256" width="540" role="img" aria-label="3 つの同値類に分けた集合から、3 点からなる商集合への射影の図"><rect class="line-muted" x="38" y="30" width="224" height="220" rx="16" fill="none" stroke-width="1.2"/><defs><marker id="q-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs><text x="150" y="22" font-size="14" text-anchor="middle">X</text><text x="450" y="22" font-size="14" text-anchor="middle">X/〜</text><rect x="50" y="40" width="200" height="60" rx="12" style="fill:var(--shade);stroke:var(--accent)" stroke-width="1.6"/><circle cx="84" cy="70" r="4" style="fill:var(--accent)"/><text x="99" y="75" font-size="15" text-anchor="middle">a</text><circle cx="142" cy="70" r="4" style="fill:var(--accent)"/><text x="157" y="75" font-size="15" text-anchor="middle">b</text><circle cx="200" cy="70" r="4" style="fill:var(--accent)"/><text x="215" y="75" font-size="15" text-anchor="middle">c</text><line class="line" x1="258" y1="70" x2="378" y2="70" stroke-width="1.5" marker-end="url(#q-tip)"/><circle cx="394" cy="70" r="8" style="fill:var(--shade);stroke:var(--accent)" stroke-width="2"/><text x="412" y="75" font-size="14" text-anchor="start">[a] = [b] = [c]</text><rect x="50" y="110" width="200" height="60" rx="12" style="fill:var(--shade-2);stroke:var(--accent-2)" stroke-width="1.6"/><circle cx="113" cy="140" r="4" style="fill:var(--accent-2)"/><text x="128" y="145" font-size="15" text-anchor="middle">d</text><circle cx="171" cy="140" r="4" style="fill:var(--accent-2)"/><text x="186" y="145" font-size="15" text-anchor="middle">e</text><line class="line" x1="258" y1="140" x2="378" y2="140" stroke-width="1.5" marker-end="url(#q-tip)"/><circle cx="394" cy="140" r="8" style="fill:var(--shade-2);stroke:var(--accent-2)" stroke-width="2"/><text x="412" y="145" font-size="14" text-anchor="start">[d] = [e]</text><rect x="50" y="180" width="200" height="60" rx="12" style="fill:var(--thm-bg);stroke:var(--thm)" stroke-width="1.6"/><circle cx="113" cy="210" r="4" style="fill:var(--thm)"/><text x="128" y="215" font-size="15" text-anchor="middle">p</text><circle cx="171" cy="210" r="4" style="fill:var(--thm)"/><text x="186" y="215" font-size="15" text-anchor="middle">q</text><line class="line" x1="258" y1="210" x2="378" y2="210" stroke-width="1.5" marker-end="url(#q-tip)"/><circle cx="394" cy="210" r="8" style="fill:var(--thm-bg);stroke:var(--thm)" stroke-width="2"/><text x="412" y="215" font-size="14" text-anchor="start">[p] = [q]</text><text x="318" y="62" font-size="15" text-anchor="middle">π</text></svg></div>
+  <figcaption>
+    <b>図 3.3</b>7 個の要素からなる集合を 3 つの同値類に分けると、商集合の要素は 3 個になる。$\pi$ は、同値類を 1 点につぶす写像である。$[a]$ と $[b]$ は同じ要素の 2 通りの書き方である。</figcaption>
+</figure>
+
+<p>
+  $\pi$ はつねに全射である。また、定理 3.8 (2) により $\pi(x) = \pi(y) \Leftrightarrow x \sim y$ である。したがって、どんな同値関係も「ある写像の値が同じ」という形で書ける。例 3.3 の最後の例が、すべての場合を含んでいたことになる。</p>
+
+<div class="box ex" id="ex-quotients">
+  <p class="box-title"><span class="box-kind">例 3.12</span>商集合の例</p>
+  <ul>
+    <li>
+      <strong>整数を $n$ で割った余り</strong>: $n$ を法とする合同による $\mathbb{Z}$ の商集合を $\mathbb{Z}/n\mathbb{Z}$ と書く。定理 3.6 (2) により、要素は $[0], [1], \dots, [n-1]$ の $n$ 個である。$\mathbb{Z}/7\mathbb{Z}$ は「曜日の集合」と見てよい。</li>
+    <li><strong>方向</strong>: 平面上の直線全体を「平行または一致」で分けた商集合。1 つの要素が、1 つの方向である。</li>
+    <li>
+      <strong>円周</strong>: $\mathbb{R}$ 上で「$x - y$ が整数」を同値とみなす。商集合を $\mathbb{R}/\mathbb{Z}$ と書く。$0$ と $1$ が同じ点になるので、直線を周の長さが 1 の円に巻きつけたものになる（図 3.4）。証明は問 10 で行う。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 670 226" width="670" role="img" aria-label="数直線を長さ 1 の円に巻きつける図。1 ずつ離れた点が円周上の同じ点に写る"><defs><marker id="c-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs><line class="line" x1="20" y1="150" x2="350" y2="150" stroke-width="1.6"/><line class="line" x1="25" y1="143" x2="25" y2="157" stroke-width="1.6"/><text x="25" y="176" font-size="14" text-anchor="middle">−1</text><line class="line" x1="105" y1="143" x2="105" y2="157" stroke-width="1.6"/><text x="105" y="176" font-size="14" text-anchor="middle">0</text><line class="line" x1="185" y1="143" x2="185" y2="157" stroke-width="1.6"/><text x="185" y="176" font-size="14" text-anchor="middle">1</text><line class="line" x1="265" y1="143" x2="265" y2="157" stroke-width="1.6"/><text x="265" y="176" font-size="14" text-anchor="middle">2</text><line class="line" x1="345" y1="143" x2="345" y2="157" stroke-width="1.6"/><text x="345" y="176" font-size="14" text-anchor="middle">3</text><circle class="f2" cx="45.0" cy="150" r="6"/><text x="45" y="132" font-size="12.5" text-anchor="middle">−0.75</text><circle class="f2" cx="125.0" cy="150" r="6"/><text x="125" y="132" font-size="12.5" text-anchor="middle">0.25</text><circle class="f2" cx="205.0" cy="150" r="6"/><text x="205" y="132" font-size="12.5" text-anchor="middle">1.25</text><circle class="f2" cx="285.0" cy="150" r="6"/><text x="285" y="132" font-size="12.5" text-anchor="middle">2.25</text><line class="line" x1="375" y1="120" x2="425" y2="120" stroke-width="1.5" marker-end="url(#c-tip)"/><text x="400" y="110" font-size="15" text-anchor="middle">π</text><circle class="c1" cx="520" cy="120" r="62" fill="none" stroke-width="2.4"/><circle class="f1" cx="582" cy="120" r="4.5"/><text x="592" y="125" font-size="13" text-anchor="start">[0] = [1]</text><circle class="f2" cx="520" cy="58" r="6"/><text x="520" y="42" font-size="13" text-anchor="middle">[0.25]</text><text x="185" y="212" font-size="14" text-anchor="middle">直線</text><text x="520" y="212" font-size="14" text-anchor="middle">円周</text></svg></div>
+  <figcaption>
+    <b>図 3.4</b>$\mathbb{R}$ から $\mathbb{R}/\mathbb{Z}$ への自然な射影。直線上で 1 ずつ離れた点（茶色）は、すべて円周上の同じ点に写る。</figcaption>
+</figure>
+
+<p>
+  3 つ目の例は、商集合が「形」を変えることを示している。端と端を貼り合わせて新しい図形を作る操作は、「位相空間」や「多様体」で中心的な道具になる。</p>
+
+<!-- ================================================================ -->
+<h2 id="well-defined"><span class="sec-no">6</span>商集合の上の写像と演算</h2>
+
+<p>
+  前章の例 2.3 では、「有理数 $\frac{p}{q}$ に分子 $p$ を対応させる」が写像にならなかった。原因は、$\frac{1}{2} = \frac{2}{4}$ のように、同じ要素に複数の表し方があり、行き先が表し方に左右されたことだった。商集合でも同じことが起きる。$[x]$ の行き先を代表元 $x$ を使って決めるときは、<strong>代表元を取り替えても行き先が変わらない</strong>ことを確かめなければならない。</p>
+<p>この確認ができたとき、対応は<span class="term">well-defined</span>（きちんと定まっている）であるという。日本語の数学書でも、この英語をそのまま使うことが多い。</p>
+
+<div class="box thm" id="thm-universal">
+  <p class="box-title"><span class="box-kind">定理 3.13</span>商集合からの写像</p>
+  <p>$\sim$ を $X$ 上の同値関係、$f : X \to Y$ を写像とする。次の 2 つは同値である。</p>
+  <ul>
+    <li>(1) すべての $x, x' \in X$ について、$x \sim x'$ ならば $f(x) = f(x')$ である。</li>
+    <li>(2) $\bar{f}([x]) = f(x)$ がすべての $x \in X$ について成り立つ写像 $\bar{f} : X/{\sim} \to Y$ が存在する。</li>
+  </ul>
+  <p>また、(2) の $\bar{f}$ は、存在すればただ 1 つである。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 写像の定義の「行き先はただ 1 つ」が、条件 (1) そのものであることを見る。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) ⇒ (2): 同値類 $C \in X/{\sim}$ に対して、$C$ の代表元 $x$ を取り、$f(x)$ を対応させる。$C$ は空でないので代表元があり、行き先が存在する。$x$ と $x'$ がともに $C$ の代表元なら $x \sim x'$ だから、(1) により $f(x) = f(x')$ であり、行き先は代表元の取り方によらない。よって写像 $\bar{f}$ が定まり、作り方から $\bar{f}([x]) = f(x)$ である。</p>
+  <p>
+    (2) ⇒ (1): $x \sim x'$ なら $[x] = [x']$ だから、$f(x) = \bar{f}([x]) = \bar{f}([x']) = f(x')$ である。</p>
+  <p>
+    一意性: $X/{\sim}$ の要素はすべて $[x]$ の形であり、その行き先は $f(x)$ と決められているので、写像は 1 つしかない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-well-defined">
+  <p class="box-title"><span class="box-kind">例 3.14</span>確かめ方</p>
+  <ul>
+    <li>
+      「$[a]$ に、$a$ が偶数なら $0$、奇数なら $1$ を対応させる $\mathbb{Z}/6\mathbb{Z} \to \{0, 1\}$」は well-defined である。$a \equiv a' \pmod 6$ なら $a - a'$ は 6 の倍数、したがって偶数なので、$a$ と $a'$ の偶奇は一致する。</li>
+    <li>
+      同じ規則で $\mathbb{Z}/7\mathbb{Z} \to \{0, 1\}$ を定めようとすると、失敗する。$[3] = [10]$ だが、$3$ は奇数で $10$ は偶数である。「水曜日は偶数か奇数か」には答えられない。</li>
+  </ul>
+  <p>well-defined であることを示すには一般の代表元で証明し、そうでないことを示すには、食い違う代表元を 1 組挙げればよい。</p>
+</div>
+
+<h3>曜日の足し算に答える</h3>
+
+<div class="box thm" id="thm-zn">
+  <p class="box-title"><span class="box-kind">定理 3.15</span>$\mathbb{Z}/n\mathbb{Z}$ の足し算と掛け算</p>
+  <p>$a \equiv a' \pmod n$ かつ $b \equiv b' \pmod n$ ならば、</p>
+  $$a + b \equiv a' + b' \pmod n, \qquad ab \equiv a'b' \pmod n$$
+  <p>である。したがって、$\mathbb{Z}/n\mathbb{Z}$ の足し算と掛け算を、次の式で定めることができる。</p>
+  $$[a] + [b] = [a + b], \qquad [a][b] = [ab]$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 差を取り、$a - a'$ と $b - b'$ が現れる形に変形する。</p>
+  <p>
+    <span class="proof-head">証明</span>$a - a' = nk$, $b - b' = nl$（$k$, $l$ は整数）とする。</p>
+  $$
+  \begin{aligned}
+  (a + b) - (a' + b') &= (a - a') + (b - b') = n(k + l),\\
+  ab - a'b' &= a(b - b') + (a - a')b' = n(al + kb')
+  \end{aligned}
+  $$
+  <p>
+    となり、どちらも $n$ で割り切れる。代表元を取り替えても、和と積の同値類は変わらないので、右の 2 つの式で演算が定まる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  これが第 1 節の答えである。水曜日 $[3]$ と金曜日 $[5]$ の和は $[8] = [1]$、月曜日になる。「大きいほう」では、$3 \equiv 10 \pmod 7$ なのに、$3$ と $5$ の大きいほうは $5$、$10$ と $5$ の大きいほうは $10$ で、$5 \not\equiv 10 \pmod 7$ となる。同値関係と相性が悪いのである。</p>
+
+<div class="box ex" id="ex-mod-calc">
+  <p class="box-title"><span class="box-kind">例 3.16</span>代表元は、都合よく選んでよい</p>
+  <ul>
+    <li>
+      <strong>日曜日から $2^{100}$ 日後は何曜日か。</strong>$2^3 = 8 \equiv 1 \pmod 7$ だから、$2^{100} = (2^3)^{33} \cdot 2 \equiv 1^{33} \cdot 2 = 2 \pmod 7$。火曜日である。31 桁の数を計算する必要はない。</li>
+    <li>
+      <strong>9 の倍数の判定法。</strong>$10 \equiv 1 \pmod 9$ だから、どの $k$ についても $10^k \equiv 1 \pmod 9$ である。よって $4725 = 4 \cdot 10^3 + 7 \cdot 10^2 + 2 \cdot 10 + 5 \equiv 4 + 7 + 2 + 5 = 18 \equiv 0 \pmod 9$。各桁の和が 9 の倍数なら、もとの数も 9 の倍数である。</li>
+  </ul>
+</div>
+
+<h3>写像は、つぶしてから並べ直す</h3>
+
+<p>前章の終わりに、単射でない写像は分類の道具になると述べた。それを定理の形で書いておく。</p>
+
+<div class="box thm" id="thm-factor">
+  <p class="box-title"><span class="box-kind">定理 3.17</span>写像の分解</p>
+  <p>
+    $f : X \to Y$ を写像とし、$X$ 上の同値関係を $x \sim x' \Leftrightarrow f(x) = f(x')$ で定める。このとき、$\bar{f}([x]) = f(x)$ で定まる写像 $\bar{f} : X/{\sim} \to f(X)$ は全単射である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: well-defined、単射、全射の順に確かめる。初めの 2 つは、同じ同値を逆向きに読むだけである。</p>
+  <p>
+    <span class="proof-head">証明</span>$x \sim x'$ ならば $f(x) = f(x')$ だから、定理 3.13 により $\bar{f}$ は well-defined である。単射: $\bar{f}([x]) = \bar{f}([x'])$ とすると、$f(x) = f(x')$、つまり $x \sim x'$ だから $[x] = [x']$ である。全射: $f(X)$ の要素は $f(x)$ と書け、これは $\bar{f}([x])$ に等しい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  どんな写像も、「同じ値になるものを 1 つにつぶす」全射と、「残ったものを値と 1 対 1 に対応させる」全単射に分けて考えられる。「群・環・体」で学ぶ準同型定理は、この定理に演算の情報を加えたものである。</p>
+
+<!-- ================================================================ -->
+<h2 id="rationals"><span class="sec-no">7</span>有理数を作る</h2>
+
+<p>
+  整数だけを知っている人に、有理数とは何かを説明したい。「$\frac{1}{2}$ とは、1 を 2 で割ったもの」では説明にならない。整数の世界には、1 を 2 で割った答えがないからである。商集合を使えば、整数だけから有理数を組み立てられる。</p>
+<p>
+  分数は、分子と分母という 2 つの整数の組である。ただし、$\frac{1}{2}$ と $\frac{2}{4}$ のように、違う組が同じ数を表す。いつ同じになるかは、割り算を使わずに書ける。$\frac{a}{b} = \frac{c}{d}$ の分母を払えば、$ad = bc$ である。</p>
+
+<div class="box thm" id="thm-fraction">
+  <p class="box-title"><span class="box-kind">定理 3.18</span>分数の同値関係</p>
+  <p>$X = \mathbb{Z} \times (\mathbb{Z} \setminus \{0\})$ とする。$(a, b) \sim (c, d) \Leftrightarrow ad = bc$ で定まる関係は、$X$ 上の同値関係である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 推移律だけが問題になる。間に入る $d$ を、整数の掛け算だけで消す。</p>
+  <p>
+    <span class="proof-head">証明</span>反射律: $ab = ba$ である。対称律: $ad = bc$ なら $cb = da$ である。</p>
+  <p>
+    推移律: $(a, b) \sim (c, d)$ かつ $(c, d) \sim (e, f)$、つまり $ad = bc$ かつ $cf = de$ とする。このとき
+  </p>
+  $$d(af) = (ad)f = (bc)f = b(cf) = b(de) = d(be)$$
+  <p>
+    だから、$d(af - be) = 0$ である。$d \ne 0$ なので $af = be$、つまり $(a, b) \sim (e, f)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box def" id="def-rational">
+  <p class="box-title"><span class="box-kind">定義 3.19</span>有理数</p>
+  <p>定理 3.18 の同値関係による商集合を $\mathbb{Q}$ と書き、その要素を<span class="term">有理数</span>という。$(a, b)$ の同値類を $\dfrac{a}{b}$ と書く。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 520 300" width="520" role="img" aria-label="分母を横、分子を縦に取った格子点。同じ有理数を表す点が、原点を通る直線の上に並ぶ"><g class="line-muted" stroke-width="1"><line x1="59.6" y1="150" x2="440.4" y2="150"/><line x1="250" y1="17.4" x2="250" y2="282.6"/></g><line x1="83.4" y1="233.3" x2="416.6" y2="66.7" style="stroke:var(--accent)" stroke-width="1.8"/><text x="428.5" y="62.52" font-size="15" text-anchor="middle" style="fill:var(--accent);font-weight:700">1/2</text><line x1="127.6" y1="27.6" x2="372.4" y2="272.4" style="stroke:var(--accent-2)" stroke-width="1.8"/><text x="387.7" y="274" font-size="15" text-anchor="middle" style="fill:var(--accent-2);font-weight:700">−1</text><line x1="188.8" y1="272.4" x2="311.2" y2="27.6" style="stroke:var(--thm)" stroke-width="1.8"/><text x="323.1" y="34.3" font-size="15" text-anchor="middle" style="fill:var(--thm);font-weight:700">2</text><circle cx="80" cy="252" r="2.6" style="fill:var(--muted)"/><circle cx="80" cy="218" r="2.6" style="fill:var(--muted)"/><circle cx="80" cy="184" r="2.6" style="fill:var(--muted)"/><circle cx="80" cy="150" r="2.6" style="fill:var(--muted)"/><circle cx="80" cy="116" r="2.6" style="fill:var(--muted)"/><circle cx="80" cy="82" r="2.6" style="fill:var(--muted)"/><circle cx="80" cy="48" r="2.6" style="fill:var(--muted)"/><circle cx="114" cy="252" r="2.6" style="fill:var(--muted)"/><circle cx="114" cy="218" r="5.5" style="fill:var(--accent)"/><circle cx="114" cy="184" r="2.6" style="fill:var(--muted)"/><circle cx="114" cy="150" r="2.6" style="fill:var(--muted)"/><circle cx="114" cy="116" r="2.6" style="fill:var(--muted)"/><circle cx="114" cy="82" r="2.6" style="fill:var(--muted)"/><circle cx="114" cy="48" r="2.6" style="fill:var(--muted)"/><circle cx="148" cy="252" r="2.6" style="fill:var(--muted)"/><circle cx="148" cy="218" r="2.6" style="fill:var(--muted)"/><circle cx="148" cy="184" r="2.6" style="fill:var(--muted)"/><circle cx="148" cy="150" r="2.6" style="fill:var(--muted)"/><circle cx="148" cy="116" r="2.6" style="fill:var(--muted)"/><circle cx="148" cy="82" r="2.6" style="fill:var(--muted)"/><circle cx="148" cy="48" r="5.5" style="fill:var(--accent-2)"/><circle cx="182" cy="252" r="2.6" style="fill:var(--muted)"/><circle cx="182" cy="218" r="2.6" style="fill:var(--muted)"/><circle cx="182" cy="184" r="5.5" style="fill:var(--accent)"/><circle cx="182" cy="150" r="2.6" style="fill:var(--muted)"/><circle cx="182" cy="116" r="2.6" style="fill:var(--muted)"/><circle cx="182" cy="82" r="5.5" style="fill:var(--accent-2)"/><circle cx="182" cy="48" r="2.6" style="fill:var(--muted)"/><circle cx="216" cy="252" r="2.6" style="fill:var(--muted)"/><circle cx="216" cy="218" r="5.5" style="fill:var(--thm)"/><circle cx="216" cy="184" r="2.6" style="fill:var(--muted)"/><circle cx="216" cy="150" r="2.6" style="fill:var(--muted)"/><circle cx="216" cy="116" r="5.5" style="fill:var(--accent-2)"/><circle cx="216" cy="82" r="2.6" style="fill:var(--muted)"/><circle cx="216" cy="48" r="2.6" style="fill:var(--muted)"/><circle class="line-muted" cx="250" cy="252" r="3.6" stroke-width="1.2" style="fill:var(--bg)"/><circle class="line-muted" cx="250" cy="218" r="3.6" stroke-width="1.2" style="fill:var(--bg)"/><circle class="line-muted" cx="250" cy="184" r="3.6" stroke-width="1.2" style="fill:var(--bg)"/><circle class="line-muted" cx="250" cy="150" r="3.6" stroke-width="1.2" style="fill:var(--bg)"/><circle class="line-muted" cx="250" cy="116" r="3.6" stroke-width="1.2" style="fill:var(--bg)"/><circle class="line-muted" cx="250" cy="82" r="3.6" stroke-width="1.2" style="fill:var(--bg)"/><circle class="line-muted" cx="250" cy="48" r="3.6" stroke-width="1.2" style="fill:var(--bg)"/><circle cx="284" cy="252" r="2.6" style="fill:var(--muted)"/><circle cx="284" cy="218" r="2.6" style="fill:var(--muted)"/><circle cx="284" cy="184" r="5.5" style="fill:var(--accent-2)"/><circle cx="284" cy="150" r="2.6" style="fill:var(--muted)"/><circle cx="284" cy="116" r="2.6" style="fill:var(--muted)"/><circle cx="284" cy="82" r="5.5" style="fill:var(--thm)"/><circle cx="284" cy="48" r="2.6" style="fill:var(--muted)"/><circle cx="318" cy="252" r="2.6" style="fill:var(--muted)"/><circle cx="318" cy="218" r="5.5" style="fill:var(--accent-2)"/><circle cx="318" cy="184" r="2.6" style="fill:var(--muted)"/><circle cx="318" cy="150" r="2.6" style="fill:var(--muted)"/><circle cx="318" cy="116" r="5.5" style="fill:var(--accent)"/><circle cx="318" cy="82" r="2.6" style="fill:var(--muted)"/><circle cx="318" cy="48" r="2.6" style="fill:var(--muted)"/><circle cx="352" cy="252" r="5.5" style="fill:var(--accent-2)"/><circle cx="352" cy="218" r="2.6" style="fill:var(--muted)"/><circle cx="352" cy="184" r="2.6" style="fill:var(--muted)"/><circle cx="352" cy="150" r="2.6" style="fill:var(--muted)"/><circle cx="352" cy="116" r="2.6" style="fill:var(--muted)"/><circle cx="352" cy="82" r="2.6" style="fill:var(--muted)"/><circle cx="352" cy="48" r="2.6" style="fill:var(--muted)"/><circle cx="386" cy="252" r="2.6" style="fill:var(--muted)"/><circle cx="386" cy="218" r="2.6" style="fill:var(--muted)"/><circle cx="386" cy="184" r="2.6" style="fill:var(--muted)"/><circle cx="386" cy="150" r="2.6" style="fill:var(--muted)"/><circle cx="386" cy="116" r="2.6" style="fill:var(--muted)"/><circle cx="386" cy="82" r="5.5" style="fill:var(--accent)"/><circle cx="386" cy="48" r="2.6" style="fill:var(--muted)"/><circle cx="420" cy="252" r="2.6" style="fill:var(--muted)"/><circle cx="420" cy="218" r="2.6" style="fill:var(--muted)"/><circle cx="420" cy="184" r="2.6" style="fill:var(--muted)"/><circle cx="420" cy="150" r="2.6" style="fill:var(--muted)"/><circle cx="420" cy="116" r="2.6" style="fill:var(--muted)"/><circle cx="420" cy="82" r="2.6" style="fill:var(--muted)"/><circle cx="420" cy="48" r="2.6" style="fill:var(--muted)"/><text x="448.4" y="155" font-size="13" text-anchor="start">分母 b</text><text x="250" y="11.4" font-size="13" text-anchor="middle">分子 a</text><text x="320" y="134" font-size="11.5" text-anchor="middle" class="muted">(1, 2)</text><text x="388" y="100" font-size="11.5" text-anchor="middle" class="muted">(2, 4)</text><text x="180" y="174" font-size="11.5" text-anchor="middle" class="muted">(−1, −2)</text></svg></div>
+  <figcaption>
+    <b>図 3.5</b>組 $(a, b)$ を、横が分母 $b$、縦が分子 $a$ の点で表す。同値な組は、原点を通る同じ直線の上に並ぶ。直線の傾きが、有理数の値である。分母が 0 の点（白丸）は使わない。</figcaption>
+</figure>
+
+<p>この定義では、$\frac{1}{2} = \frac{2}{4}$ は約束ではなく、2 つの同値類が等しいという事実になる。約分とは、同値類の代表元を取り替えることである。</p>
+
+<div class="box thm" id="thm-rational-ops">
+  <p class="box-title"><span class="box-kind">定理 3.20</span>有理数の足し算と掛け算</p>
+  <p>次の式で、$\mathbb{Q}$ の足し算と掛け算が well-defined に定まる。</p>
+  $$\frac{a}{b} + \frac{c}{d} = \frac{ad + bc}{bd}, \qquad \frac{a}{b} \cdot \frac{c}{d} = \frac{ac}{bd}$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 代表元を取り替え、結果が同値であることを整数の計算で確かめる。</p>
+  <p>
+    <span class="proof-head">証明</span>$b \ne 0$, $d \ne 0$ なら $bd \ne 0$ だから、右辺は意味を持つ。$(a, b) \sim (a', b')$ かつ $(c, d) \sim (c', d')$、つまり $ab' = ba'$ かつ $cd' = dc'$ とする。</p>
+  <p>足し算: $(ad + bc, bd) \sim (a'd' + b'c', b'd')$ を示せばよい。</p>
+  $$
+  \begin{aligned}
+  (ad + bc)b'd' &= (ab')dd' + (cd')bb'\\
+    &= (ba')dd' + (dc')bb'\\
+    &= bd(a'd' + b'c')
+  \end{aligned}
+  $$
+  <p>掛け算: $(ac)(b'd') = (ab')(cd') = (ba')(dc') = (bd)(a'c')$ である。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex" id="ex-bad-sum">
+  <p class="box-title"><span class="box-kind">例 3.21</span>分子どうし、分母どうしを足してはいけない理由</p>
+  <p>
+    $\frac{a}{b} \oplus \frac{c}{d} = \frac{a + c}{b + d}$ と定めてみる。$\frac{1}{2} \oplus \frac{1}{3} = \frac{2}{5}$ だが、$\frac{1}{2}$ を $\frac{2}{4}$ に取り替えると $\frac{2}{4} \oplus \frac{1}{3} = \frac{3}{7}$ になる。$\frac{2}{5} \ne \frac{3}{7}$ なので、この「足し算」は well-defined でない。答えが間違っているというより、有理数どうしの演算になっていないのである。</p>
+</div>
+
+<p>
+  同じ方法で、自然数の組から整数を作ることもできる（問 8）。有理数の列から実数を作る方法も、骨組みは同じである。新しい数は、<strong>すでにある数の組や列を並べ、同じとみなすものをまとめる</strong>ことで作られる。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>反射律は、対称律と推移律から導けるので不要である</p>
+  <p>
+    正しくない。「$x \sim y$ なら対称律で $y \sim x$、推移律で $x \sim x$」という議論は、$x \sim y$ となる $y$ が<strong>少なくとも 1 つある</strong>ことを暗に使っている。どの組にも成り立たない関係（図 3.2 の「1 つもなし」）は、対称律と推移律を満たすが、反射律を満たさない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$[3]$ と $[10]$ は、書き方が違うので違う要素である</p>
+  <p>
+    正しくない。$\mathbb{Z}/7\mathbb{Z}$ では $[3] = [10]$ である。角かっこの中の数は、同値類を指し示すために選んだ代表にすぎず、どの代表元も対等である。$0$ から $6$ の数で書くことが多いのは、便利だからである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>商集合 $X/{\sim}$ は $X$ の部分集合である</p>
+  <p>
+    正しくない。$X/{\sim}$ の要素は、$X$ の要素ではなく $X$ の部分集合である。$\mathbb{Z}/7\mathbb{Z}$ の要素 $[3]$ は無限集合であって、整数ではない。$X/{\sim}$ が部分集合になっているのは、べき集合 $\mathcal{P}(X)$ のほうである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>合同式は等式と同じように、両辺を割ってよい</p>
+  <p>
+    正しくない。足し算と掛け算は定理 3.15 で保証されたが、割り算は保証されていない。$2 \cdot 1 \equiv 2 \cdot 4 \pmod 6$ だが、両辺を 2 で割った $1 \equiv 4 \pmod 6$ は成り立たない。どんなときに割れるのかは問 9 で考える。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の関係は同値関係か。同値関係でないものは、成り立たない条件と反例を挙げよ。</p>
+  <ol type="a">
+    <li>$\mathbb{R}$ 上の「$x - y$ は有理数である」</li>
+    <li>$\mathbb{Z}$ 上の「$xy > 0$ である」</li>
+    <li>$\mathbb{N}$ 上の「$x$ と $y$ は 1 より大きい公約数を持つ」</li>
+    <li>平面上の点についての「原点からの距離が等しい」</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) 同値関係である。$0$ は有理数であり、有理数の符号を変えても、有理数どうしを足しても有理数である。</li>
+        <li>(b) 同値関係でない。$0 \cdot 0 = 0$ なので、$x = 0$ で反射律が成り立たない。（$\mathbb{Z} \setminus \{0\}$ 上でなら同値関係になる。）</li>
+        <li>(c) 同値関係でない。$1$ の約数は $1$ だけなので、$x = 1$ で反射律が成り立たない。$2$ と $6$、$6$ と $3$ は条件を満たすが、$2$ と $3$ は満たさないので、推移律も成り立たない。</li>
+        <li>(d) 同値関係である。「距離」という写像の値が等しい、という形をしている。同値類は、原点を中心とする円と、原点だけの集合である。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$X = \{1, 2, 3, 4, 5, 6\}$ の分割 $\{\{1, 4\}, \{2, 5, 6\}, \{3\}\}$ から定まる同値関係を $\sim$ とする。</p>
+  <ol type="a">
+    <li>$[5]$ を求めよ。</li>
+    <li>$X/{\sim}$ の要素は何個か。</li>
+    <li>$x \sim y$ となる組 $(x, y)$ は何個か。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) $[5] = \{2, 5, 6\}$。</li>
+        <li>(b) 3 個。</li>
+        <li>(c) 同じ同値類から $x$ と $y$ を選ぶので、$2^2 + 3^2 + 1^2 = 14$ 個。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の問いに答えよ。</p>
+  <ol type="a">
+    <li>$\mathbb{Z}/7\mathbb{Z}$ で $[5] + [4]$, $[5][4]$, $[-1]$ を、$[0]$ から $[6]$ のどれかで書け。</li>
+    <li>水曜日から 1000 日後は何曜日か。</li>
+    <li>$3^{50}$ を $8$ で割った余りを求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) $[5] + [4] = [9] = [2]$, $[5][4] = [20] = [6]$, $[-1] = [6]$。</li>
+        <li>(b) $1000 = 7 \cdot 142 + 6$ だから、$[3] + [6] = [9] = [2]$。火曜日である。</li>
+        <li>(c) $3^2 = 9 \equiv 1 \pmod 8$ だから、$3^{50} = (3^2)^{25} \equiv 1 \pmod 8$。余りは $1$ である。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>次の対応は well-defined か。</p>
+  <ol type="a">
+    <li>$\mathbb{Z}/6\mathbb{Z} \to \mathbb{Z}/3\mathbb{Z}$, $[a] \mapsto [a]$</li>
+    <li>$\mathbb{Z}/3\mathbb{Z} \to \mathbb{Z}/6\mathbb{Z}$, $[a] \mapsto [a]$</li>
+    <li>$\mathbb{Z}/3\mathbb{Z} \to \mathbb{Z}/6\mathbb{Z}$, $[a] \mapsto [2a]$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) well-defined である。$a - a'$ が 6 で割り切れるなら、3 でも割り切れる。</li>
+        <li>(b) well-defined でない。$\mathbb{Z}/3\mathbb{Z}$ で $[0] = [3]$ だが、$\mathbb{Z}/6\mathbb{Z}$ では $[0] \ne [3]$ である。</li>
+        <li>(c) well-defined である。$a - a' = 3k$ なら $2a - 2a' = 6k$ である。</li>
+      </ul>
+      <p>同じ角かっこでも、どの商集合の要素かによって意味が違うことに注意しよう。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>自然数 $N$ の各桁を、1 の位から順に $c_0, c_1, \dots, c_m$ とする。$N$ が 11 の倍数であることと、$c_0 - c_1 + c_2 - \cdots + (-1)^m c_m$ が 11 の倍数であることは同値であることを示せ。また、$918082$ は 11 の倍数か。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$10 \equiv -1 \pmod{11}$ だから、定理 3.15 を繰り返し使うと、$10^k \equiv (-1)^k \pmod{11}$ である。よって
+      </p>
+      $$N = c_0 + 10c_1 + \cdots + 10^m c_m \equiv c_0 - c_1 + \cdots + (-1)^m c_m \pmod{11}$$
+      <p>となり、一方が $0$ と合同であることは、他方が $0$ と合同であることと同値である。<span class="qed">∎</span></p>
+      <p>$918082$ では $2 - 8 + 0 - 8 + 1 - 9 = -22$ であり、11 の倍数である。実際、$918082 = 11 \times 83462$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>4 で割った余りに注目して、次を示せ。</p>
+  <ol type="a">
+    <li>整数 $x$ について、$x^2$ を 4 で割った余りは $0$ か $1$ である。</li>
+    <li>$x^2 + y^2 = 2027$ を満たす整数 $x$, $y$ は存在しない。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $x$ は 4 を法として $0, 1, 2, 3$ のどれかと合同である。定理 3.15 により、$x^2$ はそれぞれ $0,\ 1,\ 4 \equiv 0,\ 9 \equiv 1$ と合同である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) (a) により、$x^2 + y^2$ は 4 を法として $0, 1, 2$ のどれかと合同である。一方、$2027 = 4 \cdot 506 + 3 \equiv 3 \pmod 4$ である。よって等しくなることはない。<span class="qed">∎</span>
+      </p>
+      <p>無限にある整数の組を調べる問題が、$\mathbb{Z}/4\mathbb{Z}$ という 4 個の要素の世界で片づいた。商集合に移ると、余分な情報が消えて問題が単純になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>次の集合の上に、同値関係は何個あるか。</p>
+  <ol type="a">
+    <li>$\{1, 2, 3\}$</li>
+    <li>$\{1, 2, 3, 4\}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>定理 3.10 により、分割の個数を数えればよい。</p>
+      <p>(a) 部分集合の大きさの組み合わせで場合分けする。$3$ が 1 通り、$2 + 1$ が 3 通り、$1 + 1 + 1$ が 1 通りで、合計 5 個。</p>
+      <p>(b) $4$ が 1 通り、$3 + 1$ が 4 通り、$2 + 2$ が 3 通り、$2 + 1 + 1$ が 6 通り、$1 + 1 + 1 + 1$ が 1 通りで、合計 15 個。</p>
+      <p>$4 \times 4$ の表に ○ をつける方法は $2^{16} = 65536$ 通りあるので、同値関係はごくまれである。この個数 $1, 2, 5, 15, 52, \dots$ をベル数という。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>自然数だけを使って整数を作る。$\mathbb{N} \times \mathbb{N}$ 上の関係を $(a, b) \sim (c, d) \Leftrightarrow a + d = b + c$ で定める。（$(a, b)$ は「$a - b$」を表すつもりである。）</p>
+  <ol type="a">
+    <li>$\sim$ が同値関係であることを示せ。引き算は使わず、「$x + z = y + z$ ならば $x = y$」を使うこと。</li>
+    <li>$[(a, b)] + [(c, d)] = [(a + c, b + d)]$ が well-defined であることを示せ。</li>
+    <li>$Z = [(1, 1)]$ とおく。どの $[(a, b)]$ についても $[(a, b)] + Z = [(a, b)]$ であること、$[(a, b)] + [(b, a)] = Z$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 反射律: $a + b = b + a$ である。対称律: $a + d = b + c$ なら $c + b = d + a$ である。推移律: $a + d = b + c$ かつ $c + f = d + e$ とする。$(a + f) + d = (a + d) + f = (b + c) + f = b + (c + f) = b + (d + e) = (b + e) + d$ だから、$a + f = b + e$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $a + b' = b + a'$ かつ $c + d' = d + c'$ とする。辺々を足すと $(a + c) + (b' + d') = (b + d) + (a' + c')$ であり、$(a + c, b + d) \sim (a' + c', b' + d')$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) $[(a, b)] + Z = [(a + 1, b + 1)]$ であり、$(a + 1) + b = (b + 1) + a$ だから、これは $[(a, b)]$ に等しい。$[(a, b)] + [(b, a)] = [(a + b, b + a)]$ であり、$(a + b) + 1 = (b + a) + 1$ だから、これは $Z$ に等しい。<span class="qed">∎</span>
+      </p>
+      <p>
+        $Z$ が整数の $0$ であり、$[(b, a)]$ が $-[(a, b)]$ である。「足すと 0 になる数」が、必ず存在する世界ができた。自然数から整数、整数から有理数と、同じ手法で数が増えていく。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>$p$ を素数とする。</p>
+  <ol type="a">
+    <li>$\mathbb{Z}/p\mathbb{Z}$ で $[a] \ne [0]$ とする。$[a][x] = [a][y]$ ならば $[x] = [y]$ であることを示せ。</li>
+    <li>$[a] \ne [0]$ ならば、$[a][x] = [1]$ となる $[x]$ がただ 1 つ存在することを示せ。（ヒント: 前章の定理 2.16。）</li>
+    <li>$\mathbb{Z}/7\mathbb{Z}$ で $[3][x] = [5]$ を解け。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $ax - ay = a(x - y)$ が $p$ で割り切れる。$p$ は素数で、$a$ は $p$ で割り切れないから、$x - y$ が $p$ で割り切れる。よって $[x] = [y]$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 写像 $f : \mathbb{Z}/p\mathbb{Z} \to \mathbb{Z}/p\mathbb{Z}$, $f([x]) = [a][x]$ を考える。定理 3.15 により well-defined であり、(a) により単射である。$\mathbb{Z}/p\mathbb{Z}$ は $p$ 個の要素からなる有限集合だから、定理 2.16 により $f$ は全単射である。よって、$f([x]) = [1]$ となる $[x]$ がただ 1 つ存在する。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) $3 \cdot 5 = 15 \equiv 1 \pmod 7$ だから、両辺に $[5]$ をかけて $[x] = [5][5] = [25] = [4]$ である。実際、$3 \cdot 4 = 12 \equiv 5 \pmod 7$ である。</p>
+      <p>
+        (b) は、$\mathbb{Z}/p\mathbb{Z}$ では $0$ 以外で割り算ができることを述べている。足し算、引き算、掛け算、割り算が自由にできる世界を体という。$p$ 個の要素しかない体があることになる。「群・環・体」で詳しく学ぶ。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>単位円周を $S = \{(u, v) \in \mathbb{R}^2 \mid u^2 + v^2 = 1\}$ とする。例 3.12 の $\mathbb{R}/\mathbb{Z}$ から $S$ への全単射があることを、定理 3.17 を使って示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$f : \mathbb{R} \to \mathbb{R}^2$ を $f(x) = (\cos 2\pi x, \sin 2\pi x)$ で定める。</p>
+      <p>
+        像: $\cos^2 2\pi x + \sin^2 2\pi x = 1$ だから $f(\mathbb{R}) \subset S$ である。円周上のどの点も、ある角 $\theta$ によって $(\cos\theta, \sin\theta)$ と表せるので、$x = \frac{\theta}{2\pi}$ とおけばその点は $f(x)$ に等しい。よって $f(\mathbb{R}) = S$ である。</p>
+      <p>
+        同値関係: $f(x) = f(y)$ であることは、角 $2\pi x$ と $2\pi y$ が円周上の同じ点を表すこと、つまり $2\pi x - 2\pi y$ が $2\pi$ の整数倍であることと同値である。これは $x - y$ が整数であることと同じである。</p>
+      <p>
+        したがって、$f$ から定まる同値関係は「$x - y$ が整数」であり、定理 3.17 により、$[x] \mapsto (\cos 2\pi x, \sin 2\pi x)$ は $\mathbb{R}/\mathbb{Z}$ から $S$ への全単射である。<span class="qed">∎</span>
+      </p>
+      <p>三角関数が周期を持つとは、直線の上の関数に見えて、じつは円周の上の関数であるということである。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>同値関係とは、反射律、対称律、推移律を満たす関係である。</li>
+    <li>同値関係を決めることと、重なりも漏れもなく分割することは、同じことである。</li>
+    <li>商集合 $X/{\sim}$ の要素は同値類である。$x \sim y$ は、商集合では $[x] = [y]$ という等式になる。</li>
+    <li>商集合の上で写像や演算を代表元によって定めるときは、代表元の取り方によらないこと（well-defined）を確かめる。</li>
+    <li>有理数は、整数の組を $ad = bc$ で同一視した商集合である。</li>
+  </ul>
+</div>
+
+<p>
+  この章では「同じとみなす」基準をいろいろ考えた。次章では、集合そのものを比べる基準を考える。2 つの集合の間に全単射があるとき、要素の個数が「同じ」とみなすのである。有限集合なら当たり前のこの基準を無限集合に使うと、直観を裏切る事実が次々に現れる。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="02-maps.html">第 2 章 写像</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 4 章 濃度（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 3.1: 曜日の計算 ---- */
+(function () {
+  var DAYS = ["日", "月", "火", "水", "木", "金", "土"], MAX = 34;
+  var OPS = [
+    ["x + y", function (x, y) { return x + y; }],
+    ["x × y", function (x, y) { return x * y; }],
+    ["x と y の大きいほう", function (x, y) { return Math.max(x, y); }]
+  ];
+  var x = 10, y = 19, next = 0, seen = [], tries = 0;
+  var op = document.getElementById("week-op");
+  var table = document.getElementById("week-table");
+  var now = document.getElementById("week-now");
+  var verdict = document.getElementById("week-verdict");
+  var html = "<thead><tr>" + DAYS.map(function (d) { return "<th>" + d + "</th>"; }).join("") + "</tr></thead><tbody>";
+  for (var i = 0; i <= MAX; i++) html += (i % 7 ? "" : "<tr>") + '<td><button type="button">' + i + "</button></td>" + (i % 7 === 6 ? "</tr>" : "");
+  table.innerHTML = html + "</tbody>";
+  var heads = table.querySelectorAll("th");
+  var cells = Array.prototype.slice.call(table.querySelectorAll("button"));
+
+  function result() { return OPS[Number(op.value)][1](x, y); }
+  function record() {
+    var d = result() % 7;
+    tries++;
+    if (seen.indexOf(d) < 0) seen.push(d);
+  }
+  function reset() { seen = []; tries = 0; record(); draw(); }
+  function pick(v) { return v % 7 + 7 * Math.floor(Math.random() * 5); }
+  function again(times) {
+    for (var k = 0; k < times; k++) { x = pick(x); y = pick(y); record(); }
+    draw();
+  }
+  function draw() {
+    var r = result();
+    cells.forEach(function (b, i) {
+      b.className = (i === x ? "is-x" : "") + (i === y ? " is-y" : "");
+      b.setAttribute("aria-label", i + " 日目" + (i === x ? "（x）" : "") + (i === y ? "（y）" : ""));
+    });
+    heads.forEach(function (h, d) { h.classList.toggle("hit", seen.indexOf(d) >= 0); });
+    now.textContent = "x = " + x + "（" + DAYS[x % 7] + "）、y = " + y + "（" + DAYS[y % 7] + "）。" + OPS[Number(op.value)][0] + " = " + r + "（" + DAYS[r % 7] + "）。";
+    var names = seen.slice().sort().map(function (d) { return DAYS[d]; }).join("、");
+    verdict.className = "verdict" + (seen.length > 1 ? " ng" : "");
+    verdict.textContent = DAYS[x % 7] + "曜日と" + DAYS[y % 7] + "曜日で " + tries + " 回計算し、結果に出た曜日: " + names + "。" +
+      (seen.length > 1 ? "日の選び方によって、結果の曜日が変わってしまう。" : tries > 1 ? "いまのところ、結果の曜日は変わらない。" : "");
+  }
+  cells.forEach(function (b, i) {
+    b.addEventListener("click", function () {
+      if (next === 0) x = i; else y = i;
+      next = 1 - next;
+      reset();
+    });
+  });
+  op.addEventListener("change", reset);
+  document.getElementById("week-one").addEventListener("click", function () { again(1); });
+  document.getElementById("week-many").addEventListener("click", function () { again(50); });
+  reset();
+})();
+
+/* ---- 図 3.2: 同値関係を作る ---- */
+(function () {
+  var N = 5, grid = [];
+  var PRESETS = [
+    function (a, b) { return (a - b) % 3 === 0; },
+    function (a, b) { return a <= b; },
+    function (a, b) { return Math.abs(a - b) <= 1; },
+    function () { return false; }
+  ];
+  var table = document.getElementById("rel-table");
+  var list = document.getElementById("rel-list");
+  var verdict = document.getElementById("rel-verdict");
+  var a, b, html = "<thead><tr><th></th>";
+  for (b = 1; b <= N; b++) html += "<th>" + b + "</th>";
+  html += "</tr></thead><tbody>";
+  for (a = 1; a <= N; a++) {
+    html += "<tr><th>" + a + "</th>";
+    for (b = 1; b <= N; b++) html += '<td><button type="button"></button></td>';
+    html += "</tr>";
+  }
+  table.innerHTML = html + "</tbody>";
+  var cells = Array.prototype.slice.call(table.querySelectorAll("button"));
+
+  function load(k) {
+    grid = [];
+    for (var i = 1; i <= N; i++) {
+      grid.push([]);
+      for (var j = 1; j <= N; j++) grid[i - 1].push(PRESETS[k](i, j));
+    }
+    draw();
+  }
+  /* 3 つの条件の反例を探す。なければ null */
+  function failures() {
+    var r = null, s = null, t = null, i, j, k;
+    for (i = 0; i < N; i++) {
+      if (!r && !grid[i][i]) r = [i];
+      for (j = 0; j < N; j++) {
+        if (!s && grid[i][j] && !grid[j][i]) s = [i, j];
+        for (k = 0; k < N; k++) if (!t && grid[i][j] && grid[j][k] && !grid[i][k]) t = [i, j, k];
+      }
+    }
+    return [r, s, t];
+  }
+  function draw() {
+    var f = failures(), ok = !f[0] && !f[1] && !f[2];
+    var n = f.map(function (v) { return v && v.map(function (i) { return i + 1; }); });
+    var rep = grid.map(function (row) { return row.indexOf(true); }), classes = [];
+    rep.forEach(function (r) { if (classes.indexOf(r) < 0) classes.push(r); });
+    cells.forEach(function (c, q) {
+      var i = Math.floor(q / N), j = q % N, v = grid[i][j];
+      c.textContent = v ? "○" : "";
+      c.className = v ? (ok ? "k" + classes.indexOf(rep[i]) : "on") : "";
+      c.setAttribute("aria-pressed", String(v));
+      c.setAttribute("aria-label", (i + 1) + " と " + (j + 1) + " の関係は" + (v ? "ある" : "ない"));
+    });
+    var text = [
+      "反射律: " + (n[0] ? "成り立たない。" + n[0][0] + " 〜 " + n[0][0] + " でない。" : "成り立つ。"),
+      "対称律: " + (n[1] ? "成り立たない。" + n[1][0] + " 〜 " + n[1][1] + " だが、" + n[1][1] + " 〜 " + n[1][0] + " でない。" : "成り立つ。"),
+      "推移律: " + (n[2] ? "成り立たない。" + n[2][0] + " 〜 " + n[2][1] + " かつ " + n[2][1] + " 〜 " + n[2][2] + " だが、" + n[2][0] + " 〜 " + n[2][2] + " でない。" : "成り立つ。")
+    ];
+    list.innerHTML = text.map(function (s) { return "<li>" + s + "</li>"; }).join("");
+    verdict.className = "verdict " + (ok ? "ok" : "ng");
+    verdict.textContent = ok
+      ? "同値関係である。同値類は " + classes.map(function (r) {
+          return "{" + rep.map(function (v, i) { return v === r ? i + 1 : 0; }).filter(Boolean).join(", ") + "}";
+        }).join("、") + "。"
+      : "同値関係ではない。";
+  }
+  cells.forEach(function (c, q) {
+    c.addEventListener("click", function () {
+      var i = Math.floor(q / N), j = q % N;
+      grid[i][j] = !grid[i][j];
+      draw();
+    });
+  });
+  document.querySelectorAll("#rel [data-rel]").forEach(function (b) {
+    b.addEventListener("click", function () { load(Number(b.getAttribute("data-rel"))); });
+  });
+  document.getElementById("rel-close").addEventListener("click", function () {
+    for (;;) {
+      var f = failures();
+      if (f[0]) grid[f[0][0]][f[0][0]] = true;
+      else if (f[1]) grid[f[1][1]][f[1][0]] = true;
+      else if (f[2]) grid[f[2][0]][f[2][2]] = true;
+      else break;
+    }
+    draw();
+  });
+  load(0);
+})();
+</script>
+</body>
+</html>
