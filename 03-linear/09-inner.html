@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第9章 内積と対称行列 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #quad .two,
+  #fit .two { gap: 0.4rem 1.6rem; }
+  #quad .two span,
+  #fit .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #quad input[type="range"],
+  #fit input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #quad output,
+  #fit output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #quad-svg,
+  #fit-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">線形代数</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">線形代数 第 9 章</p>
+  <h1>内積と対称行列</h1>
+  <p class="subtitle">長さと角度を手に入れると、何が見えるか</p>
+  <p class="lead">
+    ここまでの線形代数には、長さも角度もなかった。使ってよいのは、足し算とスカラー倍だけだった。この章では、内積という 1 つの道具を加えて、長さと角度を測れるようにする。すると、「いちばん近い点」を求める問題が解け、転置行列の意味が分かり、対称行列はいつも直交する基底で対角化できるという、線形代数で最も美しい定理にたどり着く。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>内積の 3 つの条件から、コーシー・シュワルツの不等式を証明できる</li>
+      <li>グラム・シュミットの方法で、正規直交基底を作れる</li>
+      <li>正射影を使って、最小二乗法の解を求められる</li>
+      <li>対称行列を、直交行列で対角化できる</li>
+      <li>2 次形式の符号と、2 次曲線の形を、固有値から読み取れる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: なぜ、直角に交わったのか</h2>
+
+<p>
+  第 8 章の図 8.1 で、「引き伸ばし」「折り返し」「射影」の固有ベクトルは、直角に交わっていた。3 つとも、転置しても変わらない対称行列である。しかし、対称とは「成分の並びが対角線について左右対称」というだけのことである。<strong>数の並びの対称性が、なぜ図形の直角を生むのだろうか。</strong>
+</p>
+<p>
+  手がかりを、図 8.1 とは別の量で探そう。長さ 1 のベクトル $\boldsymbol{v}$ と、行き先 $A\boldsymbol{v}$ との内積 $\boldsymbol{v} \cdot A\boldsymbol{v}$ を考える。図 9.1 で、この値が最大になる向きを探してほしい。</p>
+
+<div class="widget" id="quad">
+  <p class="widget-title"><span class="tag">図 9.1 操作できます</span>最大になる向きを探す</p>
+  <p class="note">対称行列 $A = \begin{pmatrix} a & b \\ b & d \end{pmatrix}$ について、左の図は $\boldsymbol{v}$（青）と $A\boldsymbol{v}$（茶色）、右の図は、角度を変えたときの $\boldsymbol{v} \cdot A\boldsymbol{v}$ の値である。破線は、$A$ の固有値の高さを表す。</p>
+  <div class="row two">
+    <span><label for="quad-a">a = <output id="quad-a-out" for="quad-a"></output></label><input type="range" id="quad-a" min="-3" max="3" step="1" value="2"></span>
+    <span><label for="quad-b">b = <output id="quad-b-out" for="quad-b"></output></label><input type="range" id="quad-b" min="-3" max="3" step="1" value="1"></span>
+  </div>
+  <div class="row two">
+    <span><label for="quad-d">d = <output id="quad-d-out" for="quad-d"></output></label><input type="range" id="quad-d" min="-3" max="3" step="1" value="1"></span>
+    <span><label for="quad-t">角度 = <output id="quad-t-out" for="quad-t"></output></label><input type="range" id="quad-t" min="0" max="179" step="1" value="70"></span>
+  </div>
+  <svg id="quad-svg" viewBox="0 0 600 290" role="img" aria-label="左にベクトルとその行き先、右に角度と内積の値のグラフ"></svg>
+  <p class="verdict" id="quad-verdict" role="status"></p>
+</div>
+
+<p>
+  値が最大になる向きでは、$\boldsymbol{v}$ と $A\boldsymbol{v}$ が同じ直線に乗る。つまり、固有ベクトルである。しかも、最大値は固有値に等しい。最小になる向きも同じで、最大の向きと直角をなしている。</p>
+<p>
+  <strong>固有方程式を解かなくても、「最大を探す」だけで固有ベクトルが見つかる。</strong>この観察が、この章の主定理の証明になる。そのために、まず、長さと角度の土台を作る。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 誤差と直交</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1805 年</time>
+    ルジャンドルが、観測の誤差の 2 乗の和を最小にする「最小二乗法」を発表する。</li>
+  <li>
+    <time>1809 年</time>
+    ガウスが、天体の軌道の計算と結びつけて最小二乗法を論じ、もっと前から使っていたと述べる。先取権をめぐる争いになった。</li>
+  <li>
+    <time>1829 年</time>
+    コーシーが、対称な場合の固有値が実数であることを示し、2 次形式を直交する座標で簡単な形に直す。</li>
+  <li>
+    <time>1907 年</time>
+    シュミットが、関数の列を直交する列に直す方法を示す。グラムも、1883 年の論文で同じ考えを使っていた。</li>
+  <li>
+    <time>1900 年代</time>
+    ヒルベルトが、積分方程式の研究で、無限個の変数の 2 次形式を対角化する。「スペクトル」という語も、ここで使われた。</li>
+  <li>
+    <time>1920 年代の終わり</time>
+    フォン・ノイマンが、内積をもつ空間を公理で定め、量子力学の数学的な土台とする。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>消えた小惑星を探せ</p>
+  <p>
+    1801 年の元日、天文学者ピアッツィが、のちにケレスと呼ばれる天体を発見した。ところが、およそ 40 日のあいだ観測したところで、太陽の光に隠れて見えなくなった。残ったのは、誤差を含むわずかなデータだけである。</p>
+  <p>
+    24 歳のガウスは、そのデータから軌道を計算し、再び現れる位置を予測した。その年の暮れ、ケレスは、予測に近い場所で見つかった。未知数より多くの、互いに矛盾するデータから、最もよい答えを選ぶ。<strong>この問題を図形として見ると、「平面の上で、いちばん近い点を探すこと」になる。</strong>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="inner"><span class="sec-no">3</span>内積</h2>
+
+<p>
+  高校で学んだ内積 $\boldsymbol{x} \cdot \boldsymbol{y} = x_1y_1 + x_2y_2$ から、計算に必要な性質だけを取り出して、定義にする。この章では、とくに断らないかぎり、$K = \mathbb{R}$ とする。</p>
+
+<div class="box def" id="def-inner">
+  <p class="box-title"><span class="box-kind">定義 9.1</span>内積</p>
+  <p>
+    $V$ を $\mathbb{R}$ 上のベクトル空間とする。$V$ の 2 つのベクトル $\boldsymbol{x}$, $\boldsymbol{y}$ に実数 $\langle \boldsymbol{x}, \boldsymbol{y} \rangle$ を対応させる規則が、次の 3 つを満たすとき、これを<span class="term">内積</span>という。</p>
+  <ul>
+    <li>(1) 線形性: $\langle a\boldsymbol{x} + b\boldsymbol{y}, \boldsymbol{z} \rangle = a\langle \boldsymbol{x}, \boldsymbol{z} \rangle + b\langle \boldsymbol{y}, \boldsymbol{z} \rangle$</li>
+    <li>(2) 対称性: $\langle \boldsymbol{x}, \boldsymbol{y} \rangle = \langle \boldsymbol{y}, \boldsymbol{x} \rangle$</li>
+    <li>(3) 正値性: $\boldsymbol{x} \ne \boldsymbol{0}$ なら $\langle \boldsymbol{x}, \boldsymbol{x} \rangle \gt 0$</li>
+  </ul>
+  <p>$\|\boldsymbol{x}\| = \sqrt{\langle \boldsymbol{x}, \boldsymbol{x} \rangle}$ を $\boldsymbol{x}$ の<span class="term">ノルム</span>（長さ）といい、$\|\boldsymbol{x} - \boldsymbol{y}\|$ を $\boldsymbol{x}$ と $\boldsymbol{y}$ の距離という。</p>
+</div>
+
+<div class="box ex" id="ex-inner">
+  <p class="box-title"><span class="box-kind">例 9.2</span>いろいろな内積</p>
+  <ul>
+    <li><strong>標準内積</strong>: $\mathbb{R}^n$ で、$\langle \boldsymbol{x}, \boldsymbol{y} \rangle = x_1y_1 + \dots + x_ny_n$ とする。列ベクトルの積で書けば、$\boldsymbol{x}^{\mathsf{T}}\boldsymbol{y}$ である。</li>
+    <li><strong>重みつきの内積</strong>: $\mathbb{R}^2$ で、$\langle \boldsymbol{x}, \boldsymbol{y} \rangle = x_1y_1 + 4x_2y_2$ とする。縦の長さを 2 倍に数える測り方である。</li>
+    <li><strong>関数の内積</strong>: 閉区間 $[a, b]$ の連続関数の空間で、$\langle f, g \rangle = \int_a^b f(x)g(x)\,dx$ とする。</li>
+  </ul>
+  <p>
+    3 つめで正値性を確かめる。$f \ne 0$ なら、$f(c)^2 \gt 0$ となる点 $c$ がある。連続なので、$c$ の近くでも $f^2$ はある正の数より大きく、積分は正になる。標準内積の和 $\sum x_iy_i$ を、添字 $i$ の代わりに $x$ で連続的に足したものである。</p>
+</div>
+
+<div class="box thm" id="thm-schwarz">
+  <p class="box-title"><span class="box-kind">定理 9.3</span>コーシー・シュワルツの不等式と三角不等式</p>
+  <ul>
+    <li>(1) $|\langle \boldsymbol{x}, \boldsymbol{y} \rangle| \le \|\boldsymbol{x}\|\|\boldsymbol{y}\|$ である。等号は、$\boldsymbol{x}$ と $\boldsymbol{y}$ が線形従属のときに限って成り立つ。</li>
+    <li>(2) $\|\boldsymbol{x} + \boldsymbol{y}\| \le \|\boldsymbol{x}\| + \|\boldsymbol{y}\|$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $\boldsymbol{x} - t\boldsymbol{y}$ の長さが負にならないことを使う。$t$ は、長さが最小になるように選ぶ。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $\boldsymbol{y} = \boldsymbol{0}$ なら、両辺とも 0 で、線形従属でもある。$\boldsymbol{y} \ne \boldsymbol{0}$ とし、$t = \frac{\langle \boldsymbol{x}, \boldsymbol{y} \rangle}{\|\boldsymbol{y}\|^2}$ とおくと、</p>
+  $$\begin{aligned} 0 \le \|\boldsymbol{x} - t\boldsymbol{y}\|^2 &= \|\boldsymbol{x}\|^2 - 2t\langle \boldsymbol{x}, \boldsymbol{y} \rangle + t^2\|\boldsymbol{y}\|^2 \\ &= \|\boldsymbol{x}\|^2 - \frac{\langle \boldsymbol{x}, \boldsymbol{y} \rangle^2}{\|\boldsymbol{y}\|^2} \end{aligned}$$
+  <p>
+    となる。移項して平方根をとればよい。等号が成り立てば、正値性により $\boldsymbol{x} = t\boldsymbol{y}$ である。逆に、$\boldsymbol{x} = t\boldsymbol{y}$ なら、両辺とも $|t|\|\boldsymbol{y}\|^2$ である。</p>
+  <p>
+    (2) (1) により、$\|\boldsymbol{x} + \boldsymbol{y}\|^2 = \|\boldsymbol{x}\|^2 + 2\langle \boldsymbol{x}, \boldsymbol{y} \rangle + \|\boldsymbol{y}\|^2 \le (\|\boldsymbol{x}\| + \|\boldsymbol{y}\|)^2$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box def" id="def-angle">
+  <p class="box-title"><span class="box-kind">定義 9.4</span>角と直交</p>
+  <p>
+    $\boldsymbol{x}, \boldsymbol{y} \ne \boldsymbol{0}$ のなす<span class="term">角</span>を、次の式を満たす $\theta$（$0 \le \theta \le \pi$）と定める。</p>
+  $$\cos\theta = \frac{\langle \boldsymbol{x}, \boldsymbol{y} \rangle}{\|\boldsymbol{x}\|\|\boldsymbol{y}\|}$$
+  <p>$\langle \boldsymbol{x}, \boldsymbol{y} \rangle = 0$ のとき、$\boldsymbol{x}$ と $\boldsymbol{y}$ は<span class="term">直交</span>するといい、$\boldsymbol{x} \perp \boldsymbol{y}$ と書く。</p>
+</div>
+
+<p>
+  右辺が $-1$ と 1 の間にあることを保証しているのが、コーシー・シュワルツの不等式である。高校では、図の角から内積を定めた。ここでは順序が逆で、<strong>内積から角を定める</strong>。だから、図の描けない 100 次元の空間や、関数の空間でも、角を語れる。</p>
+
+<div class="box ex" id="ex-orthogonal-functions">
+  <p class="box-title"><span class="box-kind">例 9.5</span>直交する関数、角としての相関</p>
+  <p>
+    $[-\pi, \pi]$ の連続関数の空間では、$\int_{-\pi}^{\pi} \sin x\cos x\,dx = 0$ なので、$\sin$ と $\cos$ は直交する。</p>
+  <p>
+    $n$ 人の身長と体重のデータを考える。それぞれから平均を引いて、$\mathbb{R}^n$ のベクトル $\boldsymbol{x}$, $\boldsymbol{y}$ とみると、統計で使う相関係数は、2 つのベクトルのなす角の $\cos$ である。相関係数が $-1$ から 1 の範囲に収まるのは、コーシー・シュワルツの不等式のおかげである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="orthonormal"><span class="sec-no">4</span>正規直交基底</h2>
+
+<div class="box def" id="def-onb">
+  <p class="box-title"><span class="box-kind">定義 9.6</span>正規直交</p>
+  <p>
+    ベクトル $\boldsymbol{u}_1, \dots, \boldsymbol{u}_k$ が、互いに直交し、どれも長さが 1 であるとき、<span class="term">正規直交</span>であるという。正規直交である基底を<span class="term">正規直交基底</span>という。</p>
+</div>
+
+<div class="box thm" id="thm-coordinates">
+  <p class="box-title"><span class="box-kind">定理 9.7</span>座標は、内積で読み取れる</p>
+  <ul>
+    <li>(1) $\boldsymbol{0}$ でない、互いに直交するベクトルは、線形独立である。</li>
+    <li>(2) $\boldsymbol{u}_1, \dots, \boldsymbol{u}_n$ が $V$ の正規直交基底なら、すべての $\boldsymbol{x} \in V$ について、次が成り立つ。</li>
+  </ul>
+  $$\boldsymbol{x} = \sum_{i=1}^{n} \langle \boldsymbol{x}, \boldsymbol{u}_i \rangle\boldsymbol{u}_i, \quad \|\boldsymbol{x}\|^2 = \sum_{i=1}^{n} \langle \boldsymbol{x}, \boldsymbol{u}_i \rangle^2$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $\sum c_i\boldsymbol{v}_i = \boldsymbol{0}$ とする。両辺と $\boldsymbol{v}_j$ の内積をとると、$i \ne j$ の項は消えて、$c_j\|\boldsymbol{v}_j\|^2 = 0$ となる。よって $c_j = 0$ である。</p>
+  <p>
+    (2) $\boldsymbol{x} = \sum c_i\boldsymbol{u}_i$ と書き、$\boldsymbol{u}_j$ との内積をとると、$\langle \boldsymbol{x}, \boldsymbol{u}_j \rangle = c_j$ である。また、$\|\boldsymbol{x}\|^2 = \sum_{i, j} c_ic_j\langle \boldsymbol{u}_i, \boldsymbol{u}_j \rangle = \sum c_i^2$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  ふつうの基底では、座標を求めるのに連立方程式を解く必要があった。正規直交基底なら、内積を計算するだけでよい。後半の式は、$n$ 次元の三平方の定理である。では、そのような基底はいつもあるだろうか。</p>
+
+<div class="box thm" id="thm-gramschmidt">
+  <p class="box-title"><span class="box-kind">定理 9.8</span>グラム・シュミットの直交化</p>
+  <p>
+    内積をもつ空間の線形独立なベクトル $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ に対して、次のように順に定める。</p>
+  $$\boldsymbol{w}_k = \boldsymbol{v}_k - \sum_{i=1}^{k-1} \langle \boldsymbol{v}_k, \boldsymbol{u}_i \rangle\boldsymbol{u}_i, \quad \boldsymbol{u}_k = \frac{\boldsymbol{w}_k}{\|\boldsymbol{w}_k\|}$$
+  <p>
+    $\boldsymbol{u}_1, \dots, \boldsymbol{u}_n$ は正規直交であり、どの $k$ についても、$\boldsymbol{u}_1, \dots, \boldsymbol{u}_k$ は $\boldsymbol{v}_1, \dots, \boldsymbol{v}_k$ と同じ部分空間を張る。とくに、内積をもつ有限次元の空間には、正規直交基底がある。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$k$ についての帰納法を使う。$k = 1$ なら明らかである。$k - 1$ まで成り立つとする。$\boldsymbol{w}_k = \boldsymbol{0}$ なら、$\boldsymbol{v}_k$ は $\boldsymbol{u}_1, \dots, \boldsymbol{u}_{k-1}$ の、したがって $\boldsymbol{v}_1, \dots, \boldsymbol{v}_{k-1}$ の線形結合となり、線形独立であることに反する。よって $\boldsymbol{u}_k$ が定まる。$j \lt k$ について、</p>
+  $$\langle \boldsymbol{w}_k, \boldsymbol{u}_j \rangle = \langle \boldsymbol{v}_k, \boldsymbol{u}_j \rangle - \langle \boldsymbol{v}_k, \boldsymbol{u}_j \rangle = 0$$
+  <p>
+    なので、$\boldsymbol{u}_k$ はそれまでのベクトルと直交する。$\boldsymbol{u}_k$ は $\boldsymbol{v}_1, \dots, \boldsymbol{v}_k$ の線形結合で、逆に $\boldsymbol{v}_k$ は $\boldsymbol{u}_1, \dots, \boldsymbol{u}_k$ の線形結合なので、張る部分空間も等しい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 360 236" width="360" role="img" aria-label="v₂ から u₁ の方向の成分を引いて、直交する w₂ を作る"><line class="line-muted" x1="18.8" y1="200" x2="341.2" y2="200" stroke-width="1"/><line class="line-muted" x1="206" y1="44" x2="206" y2="200" stroke-width="1.6" stroke-dasharray="6 5"/><line class="line-muted" x1="206" y1="44" x2="50" y2="44" stroke-width="1.6" stroke-dasharray="6 5"/><line class="c2" x1="50" y1="200" x2="196" y2="200" stroke-width="3.2"/><path d="M206.0 200.0L196.0 205.0L196.0 195.0Z" class="f2"/><line class="line" x1="50" y1="200" x2="92" y2="200" stroke-width="2.6"/><path d="M102.0 200.0L92.0 205.0L92.0 195.0Z" style="fill:var(--text)"/><line class="line" x1="50" y1="200" x2="198.929" y2="51.0711" stroke-width="2.6"/><path d="M206.0 44.0L202.5 54.6L195.4 47.5Z" style="fill:var(--text)"/><line class="c1" x1="50" y1="200" x2="50" y2="54" stroke-width="3.2"/><path d="M50.0 44.0L55.0 54.0L45.0 54.0Z" class="f1"/><path class="line" fill="none" stroke-width="1.3" d="M194.6 200.0L194.6 188.6L206.0 188.6"/><path class="line" fill="none" stroke-width="1.3" d="M61.4 200.0L61.4 188.6L50.0 188.6"/><text x="76" y="224" font-size="17" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">u₁</text><text x="159.2" y="224" font-size="16" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">⟨v₂, u₁⟩u₁</text><text x="216" y="48" font-size="18" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">v₂</text><text x="40" y="50" font-size="18" text-anchor="end" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">w₂</text></svg></div>
+  <figcaption>
+    <b>図 9.2</b>直交化の 1 歩。$\boldsymbol{v}_2$ から、$\boldsymbol{u}_1$ の方向の成分（茶色）を引くと、$\boldsymbol{u}_1$ に直交する $\boldsymbol{w}_2$ が残る。最後に、長さを 1 にそろえる。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-gramschmidt">
+  <p class="box-title"><span class="box-kind">例 9.9</span>直交化の計算</p>
+  <p>
+    <strong>空間のベクトル。</strong>$\boldsymbol{v}_1 = (1, 1, 0)$, $\boldsymbol{v}_2 = (1, 0, 1)$ とする。$\boldsymbol{u}_1 = \frac{1}{\sqrt{2}}(1, 1, 0)$ である。$\boldsymbol{w}_2 = (1, 0, 1) - \frac{1}{2}(1, 1, 0) = \frac{1}{2}(1, -1, 2)$ なので、$\boldsymbol{u}_2 = \frac{1}{\sqrt{6}}(1, -1, 2)$ となる。</p>
+  <p>
+    <strong>多項式。</strong>$[-1, 1]$ での積分の内積で、$1, x, x^2$ を直交化する。$\int_{-1}^{1} x\,dx = 0$ なので、$x$ は初めから 1 と直交する。$x^2$ は $x$ と直交するが、1 とは直交しない。1 の方向の成分は、</p>
+  $$\frac{\langle x^2, 1 \rangle}{\langle 1, 1 \rangle} = \frac{2/3}{2} = \frac{1}{3}$$
+  <p>
+    なので、$x^2 - \frac{1}{3}$ が 1 とも $x$ とも直交する。この続きをたどって得られる多項式は、定数倍を除いてルジャンドル多項式と呼ばれ、物理学や数値積分に現れる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="projection"><span class="sec-no">5</span>正射影と最小二乗法</h2>
+
+<div class="box def" id="def-complement">
+  <p class="box-title"><span class="box-kind">定義 9.10</span>直交補空間</p>
+  <p>
+    $W$ を $V$ の部分空間とする。$W$ のすべてのベクトルと直交するベクトルの全体を $W^{\perp}$ と書き、$W$ の<span class="term">直交補空間</span>という。内積の線形性により、$W^{\perp}$ は $V$ の部分空間である。</p>
+</div>
+
+<div class="box thm" id="thm-projection">
+  <p class="box-title"><span class="box-kind">定理 9.11</span>正射影は、いちばん近い点である</p>
+  <p>$V$ を内積をもつ空間、$W$ を有限次元の部分空間とする。</p>
+  <ul>
+    <li>(1) $V = W \oplus W^{\perp}$ である。$\boldsymbol{x} \in V$ の $W$ の成分を $p(\boldsymbol{x})$ と書き、$W$ への<span class="term">正射影</span>という。$\boldsymbol{u}_1, \dots, \boldsymbol{u}_k$ が $W$ の正規直交基底なら、$p(\boldsymbol{x}) = \sum_{i=1}^{k} \langle \boldsymbol{x}, \boldsymbol{u}_i \rangle\boldsymbol{u}_i$ である。</li>
+    <li>(2) $W$ の点のうち、$\boldsymbol{x}$ に最も近いのは $p(\boldsymbol{x})$ だけである。</li>
+    <li>(3) $V$ が有限次元なら、$(W^{\perp})^{\perp} = W$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $\boldsymbol{p} = \sum \langle \boldsymbol{x}, \boldsymbol{u}_i \rangle\boldsymbol{u}_i \in W$ とおくと、どの $\boldsymbol{u}_j$ についても $\langle \boldsymbol{x} - \boldsymbol{p}, \boldsymbol{u}_j \rangle = 0$ である。よって $\boldsymbol{x} - \boldsymbol{p} \in W^{\perp}$ で、$V = W + W^{\perp}$ が分かる。$\boldsymbol{y} \in W \cap W^{\perp}$ なら $\langle \boldsymbol{y}, \boldsymbol{y} \rangle = 0$ なので、$\boldsymbol{y} = \boldsymbol{0}$ である。定理 3.16 により、直和である。</p>
+  <p>
+    (2) $\boldsymbol{y} \in W$ とする。$\boldsymbol{x} - \boldsymbol{p} \in W^{\perp}$ と $\boldsymbol{p} - \boldsymbol{y} \in W$ は直交するので、</p>
+  $$\|\boldsymbol{x} - \boldsymbol{y}\|^2 = \|\boldsymbol{x} - \boldsymbol{p}\|^2 + \|\boldsymbol{p} - \boldsymbol{y}\|^2 \ge \|\boldsymbol{x} - \boldsymbol{p}\|^2$$
+  <p>となる。等号は、$\boldsymbol{y} = \boldsymbol{p}$ のときに限る。</p>
+  <p>
+    (3) $W \subset (W^{\perp})^{\perp}$ は定義から分かる。(1) を $W$ と $W^{\perp}$ に使うと、$\dim (W^{\perp})^{\perp} = \dim V - \dim W^{\perp} = \dim W$ なので、2 つは等しい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 480 228" width="480" role="img" aria-label="点から平面に下ろした垂線と、ほかの点までの距離"><path class="f1" opacity="0.16" d="M40 214L170 124L450 124L320 214Z"/><path class="line-muted" fill="none" stroke-width="1.2" d="M40 214L170 124L450 124L320 214Z"/><line class="c2" x1="262" y1="166" x2="262" y2="40" stroke-width="2.8"/><line class="line-muted" x1="352" y1="184" x2="262" y2="40" stroke-width="1.6" stroke-dasharray="6 5"/><line class="line-muted" x1="262" y1="166" x2="352" y2="184" stroke-width="1.6" stroke-dasharray="6 5"/><line class="line" x1="120" y1="190" x2="255.125" y2="47.2621" stroke-width="2.4"/><path d="M262.0 40.0L258.8 50.7L251.5 43.8Z" style="fill:var(--text)"/><line class="c1" x1="120" y1="190" x2="252.14" y2="167.667" stroke-width="3.2"/><path d="M262.0 166.0L253.0 172.6L251.3 162.7Z" class="f1"/><path class="line" fill="none" stroke-width="1.3" d="M262.0 152.0L275.0 154.1L275.0 168.1"/><circle class="line" cx="120" cy="190" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="352" cy="184" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="262" cy="40" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="250" y="34" font-size="18" text-anchor="end" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">x</text><text x="256" y="190" font-size="17" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">p(x)</text><text x="364" y="180" font-size="18" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">y</text><text x="405" y="146" font-size="18" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">W</text><text x="112" y="184" font-size="15" text-anchor="end" style="font-weight:700">0</text></svg></div>
+  <figcaption>
+    <b>図 9.3</b>$\boldsymbol{x}$ から平面 $W$ に下ろした垂線の足が、正射影 $p(\boldsymbol{x})$ である。ほかの点 $\boldsymbol{y}$ までの距離は、直角三角形の斜辺になるので、必ず長い。</figcaption>
+</figure>
+
+<p>
+  第 5 章で学んだ射影のうち、核と像が直交しているものが正射影である。次に、解のない連立方程式を考えよう。$A\boldsymbol{x} = \boldsymbol{b}$ に解がなくても、$\|\boldsymbol{b} - A\boldsymbol{x}\|$ を最小にする $\boldsymbol{x}$ なら探せる。$A\boldsymbol{x}$ の全体は $A$ の列空間なので、求めるものは、$\boldsymbol{b}$ の列空間への正射影である。</p>
+
+<div class="box thm" id="thm-normal">
+  <p class="box-title"><span class="box-kind">定理 9.12</span>最小二乗法と正規方程式</p>
+  <p>
+    $A$ を $m \times n$ の実数の行列、$\boldsymbol{b} \in \mathbb{R}^m$ とし、標準内積で考える。$\|\boldsymbol{b} - A\boldsymbol{x}\|$ が最小になることは、次の<span class="term">正規方程式</span>が成り立つことと同値である。</p>
+  $$A^{\mathsf{T}}A\boldsymbol{x} = A^{\mathsf{T}}\boldsymbol{b}$$
+  <p>$A$ の列が線形独立なら、$A^{\mathsf{T}}A$ は正則で、解はただ 1 つである。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定理 9.11 により、最小になることは、$\boldsymbol{b} - A\boldsymbol{x}$ が $A$ の列空間に直交することと同値である。$A$ のどの列 $\boldsymbol{a}_j$ についても $\boldsymbol{a}_j^{\mathsf{T}}(\boldsymbol{b} - A\boldsymbol{x}) = 0$ となること、つまり $A^{\mathsf{T}}(\boldsymbol{b} - A\boldsymbol{x}) = \boldsymbol{0}$ がその条件である。</p>
+  <p>
+    後半を示す。$A^{\mathsf{T}}A\boldsymbol{x} = \boldsymbol{0}$ なら、$\|A\boldsymbol{x}\|^2 = \boldsymbol{x}^{\mathsf{T}}A^{\mathsf{T}}A\boldsymbol{x} = 0$ なので、$A\boldsymbol{x} = \boldsymbol{0}$ である。列が線形独立なら、$\boldsymbol{x} = \boldsymbol{0}$ となる。定理 2.16 により、$A^{\mathsf{T}}A$ は正則である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="widget" id="fit">
+  <p class="widget-title"><span class="tag">図 9.4 操作できます</span>4 つの点に、直線を合わせる</p>
+  <p class="note">データは $(0, 1)$, $(1, 1)$, $(2, 3)$, $(3, 4)$ である。直線 $y = p + qx$ を動かして、4 つの正方形の面積の和を最小にしてほしい。表示に出てくる $A$ は、例 9.13 の行列で、その列は $(1, 1, 1, 1)$ と $(0, 1, 2, 3)$ である。</p>
+  <div class="row two">
+    <span><label for="fit-p">p = <output id="fit-p-out" for="fit-p"></output></label><input type="range" id="fit-p" min="-1" max="3" step="0.1" value="2"></span>
+    <span><label for="fit-q">q = <output id="fit-q-out" for="fit-q"></output></label><input type="range" id="fit-q" min="-1" max="3" step="0.1" value="0.3"></span>
+  </div>
+  <svg id="fit-svg" viewBox="0 0 600 320" role="img" aria-label="左にデータの点と直線と誤差の正方形、右に誤差の 2 乗の和と内積"></svg>
+  <p class="verdict" id="fit-verdict" role="status"></p>
+</div>
+
+<div class="box ex" id="ex-line">
+  <p class="box-title"><span class="box-kind">例 9.13</span>直線の当てはめ</p>
+  <p>図 9.4 のデータに直線 $y = p + qx$ を当てはめる。4 つの点をすべて通る直線はないので、次の連立方程式に解はない。</p>
+  $$\begin{pmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \\ 1 & 3 \end{pmatrix}\begin{pmatrix} p \\ q \end{pmatrix} = \begin{pmatrix} 1 \\ 1 \\ 3 \\ 4 \end{pmatrix}$$
+  <p>両辺に $A^{\mathsf{T}}$ を掛けると、正規方程式になる。</p>
+  $$\begin{pmatrix} 4 & 6 \\ 6 & 14 \end{pmatrix}\begin{pmatrix} p \\ q \end{pmatrix} = \begin{pmatrix} 9 \\ 19 \end{pmatrix}$$
+  <p>
+    これを解いて、$p = 0.6$, $q = 1.1$ となる。誤差のベクトルは $\boldsymbol{r} = (0.4, -0.7, 0.2, 0.1)$ で、たしかに 2 つの列と直交している。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="transpose"><span class="sec-no">6</span>転置行列の意味と直交行列</h2>
+
+<p>
+  第 2 章で転置行列を定めたときは、行と列を入れ替える操作としか言えなかった。内積を使うと、その意味が分かる。以下、$\mathbb{R}^n$ の内積は標準内積とする。</p>
+
+<div class="box thm" id="thm-adjoint">
+  <p class="box-title"><span class="box-kind">定理 9.14</span>転置は、内積の反対側へ移ること</p>
+  <p>
+    $A$ を $m \times n$ の実数の行列とする。すべての $\boldsymbol{x} \in \mathbb{R}^n$, $\boldsymbol{y} \in \mathbb{R}^m$ について、次が成り立つ。また、この等式を満たす $n \times m$ 行列は、$A^{\mathsf{T}}$ だけである。</p>
+  $$\langle A\boldsymbol{x}, \boldsymbol{y} \rangle = \langle \boldsymbol{x}, A^{\mathsf{T}}\boldsymbol{y} \rangle$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\langle A\boldsymbol{x}, \boldsymbol{y} \rangle = (A\boldsymbol{x})^{\mathsf{T}}\boldsymbol{y} = \boldsymbol{x}^{\mathsf{T}}A^{\mathsf{T}}\boldsymbol{y} = \langle \boldsymbol{x}, A^{\mathsf{T}}\boldsymbol{y} \rangle$ である。$B$ も等式を満たすなら、$\boldsymbol{x} = \boldsymbol{e}_j$, $\boldsymbol{y} = \boldsymbol{e}_i$ とすると、$a_{ij} = \langle A\boldsymbol{e}_j, \boldsymbol{e}_i \rangle = \langle \boldsymbol{e}_j, B\boldsymbol{e}_i \rangle = b_{ji}$ なので、$B = A^{\mathsf{T}}$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box def" id="def-orthogonal">
+  <p class="box-title"><span class="box-kind">定義 9.15</span>直交行列</p>
+  <p>$P^{\mathsf{T}}P = I$ を満たす実数の正方行列 $P$ を、<span class="term">直交行列</span>という。</p>
+</div>
+
+<div class="box thm" id="thm-orthogonal">
+  <p class="box-title"><span class="box-kind">定理 9.16</span>直交行列は、長さを保つ</p>
+  <p>$n \times n$ の実数の行列 $P$ について、次の 4 つは同値である。</p>
+  <ul>
+    <li>(1) $P$ は直交行列である。つまり、$P$ は正則で、$P^{-1} = P^{\mathsf{T}}$ である。</li>
+    <li>(2) $P$ の列は、$\mathbb{R}^n$ の正規直交基底である。</li>
+    <li>(3) すべての $\boldsymbol{x}$, $\boldsymbol{y}$ について、$\langle P\boldsymbol{x}, P\boldsymbol{y} \rangle = \langle \boldsymbol{x}, \boldsymbol{y} \rangle$ である。</li>
+    <li>(4) すべての $\boldsymbol{x}$ について、$\|P\boldsymbol{x}\| = \|\boldsymbol{x}\|$ である。</li>
+  </ul>
+  <p>また、直交行列の行列式は 1 か $-1$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) と (2): $P^{\mathsf{T}}P$ の $(i, j)$ 成分は、第 $i$ 列と第 $j$ 列の内積である。これが $I$ であることは、列が正規直交であることと同値である。$n$ 個の正規直交なベクトルは、定理 9.7 (1) と定理 4.13 により、基底である。また、定理 2.16 により、$P^{\mathsf{T}}P = I$ なら $P^{\mathsf{T}}$ は逆行列である。</p>
+  <p>
+    (1) ならば (3): $\langle P\boldsymbol{x}, P\boldsymbol{y} \rangle = \langle \boldsymbol{x}, P^{\mathsf{T}}P\boldsymbol{y} \rangle = \langle \boldsymbol{x}, \boldsymbol{y} \rangle$ である。(3) ならば (4): $\boldsymbol{y} = \boldsymbol{x}$ とすればよい。</p>
+  <p>(4) ならば (2): 内積は、次のように長さだけで書ける。</p>
+  $$\langle \boldsymbol{x}, \boldsymbol{y} \rangle = \tfrac{1}{4}\left(\|\boldsymbol{x} + \boldsymbol{y}\|^2 - \|\boldsymbol{x} - \boldsymbol{y}\|^2\right)$$
+  <p>
+    だから、長さを保てば内積も保つ。よって、$P\boldsymbol{e}_1, \dots, P\boldsymbol{e}_n$、つまり $P$ の列は、$\boldsymbol{e}_1, \dots, \boldsymbol{e}_n$ と同じく正規直交である。</p>
+  <p>最後に、$1 = \det(P^{\mathsf{T}}P) = (\det P)^2$ なので、$\det P = \pm 1$ である。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex" id="ex-plane">
+  <p class="box-title"><span class="box-kind">例 9.17</span>平面の直交行列は、回転か対称移動である</p>
+  <p>
+    第 1 列は長さが 1 なので $(\cos\theta, \sin\theta)$ と書ける。第 2 列は、それに直交する長さ 1 のベクトルなので、$\pm(-\sin\theta, \cos\theta)$ の 2 通りしかない。</p>
+  $$\begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}, \quad \begin{pmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{pmatrix}$$
+  <p>
+    左は行列式が 1 で、回転である。右は行列式が $-1$ で、$x$ 軸から角 $\frac{\theta}{2}$ だけ傾いた直線についての対称移動である。原点を動かさず、長さを保つ平面の線形変換は、これですべてである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="spectral"><span class="sec-no">7</span>スペクトル定理</h2>
+
+<p>
+  $A^{\mathsf{T}} = A$ という条件は、定理 9.14 により、$\langle A\boldsymbol{x}, \boldsymbol{y} \rangle = \langle \boldsymbol{x}, A\boldsymbol{y} \rangle$ と言い換えられる。成分の並びの対称性の正体は、<strong>内積のどちら側に施しても同じ</strong>、という性質だった。これを、一般の空間の変換の性質にする。</p>
+
+<div class="box def" id="def-symmetric">
+  <p class="box-title"><span class="box-kind">定義 9.18</span>対称変換</p>
+  <p>
+    内積をもつ空間 $V$ の線形変換 $f$ が、すべての $\boldsymbol{x}, \boldsymbol{y} \in V$ について $\langle f(\boldsymbol{x}), \boldsymbol{y} \rangle = \langle \boldsymbol{x}, f(\boldsymbol{y}) \rangle$ を満たすとき、$f$ を<span class="term">対称変換</span>という。</p>
+</div>
+
+<div class="box thm" id="thm-eigen-orthogonal">
+  <p class="box-title"><span class="box-kind">定理 9.19</span>違う固有値の固有ベクトルは、直交する</p>
+  <p>$f$ が対称変換で、$f(\boldsymbol{x}) = \lambda\boldsymbol{x}$, $f(\boldsymbol{y}) = \mu\boldsymbol{y}$, $\lambda \ne \mu$ なら、$\boldsymbol{x} \perp \boldsymbol{y}$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\lambda\langle \boldsymbol{x}, \boldsymbol{y} \rangle = \langle f(\boldsymbol{x}), \boldsymbol{y} \rangle = \langle \boldsymbol{x}, f(\boldsymbol{y}) \rangle = \mu\langle \boldsymbol{x}, \boldsymbol{y} \rangle$ である。$\lambda \ne \mu$ なので、$\langle \boldsymbol{x}, \boldsymbol{y} \rangle = 0$ となる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  たった 1 行の計算で、「なぜ直角なのか」に答えが出た。残る問題は、固有ベクトルが十分な数だけあるかどうかである。ここで、図 9.1 の観察を使う。</p>
+
+<div class="box thm" id="thm-spectral">
+  <p class="box-title"><span class="box-kind">定理 9.20</span>スペクトル定理</p>
+  <ul>
+    <li>(1) $V$ を、$\mathbb{R}$ 上の、内積をもつ有限次元の空間とする。$V$ の対称変換 $f$ に対して、$f$ の固有ベクトルからなる $V$ の正規直交基底がある。</li>
+    <li>(2) 実数を成分とする対称行列 $A$ に対して、直交行列 $P$ があって、$P^{\mathsf{T}}AP$ は対角行列になる。</li>
+    <li>(3) 逆に、直交行列で対角化できる実数の行列は、対称行列である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 長さ 1 のベクトルのうち、$\langle \boldsymbol{x}, f(\boldsymbol{x}) \rangle$ を最大にするものをとると、固有ベクトルになる。それに直交する空間に移って、同じことを繰り返す。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $n = \dim V$ についての帰納法を使う。$n = 0$ なら、空の組が基底である。$n \ge 1$ とし、$q(\boldsymbol{x}) = \langle \boldsymbol{x}, f(\boldsymbol{x}) \rangle$ とおく。</p>
+  <p>
+    <strong>第 1 段: 最大値がある。</strong>$V$ の正規直交基底を 1 つとり、$\boldsymbol{x}$ の座標を $x_1, \dots, x_n$ とする。$q(\boldsymbol{x})$ は $x_1, \dots, x_n$ の 2 次の多項式である。$\|\boldsymbol{x}\| = 1$ なら $|x_i| \le 1$ なので、$q$ の値は有界で、上限 $M$ がある。$\|\boldsymbol{x}_k\| = 1$, $q(\boldsymbol{x}_k) \to M$ となる点の列をとる。第 1 座標の列は有界なので、「解析 I」のボルツァーノ・ワイエルシュトラスの定理（定理 3.5）により、収束する部分列がある。その部分列から、第 2 座標も収束する部分列をとり、これを $n$ 回繰り返すと、すべての座標が収束する部分列が得られる。その極限を $\boldsymbol{u}$ とすると、長さも $q$ も座標の多項式で書けるので、$\|\boldsymbol{u}\| = 1$, $q(\boldsymbol{u}) = M$ である。</p>
+  <p>
+    <strong>第 2 段: $\boldsymbol{u}$ は固有ベクトルである。</strong>$\boldsymbol{w} \perp \boldsymbol{u}$, $\|\boldsymbol{w}\| = 1$ とする。$\boldsymbol{c}(t) = (\cos t)\boldsymbol{u} + (\sin t)\boldsymbol{w}$ は、長さ 1 のまま動く。$f$ が対称なので、</p>
+  $$q(\boldsymbol{c}(t)) = q(\boldsymbol{u})\cos^2 t + 2\langle \boldsymbol{w}, f(\boldsymbol{u}) \rangle\sin t\cos t + q(\boldsymbol{w})\sin^2 t$$
+  <p>
+    である。これは $t = 0$ で最大なので、微分は 0、つまり $2\langle \boldsymbol{w}, f(\boldsymbol{u}) \rangle = 0$ である。よって、$f(\boldsymbol{u})$ は、$\boldsymbol{u}$ に直交するすべてのベクトルと直交する。$U$ を $\boldsymbol{u}$ が張る直線とすると、$f(\boldsymbol{u}) \in (U^{\perp})^{\perp} = U$ なので、$f(\boldsymbol{u}) = \lambda\boldsymbol{u}$ と書ける。</p>
+  <p>
+    <strong>第 3 段: 次元を下げる。</strong>$\boldsymbol{w} \in U^{\perp}$ なら、$\langle f(\boldsymbol{w}), \boldsymbol{u} \rangle = \langle \boldsymbol{w}, f(\boldsymbol{u}) \rangle = \lambda\langle \boldsymbol{w}, \boldsymbol{u} \rangle = 0$ なので、$f(\boldsymbol{w}) \in U^{\perp}$ である。つまり、$U^{\perp}$ は $n - 1$ 次元の不変部分空間で、$f$ は $U^{\perp}$ の対称変換でもある。帰納法の仮定により、$U^{\perp}$ には固有ベクトルからなる正規直交基底がある。それに $\boldsymbol{u}$ を加えればよい。</p>
+  <p>
+    (2) $\mathbb{R}^n$ の変換 $\boldsymbol{x} \mapsto A\boldsymbol{x}$ に (1) を使い、得られた基底を並べて $P$ とする。定理 9.16 により $P$ は直交行列で、定理 8.10 により $P^{\mathsf{T}}AP = P^{-1}AP$ は対角行列である。</p>
+  <p>
+    (3) $P^{\mathsf{T}}AP = D$ が対角行列なら、$A = PDP^{\mathsf{T}}$ なので、$A^{\mathsf{T}} = PD^{\mathsf{T}}P^{\mathsf{T}} = A$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  第 8 章では、固有値が足りなかったり、固有ベクトルが足りなかったりした。<strong>対称行列では、そのどちらも起こらない。</strong>実数の範囲で必ず対角化でき、しかも目盛りは直角のままでよい。逆行列を計算しなくても、転置すれば済む。</p>
+
+<div class="box ex" id="ex-spectral">
+  <p class="box-title"><span class="box-kind">例 9.21</span>直交行列で対角化する</p>
+  <p>
+    例 8.14 の、対角成分が 2 でほかがすべて 1 の $3 \times 3$ 行列 $A$ を、直交行列で対角化する。固有値 4 の固有ベクトルは $(1, 1, 1)$、固有値 1 の固有空間は、平面 $x + y + z = 0$ である。たしかに、直線と平面は直交している。</p>
+  <p>
+    平面の基底として、第 8 章では $(1, -1, 0)$ と $(1, 0, -1)$ をとったが、この 2 つは直交しない。固有空間の中で直交化すると、$(1, -1, 0)$ と $(1, 1, -2)$ が得られる。長さを 1 にして並べればよい。</p>
+  $$P = \frac{1}{\sqrt{6}}\begin{pmatrix} \sqrt{3} & 1 & \sqrt{2} \\ -\sqrt{3} & 1 & \sqrt{2} \\ 0 & -2 & \sqrt{2} \end{pmatrix}$$
+  $$P^{\mathsf{T}}AP = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 4 \end{pmatrix}$$
+  <p>手順は、「固有値を求める → 固有空間を求める → <strong>それぞれの固有空間の中で</strong>直交化する」である。違う固有空間どうしは、初めから直交している。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="quadratic"><span class="sec-no">8</span>2 次形式</h2>
+
+<div class="box def" id="def-quadratic">
+  <p class="box-title"><span class="box-kind">定義 9.22</span>2 次形式と正定値</p>
+  <p>
+    $n$ 次の対称行列 $A$ に対して、$q(\boldsymbol{x}) = \boldsymbol{x}^{\mathsf{T}}A\boldsymbol{x} = \sum_{i, j} a_{ij}x_ix_j$ を、$A$ の定める<span class="term">2 次形式</span>という。すべての $\boldsymbol{x} \ne \boldsymbol{0}$ について $q(\boldsymbol{x}) \gt 0$ となるとき、$q$ と $A$ は<span class="term">正定値</span>であるという。</p>
+</div>
+
+<p>
+  $n = 2$ なら、$q = ax^2 + 2bxy + dy^2$ である。$xy$ の係数を半分ずつ $a_{12}$ と $a_{21}$ に分けるので、行列はいつも対称にとれる。</p>
+
+<div class="box thm" id="thm-quadratic">
+  <p class="box-title"><span class="box-kind">定理 9.23</span>交差項を消す</p>
+  <p>
+    $A$ を対称行列、$\lambda_1, \dots, \lambda_n$ を固有値、$P$ を定理 9.20 の直交行列とする。$\boldsymbol{x} = P\boldsymbol{X}$ とおくと、次のようになる。</p>
+  $$q(\boldsymbol{x}) = \lambda_1X_1^2 + \dots + \lambda_nX_n^2$$
+  <p>
+    とくに、最小の固有値を $m$、最大の固有値を $M$ とすると、$m\|\boldsymbol{x}\|^2 \le q(\boldsymbol{x}) \le M\|\boldsymbol{x}\|^2$ である。$A$ が正定値であることは、固有値がすべて正であることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$q(\boldsymbol{x}) = \boldsymbol{X}^{\mathsf{T}}P^{\mathsf{T}}AP\boldsymbol{X}$ で、$P^{\mathsf{T}}AP$ は対角行列なので、最初の式が得られる。$P$ は長さを保つので $\|\boldsymbol{x}\|^2 = X_1^2 + \dots + X_n^2$ であり、不等式が成り立つ。$m \gt 0$ なら、不等式により正定値である。逆に、正定値なら、固有値 $\lambda$ の長さ 1 の固有ベクトル $\boldsymbol{u}$ について、$\lambda = q(\boldsymbol{u}) \gt 0$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-conic">
+  <p class="box-title"><span class="box-kind">例 9.24</span>傾いた楕円</p>
+  <p>曲線 $5x^2 + 4xy + 2y^2 = 6$ の形を調べる。対応する対称行列は</p>
+  $$A = \begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}$$
+  <p>
+    で、固有多項式は $t^2 - 7t + 6 = (t - 1)(t - 6)$ である。長さ 1 の固有ベクトルは、固有値 6 では $\frac{1}{\sqrt{5}}(2, 1)$、固有値 1 では $\frac{1}{\sqrt{5}}(-1, 2)$ である。この 2 つの向きに座標軸 $X$, $Y$ をとり直すと、$6X^2 + Y^2 = 6$ となる。</p>
+  <p>
+    よって、$X$ 軸の方向の半径が 1、$Y$ 軸の方向の半径が $\sqrt{6}$ の楕円である。固有値が大きい向きほど、曲線は原点に近い。2 つの固有値の符号が違えば双曲線になる。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 360 300" width="360" role="img" aria-label="傾いた楕円と、固有ベクトルの向きの 2 本の軸"><rect class="panel" x="10" y="10" width="340" height="280" stroke-width="1"/><line class="line-muted" x1="10" y1="150" x2="350" y2="150" stroke-width="0.9"/><line class="line-muted" x1="180" y1="10" x2="180" y2="290" stroke-width="0.9"/><line class="line-muted" x1="10" y1="235" x2="350" y2="65" stroke-width="1.4" stroke-dasharray="6 5"/><line class="line-muted" x1="250" y1="290" x2="110" y2="10" stroke-width="1.4" stroke-dasharray="6 5"/><path class="line" fill="none" stroke-width="2.6" d="M226.5 126.7L223.5 120.8L220.3 115.0L217.0 109.2L213.7 103.6L210.2 98.1L206.6 92.7L203.0 87.5L199.3 82.4L195.6 77.6L191.8 72.9L188.0 68.4L184.1 64.2L180.3 60.2L176.4 56.5L172.6 53.0L168.8 49.8L165.0 46.8L161.3 44.2L157.6 41.8L153.9 39.7L150.4 37.9L146.9 36.5L143.5 35.3L140.2 34.5L137.0 33.9L134.0 33.7L131.0 33.8L128.2 34.3L125.5 35.0L123.0 36.1L120.7 37.4L118.5 39.1L116.5 41.1L114.6 43.4L112.9 46.0L111.5 48.8L110.2 52.0L109.0 55.4L108.1 59.0L107.4 63.0L106.9 67.1L106.6 71.5L106.5 76.1L106.5 80.9L106.8 85.9L107.3 91.1L108.0 96.4L108.9 101.8L110.0 107.5L111.2 113.2L112.7 119.0L114.3 124.9L116.2 130.9L118.2 136.9L120.3 143.0L122.7 149.1L125.2 155.1L127.8 161.2L130.6 167.3L133.5 173.3L136.5 179.2L139.7 185.0L143.0 190.8L146.3 196.4L149.8 201.9L153.4 207.3L157.0 212.5L160.7 217.6L164.4 222.4L168.2 227.1L172.0 231.6L175.9 235.8L179.7 239.8L183.6 243.5L187.4 247.0L191.2 250.2L195.0 253.2L198.7 255.8L202.4 258.2L206.1 260.3L209.6 262.1L213.1 263.5L216.5 264.7L219.8 265.5L223.0 266.1L226.0 266.3L229.0 266.2L231.8 265.7L234.5 265.0L237.0 263.9L239.3 262.6L241.5 260.9L243.5 258.9L245.4 256.6L247.1 254.0L248.5 251.2L249.8 248.0L251.0 244.6L251.9 241.0L252.6 237.0L253.1 232.9L253.4 228.5L253.5 223.9L253.5 219.1L253.2 214.1L252.7 208.9L252.0 203.6L251.1 198.2L250.0 192.5L248.8 186.8L247.3 181.0L245.7 175.1L243.8 169.1L241.8 163.1L239.7 157.0L237.3 150.9L234.8 144.9L232.2 138.8L229.4 132.7L226.5 126.7"/><line class="c1" x1="180" y1="150" x2="217.566" y2="131.217" stroke-width="3.2"/><path d="M226.5 126.7L219.8 135.7L215.3 126.7Z" class="f1"/><line class="c2" x1="180" y1="150" x2="127.509" y2="45.018" stroke-width="3.2"/><path d="M123.0 36.1L132.0 42.8L123.0 47.3Z" class="f2"/><circle class="line" cx="180" cy="150" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="323" y="66.8" font-size="18" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">X</text><text x="99.4" y="27.8" font-size="18" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">Y</text><text x="238.24" y="139.6" font-size="16" text-anchor="start" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">1</text><text x="142.56" y="111" font-size="16" text-anchor="end" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">√<tspan dx="-5">6</tspan></text></svg></div>
+  <figcaption>
+    <b>図 9.5</b>$5x^2 + 4xy + 2y^2 = 6$ のグラフ。固有ベクトルの向き（青と茶色）が、楕円の軸になる。座標軸を回転するだけで、交差項 $4xy$ が消える。</figcaption>
+</figure>
+
+<p>
+  正定値かどうかの判定は、「解析 II」で、2 変数の関数の極大・極小を調べるときに使う。1 変数の「2 階微分が正なら極小」が、「2 階微分の行列が正定値なら極小」になる。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">9</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>直交するかどうかは、ベクトルだけで決まる</p>
+  <p>
+    正しくない。内積の選び方によって変わる。標準内積では $(1, 1) \perp (1, -1)$ だが、例 9.2 の重みつきの内積では、$1 \cdot 1 + 4 \cdot 1 \cdot (-1) = -3$ で、直交しない。逆に、どんな基底についても、それが正規直交基底になるような内積を作れる（問 6）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$W$ の基底への成分をそれぞれ求めて足せば、正射影になる</p>
+  <p>
+    正しくない。基底が直交していないと、同じ成分を二重に数えてしまう。平面全体を $W$ とし、基底 $(1, 0)$, $(1, 1)$ について、$\boldsymbol{x} = (1, 0)$ の成分を足すと、$(1, 0) + \frac{1}{2}(1, 1) = \left(\frac{3}{2}, \frac{1}{2}\right)$ となる。正しい正射影は、$\boldsymbol{x}$ 自身である。先に直交化するか、正規方程式を使う。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>実数の範囲で対角化できる行列は、直交行列で対角化できる</p>
+  <p>
+    正しくない。$\begin{pmatrix} 3 & 1 \\ 0 & 2 \end{pmatrix}$ は、異なる 2 つの固有値 3 と 2 をもち、対角化できる。しかし、固有ベクトルは $(1, 0)$ と $(1, -1)$ の向きで、直交しない。定理 9.20 (3) のとおり、直交行列で対角化できるのは、対称行列だけである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>成分がすべて正の対称行列は、正定値である</p>
+  <p>
+    正しくない。$\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ の固有値は 3 と $-1$ で、$\boldsymbol{x} = (1, -1)$ とすると、$q = 1 - 4 + 1 = -2$ である。逆に、$\begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}$ には負の成分があるが、固有値は 1 と 3 で、正定値である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">10</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$\mathbb{R}^3$ の標準内積で考える。</p>
+  <ol type="a">
+    <li>$\boldsymbol{x} = (1, 2, 2)$, $\boldsymbol{y} = (2, 0, 1)$ の内積、それぞれの長さ、なす角の $\cos$ を求めよ。</li>
+    <li>$(1, a, 2)$ と $(3, 1, -1)$ が直交するような $a$ を求めよ。</li>
+    <li>$(1, 1, 1)$, $(1, 1, 0)$ に、グラム・シュミットの直交化を行え。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 内積は 4、長さは 3 と $\sqrt{5}$、$\cos\theta = \frac{4}{3\sqrt{5}}$ である。(b) $3 + a - 2 = 0$ から $a = -1$ である。</p>
+      <p>
+        (c) $\boldsymbol{u}_1 = \frac{1}{\sqrt{3}}(1, 1, 1)$ である。$\boldsymbol{w}_2 = (1, 1, 0) - \frac{2}{3}(1, 1, 1) = \frac{1}{3}(1, 1, -2)$ なので、$\boldsymbol{u}_2 = \frac{1}{\sqrt{6}}(1, 1, -2)$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の対称行列を、直交行列で対角化せよ。また、正定値かどうかを答えよ。</p>
+  $$\text{(a)}\ \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix} \qquad \text{(b)}\ \begin{pmatrix} 0 & 2 \\ 2 & 3 \end{pmatrix}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 固有値は 4 と 2、固有ベクトルは $(1, 1)$ と $(1, -1)$ の向きである。固有値がどちらも正なので、正定値である。</p>
+      $$P = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}, \quad P^{\mathsf{T}}AP = \begin{pmatrix} 4 & 0 \\ 0 & 2 \end{pmatrix}$$
+      <p>
+        (b) $t^2 - 3t - 4 = (t - 4)(t + 1)$ なので、固有値は 4 と $-1$、固有ベクトルは $(1, 2)$ と $(2, -1)$ の向きである。負の固有値があるので、正定値ではない。</p>
+      $$P = \frac{1}{\sqrt{5}}\begin{pmatrix} 1 & 2 \\ 2 & -1 \end{pmatrix}, \quad P^{\mathsf{T}}AP = \begin{pmatrix} 4 & 0 \\ 0 & -1 \end{pmatrix}$$
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>平面 $x + 2y + 2z = 6$ と、点 $(4, 1, 3)$ との距離を求めよ。また、平面の上で、この点に最も近い点を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        平面に垂直なベクトルは $\boldsymbol{n} = (1, 2, 2)$ で、長さは 3 である。求める点を $(4, 1, 3) - t\boldsymbol{n}$ とおき、平面の式に代入すると、$12 - 9t = 6$ から $t = \frac{2}{3}$ となる。最も近い点は $\left(\frac{10}{3}, -\frac{1}{3}, \frac{5}{3}\right)$、距離は $\frac{2}{3} \cdot 3 = 2$ である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>曲線 $3x^2 + 2xy + 3y^2 = 8$ は、どのような図形か。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        行列は問 2 (a) のもので、固有値は 4 と 2 である。$(1, 1)$ の向きに $X$ 軸、$(1, -1)$ の向きに $Y$ 軸をとると、$4X^2 + 2Y^2 = 8$ となる。両辺を 8 で割ると $\frac{X^2}{2} + \frac{Y^2}{4} = 1$ なので、楕円である。半径は、直線 $y = x$ の方向では $\sqrt{2}$ で、直線 $y = -x$ の方向では 2 である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>内積から定まるノルムについて、次の問いに答えよ。</p>
+  <ol type="a">
+    <li>$\|\boldsymbol{x} + \boldsymbol{y}\|^2 + \|\boldsymbol{x} - \boldsymbol{y}\|^2 = 2\|\boldsymbol{x}\|^2 + 2\|\boldsymbol{y}\|^2$ を示せ（中線定理）。</li>
+    <li>$\mathbb{R}^2$ で、$\|(x, y)\| = \max\{|x|, |y|\}$ と定めた長さは、どんな内積からも定まらないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\|\boldsymbol{x} \pm \boldsymbol{y}\|^2 = \|\boldsymbol{x}\|^2 \pm 2\langle \boldsymbol{x}, \boldsymbol{y} \rangle + \|\boldsymbol{y}\|^2$ を足せばよい。</p>
+      <p>
+        (b) $\boldsymbol{x} = (1, 0)$, $\boldsymbol{y} = (0, 1)$ とすると、$\|\boldsymbol{x} + \boldsymbol{y}\| = \|\boldsymbol{x} - \boldsymbol{y}\| = 1$ なので、(a) の左辺は 2、右辺は 4 である。(a) が成り立たないので、内積からは定まらない。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$V$ を $\mathbb{R}$ 上の $n$ 次元のベクトル空間とする。</p>
+  <ol type="a">
+    <li>$V$ のどんな基底 $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ についても、それが正規直交基底になる内積があることを示せ。</li>
+    <li>$\mathbb{R}^n$ のどんな内積も、ある正定値の対称行列 $G$ を使って、$\langle \boldsymbol{x}, \boldsymbol{y} \rangle = \boldsymbol{x}^{\mathsf{T}}G\boldsymbol{y}$ と書けることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\boldsymbol{x} = \sum x_i\boldsymbol{v}_i$, $\boldsymbol{y} = \sum y_i\boldsymbol{v}_i$ に対して、$\langle \boldsymbol{x}, \boldsymbol{y} \rangle = \sum x_iy_i$ と定める。定義 9.1 の 3 つの条件を満たし、$\langle \boldsymbol{v}_i, \boldsymbol{v}_j \rangle$ は、$i = j$ なら 1、そうでなければ 0 である。</p>
+      <p>
+        (b) $G$ の $(i, j)$ 成分を $\langle \boldsymbol{e}_i, \boldsymbol{e}_j \rangle$ とする。線形性で展開すると、$\langle \boldsymbol{x}, \boldsymbol{y} \rangle = \sum_{i, j} x_iy_j\langle \boldsymbol{e}_i, \boldsymbol{e}_j \rangle = \boldsymbol{x}^{\mathsf{T}}G\boldsymbol{y}$ となる。内積の対称性から $G$ は対称行列で、正値性から正定値である。<span class="qed">∎</span>
+      </p>
+      <p>空間の各点で $G$ が変わることを許すと、曲がった空間の幾何学になる。「多様体」で、ふたたび出会う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p>
+    <span class="ex-no">問 7</span>$\mathbb{C}^n$ では、$\langle \boldsymbol{x}, \boldsymbol{y} \rangle = x_1\bar{y}_1 + \dots + x_n\bar{y}_n$ とする。複素数の $n \times n$ 行列 $A$ について、転置して各成分の共役をとった行列を $A^*$ と書く。</p>
+  <ol type="a">
+    <li>共役をとらずに $\sum x_iy_i$ とすると、正値性が崩れることを、$n = 2$ の例で示せ。</li>
+    <li>$\langle A\boldsymbol{x}, \boldsymbol{y} \rangle = \langle \boldsymbol{x}, A^*\boldsymbol{y} \rangle$ を示せ。</li>
+    <li>$A^* = A$ なら、$A$ の固有値はすべて実数であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $\boldsymbol{x} = (1, i)$ とすると、$\boldsymbol{x} \ne \boldsymbol{0}$ なのに $1 + i^2 = 0$ となる。共役をとれば $1 + 1 = 2$ である。</p>
+      <p>
+        <span class="proof-head">証明</span>(b) どちらの辺も、$\sum_{i, j} a_{ij}x_j\bar{y}_i$ に等しい。右辺では、$A^*\boldsymbol{y}$ の第 $j$ 成分が $\sum_i \bar{a}_{ij}y_i$ であり、内積をとるときに共役をとるからである。</p>
+      <p>
+        (c) $A\boldsymbol{x} = \lambda\boldsymbol{x}$, $\boldsymbol{x} \ne \boldsymbol{0}$ とする。(b) により、$\lambda\langle \boldsymbol{x}, \boldsymbol{x} \rangle = \langle A\boldsymbol{x}, \boldsymbol{x} \rangle = \langle \boldsymbol{x}, A\boldsymbol{x} \rangle = \bar{\lambda}\langle \boldsymbol{x}, \boldsymbol{x} \rangle$ である。$\langle \boldsymbol{x}, \boldsymbol{x} \rangle \gt 0$ なので、$\lambda = \bar{\lambda}$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        $A^* = A$ である行列を、エルミート行列という。実数の対称行列はその特別な場合なので、これは、対称行列の固有値が実数であることの、最大値を使わない証明になっている。量子力学では、測定できる量がエルミートな変換で表され、測定値は固有値である。測定値が実数であることを、(c) が保証する。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$P$ を、行列式が 1 の $3 \times 3$ の直交行列とする。</p>
+  <ol type="a">
+    <li>1 は $P$ の固有値であることを示せ。</li>
+    <li>$P$ は、原点を通るある直線を軸とする回転であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $PP^{\mathsf{T}} = I$ なので、$P - I = P - PP^{\mathsf{T}} = P(I - P^{\mathsf{T}}) = P(I - P)^{\mathsf{T}}$ である。両辺の行列式をとると、</p>
+      $$\begin{aligned} \det(P - I) &= \det P\,\det(I - P) = \det(I - P) \\ &= (-1)^3\det(P - I) \end{aligned}$$
+      <p>となる。よって $\det(P - I) = 0$ であり、1 は固有値である。</p>
+      <p>
+        (b) 固有値 1 の長さ 1 の固有ベクトルを $\boldsymbol{u}$ とし、$\boldsymbol{u}$ に直交する平面を $W$ とする。$\boldsymbol{w} \in W$ なら、$\langle P\boldsymbol{w}, \boldsymbol{u} \rangle = \langle P\boldsymbol{w}, P\boldsymbol{u} \rangle = \langle \boldsymbol{w}, \boldsymbol{u} \rangle = 0$ なので、$W$ は不変部分空間である。$\boldsymbol{u}$ に $W$ の正規直交基底を続けた基底では、$P$ の表す変換は $\begin{pmatrix} 1 & \boldsymbol{0} \\ \boldsymbol{0} & R \end{pmatrix}$ となる。$R$ は直交行列で、行列式は 1 である。例 9.17 により、$R$ は回転である。<span class="qed">∎</span>
+      </p>
+      <p>「空間の回転を 2 回続けて行うと、別の軸のまわりの 1 回の回転になる」という、オイラーの定理が得られる。行列式が 1 の直交行列の積は、また同じ性質をもつからである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（特異値分解）$A$ を、階数 $r$ の $m \times n$ の実数の行列とする。</p>
+  <ol type="a">
+    <li>$A^{\mathsf{T}}A$ は対称行列で、固有値はすべて 0 以上であることを示せ。</li>
+    <li>$A^{\mathsf{T}}A$ の固有ベクトルからなる正規直交基底 $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ をとり、固有値を $\lambda_1 \ge \dots \ge \lambda_n$ とする。$A\boldsymbol{v}_1, \dots, A\boldsymbol{v}_n$ は互いに直交し、$\|A\boldsymbol{v}_i\| = \sqrt{\lambda_i}$ であることを示せ。</li>
+    <li>$\sigma_i = \sqrt{\lambda_i}$ とする。$\mathbb{R}^m$ の正規直交なベクトル $\boldsymbol{u}_1, \dots, \boldsymbol{u}_r$ があって、次のように書けることを示せ。</li>
+  </ol>
+  $$A = \sigma_1\boldsymbol{u}_1\boldsymbol{v}_1^{\mathsf{T}} + \dots + \sigma_r\boldsymbol{u}_r\boldsymbol{v}_r^{\mathsf{T}}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $(A^{\mathsf{T}}A)^{\mathsf{T}} = A^{\mathsf{T}}A$ である。$A^{\mathsf{T}}A\boldsymbol{v} = \lambda\boldsymbol{v}$, $\|\boldsymbol{v}\| = 1$ なら、$\lambda = \langle \boldsymbol{v}, A^{\mathsf{T}}A\boldsymbol{v} \rangle = \|A\boldsymbol{v}\|^2 \ge 0$ である。</p>
+      <p>
+        (b) $\langle A\boldsymbol{v}_i, A\boldsymbol{v}_j \rangle = \langle \boldsymbol{v}_i, A^{\mathsf{T}}A\boldsymbol{v}_j \rangle = \lambda_j\langle \boldsymbol{v}_i, \boldsymbol{v}_j \rangle$ である。$i \ne j$ なら 0、$i = j$ なら $\lambda_i$ である。</p>
+      <p>
+        (c) $A\boldsymbol{v}_1, \dots, A\boldsymbol{v}_n$ は $A$ の像を張る。そのうち $\boldsymbol{0}$ でないものは互いに直交するので線形独立で、その個数は階数 $r$ に等しい。$\lambda_i$ は大きい順に並んでいるので、それらは $i \le r$ のものである。$\boldsymbol{u}_i = \frac{1}{\sigma_i}A\boldsymbol{v}_i$（$i \le r$）とおく。右辺の行列を $\boldsymbol{v}_j$ に掛けると、$j \le r$ なら $\sigma_j\boldsymbol{u}_j = A\boldsymbol{v}_j$、$j \gt r$ なら $\boldsymbol{0} = A\boldsymbol{v}_j$ となる。基底の上で一致するので、2 つの行列は等しい。<span class="qed">∎</span>
+      </p>
+      <p>
+        $\sigma_i$ を特異値という。どんな行列でも、「直交する向きに分け、それぞれを伸び縮みさせ、別の直交する向きに置く」変換だと分かる。円が楕円に写るのは、このためである。小さい $\sigma_i$ の項を捨てると、少ない数でもとの行列を近似できるので、画像の圧縮やデータの分析に使われる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>$[-\pi, \pi]$ の連続関数の空間で、$\langle f, g \rangle = \int_{-\pi}^{\pi} f(x)g(x)\,dx$ とする。</p>
+  <ol type="a">
+    <li>$\sin x, \sin 2x, \dots, \sin nx$ は互いに直交し、長さはどれも $\sqrt{\pi}$ であることを示せ。</li>
+    <li>これらが張る空間への、関数 $f(x) = x$ の正射影を求めよ。</li>
+    <li>(b) を使って、$\displaystyle\sum_{k=1}^{n} \frac{1}{k^2} \le \frac{\pi^2}{6}$ を示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $\sin jx\sin kx = \frac{1}{2}\{\cos(j - k)x - \cos(j + k)x\}$ である。$j \ne k$ なら、どちらの項の積分も 0 である。$j = k$ なら、$\int_{-\pi}^{\pi} \frac{1}{2}(1 - \cos 2kx)\,dx = \pi$ である。</p>
+      <p>(b) 部分積分により、</p>
+      $$\begin{aligned} \int_{-\pi}^{\pi} x\sin kx\,dx &= \left[-\frac{x\cos kx}{k}\right]_{-\pi}^{\pi} + \int_{-\pi}^{\pi} \frac{\cos kx}{k}\,dx \\ &= \frac{2\pi(-1)^{k+1}}{k} \end{aligned}$$
+      <p>である。長さの 2 乗 $\pi$ で割って、正射影は次のようになる。</p>
+      $$2\left(\sin x - \frac{\sin 2x}{2} + \frac{\sin 3x}{3} - \dots + (-1)^{n+1}\frac{\sin nx}{n}\right)$$
+      <p>
+        (c) 三平方の定理により、正射影の長さは、もとの関数の長さ以下である。正射影の長さの 2 乗は $\sum_{k=1}^{n} \frac{4}{k^2} \cdot \pi$、もとの関数の長さの 2 乗は $\int_{-\pi}^{\pi} x^2\,dx = \frac{2\pi^3}{3}$ である。$4\pi$ で割ればよい。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) は、フーリエ級数の途中までの和である。三角関数による近似は、「部分空間への正射影」、つまり最小二乗法と同じものだった。実は $n \to \infty$ で (c) は等号になり、$1 + \frac{1}{4} + \frac{1}{9} + \dots = \frac{\pi^2}{6}$ が得られる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">11</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>内積は、線形性、対称性、正値性をもつ。長さと角は、内積から定まる。</li>
+    <li>グラム・シュミットの方法で、いつでも正規直交基底を作れる。正規直交基底なら、座標は内積で読み取れる。</li>
+    <li>正射影は、部分空間の中でいちばん近い点である。最小二乗法は、列空間への正射影である。</li>
+    <li>転置行列は、内積の反対側へ移した変換である。直交行列は、長さを保つ変換である。</li>
+    <li>実数の対称行列は、直交行列で必ず対角化できる（スペクトル定理）。固有ベクトルは、最大値を探すと見つかる。</li>
+    <li>2 次形式の符号と 2 次曲線の形は、固有値で決まる。</li>
+  </ul>
+</div>
+
+<p>
+  対称行列は、いつも対角化できる理想的な行列だった。反対の端には、固有ベクトルが足りず、どうしても対角化できない行列がある。最後の章では、そのような行列にも、対角行列にいちばん近い標準の形があることを示す。ジョルダン標準形である。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="08-eigen.html">第 8 章 固有値と対角化</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 10 章 ジョルダン標準形（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var LA = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  pair: function (p) { return "(" + LA.num(p[0]) + ", " + LA.num(p[1]) + ")"; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return '<circle class="f' + n + '" cx="' + x0 + '" cy="' + y0 + '" r="5"/>';
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  },
+  line: function (x1, y1, x2, y2, cls, w, extra) {
+    return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"' + (extra || "") + "/>";
+  }
+};
+
+/* ---- 図 9.1: 最大になる向きを探す ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var K = ["a", "b", "d", "t"], C = 130, U = 20, GX = 335, GW = 240, GY = 140, GU = 18;
+  function px(x) { return C + x * U; }
+  function py(y) { return C - y * U; }
+  function text(x, y, t, size, extra) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="middle"' + (extra || "") + ">" + t + "</text>"; }
+  function draw() {
+    var m = K.map(function (k) { return Number($("quad-" + k).value); }), a = m[0], b = m[1], d = m[2], th = m[3] * Math.PI / 180;
+    function q(t) { var c = Math.cos(t), s = Math.sin(t); return a * c * c + 2 * b * s * c + d * s * s; }
+    var v = [Math.cos(th), Math.sin(th)], w = [a * v[0] + b * v[1], b * v[0] + d * v[1]], val = q(th);
+    var mid = (a + d) / 2, r = Math.sqrt((a - d) * (a - d) / 4 + b * b), hi = mid + r, lo = mid - r, g, h, i, line = "";
+    g = '<rect class="panel" x="0.5" y="0.5" width="259" height="259" stroke-width="1"/>';
+    for (i = -6; i <= 6; i++) g += LA.line(px(i), 0, px(i), 260, "line-muted", i ? 0.25 : 0.8) + LA.line(0, py(i), 260, py(i), "line-muted", i ? 0.25 : 0.8);
+    g += '<circle class="line-muted" fill="none" stroke-width="1.3" cx="' + C + '" cy="' + C + '" r="' + U + '"/>';
+    g += LA.arrow(C, C, px(w[0]), py(w[1]), 2) + LA.arrow(C, C, px(v[0]), py(v[1]), 1).replace('stroke-width="3.2"', 'stroke-width="5"');
+    h = '<svg x="10" y="10" width="260" height="260" overflow="hidden">' + g + "</svg>";
+    /* 右: 角度と値のグラフ */
+    function gx(t) { return GX + GW * t / Math.PI; }
+    function gy(y) { return GY - GU * y; }
+    h += LA.line(GX, gy(0), GX + GW, gy(0), "line-muted", 1) + LA.line(GX, gy(6.3), GX, gy(-6.3), "line-muted", 1);
+    h += LA.line(GX, gy(hi), GX + GW, gy(hi), "line-muted", 1.2, ' stroke-dasharray="5 4"') + LA.line(GX, gy(lo), GX + GW, gy(lo), "line-muted", 1.2, ' stroke-dasharray="5 4"');
+    for (i = 0; i <= 90; i++) line += (i ? "L" : "M") + gx(i * Math.PI / 90).toFixed(1) + " " + gy(q(i * Math.PI / 90)).toFixed(1);
+    h += '<path class="line" fill="none" stroke-width="2.4" d="' + line + '"/><circle id="quad-dot" class="f1" cx="' + gx(th).toFixed(2) + '" cy="' + gy(val).toFixed(2) + '" r="6"/>';
+    h += text(GX, 274, "0°", 13) + text(GX + GW / 2, 274, "90°", 13) + text(GX + GW, 274, "180°", 13);
+    [6, 3, -3, -6].forEach(function (y) { h += text(GX - 14, gy(y) + 5, LA.num(y), 12); });
+    $("quad-svg").innerHTML = h;
+    K.forEach(function (k, j) { $("quad-" + k + "-out").textContent = LA.num(m[j]) + (k === "t" ? "°" : ""); });
+    var best = (Math.atan2(2 * b, a - d) / 2 * 180 / Math.PI + 180) % 180, off = Math.abs(m[3] - best), off2;
+    off = Math.min(off, 180 - off); off2 = 90 - off;
+    var msg = "v・Av = " + LA.num(val) + "。固有値は " + LA.num(hi) + " と " + LA.num(lo) + " である。";
+    if (r < 1e-9) msg = "v・Av = " + LA.num(val) + "。A は単位行列の " + LA.num(a) + " 倍なので、どの向きでも値は同じで、どの v も固有ベクトルである。";
+    else if (off <= 0.5) msg += "この向きで" + (off < 1e-6 ? "" : "ほぼ") + "最大になり、v と Av は" + (off < 1e-6 ? "" : "ほぼ") + "同じ直線に乗る。";
+    else if (off2 <= 0.5) msg += "この向きで" + (off2 < 1e-6 ? "" : "ほぼ") + "最小になり、v と Av は" + (off2 < 1e-6 ? "" : "ほぼ") + "同じ直線に乗る。";
+    else msg += "最大になる向きから、" + Math.round(off) + "° ずれている。";
+    $("quad-verdict").textContent = msg;
+  }
+  K.forEach(function (k) { $("quad-" + k).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 9.4: 直線の当てはめ ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var DATA = [[0, 1], [1, 1], [2, 3], [3, 4]], U = 46, X0 = 62, Y0 = 244;
+  function px(x) { return X0 + x * U; }
+  function py(y) { return Y0 - y * U; }
+  function text(y, t, size, extra) { return '<text x="455" y="' + y + '" font-size="' + size + '" text-anchor="middle"' + (extra || "") + ">" + t + "</text>"; }
+  function draw() {
+    var p = Number($("fit-p").value), q = Number($("fit-q").value), g, h, i, sse = 0;
+    var r = DATA.map(function (d) { return Math.round((d[1] - p - q * d[0]) * 10) / 10 || 0; });
+    g = '<rect class="panel" x="0.5" y="0.5" width="299" height="299" stroke-width="1"/>';
+    for (i = -1; i <= 5; i++) g += LA.line(px(i), 0, px(i), 300, "line-muted", i ? 0.25 : 0.8) + LA.line(0, py(i), 300, py(i), "line-muted", i ? 0.25 : 0.8);
+    DATA.forEach(function (d, j) {
+      var s = Math.abs(r[j]) * U;
+      sse += r[j] * r[j];
+      g += '<rect class="f2" opacity="0.3" data-r="' + j + '" x="' + px(d[0]).toFixed(1) + '" y="' + py(Math.max(d[1], d[1] - r[j])).toFixed(1) + '" width="' + s.toFixed(1) + '" height="' + s.toFixed(1) + '"/>' + LA.line(px(d[0]), py(d[1]), px(d[0]), py(d[1] - r[j]), "c2", 2.4);
+    });
+    g += LA.line(px(-2), py(p - 2 * q), px(6), py(p + 6 * q), "c1", 2.6);
+    DATA.forEach(function (d) { g += '<circle cx="' + px(d[0]) + '" cy="' + py(d[1]) + '" r="5" style="fill:var(--text)"/>'; });
+    var s0 = r[0] + r[1] + r[2] + r[3], s1 = r[1] + 2 * r[2] + 3 * r[3];
+    h = '<svg x="10" y="10" width="300" height="300" overflow="hidden">' + g + "</svg>";
+    h += text(56, "面積の和", 16) + text(94, LA.num(sse), 30, ' style="font-weight:700"') + text(150, "誤差のベクトル r", 16) + text(178, "(" + r.map(LA.num).join(", ") + ")", 17, ' style="font-weight:700"');
+    h += text(226, "(1, 1, 1, 1) との内積 = " + LA.num(s0), 16) + text(256, "(0, 1, 2, 3) との内積 = " + LA.num(s1), 16);
+    $("fit-svg").innerHTML = h;
+    $("fit-p-out").textContent = LA.num(p);
+    $("fit-q-out").textContent = LA.num(q);
+    var ok = Math.abs(s0) < 1e-6 && Math.abs(s1) < 1e-6;
+    $("fit-verdict").textContent = ok ? "面積の和は最小である。誤差のベクトルは、A の 2 つの列と直交している。" :
+      "まだ小さくできる。誤差のベクトルが、A の" + (Math.abs(s0) < 1e-6 ? "第 2 列" : Math.abs(s1) < 1e-6 ? "第 1 列" : "どちらの列") + "と" + (Math.abs(s0) < 1e-6 || Math.abs(s1) < 1e-6 ? "直交していない。" : "も直交していない。");
+  }
+  ["fit-p", "fit-q"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
