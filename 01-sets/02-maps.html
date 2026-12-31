@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第2章 写像 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #cipher-buttons button {
+    width: 2.4rem;
+    padding: 0.3rem 0;
+  }
+  #cipher-buttons button[aria-pressed="true"] {
+    background: var(--def-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  #cipher-svg,
+  #line-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0.75rem auto;
+  }
+  #cipher-svg { max-width: 600px; }
+  #line-svg { max-width: 480px; }
+  #line .row label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #line input[type="range"] {
+    width: 14rem;
+    max-width: 50vw;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">集合と写像</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">集合と写像 第 2 章</p>
+  <h1>写像</h1>
+  <p class="subtitle">集合と集合を結ぶ</p>
+  <p class="lead">
+    高校で学んだ関数は、数に数を対応させるものだった。対応させるものを数に限らず、一般の集合の要素に広げたものが写像である。この章では、写像を合成し、元に戻し、集合を写す方法を学ぶ。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>ある対応が写像であるかどうかを、定義に照らして判定できる</li>
+      <li>単射と全射を証明し、成り立たないときは反例を挙げられる</li>
+      <li>「逆写像があること」と「全単射であること」が同じである理由を説明できる</li>
+      <li>像と逆像を計算し、集合の演算との関係を証明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 元に戻せる暗号</h2>
+
+<p>
+  数字を隠して送りたい。そこで、相手と秘密の数 $a$ を決めておき、0 から 9 の各数字 $x$ を、<strong>$ax$ の 1 の位</strong>に置き換えることにした。たとえば $a = 3$ なら、4 は $3 \times 4 = 12$ なので 2 になり、「1234」は「3692」になる。受け取った側は、これを元の数字に戻せるだろうか。</p>
+
+<div class="widget" id="cipher">
+  <p class="widget-title"><span class="tag">図 2.1 操作できます</span>a 倍して 1 の位を取る</p>
+  <p class="note">
+    上の段が元の数字、下の段が置き換えた後の数字である。$a$ を選ぶと矢印が変わる。2 本以上の矢印が集まる数字は塗りつぶし、1 本も来ない数字は点線の丸で示す。</p>
+  <div class="row" id="cipher-buttons"><span class="note">a =</span></div>
+  <svg id="cipher-svg" viewBox="0 0 600 230" role="img" aria-label="0 から 9 の数字の置き換えを表す矢印の図"></svg>
+  <p class="verdict" id="cipher-verdict" role="status"></p>
+</div>
+
+<p>全部試すと、元に戻せるのは $a = 1, 3, 7, 9$ のときだけだと分かる。図を見比べると、気になることが 2 つある。</p>
+<ul>
+  <li>戻せないときは、必ず 2 本以上の矢印が集まる数字がある。受け取った側は、どちらから来たのかを決められない。</li>
+  <li>矢印が集まる数字があるときは、必ず 1 本も来ない数字もある。逆も成り立つ。</li>
+</ul>
+<p>
+  1 つ目は、元に戻せない理由そのものである。では、2 つ目は偶然なのか、いつでも起きることなのか。第 6 節で答えを出し、なぜ 1, 3, 7, 9 なのかは演習の問 8 で証明する。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 式から、対応へ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1670 年代</time>
+    ライプニッツが、曲線に伴って決まる量を指して「関数」にあたるラテン語を使い始める。まだ、現在の意味の関数ではない。</li>
+  <li>
+    <time>1748 年</time>
+    オイラーが『無限解析入門』で、関数を、変数と定数から組み立てられた「解析的な式」と説明する。$f(x)$ という書き方も、オイラーが 1730 年代に使い始めた。</li>
+  <li>
+    <time>18 世紀半ば</time>
+    弦の振動の研究をきっかけに、どこまでを関数と認めるかの論争が起きる。はじいた弦の形は、1 つの式では表せそうになかった。</li>
+  <li>
+    <time>1829 年、1837 年</time>
+    ディリクレが、フーリエ級数の研究のなかで、$x$ が有理数か無理数かで値が変わる関数を例に挙げる。1837 年の論文では、全体を通じて同じ法則に従わなくても、$x$ ごとに値が決まっていればよいという考えを述べた。</li>
+  <li>
+    <time>1888 年</time>
+    デデキントが『数とは何か、何であるべきか』で、数とは限らないものの集まりの間の対応を「写像」と呼び、一般的に論じる。</li>
+  <li>
+    <time>20 世紀前半</time>
+    写像を順序対の集合とみなす定義が整う。「単射」「全射」「全単射」にあたるフランス語の用語は、数学者集団ブルバキの著作を通じて広まった。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>なぜ、式を手放したのか</p>
+  <p>
+    式で書けるものだけを関数と呼ぶと、「式とは何か」が問題になる。無限に続く和は式だろうか。区間ごとに違う式を使うのはどうか。フーリエは、折れ線のような形まで三角関数の無限の和で表せると主張し、この境界をあいまいにした。<strong>どう計算するかを問わず、何が何に対応するかだけに注目する</strong>ことで、この問題は消えた。集合を「何が属するか」だけで決めた前章の考え方と、よく似ている。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="maps"><span class="sec-no">3</span>写像とは何か</h2>
+
+<div class="box def" id="def-map">
+  <p class="box-title"><span class="box-kind">定義 2.1</span>写像</p>
+  <p>
+    $X$, $Y$ を集合とする。$X$ の<strong>どの</strong>要素 $x$ に対しても、$Y$ の要素が<strong>ただ 1 つ</strong>定まっているとき、この対応を $X$ から $Y$ への<span class="term">写像</span>といい、$f : X \to Y$ と書く。$x$ に対応する $Y$ の要素を $f(x)$ と書き、$f$ による $x$ の<span class="term">像</span>という。$X$ を $f$ の<span class="term">定義域</span>、$Y$ を $f$ の<span class="term">終域</span>という。</p>
+</div>
+
+<p>
+  要素の対応は $x \mapsto f(x)$ と、縦棒のついた矢印で書く。たとえば「$f : \mathbb{R} \to \mathbb{R},\ x \mapsto x^2$」のように使う。$Y$ が数の集合のときは、写像を<span class="term">関数</span>と呼ぶことが多い。</p>
+
+<p>定義の要求は、「どの $x$ にも行き先がある」と「行き先は 1 つだけ」の 2 つである。$Y$ の側には何も要求していない。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 690 264" width="690" role="img" aria-label="3 つの対応の図。左は写像、中央は行き先のない要素がある対応、右は行き先が 2 つある要素がある対応。"><defs><marker id="maps-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker><marker id="maps-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent-2)"/></marker></defs><text x="50" y="20" font-size="14" text-anchor="middle">X</text><text x="180" y="20" font-size="14" text-anchor="middle">Y</text><ellipse class="line-muted" cx="50" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><ellipse class="line-muted" cx="180" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><line class="line" x1="63.0" y1="64.3" x2="166.0" y2="64.3" stroke-width="1.4" marker-end="url(#maps-a)"/><line class="line" x1="61.9" y1="115.8" x2="167.2" y2="69.9" stroke-width="1.4" marker-end="url(#maps-a)"/><line class="line" x1="61.9" y1="172.5" x2="167.2" y2="126.6" stroke-width="1.4" marker-end="url(#maps-a)"/><text x="50" y="69.3" font-size="14" text-anchor="middle">1</text><text x="50" y="126.0" font-size="14" text-anchor="middle">2</text><text x="50" y="182.7" font-size="14" text-anchor="middle">3</text><text x="180" y="69.3" font-size="14" text-anchor="middle">a</text><text x="180" y="126.0" font-size="14" text-anchor="middle">b</text><text x="180" y="182.7" font-size="14" text-anchor="middle">c</text><text x="115.0" y="236" font-size="14" text-anchor="middle">写像である</text><text x="280" y="20" font-size="14" text-anchor="middle">X</text><text x="410" y="20" font-size="14" text-anchor="middle">Y</text><ellipse class="line-muted" cx="280" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><ellipse class="line-muted" cx="410" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><line class="line" x1="293.0" y1="64.3" x2="396.0" y2="64.3" stroke-width="1.4" marker-end="url(#maps-a)"/><line class="line" x1="293.0" y1="177.7" x2="396.0" y2="177.7" stroke-width="1.4" marker-end="url(#maps-a)"/><text x="280" y="69.3" font-size="14" text-anchor="middle">1</text><text x="280" y="126.0" font-size="14" text-anchor="middle">2</text><text x="280" y="182.7" font-size="14" text-anchor="middle">3</text><text x="410" y="69.3" font-size="14" text-anchor="middle">a</text><text x="410" y="126.0" font-size="14" text-anchor="middle">b</text><text x="410" y="182.7" font-size="14" text-anchor="middle">c</text><text x="345.0" y="236" font-size="14" text-anchor="middle">写像でない</text><text class="muted" x="345.0" y="256" font-size="12.5" text-anchor="middle">2 の行き先がない</text><text x="510" y="20" font-size="14" text-anchor="middle">X</text><text x="640" y="20" font-size="14" text-anchor="middle">Y</text><ellipse class="line-muted" cx="510" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><ellipse class="line-muted" cx="640" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><line class="line" x1="523.0" y1="64.3" x2="626.0" y2="64.3" stroke-width="1.4" marker-end="url(#maps-a)"/><line class="line" x1="523.0" y1="121.0" x2="626.0" y2="121.0" stroke-width="1.4" marker-end="url(#maps-a)"/><line class="line" x1="521.9" y1="126.2" x2="627.2" y2="172.1" stroke-width="1.4" marker-end="url(#maps-a)"/><line class="line" x1="523.0" y1="177.7" x2="626.0" y2="177.7" stroke-width="1.4" marker-end="url(#maps-a)"/><text x="510" y="69.3" font-size="14" text-anchor="middle">1</text><text x="510" y="126.0" font-size="14" text-anchor="middle">2</text><text x="510" y="182.7" font-size="14" text-anchor="middle">3</text><text x="640" y="69.3" font-size="14" text-anchor="middle">a</text><text x="640" y="126.0" font-size="14" text-anchor="middle">b</text><text x="640" y="182.7" font-size="14" text-anchor="middle">c</text><text x="575.0" y="236" font-size="14" text-anchor="middle">写像でない</text><text class="muted" x="575.0" y="256" font-size="12.5" text-anchor="middle">2 の行き先が 2 つある</text></svg></div>
+  <figcaption>
+    <b>図 2.2</b>左は写像である。同じ要素に矢印が集まっても、矢印の来ない要素があってもよい。中央は行き先のない要素があり、右は行き先が 2 つある要素があるので、どちらも写像ではない。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-maps">
+  <p class="box-title"><span class="box-kind">例 2.2</span>いろいろな写像</p>
+  <ul>
+    <li><strong>場合分け</strong>: $x$ が有理数なら $1$、無理数なら $0$ を対応させる $f : \mathbb{R} \to \mathbb{R}$。1 つの計算式ではなく、グラフも描けないが、写像である。</li>
+    <li><strong>数列</strong>: 数列 $a_1, a_2, a_3, \dots$ は、$n \mapsto a_n$ という写像 $\mathbb{N} \to \mathbb{R}$ である。</li>
+    <li><strong>足し算</strong>: $(x, y) \mapsto x + y$ は、直積からの写像 $\mathbb{R} \times \mathbb{R} \to \mathbb{R}$ である。演算も写像の一種になる。</li>
+    <li><strong>微分</strong>: 多項式全体の集合を $P$ とすると、$p \mapsto p'$ は写像 $P \to P$ である。ここでは、写される要素自身が関数である。</li>
+  </ul>
+</div>
+
+<div class="box ex" id="ex-not-map">
+  <p class="box-title"><span class="box-kind">例 2.3</span>写像に見えて、写像でないもの</p>
+  <ul>
+    <li>$x \mapsto \frac{1}{x}$ は、$\mathbb{R} \to \mathbb{R}$ の写像ではない。$0$ の行き先がない。定義域を $\mathbb{R} \setminus \{0\}$ にすれば写像になる。</li>
+    <li>
+      「有理数 $\frac{p}{q}$ に、分子 $p$ を対応させる」は、$\mathbb{Q} \to \mathbb{Z}$ の写像ではない。$\frac{1}{2} = \frac{2}{4}$ は同じ有理数なのに、行き先が $1$ と $2$ の 2 つになる。</li>
+  </ul>
+  <p>2 つ目のように、同じものの表し方によって行き先が変わってしまう失敗は気づきにくい。次章で、これを確かめる方法を詳しく扱う。</p>
+</div>
+
+<h3>写像が等しいこと</h3>
+
+<div class="box def" id="def-map-equal">
+  <p class="box-title"><span class="box-kind">定義 2.4</span>写像の相等</p>
+  <p>
+    2 つの写像 $f$, $g$ が<span class="term">等しい</span>とは、定義域が等しく、終域が等しく、定義域のすべての要素 $x$ について $f(x) = g(x)$ であることをいう。このとき $f = g$ と書く。</p>
+</div>
+
+<p>
+  計算の手順が違っても、値がすべて同じなら同じ写像である。たとえば $\mathbb{R} \to \mathbb{R}$ の写像として、$x \mapsto (x+1)^2$ と $x \mapsto x^2 + 2x + 1$ は等しい。反対に、式が同じでも、定義域や終域が違えば違う写像とみなす。その理由は第 5 節で明らかになる。</p>
+
+<div class="box def" id="def-graph">
+  <p class="box-title"><span class="box-kind">定義 2.5</span>グラフ</p>
+  <p>写像 $f : X \to Y$ に対して、直積 $X \times Y$ の部分集合</p>
+  $$G_f = \{(x, y) \in X \times Y \mid y = f(x)\}$$
+  <p>を、$f$ の<span class="term">グラフ</span>という。</p>
+</div>
+
+<p>
+  $X = Y = \mathbb{R}$ なら、これは座標平面に描く普通のグラフである。グラフが分かれば、すべての $x$ の行き先が分かる。そこで、「対応」という日常の言葉を避けたいときは、次の条件を満たす集合 $G \subset X \times Y$ のことを写像と呼べばよい。</p>
+$$\text{どの } x \in X \text{ に対しても、} (x, y) \in G \text{ となる } y \in Y \text{ がただ 1 つ存在する。}$$
+<p>こうして、写像も集合の言葉だけで書ける。</p>
+
+<!-- ================================================================ -->
+<h2 id="composition"><span class="sec-no">4</span>写像の合成</h2>
+
+<div class="box def" id="def-composition">
+  <p class="box-title"><span class="box-kind">定義 2.6</span>合成写像、恒等写像</p>
+  <ul>
+    <li>
+      写像 $f : X \to Y$ と $g : Y \to Z$ に対して、$x \mapsto g(f(x))$ で定まる写像 $X \to Z$ を、$f$ と $g$ の<span class="term">合成写像</span>といい、$g \circ f$ と書く。</li>
+    <li>
+      集合 $X$ の各要素をそれ自身に写す写像 $x \mapsto x$ を、$X$ の<span class="term">恒等写像</span>といい、$\mathrm{id}_X : X \to X$ と書く。</li>
+  </ul>
+</div>
+
+<p>
+  $g \circ f$ は、<strong>右の $f$ を先に</strong>行う。$g(f(x))$ と書いたときの並び順に合わせた記法である。$f$ の行き先が $g$ の定義域に入っていないと、合成はできない。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 2.7</span>合成は順序で変わる</p>
+  <p>
+    $f, g : \mathbb{R} \to \mathbb{R}$ を $f(x) = x + 1$, $g(x) = x^2$ とすると、</p>
+  $$(g \circ f)(x) = (x + 1)^2, \qquad (f \circ g)(x) = x^2 + 1$$
+  <p>である。$x = 1$ での値は $4$ と $2$ なので、$g \circ f \ne f \circ g$ である。靴下をはいてから靴をはくのと、その逆とでは、結果が違う。</p>
+</div>
+
+<div class="box thm" id="thm-assoc">
+  <p class="box-title"><span class="box-kind">定理 2.8</span>合成の基本性質</p>
+  <p>写像 $f : X \to Y$, $g : Y \to Z$, $h : Z \to W$ について、次が成り立つ。</p>
+  $$
+  \begin{aligned}
+  \text{(1)}\quad & h \circ (g \circ f) = (h \circ g) \circ f\\
+  \text{(2)}\quad & f \circ \mathrm{id}_X = f, \quad \mathrm{id}_Y \circ f = f
+  \end{aligned}
+  $$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 写像の相等の定義どおりに、定義域と終域を確かめ、値を比べる。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 両辺とも $X$ から $W$ への写像である。$x \in X$ を任意に取ると、</p>
+  $$
+  \begin{aligned}
+  (h \circ (g \circ f))(x) &= h((g \circ f)(x)) = h(g(f(x))),\\
+  ((h \circ g) \circ f)(x) &= (h \circ g)(f(x)) = h(g(f(x)))
+  \end{aligned}
+  $$
+  <p>となり、値が一致する。</p>
+  <p>
+    (2) どれも $X$ から $Y$ への写像であり、$x \in X$ に対して $f(\mathrm{id}_X(x)) = f(x)$、$\mathrm{id}_Y(f(x)) = f(x)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  順序は入れ替えられないが、かっこの位置は変えてよい。そのため、$h \circ g \circ f$ とかっこなしで書ける。「線形代数」で学ぶ行列の積が、順序では変わるのに結合法則を満たすのは、行列の積が写像の合成を表しているからである。</p>
+
+<!-- ================================================================ -->
+<h2 id="injective"><span class="sec-no">5</span>単射と全射</h2>
+
+<p>第 1 節の図で気になったのは、「矢印が 2 本以上集まる要素」と「矢印が 1 本も来ない要素」だった。それぞれがないことに名前をつける。</p>
+
+<div class="box def" id="def-injective">
+  <p class="box-title"><span class="box-kind">定義 2.9</span>単射、全射、全単射</p>
+  <p>$f : X \to Y$ を写像とする。</p>
+  <ul>
+    <li>
+      $f$ が<span class="term">単射</span>であるとは、違う要素が違う要素に写ること、すなわち
+      $\forall x, x' \in X\,(f(x) = f(x') \Rightarrow x = x')$ が成り立つことをいう。</li>
+    <li>
+      $f$ が<span class="term">全射</span>であるとは、$Y$ のどの要素も何かの行き先になっていること、すなわち
+      $\forall y \in Y\; \exists x \in X\,(f(x) = y)$ が成り立つことをいう。</li>
+    <li>単射であり全射でもある写像を、<span class="term">全単射</span>という。</li>
+  </ul>
+</div>
+
+<p>
+  単射の条件は、「$x \ne x' \Rightarrow f(x) \ne f(x')$」の対偶の形で書いてある。等式のほうが計算に使いやすいからである。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 720 264" width="720" role="img" aria-label="単射だが全射でない、全射だが単射でない、全単射、どちらでもない、の 4 種類の写像の図。"><defs><marker id="kinds-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker><marker id="kinds-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent-2)"/></marker></defs><text x="35" y="20" font-size="14" text-anchor="middle">X</text><text x="135" y="20" font-size="14" text-anchor="middle">Y</text><ellipse class="line-muted" cx="35" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><ellipse class="line-muted" cx="135" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><line class="line" x1="47.9" y1="76.7" x2="121.1" y2="66.3" stroke-width="1.4" marker-end="url(#kinds-a)"/><line class="line" x1="47.9" y1="165.3" x2="121.1" y2="175.7" stroke-width="1.4" marker-end="url(#kinds-a)"/><text x="35" y="83.5" font-size="14" text-anchor="middle">1</text><text x="35" y="168.5" font-size="14" text-anchor="middle">2</text><text x="135" y="69.3" font-size="14" text-anchor="middle">a</text><text x="135" y="126.0" font-size="14" text-anchor="middle">b</text><text x="135" y="182.7" font-size="14" text-anchor="middle">c</text><text x="85.0" y="236" font-size="14" text-anchor="middle">単射</text><text class="muted" x="85.0" y="256" font-size="12.5" text-anchor="middle">全射でない</text><text x="218" y="20" font-size="14" text-anchor="middle">X</text><text x="318" y="20" font-size="14" text-anchor="middle">Y</text><ellipse class="line-muted" cx="218" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><ellipse class="line-muted" cx="318" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><line class="line" x1="230.9" y1="66.2" x2="304.1" y2="76.5" stroke-width="1.4" marker-end="url(#kinds-a)"/><line class="line" x1="230.0" y1="115.9" x2="305.1" y2="84.0" stroke-width="1.4" marker-end="url(#kinds-a)"/><line class="line" x1="230.9" y1="175.8" x2="304.1" y2="165.5" stroke-width="1.4" marker-end="url(#kinds-a)"/><text x="218" y="69.3" font-size="14" text-anchor="middle">1</text><text x="218" y="126.0" font-size="14" text-anchor="middle">2</text><text x="218" y="182.7" font-size="14" text-anchor="middle">3</text><text x="318" y="83.5" font-size="14" text-anchor="middle">a</text><text x="318" y="168.5" font-size="14" text-anchor="middle">b</text><text x="268.0" y="236" font-size="14" text-anchor="middle">全射</text><text class="muted" x="268.0" y="256" font-size="12.5" text-anchor="middle">単射でない</text><text x="401" y="20" font-size="14" text-anchor="middle">X</text><text x="501" y="20" font-size="14" text-anchor="middle">Y</text><ellipse class="line-muted" cx="401" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><ellipse class="line-muted" cx="501" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><line class="line" x1="412.3" y1="70.7" x2="488.8" y2="114.1" stroke-width="1.4" marker-end="url(#kinds-a)"/><line class="line" x1="412.3" y1="114.6" x2="488.8" y2="71.2" stroke-width="1.4" marker-end="url(#kinds-a)"/><line class="line" x1="414.0" y1="177.7" x2="487.0" y2="177.7" stroke-width="1.4" marker-end="url(#kinds-a)"/><text x="401" y="69.3" font-size="14" text-anchor="middle">1</text><text x="401" y="126.0" font-size="14" text-anchor="middle">2</text><text x="401" y="182.7" font-size="14" text-anchor="middle">3</text><text x="501" y="69.3" font-size="14" text-anchor="middle">a</text><text x="501" y="126.0" font-size="14" text-anchor="middle">b</text><text x="501" y="182.7" font-size="14" text-anchor="middle">c</text><text x="451.0" y="236" font-size="14" text-anchor="middle">全単射</text><text x="584" y="20" font-size="14" text-anchor="middle">X</text><text x="684" y="20" font-size="14" text-anchor="middle">Y</text><ellipse class="line-muted" cx="584" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><ellipse class="line-muted" cx="684" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><line class="line" x1="597.0" y1="64.3" x2="670.0" y2="64.3" stroke-width="1.4" marker-end="url(#kinds-a)"/><line class="line" x1="595.3" y1="114.6" x2="671.8" y2="71.2" stroke-width="1.4" marker-end="url(#kinds-a)"/><line class="line" x1="597.0" y1="177.7" x2="670.0" y2="177.7" stroke-width="1.4" marker-end="url(#kinds-a)"/><text x="584" y="69.3" font-size="14" text-anchor="middle">1</text><text x="584" y="126.0" font-size="14" text-anchor="middle">2</text><text x="584" y="182.7" font-size="14" text-anchor="middle">3</text><text x="684" y="69.3" font-size="14" text-anchor="middle">a</text><text x="684" y="126.0" font-size="14" text-anchor="middle">b</text><text x="684" y="182.7" font-size="14" text-anchor="middle">c</text><text x="634.0" y="236" font-size="14" text-anchor="middle">どちらでもない</text></svg></div>
+  <figcaption>
+    <b>図 2.3</b>終域の各要素に来る矢印の本数で見分けられる。単射は「どれも 1 本以下」、全射は「どれも 1 本以上」、全単射は「どれもちょうど 1 本」。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-proof-bijective">
+  <p class="box-title"><span class="box-kind">例 2.10</span>証明と反証の書き方</p>
+  <p><strong>主張。</strong>(1) $f : \mathbb{R} \to \mathbb{R}$, $f(x) = 3x + 2$ は全単射である。(2) $g : \mathbb{Z} \to \mathbb{Z}$, $g(n) = 3n + 2$ は単射だが、全射ではない。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>(1) 単射: $f(x) = f(x')$ とすると、$3x + 2 = 3x' + 2$ より $x = x'$ である。全射: $y \in \mathbb{R}$ を任意に取る。$x = \frac{y - 2}{3}$ とおくと $x \in \mathbb{R}$ であり、$f(x) = 3 \cdot \frac{y-2}{3} + 2 = y$ である。</p>
+    <p>
+      (2) 単射であることは (1) と同じ計算で分かる。全射でないことを示すには、行き先にならない要素を 1 つ見つければよい。$g(n) = 0$ とすると $3n = -2$ だが、これを満たす整数 $n$ はない。よって $0 \in \mathbb{Z}$ は行き先にならない。<span class="qed">∎</span>
+    </p>
+  </div>
+  <p>全射の証明に出てくる $x = \frac{y-2}{3}$ は、下書きで $y = 3x + 2$ を $x$ について解いて見つける。証明では、見つけた $x$ が条件を満たすことを確かめればよい。</p>
+</div>
+
+<div class="widget" id="line">
+  <p class="widget-title"><span class="tag">図 2.4 操作できます</span>水平線で数える</p>
+  <p class="note">
+    式、定義域、終域を選び、高さ $y$ の水平線を動かしてみよう。グラフとの交点の個数は、$f(x) = y$ となる $x$ の個数である。色のついた帯は終域を表す。</p>
+  <div class="row">
+    <label>式 <select id="line-f"></select></label>
+    <label>定義域 <select id="line-x"><option value="0">実数全体</option><option value="1">0 以上の実数</option></select></label>
+    <label>終域 <select id="line-y"><option value="0">実数全体</option><option value="1">0 以上の実数</option></select></label>
+  </div>
+  <svg id="line-svg" viewBox="0 0 480 300" role="img" aria-label="関数のグラフと水平線"></svg>
+  <div class="row">
+    <label>高さ y <input type="range" id="line-h" min="-8" max="8" value="4"><output id="line-out"></output></label>
+  </div>
+  <p class="note" id="line-count"></p>
+  <p class="verdict" id="line-verdict" role="status"></p>
+</div>
+
+<p>
+  同じ「$x \mapsto x^2$」でも、定義域と終域の選び方しだいで、単射にも全射にもなる。定義域を狭めると単射になりやすく、終域を狭めると全射になりやすい。定義 2.4 で、定義域と終域まで含めて 1 つの写像とみなしたのは、このためである。</p>
+
+<div class="box thm" id="thm-composition-inj">
+  <p class="box-title"><span class="box-kind">定理 2.11</span>合成と単射・全射</p>
+  <p>写像 $f : X \to Y$ と $g : Y \to Z$ について、次が成り立つ。</p>
+  <ul>
+    <li>(1) $f$ と $g$ が単射ならば、$g \circ f$ は単射である。</li>
+    <li>(2) $f$ と $g$ が全射ならば、$g \circ f$ は全射である。</li>
+    <li>(3) $g \circ f$ が単射ならば、$f$ は単射である。</li>
+    <li>(4) $g \circ f$ が全射ならば、$g$ は全射である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: どれも、定義の式をそのまま書き下して進めばよい。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $g(f(x)) = g(f(x'))$ とする。$g$ が単射だから $f(x) = f(x')$、$f$ が単射だから $x = x'$ である。</p>
+  <p>
+    (2) $z \in Z$ を任意に取る。$g$ が全射だから $g(y) = z$ となる $y \in Y$ があり、$f$ が全射だから $f(x) = y$ となる $x \in X$ がある。このとき $g(f(x)) = z$ である。</p>
+  <p>
+    (3) $f(x) = f(x')$ とする。両辺を $g$ で写すと $g(f(x)) = g(f(x'))$ であり、$g \circ f$ が単射だから $x = x'$ である。</p>
+  <p>
+    (4) $z \in Z$ を任意に取る。$g \circ f$ が全射だから、$g(f(x)) = z$ となる $x \in X$ がある。$y = f(x)$ とおけば、$y \in Y$ であり $g(y) = z$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (3) は「最初の段階で 2 つが重なったら、後からは分けられない」、(4) は「最後の段階で届かない所には、全体としても届かない」と読める。次の節で、すぐに使う。</p>
+
+<!-- ================================================================ -->
+<h2 id="inverse"><span class="sec-no">6</span>逆写像</h2>
+
+<p>「元に戻せる」を、合成の言葉で正確に書こう。写してから戻せば何もしなかったのと同じになり、戻してから写しても同じである。</p>
+
+<div class="box def" id="def-inverse">
+  <p class="box-title"><span class="box-kind">定義 2.12</span>逆写像</p>
+  <p>写像 $f : X \to Y$ に対して、次を満たす写像 $g : Y \to X$ を、$f$ の<span class="term">逆写像</span>という。</p>
+  $$g \circ f = \mathrm{id}_X \quad \text{かつ} \quad f \circ g = \mathrm{id}_Y$$
+</div>
+
+<div class="box thm" id="thm-inverse">
+  <p class="box-title"><span class="box-kind">定理 2.13</span>逆写像の存在と一意性</p>
+  <p>$f : X \to Y$ を写像とする。</p>
+  <ul>
+    <li>(1) $f$ の逆写像は、あるとすればただ 1 つである。</li>
+    <li>(2) $f$ が逆写像を持つことと、$f$ が全単射であることは同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は 2 つあると仮定し、結合法則で等しいことを示す。(2) の「逆写像を持つならば全単射」には定理 2.11 を使い、逆向きでは、行き先から元をたどる写像を作る。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $g$ と $h$ がともに $f$ の逆写像であるとする。定理 2.8 により、</p>
+  $$g = g \circ \mathrm{id}_Y = g \circ (f \circ h) = (g \circ f) \circ h = \mathrm{id}_X \circ h = h.$$
+  <p>
+    (2)（⇒）$g$ を $f$ の逆写像とする。恒等写像は全単射である。$g \circ f = \mathrm{id}_X$ は単射だから、定理 2.11 (3) により $f$ は単射である。$f \circ g = \mathrm{id}_Y$ は全射だから、定理 2.11 (4) により $f$ は全射である。</p>
+  <p>
+    （⇐）$f$ を全単射とする。$y \in Y$ に対して、$f(x) = y$ となる $x \in X$ は、全射だから少なくとも 1 つあり、単射だから 1 つしかない。そこで、$y$ にこの $x$ を対応させると、写像 $g : Y \to X$ が定まる。作り方から $f(g(y)) = y$ であり、$x \in X$ に対して $g(f(x))$ は「$f$ で $f(x)$ に写る唯一の要素」、つまり $x$ である。よって $g$ は $f$ の逆写像である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  ただ 1 つに決まるので、$f$ の逆写像を $f^{-1}$ と書く。（⇐）の証明には、写像の定義の 2 つの要求がそのまま現れている。$f$ の全射性が「どの $y$ にも行き先がある」ことを、単射性が「行き先は 1 つだけ」であることを保証するのである。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 2.14</span>高校で出会った逆写像</p>
+  <ul>
+    <li>$x \mapsto x^2$ は、$[0, \infty) \to [0, \infty)$ とすると全単射になり、逆写像は $y \mapsto \sqrt{y}$ である。ここで $[0, \infty)$ は $0$ 以上の実数全体を表す。</li>
+    <li>正の実数全体を $(0, \infty)$ と書くと、$x \mapsto 2^x$ は全単射 $\mathbb{R} \to (0, \infty)$ であり、逆写像は $y \mapsto \log_2 y$ である。</li>
+    <li>$\sin$ は $\mathbb{R} \to \mathbb{R}$ では単射でも全射でもないが、$\left[-\frac{\pi}{2}, \frac{\pi}{2}\right] \to [-1, 1]$ とすると全単射になる。逆写像を $\arcsin$ と書く。「解析 I」で扱う。</li>
+  </ul>
+  <p>$\sqrt{y}$ を 0 以上のほうに決めたり、真数を正に限ったりしたのは、全単射にするための約束だったのである。</p>
+</div>
+
+<div class="box thm" id="thm-inverse-comp">
+  <p class="box-title"><span class="box-kind">定理 2.15</span>合成の逆写像</p>
+  <p>$f : X \to Y$ と $g : Y \to Z$ が全単射ならば、$g \circ f$ も全単射であり、$(g \circ f)^{-1} = f^{-1} \circ g^{-1}$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 右辺が逆写像の条件を満たすことを、直接計算する。</p>
+  <p>
+    <span class="proof-head">証明</span>$g \circ f$ が全単射であることは、定理 2.11 の (1) と (2) による。結合法則を使って、</p>
+  $$
+  \begin{aligned}
+  (f^{-1} \circ g^{-1}) \circ (g \circ f) &= f^{-1} \circ (g^{-1} \circ g) \circ f = f^{-1} \circ f = \mathrm{id}_X,\\
+  (g \circ f) \circ (f^{-1} \circ g^{-1}) &= g \circ (f \circ f^{-1}) \circ g^{-1} = g \circ g^{-1} = \mathrm{id}_Z
+  \end{aligned}
+  $$
+  <p>となる。逆写像はただ 1 つだから、主張が従う。<span class="qed">∎</span></p>
+</div>
+
+<p>順序が逆になるのは、靴下、靴の順にはいたものを、靴、靴下の順に脱ぐのと同じである。</p>
+
+<h3>有限集合の場合</h3>
+
+<p>第 1 節の 2 つ目の疑問に答えよう。</p>
+
+<div class="box thm" id="thm-finite">
+  <p class="box-title"><span class="box-kind">定理 2.16</span>同じ個数の有限集合の間の写像</p>
+  <p>$X$ と $Y$ がともに $n$ 個の要素からなる有限集合であるとき、写像 $f : X \to Y$ について、単射であることと全射であることは同値である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 行き先になる要素の個数を数える。</p>
+  <p>
+    <span class="proof-head">証明</span>行き先になる要素全体の集合を $I = \{f(x) \mid x \in X\}$ とする。$I \subset Y$ であり、$f$ が全射であることは $I = Y$ と同じである。</p>
+  <p>
+    （単射 ⇒ 全射）$f$ が単射なら、$X$ の $n$ 個の要素はすべて違う要素に写るので、$I$ の要素は $n$ 個である。$Y$ の要素も $n$ 個で $I \subset Y$ だから、$I = Y$ である。</p>
+  <p>
+    （全射 ⇒ 単射）対偶を示す。$f$ が単射でないなら、同じ要素に写る 2 つの要素があるので、$I$ の要素は $n - 1$ 個以下である。よって $I \ne Y$ であり、$f$ は全射でない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  暗号の写像は、10 個の要素からなる集合からそれ自身への写像なので、この定理が当てはまる。矢印が集まる数字と、矢印の来ない数字がいつも同時に現れたのは、偶然ではなかった。</p>
+<p>
+  無限集合では、この定理は成り立たない。$n \mapsto n + 1$ は $\mathbb{N} \to \mathbb{N}$ の単射だが、$1$ が行き先にならないので全射ではない。デデキントは、この違いを使って「無限」を定義した。第 4 章では、この現象に正面から取り組む。</p>
+
+<!-- ================================================================ -->
+<h2 id="image"><span class="sec-no">7</span>像と逆像</h2>
+
+<p>写像は要素を写すが、要素の集まりをまとめて写すこともできる。</p>
+
+<div class="box def" id="def-image">
+  <p class="box-title"><span class="box-kind">定義 2.17</span>集合の像と逆像</p>
+  <p>$f : X \to Y$ を写像とし、$A \subset X$, $B \subset Y$ とする。</p>
+  $$
+  \begin{aligned}
+  f(A) &= \{f(x) \mid x \in A\} = \{y \in Y \mid \exists x \in A\,(f(x) = y)\}\\
+  f^{-1}(B) &= \{x \in X \mid f(x) \in B\}
+  \end{aligned}
+  $$
+  <p>
+    $f(A)$ を $f$ による $A$ の<span class="term">像</span>、$f^{-1}(B)$ を $f$ による $B$ の<span class="term">逆像</span>という。とくに $f(X)$ を、$f$ の像または<span class="term">値域</span>という。</p>
+</div>
+
+<p>
+  注意が 2 つある。まず、<strong>$f^{-1}(B)$ は、$f$ が逆写像を持たなくても定義できる</strong>。記号は同じだが、「$B$ に入る $x$ をすべて集める」というだけの意味である。次に、$f$ が全射であることは $f(X) = Y$ と書ける。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 520 264" width="520" role="img" aria-label="同じ写像について、左は 1 と 2 の像が a と b であること、右は b と d の逆像が 2 と 3 であることを示す図。"><defs><marker id="image-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker><marker id="image-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent-2)"/></marker></defs><text x="60" y="20" font-size="14" text-anchor="middle">X</text><text x="190" y="20" font-size="14" text-anchor="middle">Y</text><ellipse class="line-muted" cx="60" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><ellipse class="line-muted" cx="190" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><line class="c2" x1="73.0" y1="57.2" x2="176.0" y2="57.2" stroke-width="2.2" marker-end="url(#image-b)"/><line class="c2" x1="73.0" y1="99.8" x2="176.0" y2="99.8" stroke-width="2.2" marker-end="url(#image-b)"/><line class="line" x1="72.4" y1="138.2" x2="176.7" y2="104.1" stroke-width="1.4" marker-end="url(#image-a)"/><line class="line" x1="72.4" y1="180.7" x2="176.7" y2="146.6" stroke-width="1.4" marker-end="url(#image-a)"/><circle class="c2" cx="60" cy="57.2" r="12" stroke-width="1.8" style="fill:var(--shade-2)"/><text x="60" y="62.2" font-size="14" text-anchor="middle">1</text><circle class="c2" cx="60" cy="99.8" r="12" stroke-width="1.8" style="fill:var(--shade-2)"/><text x="60" y="104.8" font-size="14" text-anchor="middle">2</text><text x="60" y="147.2" font-size="14" text-anchor="middle">3</text><text x="60" y="189.8" font-size="14" text-anchor="middle">4</text><circle class="c2" cx="190" cy="57.2" r="12" stroke-width="1.8" style="fill:var(--shade-2)"/><text x="190" y="62.2" font-size="14" text-anchor="middle">a</text><circle class="c2" cx="190" cy="99.8" r="12" stroke-width="1.8" style="fill:var(--shade-2)"/><text x="190" y="104.8" font-size="14" text-anchor="middle">b</text><text x="190" y="147.2" font-size="14" text-anchor="middle">c</text><text x="190" y="189.8" font-size="14" text-anchor="middle">d</text><text x="125.0" y="236" font-size="14" text-anchor="middle">A = {1, 2} の像</text><text x="330" y="20" font-size="14" text-anchor="middle">X</text><text x="460" y="20" font-size="14" text-anchor="middle">Y</text><ellipse class="line-muted" cx="330" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><ellipse class="line-muted" cx="460" cy="121" rx="29" ry="90" stroke-width="1.3" style="fill:var(--surface)"/><line class="line" x1="343.0" y1="57.2" x2="446.0" y2="57.2" stroke-width="1.4" marker-end="url(#image-a)"/><line class="c2" x1="343.0" y1="99.8" x2="446.0" y2="99.8" stroke-width="2.2" marker-end="url(#image-b)"/><line class="c2" x1="342.4" y1="138.2" x2="446.7" y2="104.1" stroke-width="2.2" marker-end="url(#image-b)"/><line class="line" x1="342.4" y1="180.7" x2="446.7" y2="146.6" stroke-width="1.4" marker-end="url(#image-a)"/><text x="330" y="62.2" font-size="14" text-anchor="middle">1</text><circle class="c2" cx="330" cy="99.8" r="12" stroke-width="1.8" style="fill:var(--shade-2)"/><text x="330" y="104.8" font-size="14" text-anchor="middle">2</text><circle class="c2" cx="330" cy="142.2" r="12" stroke-width="1.8" style="fill:var(--shade-2)"/><text x="330" y="147.2" font-size="14" text-anchor="middle">3</text><text x="330" y="189.8" font-size="14" text-anchor="middle">4</text><text x="460" y="62.2" font-size="14" text-anchor="middle">a</text><circle class="c2" cx="460" cy="99.8" r="12" stroke-width="1.8" style="fill:var(--shade-2)"/><text x="460" y="104.8" font-size="14" text-anchor="middle">b</text><text x="460" y="147.2" font-size="14" text-anchor="middle">c</text><circle class="c2" cx="460" cy="184.8" r="12" stroke-width="1.8" style="fill:var(--shade-2)"/><text x="460" y="189.8" font-size="14" text-anchor="middle">d</text><text x="395.0" y="236" font-size="14" text-anchor="middle">B = {b, d} の逆像</text></svg></div>
+  <figcaption>
+    <b>図 2.5</b>同じ写像による像（左）と逆像（右）。左では $A = \{1, 2\}$ の行き先を集めて $f(A) = \{a, b\}$、右では $B = \{b, d\}$ に入るものをすべて集めて $f^{-1}(B) = \{2, 3\}$ となる。$d$ に来る矢印はないが、問題はない。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-image">
+  <p class="box-title"><span class="box-kind">例 2.18</span>$f(x) = x^2$ の像と逆像</p>
+  <p>$f : \mathbb{R} \to \mathbb{R}$, $f(x) = x^2$ とする。</p>
+  <ul>
+    <li>$f([-1, 2]) = [0, 4]$。端の値 $1$ と $4$ だけを見て $[1, 4]$ とするのは誤りである。</li>
+    <li>$f^{-1}([1, 4]) = [-2, -1] \cup [1, 2]$。</li>
+    <li>$f^{-1}(\{9\}) = \{-3, 3\}$。方程式 $x^2 = 9$ の解の集合である。一般に、方程式 $f(x) = c$ の解の集合は $f^{-1}(\{c\})$ と書ける。</li>
+    <li>$f^{-1}(\{-1\}) = \varnothing$。解がないことは、逆像が空であることにあたる。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-image">
+  <p class="box-title"><span class="box-kind">定理 2.19</span>像・逆像と集合の演算</p>
+  <p>
+    $f : X \to Y$ を写像、$A_\lambda \subset X$, $B_\lambda \subset Y$（$\lambda \in \Lambda$、$\Lambda \ne \varnothing$）、$B \subset Y$ とする。補集合は、それぞれ $X$ と $Y$ のなかで考える。</p>
+  $$
+  \begin{aligned}
+  \text{(1)}\quad & f^{-1}\Bigl(\bigcup_{\lambda \in \Lambda} B_\lambda\Bigr) = \bigcup_{\lambda \in \Lambda} f^{-1}(B_\lambda)\\
+  \text{(2)}\quad & f^{-1}\Bigl(\bigcap_{\lambda \in \Lambda} B_\lambda\Bigr) = \bigcap_{\lambda \in \Lambda} f^{-1}(B_\lambda)\\
+  \text{(3)}\quad & f^{-1}(B^c) = f^{-1}(B)^c\\
+  \text{(4)}\quad & f\Bigl(\bigcup_{\lambda \in \Lambda} A_\lambda\Bigr) = \bigcup_{\lambda \in \Lambda} f(A_\lambda)\\
+  \text{(5)}\quad & f\Bigl(\bigcap_{\lambda \in \Lambda} A_\lambda\Bigr) \subset \bigcap_{\lambda \in \Lambda} f(A_\lambda)
+  \end{aligned}
+  $$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 逆像は「$x \in f^{-1}(B) \Leftrightarrow f(x) \in B$」と読み替える。像は、写ってくる元の要素を 1 つ取る。</p>
+  <p><span class="proof-head">証明</span>(1) $x \in X$ について、次の同値が成り立つ。</p>
+  $$
+  \begin{aligned}
+  x \in f^{-1}\Bigl(\bigcup_{\lambda \in \Lambda} B_\lambda\Bigr)
+    &\Leftrightarrow \exists \lambda \in \Lambda\,(f(x) \in B_\lambda)\\
+    &\Leftrightarrow \exists \lambda \in \Lambda\,(x \in f^{-1}(B_\lambda))
+  \end{aligned}
+  $$
+  <p>(2) (1) の $\exists$ を $\forall$ に変えればよい。</p>
+  <p>(3) $x \in f^{-1}(B^c) \Leftrightarrow f(x) \notin B \Leftrightarrow x \notin f^{-1}(B)$ である。</p>
+  <p>
+    (4)（$\subset$）$y$ が左辺に属するとすると、$y = f(x)$ となる $x \in \bigcup A_\lambda$ がある。ある $\lambda$ について $x \in A_\lambda$ だから、$y \in f(A_\lambda)$ である。（$\supset$）$y \in f(A_\lambda)$ となる $\lambda$ があるとすると、$y = f(x)$ となる $x \in A_\lambda$ がある。この $x$ は $\bigcup A_\lambda$ に属するので、$y$ は左辺に属する。</p>
+  <p>
+    (5) $y$ が左辺に属するとすると、$y = f(x)$ となる $x \in \bigcap A_\lambda$ がある。すべての $\lambda$ について $x \in A_\lambda$ だから、$y = f(x) \in f(A_\lambda)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (5) だけが等号でない。$f(x) = x^2$, $A_1 = \{-1\}$, $A_2 = \{1\}$ とすると、$f(A_1 \cap A_2) = f(\varnothing) = \varnothing$ だが、$f(A_1) \cap f(A_2) = \{1\}$ である。$f(A_1)$ と $f(A_2)$ の両方に属する $y$ があっても、元になった要素が同じとは限らないからである。</p>
+
+<p>
+  逆像はすべての演算と相性がよく、像はそうではない。この違いは、あとの科目に大きく影響する。「位相空間」で連続な写像を定義するとき、使われるのは像ではなく逆像である。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>「違うものは違うものに写る」のは、写像なら当たり前である</p>
+  <p>
+    正しくない。写像の定義が要求するのは「$x = x' \Rightarrow f(x) = f(x')$」、つまり 1 つの要素から矢印が 2 本出ないことである。単射の条件は、その逆の「$f(x) = f(x') \Rightarrow x = x'$」であり、1 つの要素に矢印が 2 本来ないことをいう。$x \mapsto x^2$ は $\mathbb{R}$ からの写像だが、$-1$ と $1$ が同じ値に写る。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>全射かどうかは、式だけで決まる</p>
+  <p>
+    正しくない。$x \mapsto x^2$ は、終域が $\mathbb{R}$ なら全射でなく、$[0, \infty)$ なら全射である。「$x^2$ は全射か」という問いは、定義域と終域が示されていなければ答えられない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$f^{-1}(B)$ と書いてあれば、$f$ は逆写像を持つ</p>
+  <p>
+    正しくない。逆像はどんな写像にも定義できる。逆写像があるときは、$f^{-1}(B)$ は「$f$ による $B$ の逆像」とも「$f^{-1}$ による $B$ の像」とも読めるが、2 つは同じ集合になるので混乱は起きない。また、$f^{-1}(x)$ は $\frac{1}{f(x)}$ のことでもない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$g \circ f = \mathrm{id}_X$ なら、$g$ は $f$ の逆写像である</p>
+  <p>
+    正しくない。もう一方の $f \circ g = \mathrm{id}_Y$ も必要である。$X = \{1\}$, $Y = \{1, 2\}$, $f(1) = 1$, $g(1) = g(2) = 1$ とすると、$g \circ f = \mathrm{id}_X$ だが、$f(g(2)) = 1$ なので $f \circ g \ne \mathrm{id}_Y$ である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の対応は写像か。写像でないものは、理由を述べよ。</p>
+  <ol type="a">
+    <li>実数 $x$ に、$y^2 = x$ となる実数 $y$ を対応させる $\mathbb{R} \to \mathbb{R}$</li>
+    <li>自然数 $n$ に、$n$ の正の約数の個数を対応させる $\mathbb{N} \to \mathbb{N}$</li>
+    <li>自然数 $n$ に、$n - 1$ を対応させる $\mathbb{N} \to \mathbb{N}$</li>
+    <li>集合 $S \subset \mathbb{N}$ に、$S$ の最小の要素を対応させる $\mathcal{P}(\mathbb{N}) \to \mathbb{N}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) 写像でない。$x = -1$ には行き先がなく、$x = 1$ には行き先が $1$ と $-1$ の 2 つある。</li>
+        <li>(b) 写像である。</li>
+        <li>(c) 写像でない。この教材では自然数は 1 から始まるので、$n = 1$ の行き先 $0$ が $\mathbb{N}$ に属さない。</li>
+        <li>(d) 写像でない。$\varnothing$ には最小の要素がない。空でない部分集合だけを考えれば写像になる（「論理と証明」第 4 章の定理 4.9「最小元の原理」）。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の写像は単射か、全射か。</p>
+  <ol type="a">
+    <li>$f : \mathbb{Z} \to \mathbb{Z}$, $f(n) = -n$</li>
+    <li>$f : \mathbb{Z} \to \mathbb{Z}$, $f(n) = n^2$</li>
+    <li>$f : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$, $f(x, y) = x + y$</li>
+    <li>$f : \mathbb{N} \to \mathbb{N} \times \mathbb{N}$, $f(n) = (n, n)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) 全単射。$-n = -n'$ なら $n = n'$ であり、$m \in \mathbb{Z}$ に対して $f(-m) = m$ である。</li>
+        <li>(b) どちらでもない。$f(-1) = f(1)$ であり、$2$ は行き先にならない。</li>
+        <li>(c) 全射だが単射でない。$f(z, 0) = z$ であり、$f(0, 1) = f(1, 0)$ である。</li>
+        <li>(d) 単射だが全射でない。$(n, n) = (n', n')$ なら $n = n'$ であり、$(1, 2)$ は行き先にならない。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$f, g : \mathbb{R} \to \mathbb{R}$ を $f(x) = 2x - 1$, $g(x) = |x|$ とする。次を求めよ。</p>
+  <ol type="a">
+    <li>$(g \circ f)(x)$ と $(f \circ g)(x)$</li>
+    <li>$g([-3, 1])$</li>
+    <li>$g^{-1}([1, 2])$</li>
+    <li>$(g \circ f)^{-1}(\{3\})$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) $(g \circ f)(x) = |2x - 1|$, $(f \circ g)(x) = 2|x| - 1$。</li>
+        <li>(b) $[0, 3]$。</li>
+        <li>(c) $[-2, -1] \cup [1, 2]$。</li>
+        <li>(d) $|2x - 1| = 3$ を解いて、$\{-1, 2\}$。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$f : \mathbb{R} \setminus \{1\} \to \mathbb{R} \setminus \{2\}$ を $f(x) = \dfrac{2x + 1}{x - 1}$ で定める。$f$ が写像として定まっていること、全単射であることを示し、逆写像を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$f(x) = 2 + \frac{3}{x - 1}$ と変形できる。$x \ne 1$ なら値が 1 つに定まり、$\frac{3}{x-1} \ne 0$ なので $f(x) \ne 2$ である。よって $f$ は写像として定まっている。</p>
+      <p>
+        $y \ne 2$ に対して $g(y) = 1 + \frac{3}{y - 2}$ とおく。$\frac{3}{y-2} \ne 0$ なので $g(y) \ne 1$ であり、$g : \mathbb{R} \setminus \{2\} \to \mathbb{R} \setminus \{1\}$ は写像である。このとき
+      </p>
+      $$
+      \begin{aligned}
+      g(f(x)) &= 1 + \frac{3}{\frac{3}{x-1}} = 1 + (x - 1) = x,\\
+      f(g(y)) &= 2 + \frac{3}{\frac{3}{y-2}} = 2 + (y - 2) = y
+      \end{aligned}
+      $$
+      <p>だから、$g$ は $f$ の逆写像であり、定理 2.13 により $f$ は全単射である。まとめると $f^{-1}(y) = 1 + \frac{3}{y-2} = \frac{y+1}{y-2}$ である。<span class="qed">∎</span></p>
+      <p>逆写像を先に見つけてしまえば、単射と全射を別々に示さなくてよい。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$f : X \to Y$ を写像、$A \subset X$, $B \subset Y$ とする。次を示せ。</p>
+  <ol type="a">
+    <li>$A \subset f^{-1}(f(A))$。また、$f$ が単射ならば等号が成り立つ。</li>
+    <li>$f(f^{-1}(B)) = B \cap f(X)$。とくに、$f$ が全射ならば $f(f^{-1}(B)) = B$ である。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $x \in A$ なら $f(x) \in f(A)$ だから、$x \in f^{-1}(f(A))$ である。$f$ が単射であるとし、$x \in f^{-1}(f(A))$ とする。$f(x) \in f(A)$ だから、$f(x) = f(a)$ となる $a \in A$ がある。単射だから $x = a \in A$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b)（$\subset$）$y$ が左辺に属するとすると、$y = f(x)$ となる $x \in f^{-1}(B)$ がある。$f(x) \in B$ だから $y \in B$ であり、もちろん $y \in f(X)$ である。（$\supset$）$y \in B \cap f(X)$ とすると、$y = f(x)$ となる $x \in X$ がある。$f(x) = y \in B$ だから $x \in f^{-1}(B)$ であり、$y = f(x) \in f(f^{-1}(B))$ である。$f$ が全射なら $f(X) = Y$ なので、右辺は $B$ になる。<span class="qed">∎</span>
+      </p>
+      <p>単射でないときの例: $f(x) = x^2$, $A = \{1\}$ とすると、$f^{-1}(f(A)) = \{-1, 1\}$ となり、$A$ より大きい。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$X \ne \varnothing$ とし、$f : X \to Y$ を写像とする。$f$ が単射であることと、$g \circ f = \mathrm{id}_X$ となる写像 $g : Y \to X$ が存在することは同値であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>（⇐）$g \circ f = \mathrm{id}_X$ は単射だから、定理 2.11 (3) により $f$ は単射である。</p>
+      <p>
+        （⇒）$f$ を単射とし、$X$ の要素を 1 つ選んで $x_0$ とする。$y \in Y$ に対して、$g(y)$ を次のように定める。</p>
+      <ul>
+        <li>$y \in f(X)$ のとき、$f(x) = y$ となる $x$ が（単射だから）ただ 1 つあるので、$g(y) = x$ とする。</li>
+        <li>$y \notin f(X)$ のとき、$g(y) = x_0$ とする。</li>
+      </ul>
+      <p>どの $y$ にも行き先が 1 つ定まるので、$g$ は写像である。$x \in X$ について $g(f(x)) = x$ だから、$g \circ f = \mathrm{id}_X$ である。<span class="qed">∎</span></p>
+      <p>
+        「$f$ が全射であることと、$f \circ g = \mathrm{id}_Y$ となる $g$ が存在することは同値である」も成り立つ。ただし（⇒）では、各 $y$ について $f(x) = y$ となる $x$ を 1 つずつ選ばなければならない。$Y$ が無限集合のとき、これを一斉に行ってよいと認めるのが、第 5 章で扱う選択公理である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$X$ が $n$ 個、$Y$ が $m$ 個の要素からなるとする（$n, m \ge 1$）。</p>
+  <ol type="a">
+    <li>$X$ から $Y$ への写像は何個あるか。</li>
+    <li>そのうち単射は何個あるか。</li>
+    <li>$X$ の部分集合 $S$ に対して、写像 $\chi_S : X \to \{0, 1\}$ を、$x \in S$ なら $\chi_S(x) = 1$、$x \notin S$ なら $\chi_S(x) = 0$ と定める。$S \mapsto \chi_S$ が、$\mathcal{P}(X)$ から「$X$ から $\{0, 1\}$ への写像全体の集合」への全単射であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $X$ の $n$ 個の要素それぞれについて、行き先の選び方が $m$ 通りあるので、$m^n$ 個。</p>
+      <p>(b) 違う要素を順に選ぶので、$m(m-1)(m-2)\cdots(m-n+1)$ 個。$n > m$ のときは途中で $0$ がかけられて $0$ 個になる。</p>
+      <p>
+        (c) 写像 $h : X \to \{0, 1\}$ に、部分集合 $h^{-1}(\{1\})$ を対応させる写像を考える。これが逆写像であることを確かめる。$\chi_S^{-1}(\{1\}) = \{x \in X \mid \chi_S(x) = 1\} = S$ である。また、$S = h^{-1}(\{1\})$ とおくと、$\chi_S(x) = 1 \Leftrightarrow x \in S \Leftrightarrow h(x) = 1$ であり、値は $0$ か $1$ しかないので $\chi_S = h$ である。よって定理 2.13 により全単射である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (a) と (c) を合わせると、$\mathcal{P}(X)$ の要素は $2^n$ 個であり、前章の定理 1.10 の別証明になる。$\chi_S$ を $S$ の<span class="term">特性関数</span>という。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$D = \{0, 1, \dots, 9\}$ とし、自然数 $a$ に対して、$f_a : D \to D$ を「$f_a(x)$ は $ax$ の 1 の位」と定める。$f_a$ が全単射であることと、$a$ が 2 でも 5 でも割り切れないことは同値であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>0 以上の 2 つの整数について、1 の位が等しいことは、差が 10 で割り切れることと同じである。</p>
+      <p>
+        （⇒）対偶を示す。$a$ が 2 で割り切れるなら、$5a$ は 10 で割り切れるので $f_a(5) = 0 = f_a(0)$ である。$a$ が 5 で割り切れるなら、$2a$ は 10 で割り切れるので $f_a(2) = 0 = f_a(0)$ である。どちらの場合も単射でない。</p>
+      <p>
+        （⇐）$a$ が 2 でも 5 でも割り切れないとし、$f_a(x) = f_a(x')$ とする。$a(x - x')$ は 10 で割り切れるので、2 でも 5 でも割り切れる。2 と 5 は素数だから、$a$ が割り切れない以上、$x - x'$ が 2 でも 5 でも割り切れる。よって $x - x'$ は 10 で割り切れる。$-9 \le x - x' \le 9$ だから、$x - x' = 0$ である。したがって $f_a$ は単射であり、定理 2.16 により全単射である。<span class="qed">∎</span>
+      </p>
+      <p>
+        証明では、「素数 $p$ が積 $ab$ を割り切るなら、$a$ か $b$ を割り切る」という事実を使った。1 桁の $a$ では 1, 3, 7, 9 が条件を満たす。$3 \times 7 = 21$ の 1 の位は 1 なので、$f_7 \circ f_3 = \mathrm{id}_D$ である。つまり、3 倍の暗号は 7 倍すれば解ける。この考えを大きな数に広げたものが、現在使われている RSA 暗号の土台になっている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>写像 $f : X \to Y$ について、次の 2 つが同値であることを示せ。(1) $f$ は単射である。(2) $X$ のすべての部分集合 $A$, $B$ について $f(A \cap B) = f(A) \cap f(B)$ である。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(1) ⇒ (2): $f(A \cap B) \subset f(A) \cap f(B)$ は定理 2.19 (5) による。$y \in f(A) \cap f(B)$ とすると、$y = f(a) = f(b)$ となる $a \in A$, $b \in B$ がある。$f$ が単射だから $a = b$ であり、これは $A \cap B$ に属する。よって $y \in f(A \cap B)$ である。</p>
+      <p>
+        (2) ⇒ (1): 対偶を示す。$f$ が単射でないなら、$x \ne x'$ かつ $f(x) = f(x')$ となる $x, x' \in X$ がある。$A = \{x\}$, $B = \{x'\}$ とおくと、$A \cap B = \varnothing$ だから $f(A \cap B) = \varnothing$ である。一方、$f(A) \cap f(B) = \{f(x)\} \ne \varnothing$ だから、(2) は成り立たない。<span class="qed">∎</span>
+      </p>
+      <p>定理 2.19 (5) が等号にならない原因は、単射でないことに尽きる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>$s : \mathbb{N} \to \mathbb{N}$ を $s(n) = n + 1$ で定める。</p>
+  <ol type="a">
+    <li>$g \circ s = \mathrm{id}_{\mathbb{N}}$ となる写像 $g : \mathbb{N} \to \mathbb{N}$ をすべて求めよ。</li>
+    <li>$s \circ h = \mathrm{id}_{\mathbb{N}}$ となる写像 $h : \mathbb{N} \to \mathbb{N}$ は存在しないことを示せ。</li>
+    <li>$X$ が有限集合のとき、$f, g : X \to X$ が $g \circ f = \mathrm{id}_X$ を満たせば、$f \circ g = \mathrm{id}_X$ も成り立つことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 条件は、すべての $n \in \mathbb{N}$ について $g(n + 1) = n$ となることである。これで $g(2), g(3), \dots$ の値はすべて決まり、$g(1)$ には何の条件もつかない。よって、自然数 $c$ を 1 つ選んで $g(1) = c$、$n \ge 2$ のとき $g(n) = n - 1$ とした写像がすべてである。$c$ の選び方だけあるので、無限に多く存在する。</p>
+      <p>(b) そのような $h$ があれば、定理 2.11 (4) により $s$ は全射である。しかし $1$ は $s$ の行き先にならないので、矛盾する。<span class="qed">∎</span></p>
+      <p>
+        (c) $g \circ f = \mathrm{id}_X$ は単射だから、定理 2.11 (3) により $f$ は単射である。$X$ は有限集合なので、定理 2.16 により $f$ は全単射であり、逆写像 $f^{-1}$ を持つ。すると $g = g \circ (f \circ f^{-1}) = (g \circ f) \circ f^{-1} = f^{-1}$ となるので、$f \circ g = \mathrm{id}_X$ である。<span class="qed">∎</span>
+      </p>
+      <p>「片側から戻せれば、もう片側からも戻せる」は、有限の世界の性質である。「線形代数」では、正方行列について同じ性質が成り立つことを学ぶ。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>写像 $f : X \to Y$ は、$X$ のどの要素にも $Y$ の要素をただ 1 つ対応させる。定義域と終域も写像の一部である。</li>
+    <li>単射は「重ならない」、全射は「余らない」こと。逆写像を持つことは、全単射であることと同値である。</li>
+    <li>合成は結合法則を満たすが、順序は入れ替えられない。逆写像を取ると順序が逆になる。</li>
+    <li>同じ個数の有限集合の間では、単射と全射は同値である。無限集合では成り立たない。</li>
+    <li>逆像は和・共通部分・補集合をすべて保つ。像は和を保つが、共通部分は保つとは限らない。</li>
+  </ul>
+</div>
+
+<p>
+  単射でない写像は、違う要素を 1 つにまとめてしまう。これは欠点のように見えるが、見方を変えれば、「同じ値を持つものを仲間とみなす」分類の道具になる。次章では、この「仲間とみなす」ことを同値関係として取り出し、仲間の集まりを新しい要素とする集合を作る。例 2.3 で写像になりそこねた「分子を対応させる」対応の問題も、そこで片づく。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="01-sets.html">第 1 章 集合と演算</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 3 章 同値関係と商集合（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 2.1: a 倍して 1 の位を取る ---- */
+(function () {
+  var row = document.getElementById("cipher-buttons");
+  var svg = document.getElementById("cipher-svg");
+  var verdict = document.getElementById("cipher-verdict");
+  var buttons = [];
+  function px(i) { return 30 + 60 * i; }
+
+  function draw(a) {
+    var from = [], x, y, html;
+    for (y = 0; y < 10; y++) from.push([]);
+    for (x = 0; x < 10; x++) from[(a * x) % 10].push(x);
+    html = '<defs><marker id="cipher-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>';
+    for (x = 0; x < 10; x++) {
+      var x1 = px(x), x2 = px((a * x) % 10), dx = x2 - x1, len = Math.hypot(dx, 160);
+      html += '<line class="line-muted" stroke-width="1.6" marker-end="url(#cipher-tip)" x1="' + (x1 + dx * 19 / len).toFixed(1) + '" y1="' + (35 + 160 * 19 / len).toFixed(1) +
+        '" x2="' + (x2 - dx * 20 / len).toFixed(1) + '" y2="' + (195 - 160 * 20 / len).toFixed(1) + '"/>';
+    }
+    for (x = 0; x < 10; x++) {
+      html += '<circle class="c1" cx="' + px(x) + '" cy="35" r="17" fill="var(--surface)" stroke-width="1.8"/><text x="' + px(x) + '" y="41" font-size="17" text-anchor="middle">' + x + "</text>";
+      var n = from[x].length;
+      html += '<circle class="' + (n === 1 ? "c1" : n ? "c2" : "line-muted") + '" cx="' + px(x) + '" cy="195" r="17" stroke-width="1.8"' + (n ? "" : ' stroke-dasharray="3 4"') +
+        ' style="fill:' + (n > 1 ? "var(--shade-2)" : "var(--surface)") + '"/><text x="' + px(x) + '" y="201" font-size="17" text-anchor="middle"' + (n ? "" : ' class="muted"') + ">" + x + "</text>";
+    }
+    svg.innerHTML = html;
+    buttons.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === a)); });
+    var hit = null, none = [];
+    for (y = 9; y >= 0; y--) {
+      if (from[y].length > 1) hit = y;
+      if (!from[y].length) none.unshift(y);
+    }
+    verdict.className = "verdict " + (hit === null ? "ok" : "ng");
+    verdict.textContent = hit === null
+      ? "元に戻せる。どの数字にも、ちょうど 1 本の矢印が来ている。"
+      : "元に戻せない。たとえば " + hit + " を受け取っても、元の数字が " + from[hit].join("、") + " のどれなのか分からない。矢印が来ない数字は " + none.join("、") + "。";
+  }
+  for (var a = 0; a < 10; a++) (function (a) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = a;
+    b.setAttribute("aria-label", "a = " + a);
+    b.addEventListener("click", function () { draw(a); });
+    row.appendChild(b);
+    buttons.push(b);
+  })(a);
+  draw(3);
+})();
+
+/* ---- 図 2.4: 水平線で数える ---- */
+(function () {
+  /* inj, onto は [定義域が実数全体, 定義域が 0 以上] の順。
+     inj: 単射か / low: 像の下限 (null は実数全体が像) / closed: 下限の値を取るか */
+  var F = [
+    { name: "x²", f: function (x) { return x * x; }, inj: [false, true], low: [0, 0], closed: [true, true],
+      solve: function (y) { return y < 0 ? [] : y === 0 ? [0] : [-Math.sqrt(y), Math.sqrt(y)]; } },
+    { name: "x³", f: function (x) { return x * x * x; }, inj: [true, true], low: [null, 0], closed: [false, true],
+      solve: function (y) { return [Math.cbrt(y)]; } },
+    { name: "x³ − 3x", f: function (x) { return x * x * x - 3 * x; }, inj: [false, false], low: [null, -2], closed: [false, true],
+      solve: function (y) {
+        var s = y < 0 ? -1 : 1, m = Math.abs(y);
+        if (m === 2) return [-s, 2 * s];
+        if (m > 2) return [s * 2 * Math.cosh(Math.acosh(m / 2) / 3)];
+        return [0, 1, 2].map(function (k) { return 2 * Math.cos((Math.acos(y / 2) - 2 * Math.PI * k) / 3); });
+      } },
+    { name: "2ˣ", f: function (x) { return Math.pow(2, x); }, inj: [true, true], low: [0, 1], closed: [false, true],
+      solve: function (y) { return y <= 0 ? [] : [Math.log2(y)]; } }
+  ];
+  var ids = ["line-f", "line-x", "line-y", "line-h"].map(function (id) { return document.getElementById(id); });
+  var svg = document.getElementById("line-svg");
+  var out = document.getElementById("line-out");
+  var count = document.getElementById("line-count");
+  var verdict = document.getElementById("line-verdict");
+  F.forEach(function (f, i) {
+    var o = document.createElement("option");
+    o.value = i;
+    o.textContent = f.name;
+    ids[0].appendChild(o);
+  });
+  function X(x) { return 240 + 70 * x; }
+  function Y(y) { return 150 - 30 * y; }
+
+  function update() {
+    var f = F[Number(ids[0].value)], half = Number(ids[1].value), pos = Number(ids[2].value), y = Number(ids[3].value) / 2;
+    var html = '<defs><clipPath id="line-clip"><rect x="10" y="10" width="460" height="280"/></clipPath></defs>';
+    html += '<rect x="10" y="10" width="460" height="' + (pos ? 140 : 280) + '" style="fill:var(--def-bg)"/>';
+    html += '<path class="line-muted" stroke-width="1.2" d="M10 150H470M240 10V290"/>';
+    [-3, -2, -1, 1, 2, 3].forEach(function (t) {
+      html += '<path class="line-muted" stroke-width="1" d="M' + X(t) + ' 147V153"/><text class="muted" font-size="12" text-anchor="middle" x="' + X(t) + '" y="167">' + String(t).replace("-", "−") + "</text>";
+    });
+    [-4, -2, 2, 4].forEach(function (t) {
+      html += '<path class="line-muted" stroke-width="1" d="M237 ' + Y(t) + 'H243"/><text class="muted" font-size="12" text-anchor="end" x="232" y="' + (Y(t) + 4) + '">' + String(t).replace("-", "−") + "</text>";
+    });
+    var d = "", x;
+    for (x = half ? 0 : -3.3; x <= 3.3001; x += 0.02) d += (d ? "L" : "M") + X(x).toFixed(1) + " " + Y(Math.max(-20, Math.min(20, f.f(x)))).toFixed(1);
+    html += '<g clip-path="url(#line-clip)"><path class="c1" stroke-width="2.4" fill="none" d="' + d + '"/></g>';
+    html += '<line class="c2" stroke-width="2" x1="10" x2="470" y1="' + Y(y) + '" y2="' + Y(y) + '"/>';
+    var roots = f.solve(y).filter(function (r) { return !half || r > -1e-9; });
+    roots.forEach(function (r) { html += '<circle class="f2" r="5.5" cx="' + X(r).toFixed(1) + '" cy="' + Y(y) + '"/>'; });
+    svg.innerHTML = html;
+    out.textContent = String(y).replace("-", "−");
+    var inside = !pos || y >= 0;
+    count.textContent = inside ? "この高さの交点は " + roots.length + " 個。" : "この高さは終域の外なので、全射かどうかには関係しない。";
+
+    var low = f.low[half];
+    if (pos && (low === null || low < 0)) {
+      verdict.className = "verdict ng";
+      verdict.textContent = "写像にならない。負の値を取るので、行き先が終域に入らない要素がある。";
+      return;
+    }
+    var inj = f.inj[half];
+    var onto = low === null || (pos === 1 && low === 0 && f.closed[half]);
+    verdict.className = "verdict " + (inj && onto ? "ok" : "ng");
+    verdict.textContent = (inj ? "単射である（どの高さでも交点は 1 個以下）。" : "単射でない（交点が 2 個以上になる高さがある）。") +
+      (onto ? "全射である（終域のどの高さでも交点がある）。" : "全射でない（終域のなかに、交点のない高さがある）。") +
+      (inj && onto ? "したがって全単射であり、逆写像を持つ。" : "");
+  }
+  ids.forEach(function (el) { el.addEventListener("input", update); el.addEventListener("change", update); });
+  update();
+})();
+</script>
+</body>
+</html>
