@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第5章 順序と選択公理 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #pick button[aria-pressed="true"] {
+    background: var(--def-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .pick-label {
+    margin: 0.8rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  #pick-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+  @media (max-width: 700px) {
+    #pick-cards { grid-template-columns: repeat(2, 1fr); }
+  }
+  .pick-card {
+    padding: 0.5rem 0.4rem;
+    border: 1px solid var(--thm);
+    border-radius: 6px;
+    background: var(--thm-bg);
+    text-align: center;
+    line-height: 1.6;
+  }
+  .pick-card.none { background: var(--warn-bg); border-color: var(--warn); }
+  .pick-card span { display: block; font-size: 0.85rem; }
+  .pick-card b { display: block; font-size: 1.1rem; }
+  .pick-card small { color: var(--muted); font-size: 0.75rem; }
+  .hasse-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem 2rem;
+  }
+  #hasse-svg { width: 330px; max-width: 100%; height: auto; }
+  #hasse-svg .node { cursor: pointer; }
+  #hasse-svg .base { fill: var(--surface); }
+  #hasse-svg .disc { fill: transparent; stroke: var(--muted); stroke-width: 1.4; }
+  #hasse-svg .on .disc { fill: var(--shade); stroke: var(--accent); }
+  #hasse-svg .on text { font-weight: 700; }
+  #hasse-svg .sup .disc { stroke: var(--accent-2); stroke-width: 4; }
+  #hasse-svg .node:focus-visible { outline: none; }
+  #hasse-svg .node:focus-visible .disc { stroke-dasharray: 5 3; stroke-width: 3; }
+  #hasse-table { width: 17rem; margin: 0; }
+  #hasse-table th { width: 5rem; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">集合と写像</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">集合と写像 第 5 章</p>
+  <h1>順序と選択公理</h1>
+  <p class="subtitle">並べることと、選ぶこと</p>
+  <p class="lead">
+    前章では、「各 $n$ について 1 つずつ選ぶ」という操作を、断りつきで使った。どれを選ぶかを言えないまま、無限個の選択を一斉に行ってよいのだろうか。この章では、順序を一般的に扱う言葉を用意し、この「選ぶ」操作が、「どんな集合も並べられる」という主張と同じ強さを持つことを証明する。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>最大元と極大元、上界と上限を区別して使える</li>
+      <li>整列集合とは何かを、例と反例を挙げて説明できる</li>
+      <li>証明のどこで選択公理が必要になるかを見分けられる</li>
+      <li>ツォルンの補題を使って、「極大なもの」の存在を示せる</li>
+    </ul>
+  </div>
+</header>
+
+<p>
+  この章はやや発展的である。先に「解析 I」や「線形代数」へ進んでも困らない。急ぐ場合は、第 3 節の上界と上限、第 5 節の選択公理の意味だけを読んでおけば十分である。</p>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 選び方を言えるか</h2>
+
+<p>
+  空でない集合がたくさんあり、そのすべてから要素を 1 つずつ選びたい。集合が無限にあるときは、1 つずつ順に選んでいっても終わらない。そこで、「どの集合からも、これを選ぶ」という<strong>ルールを 1 つ決めて</strong>、一斉に選ぶことを考えよう。</p>
+
+<div class="widget" id="pick">
+  <p class="widget-title"><span class="tag">図 5.1 操作できます</span>すべての集合に通用するルールはあるか</p>
+  <p class="note">集合の種類とルールを選ぶと、例として挙げた 4 つの集合から何が選ばれるかが表示される。種類ごとに、うまくいくルールを探してみよう。</p>
+  <p class="pick-label" id="pick-l1">集合の種類（空集合は除く）</p>
+  <div class="row" id="pick-family" role="group" aria-labelledby="pick-l1">
+    <button type="button">自然数の集合</button>
+    <button type="button">整数の集合</button>
+    <button type="button">実数の集合</button>
+  </div>
+  <p class="pick-label" id="pick-l2">選び方のルール</p>
+  <div class="row" id="pick-rule" role="group" aria-labelledby="pick-l2">
+    <button type="button">最小の要素</button>
+    <button type="button">0 に最も近い要素</button>
+    <button type="button">区間の中点</button>
+  </div>
+  <div id="pick-cards"></div>
+  <p class="verdict" id="pick-verdict" role="status"></p>
+</div>
+
+<p>
+  自然数の集合なら「最小の要素」でよい。整数の集合では最小の要素がないことがあるが、「0 に最も近い要素（2 つあれば正のほう）」とすればうまくいく。では、実数の集合ではどうか。$(0, 1)$ にも、無理数全体にも、実数のどんな奇妙な部分集合にも通用するルールは作れるだろうか。</p>
+<p>
+  いくら探しても、ルールは見つからない。<strong>ルールを言えないとき、それでも「選べる」と言ってよいのか</strong>。これがこの章の問いである。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 1 つの公理をめぐる論争</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1883 年</time>
+    カントールが、どんな集合も「整列」できる（第 4 節）はずだと述べる。証明は与えられず、のちに未解決の問題とみなされるようになった。</li>
+  <li>
+    <time>1904 年</time>
+    ツェルメロが、どんな集合も整列できることを証明する。証明のなかで、「空でない集合のそれぞれから、要素を 1 つずつ一斉に選べる」という原理を、はっきりと書き出して使った。</li>
+  <li>
+    <time>1905 年</time>
+    この証明をめぐって、ボレル、ベール、ルベーグ、アダマールが交わした手紙が公表される。選び方を示さずに「選べる」と言うことの是非について、意見は割れた。</li>
+  <li>
+    <time>1908 年</time>
+    ツェルメロが、批判に答えて別の証明を発表し、同じ年に、選択公理を含む集合論の公理系を提案する。</li>
+  <li>
+    <time>1922 年、1935 年</time>
+    クラトフスキーと、のちにツォルンが、現在「ツォルンの補題」と呼ばれる形の原理を発表する。順序の言葉で書かれた使いやすい道具として、代数学を中心に広まった。</li>
+  <li>
+    <time>1940 年、1963 年</time>
+    ゲーデルとコーエンの仕事により、選択公理は、集合論の残りの公理からは証明も否定もできないことが分かる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>反対した人も、使っていた</p>
+  <p>
+    論争のなかで、皮肉なことが明らかになっていった。選択公理に批判的だった数学者たちの仕事にも、この公理を<strong>それと気づかずに使っている箇所</strong>があったのである。前章の「可算個の可算集合の和集合は高々可算である」もその 1 つで、当時は当たり前のように使われていた。</p>
+  <p>
+    ツェルメロの功績は、新しい操作を発明したことではない。誰もが無意識に行っていた操作を取り出して、名前をつけ、賛成か反対かを議論できるようにしたことである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="order"><span class="sec-no">3</span>順序</h2>
+
+<p>
+  数の大小、集合の包含、「〜は〜の約数である」。どれも、2 つのものに上下の関係をつけている。共通する性質を取り出して定義にしよう。第 3 章で「同じ」を同値関係にしたのと、同じやり方である。</p>
+
+<div class="box def" id="def-order">
+  <p class="box-title"><span class="box-kind">定義 5.1</span>順序、全順序</p>
+  <p>集合 $X$ 上の関係 $\preceq$ が次の 3 つを満たすとき、$\preceq$ を $X$ 上の<span class="term">順序</span>といい、順序の定まった集合を<span class="term">順序集合</span>という。$x$, $y$, $z$ は $X$ の任意の要素とする。</p>
+  <ul>
+    <li><span class="term">反射律</span>: $x \preceq x$</li>
+    <li><span class="term">反対称律</span>: $x \preceq y$ かつ $y \preceq x$ ならば $x = y$</li>
+    <li><span class="term">推移律</span>: $x \preceq y$ かつ $y \preceq z$ ならば $x \preceq z$</li>
+  </ul>
+  <p>さらに、どの $x$, $y$ についても $x \preceq y$ または $y \preceq x$ が成り立つとき、$\preceq$ を<span class="term">全順序</span>といい、$X$ を<span class="term">全順序集合</span>という。</p>
+</div>
+
+<p>
+  同値関係との違いは、対称律が反対称律に変わったところだけである。$x \preceq y$ かつ $x \ne y$ であることを $x \prec y$ と書く。$x \prec y$ かつ $y \preceq z$ なら $x \prec z$ である。（$x = z$ とすると、反対称律から $x = y$ になってしまう。）$x \preceq y$ かつ $y \prec z$ のときも同様である。</p>
+<p>
+  $X$ の部分集合 $A$ は、同じ $\preceq$ によって順序集合になる。また、全順序でないことがあるのを強調して、順序を<span class="term">半順序</span>と呼ぶことも多い。</p>
+
+<div class="box ex" id="ex-orders">
+  <p class="box-title"><span class="box-kind">例 5.2</span>順序の例</p>
+  <ul>
+    <li><strong>大小</strong>: $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb{R}$ 上の $\le$ は全順序である。</li>
+    <li><strong>包含</strong>: $\mathcal{P}(S)$ 上の $\subset$ は順序である。$S$ が 2 つ以上の要素を持てば、全順序ではない。たとえば $S = \{1, 2\}$ のとき、$\{1\}$ と $\{2\}$ は、どちらも他方を含まない。</li>
+    <li><strong>整除</strong>: $\mathbb{N}$ 上の「$x$ は $y$ の約数である」は順序である。これを $x \mid y$ と書く。$2$ と $3$ は比べられないので、全順序ではない。</li>
+    <li>
+      <strong>辞書式順序</strong>: $\mathbb{N} \times \mathbb{N}$ で、「$a \lt c$、または、$a = c$ かつ $b \le d$」のとき $(a, b) \preceq (c, d)$ とする。これは全順序である。辞書の単語と同じく、まず先頭を比べ、同じなら次を比べる。</li>
+  </ul>
+</div>
+
+<h3>いちばん上とは何か</h3>
+
+<p>比べられない要素があると、「いちばん上」という言葉は 2 つの意味に分かれる。</p>
+
+<div class="box def" id="def-maximal">
+  <p class="box-title"><span class="box-kind">定義 5.3</span>最大元、極大元、上界、上限</p>
+  <p>$X$ を順序集合、$A \subset X$ とする。</p>
+  <ul>
+    <li>$a \in A$ が $A$ の<span class="term">最大元</span>であるとは、すべての $x \in A$ について $x \preceq a$ であることをいう。</li>
+    <li>$a \in A$ が $A$ の<span class="term">極大元</span>であるとは、$a \prec x$ となる $x \in A$ が存在しないことをいう。</li>
+    <li>$u \in X$ が $A$ の<span class="term">上界</span>であるとは、すべての $x \in A$ について $x \preceq u$ であることをいう。</li>
+    <li>$A$ の上界全体の集合に最小元があるとき、それを $A$ の<span class="term">上限</span>といい、$\sup A$ と書く。</li>
+  </ul>
+  <p>順序の向きを逆にして、<span class="term">最小元</span>、<span class="term">極小元</span>、<span class="term">下界</span>、<span class="term">下限</span> $\inf A$ も同じように定める。</p>
+</div>
+
+<p>
+  最大元は「全員に勝つ」もの、極大元は「誰にも負けない」ものである。上界は $A$ に属していなくてもよく、上限はそのなかでいちばん無駄のないものである。</p>
+
+<div class="widget" id="hasse">
+  <p class="widget-title"><span class="tag">図 5.2 操作できます</span>60 の約数を、整除で並べる</p>
+  <p class="note">
+    線でつながった 2 つの数は、下が上の約数である（上へ線をたどって行ける相手は、すべて倍数になっている）。このような図をハッセ図という。数を押して部分集合 $A$ を作ると、60 の約数全体を $X$ としたときの、$A$ の最大元や上限が表示される。</p>
+  <div class="row" id="hasse-presets">
+    <button type="button">{4, 6}</button>
+    <button type="button">{2, 3, 12}</button>
+    <button type="button">{1, 2, 4, 12}</button>
+    <button type="button">{2, 3, 5, 10, 15}</button>
+    <button type="button">すべて外す</button>
+  </div>
+  <div class="hasse-body">
+    <svg id="hasse-svg" viewBox="0 0 330 330" role="group" aria-label="60 の約数 12 個のハッセ図"></svg>
+    <table id="hasse-table"></table>
+  </div>
+  <p class="verdict" id="hasse-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-maximum">
+  <p class="box-title"><span class="box-kind">定理 5.4</span>最大元と極大元</p>
+  <p>$X$ を順序集合、$A \subset X$ とする。</p>
+  <ul>
+    <li>(1) $A$ の最大元は、存在すればただ 1 つである。</li>
+    <li>(2) $A$ の最大元は、$A$ の極大元である。</li>
+    <li>(3) $X$ が全順序集合ならば、$A$ の極大元は、$A$ の最大元である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: どれも定義に戻る。(1) と (2) では反対称律を、(3) では全順序であることを使う。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $a$, $a'$ がともに最大元なら、$a' \preceq a$ かつ $a \preceq a'$ だから、反対称律により $a = a'$ である。</p>
+  <p>
+    (2) $a$ を最大元とし、$a \prec x$ となる $x \in A$ があると仮定する。$a$ は最大元だから $x \preceq a$ であり、反対称律により $a = x$ となって矛盾する。</p>
+  <p>
+    (3) $a$ を極大元とし、$x \in A$ を任意に取る。全順序だから $x \preceq a$ または $a \preceq x$ である。後者のとき、$a \prec x$ とはならないので $a = x$ である。どちらの場合も $x \preceq a$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>(1) により、上限も存在すればただ 1 つである（上界全体の最小元だから）。$\sup A$ という記号を使ってよいのは、そのためである。</p>
+
+<div class="box ex" id="ex-sup">
+  <p class="box-title"><span class="box-kind">例 5.5</span>上限の例</p>
+  <ul>
+    <li><strong>大小</strong>: $\mathbb{R}$ で $\sup\,(0, 1) = 1$ である。$1$ は $(0, 1)$ に属さないので、最大元ではない。$(0, 1)$ に最大元はない。</li>
+    <li><strong>整除</strong>: $\mathbb{N}$ で $\{4, 6\}$ の上界は公倍数、上限は最小公倍数 $12$ である。下限は最大公約数 $2$ である。</li>
+    <li><strong>上限がない例</strong>: $\mathbb{Q}$ で $A = \{q \in \mathbb{Q} \mid q^2 \lt 2\}$ を考える。$2$ は上界だが、上限は存在しない。上限になるはずの $\sqrt{2}$ が、$\mathbb{Q}$ には抜けているのである。</li>
+  </ul>
+  <p>
+    $\mathbb{R}$ では、上界を持つ空でない部分集合に必ず上限がある。これを実数の連続性といい、「解析 I」はここから始まる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="well-order"><span class="sec-no">4</span>整列集合</h2>
+
+<p>
+  「論理と証明」第 4 章では、「自然数の空でない集合には最小の要素がある」という最小元の原理を使った。第 1 節の「最小の要素」というルールが自然数でうまくいったのも、この原理のおかげである。この性質に名前をつける。</p>
+
+<div class="box def" id="def-well-order">
+  <p class="box-title"><span class="box-kind">定義 5.6</span>整列集合</p>
+  <p>順序集合 $X$ の空でない部分集合が、どれも最小元を持つとき、$X$ を<span class="term">整列集合</span>といい、その順序を<span class="term">整列順序</span>という。</p>
+</div>
+
+<p>整列集合は全順序集合である。実際、$\{x, y\}$ の最小元が $x$ なら $x \preceq y$、$y$ なら $y \preceq x$ である。また、整列集合の部分集合も整列集合である。</p>
+
+<div class="box ex" id="ex-well-orders">
+  <p class="box-title"><span class="box-kind">例 5.7</span>整列集合の例と、そうでない例</p>
+  <ul>
+    <li><strong>$\mathbb{N}$</strong> は、$\le$ について整列集合である。</li>
+    <li>
+      <strong>$\mathbb{N}$ の後ろに 1 つ加えたもの</strong>: 新しい要素 $\infty$ を、どの自然数よりも大きいと定めて $\mathbb{N}$ に加える。$\infty$ のほかに要素を含む部分集合なら、属する自然数の最小が最小元であり、$\{\infty\}$ の最小元は $\infty$ である。よって整列集合である。</li>
+    <li>
+      <strong>辞書式順序の $\mathbb{N} \times \mathbb{N}$</strong> は整列集合である。空でない部分集合のなかで、まず第 1 成分が最小のものに絞り、そのなかで第 2 成分が最小のものを取れば、最小元になる。</li>
+    <li><strong>$\mathbb{Z}$</strong> は、$\le$ については整列集合でない。$\mathbb{Z}$ 自身に最小元がない。</li>
+    <li><strong>$[0, 1]$</strong> は、$\le$ については整列集合でない。$[0, 1]$ には最小元 $0$ があるが、部分集合 $(0, 1]$ に最小元がない。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 620 205" width="620" role="img" aria-label="4 つの順序集合を点の列で表した図。自然数、自然数の後ろに 1 つ加えたもの、辞書式順序の自然数の組は左端から始まる。整数は左右両方に限りなく続く"><text x="8" y="35" font-size="14" text-anchor="start">ℕ</text><text x="612" y="35" font-size="13" text-anchor="end" class="muted">整列集合</text><text x="8" y="85" font-size="14" text-anchor="start">ℕ の後ろに 1 つ</text><text x="612" y="85" font-size="13" text-anchor="end" class="muted">整列集合</text><text x="8" y="135" font-size="14" text-anchor="start">ℕ × ℕ（辞書式）</text><text x="612" y="135" font-size="13" text-anchor="end" class="muted">整列集合</text><text x="8" y="185" font-size="14" text-anchor="start">ℤ</text><text x="612" y="185" font-size="13" text-anchor="end" class="muted">整列集合でない</text><circle class="f1" cx="150.0" cy="30" r="4.50"/><circle class="f1" cx="210.0" cy="30" r="4.07"/><circle class="f1" cx="258.0" cy="30" r="3.68"/><circle class="f1" cx="296.4" cy="30" r="3.33"/><circle class="f1" cx="327.1" cy="30" r="3.01"/><circle class="f1" cx="351.7" cy="30" r="2.72"/><circle class="f1" cx="371.4" cy="30" r="2.46"/><circle class="f1" cx="387.1" cy="30" r="2.23"/><circle class="f1" cx="399.7" cy="30" r="2.02"/><circle class="f1" cx="409.7" cy="30" r="1.82"/><circle class="f1" cx="417.8" cy="30" r="1.65"/><circle class="f1" cx="424.2" cy="30" r="1.49"/><circle class="f1" cx="429.4" cy="30" r="1.35"/><circle class="f1" cx="433.5" cy="30" r="1.22"/><circle class="f1" cx="436.8" cy="30" r="1.10"/><circle class="f1" cx="439.4" cy="30" r="1.10"/><circle class="f1" cx="150.0" cy="80" r="4.50"/><circle class="f1" cx="210.0" cy="80" r="4.07"/><circle class="f1" cx="258.0" cy="80" r="3.68"/><circle class="f1" cx="296.4" cy="80" r="3.33"/><circle class="f1" cx="327.1" cy="80" r="3.01"/><circle class="f1" cx="351.7" cy="80" r="2.72"/><circle class="f1" cx="371.4" cy="80" r="2.46"/><circle class="f1" cx="387.1" cy="80" r="2.23"/><circle class="f1" cx="399.7" cy="80" r="2.02"/><circle class="f1" cx="409.7" cy="80" r="1.82"/><circle class="f1" cx="417.8" cy="80" r="1.65"/><circle class="f1" cx="424.2" cy="80" r="1.49"/><circle class="f1" cx="429.4" cy="80" r="1.35"/><circle class="f1" cx="433.5" cy="80" r="1.22"/><circle class="f1" cx="436.8" cy="80" r="1.10"/><circle class="f1" cx="439.4" cy="80" r="1.10"/><circle class="f2" cx="474.0" cy="80" r="5.50"/><text x="474" y="66" font-size="13" text-anchor="middle">∞</text><circle class="f1" cx="150.0" cy="130" r="4.50"/><circle class="f1" cx="186.5" cy="130" r="3.63"/><circle class="f1" cx="209.1" cy="130" r="2.93"/><circle class="f1" cx="223.1" cy="130" r="2.36"/><circle class="f1" cx="231.8" cy="130" r="1.90"/><circle class="f1" cx="237.2" cy="130" r="1.53"/><circle class="f1" cx="240.5" cy="130" r="1.24"/><circle class="f1" cx="242.6" cy="130" r="1.10"/><circle class="f1" cx="243.9" cy="130" r="1.10"/><circle class="f2" cx="253.0" cy="130" r="3.60"/><circle class="f2" cx="279.3" cy="130" r="2.90"/><circle class="f2" cx="295.6" cy="130" r="2.34"/><circle class="f2" cx="305.6" cy="130" r="1.89"/><circle class="f2" cx="311.9" cy="130" r="1.52"/><circle class="f2" cx="315.8" cy="130" r="1.23"/><circle class="f2" cx="318.2" cy="130" r="0.99"/><circle class="f2" cx="319.7" cy="130" r="0.90"/><circle class="f2" cx="320.6" cy="130" r="0.90"/><circle class="f1" cx="328.1" cy="130" r="2.88"/><circle class="f1" cx="347.0" cy="130" r="2.32"/><circle class="f1" cx="358.7" cy="130" r="1.87"/><circle class="f1" cx="366.0" cy="130" r="1.51"/><circle class="f1" cx="370.5" cy="130" r="1.22"/><circle class="f1" cx="373.3" cy="130" r="0.98"/><circle class="f1" cx="375.0" cy="130" r="0.79"/><circle class="f1" cx="376.1" cy="130" r="0.72"/><circle class="f1" cx="376.7" cy="130" r="0.72"/><circle class="f2" cx="382.9" cy="130" r="2.30"/><circle class="f2" cx="396.5" cy="130" r="1.86"/><circle class="f2" cx="405.0" cy="130" r="1.50"/><circle class="f2" cx="410.2" cy="130" r="1.21"/><circle class="f2" cx="413.4" cy="130" r="0.97"/><circle class="f2" cx="415.4" cy="130" r="0.79"/><circle class="f2" cx="416.7" cy="130" r="0.63"/><circle class="f2" cx="417.5" cy="130" r="0.58"/><circle class="f2" cx="417.9" cy="130" r="0.58"/><circle class="f1" cx="423.0" cy="130" r="1.84"/><circle class="f1" cx="432.8" cy="130" r="1.49"/><circle class="f1" cx="438.9" cy="130" r="1.20"/><circle class="f1" cx="442.7" cy="130" r="0.97"/><circle class="f1" cx="445.0" cy="130" r="0.78"/><circle class="f1" cx="446.5" cy="130" r="0.63"/><circle class="f1" cx="447.4" cy="130" r="0.51"/><circle class="f1" cx="447.9" cy="130" r="0.46"/><circle class="f1" cx="448.3" cy="130" r="0.46"/><circle class="f2" cx="452.5" cy="130" r="1.47"/><circle class="f2" cx="459.5" cy="130" r="1.19"/><circle class="f2" cx="463.9" cy="130" r="0.96"/><circle class="f2" cx="466.6" cy="130" r="0.77"/><circle class="f2" cx="468.3" cy="130" r="0.62"/><circle class="f2" cx="469.4" cy="130" r="0.50"/><circle class="f2" cx="470.0" cy="130" r="0.41"/><circle class="f2" cx="470.4" cy="130" r="0.37"/><circle class="f2" cx="470.6" cy="130" r="0.37"/><circle class="f1" cx="474.2" cy="130" r="1.18"/><circle class="f1" cx="479.2" cy="130" r="0.95"/><circle class="f1" cx="482.4" cy="130" r="0.77"/><circle class="f1" cx="484.3" cy="130" r="0.62"/><circle class="f1" cx="485.6" cy="130" r="0.50"/><circle class="f1" cx="486.3" cy="130" r="0.40"/><circle class="f1" cx="486.8" cy="130" r="0.32"/><circle class="f1" cx="487.1" cy="130" r="0.29"/><circle class="f1" cx="487.2" cy="130" r="0.29"/><text x="502.173" y="135" font-size="15" text-anchor="middle">…</text><circle class="f1" cx="175.0" cy="180" r="4.50"/><circle class="f1" cx="202.0" cy="180" r="4.50"/><circle class="f1" cx="229.0" cy="180" r="4.50"/><circle class="f1" cx="256.0" cy="180" r="4.50"/><circle class="f1" cx="283.0" cy="180" r="4.50"/><circle class="f1" cx="310.0" cy="180" r="4.50"/><circle class="f1" cx="337.0" cy="180" r="4.50"/><circle class="f1" cx="364.0" cy="180" r="4.50"/><circle class="f1" cx="391.0" cy="180" r="4.50"/><circle class="f1" cx="418.0" cy="180" r="4.50"/><circle class="f1" cx="445.0" cy="180" r="4.50"/><text x="150" y="185" font-size="15" text-anchor="middle">…</text><text x="470" y="185" font-size="15" text-anchor="middle">…</text></svg></div>
+  <figcaption>
+    <b>図 5.3</b>整列集合と、そうでない集合。左にあるものほど小さい。上の 3 つは整列集合で、どこから右へ進み始めても「次」が決まる。いちばん下の $\mathbb{Z}$ は、左へ限りなく下がれるので整列集合ではない。</figcaption>
+</figure>
+
+<p>
+  ただし、$\mathbb{Z}$ も<strong>並べ方を変えれば</strong>整列集合になる。$0, 1, -1, 2, -2, \dots$ の順に並べ、先に現れるものほど小さいと決めればよい。第 1 節の「0 に最も近い要素（2 つあれば正のほう）」とは、この順序での最小元のことだった。整列するかどうかは、集合の性質ではなく、順序の性質である。</p>
+<p>整列集合が大切なのは、「論理と証明」第 4 章の強い帰納法（定理 4.6）が、そのまま使えるからである。</p>
+
+<div class="box thm" id="thm-transfinite">
+  <p class="box-title"><span class="box-kind">定理 5.8</span>整列集合の上の帰納法（超限帰納法）</p>
+  <p>$X$ を整列集合、$P(x)$ を $x \in X$ についての条件とする。すべての $x \in X$ について</p>
+  $$\bigl(\text{すべての } y \prec x \text{ について } P(y)\bigr) \Rightarrow P(x)$$
+  <p>が成り立つならば、すべての $x \in X$ について $P(x)$ が成り立つ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 成り立たないものがあるとして、その最小元を調べる。</p>
+  <p>
+    <span class="proof-head">証明</span>$P(x)$ が成り立たない $x \in X$ の全体を $B$ とし、$B \ne \varnothing$ と仮定する。$X$ は整列集合だから、$B$ に最小元 $b$ がある。$y \prec b$ なら $y \notin B$ だから、$P(y)$ が成り立つ。すると仮定により $P(b)$ も成り立ち、$b \in B$ に反する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  「はじめの場合」を別に書いていないのは、$x$ が $X$ の最小元のとき、$y \prec x$ となる $y$ がなく、かっこ内が自動的に真になるからである。最小元での $P(x)$ は、仮定のなかに含まれている。</p>
+
+<!-- ================================================================ -->
+<h2 id="choice"><span class="sec-no">5</span>選択公理</h2>
+
+<p>第 1 節の問いに戻ろう。ルールを言えなくても選べる、ということを公理として認める。</p>
+
+<div class="box def" id="axiom-choice">
+  <p class="box-title"><span class="box-kind">公理 5.9</span>選択公理</p>
+  <p>
+    $\mathcal{F}$ を、空でない集合からなる集合とする。このとき、すべての $A \in \mathcal{F}$ について $c(A) \in A$ となる写像 $c : \mathcal{F} \to \bigcup_{A \in \mathcal{F}} A$ が存在する。</p>
+  <p>この $c$ を、$\mathcal{F}$ の<span class="term">選択関数</span>という。</p>
+</div>
+
+<p>
+  この公理は、選択関数が<strong>存在する</strong>とだけ述べ、どんなものかは何も教えない。集合を作るほかの公理の多くは、「この条件を満たすもの全体」のように、作られる集合をはっきり指定する。選択公理が論争になったのは、この違いのためである。</p>
+
+<div class="box ex" id="ex-shoes">
+  <p class="box-title"><span class="box-kind">例 5.10</span>ラッセルの靴と靴下</p>
+  <p>
+    無限に多くの靴の組がある。各組から 1 つずつ選ぶには、「左の靴を選ぶ」と言えばよい。ルールが書けるので、選択公理は要らない。</p>
+  <p>
+    無限に多くの靴下の組ではどうか。靴下には左右の区別がなく、「こちら」を指す言葉がない。すべての組から一斉に選べると言うには、選択公理が必要になる。</p>
+</div>
+
+<div class="scroll">
+  <table>
+    <thead>
+      <tr><th>場面</th><th>選択公理</th><th>理由</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>空でない集合 1 つから、要素を 1 つ取る</td><td>不要</td><td>「空でない」が、要素の存在そのもの</td></tr>
+      <tr><td>有限個の集合から、1 つずつ選ぶ</td><td>不要</td><td>個数についての帰納法で示せる</td></tr>
+      <tr><td>無限個あるが、選び方のルールを書ける</td><td>不要</td><td>そのルールが選択関数である</td></tr>
+      <tr><td>無限個あり、選び方のルールを書けない</td><td>必要</td><td>一般には、ほかの公理から導けない</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>これまでに使っていたところ</h3>
+
+<p>第 2 章の問 6 で予告した事実は、選択公理の言い換えになっている。</p>
+
+<div class="box thm" id="thm-right-inverse">
+  <p class="box-title"><span class="box-kind">定理 5.11</span>全射と選択公理</p>
+  <p>選択公理は、次の主張と同値である。</p>
+  <p>（＊）どんな全射 $f : X \to Y$ に対しても、$f \circ s = \mathrm{id}_Y$ となる写像 $s : Y \to X$ が存在する。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $s(y)$ を決めるとは、逆像 $f^{-1}(\{y\})$ から 1 つ選ぶことである。逆向きには、「集合とその要素の組」から集合への全射を作る。</p>
+  <p>
+    <span class="proof-head">証明</span>（選択公理 ⇒ ＊）$f : X \to Y$ を全射とする。どの $y \in Y$ についても $f^{-1}(\{y\})$ は空でないので、$\{f^{-1}(\{y\}) \mid y \in Y\}$ の選択関数 $c$ がある。$s(y) = c(f^{-1}(\{y\}))$ と定めると、$s(y) \in f^{-1}(\{y\})$ だから $f(s(y)) = y$ である。</p>
+  <p>
+    （＊ ⇒ 選択公理）$\mathcal{F}$ を空でない集合からなる集合とし、$E = \{(A, x) \mid A \in \mathcal{F},\ x \in A\}$ とおく。どの $A \in \mathcal{F}$ も空でないので、$f : E \to \mathcal{F}$, $f(A, x) = A$ は全射である。（＊）により $f \circ s = \mathrm{id}_{\mathcal{F}}$ となる $s : \mathcal{F} \to E$ がある。$f(s(A)) = A$ だから、$s(A)$ は $(A, x)$ の形をしており、$x \in A$ である。この $x$ を $c(A)$ とすれば、$c$ は選択関数である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  前章の定理 4.9 (3)、「高々可算な集合 $A_1, A_2, \dots$ の和集合は高々可算である」でも選択公理を使った。$A_n$ が高々可算であるとは全射 $\mathbb{N} \to A_n$ が存在することで、全射は 1 つとは限らない。各 $n$ について全射 $f_n$ を 1 つ決めるところが、「無限個の集合から 1 つずつ選ぶ」ことにあたる。</p>
+<p>次の定理も、当たり前に見えて選択公理が必要な事実である。</p>
+
+<div class="box thm" id="thm-countable-subset">
+  <p class="box-title"><span class="box-kind">定理 5.12</span>可算は最小の無限</p>
+  <p>$X$ が無限集合ならば、単射 $\mathbb{N} \to X$ が存在する。つまり $|\mathbb{N}| \le |X|$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 1 つずつ取り出していく。毎回の選択を、はじめに用意した 1 つの選択関数にまかせる。</p>
+  <p>
+    <span class="proof-head">証明</span>選択公理により、$X$ の空でない部分集合全体 $\mathcal{P}(X) \setminus \{\varnothing\}$ の選択関数 $c$ を取る。$x_1 = c(X)$ とし、$x_1, \dots, x_n$ まで決まったら
+  </p>
+  $$x_{n+1} = c(X \setminus \{x_1, \dots, x_n\})$$
+  <p>
+    と定める。$X$ は有限集合でないので、$X \setminus \{x_1, \dots, x_n\}$ は空にならず、次々に決めていくことができる。$x_{n+1}$ は $x_1, \dots, x_n$ のどれとも違うので、$n \mapsto x_n$ は単射である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  選択公理を使うのは、最初の 1 回だけである。$c$ を決めてしまえば、あとの $x_1, x_2, x_3, \dots$ はすべて自動的に決まる。</p>
+
+<!-- ================================================================ -->
+<h2 id="zorn"><span class="sec-no">6</span>ツォルンの補題と整列可能定理</h2>
+
+<p>選択公理をそのままの形で使う場面は、じつは多くない。よく使われるのは、順序の言葉に翻訳した次の形である。</p>
+
+<div class="box def" id="def-chain">
+  <p class="box-title"><span class="box-kind">定義 5.13</span>鎖</p>
+  <p>順序集合 $X$ の部分集合 $C$ が全順序集合であるとき、つまり、$C$ のどの 2 つの要素も比べられるとき、$C$ を $X$ の<span class="term">鎖</span>という。空集合も鎖とみなす。</p>
+</div>
+
+<div class="box thm" id="thm-equivalents">
+  <p class="box-title"><span class="box-kind">定理 5.14</span>選択公理、ツォルンの補題、整列可能定理</p>
+  <p>次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) <strong>選択公理</strong></li>
+    <li>(2) <strong>ツォルンの補題</strong>: 順序集合 $X$ のどの鎖も $X$ に上界を持つならば、$X$ には極大元が存在する。</li>
+    <li>(3) <strong>整列可能定理</strong>: どんな集合 $X$ にも、$X$ を整列集合にする順序が存在する。</li>
+  </ul>
+</div>
+
+<p>
+  (2) の感じをつかもう。$X$ の要素から出発し、極大でなければもっと大きい要素へ上がる。これを繰り返すと鎖ができる。限りなく続いても、仮定により鎖の上に上界があるので、そこからまた上がれる。いつまでも上がり続けることはできないはずだから、どこかで極大元に行き着く。この「はずだ」を、きちんと証明しなければならない。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 560 215" width="560" role="img" aria-label="選択公理からツォルンの補題へ、ツォルンの補題から整列可能定理へ、整列可能定理から選択公理へ矢印がつながる図"><defs><marker id="t-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent-2)"/></marker></defs><rect class="c1" x="190" y="8" width="180" height="56" rx="8" stroke-width="1.6" style="fill:var(--surface)"/><text x="280" y="32" font-size="15" text-anchor="middle" style="font-weight:700">(1) 選択公理</text><text x="280" y="52" font-size="12.5" text-anchor="middle" class="muted">一斉に選べる</text><rect class="c1" x="370" y="150" width="180" height="56" rx="8" stroke-width="1.6" style="fill:var(--surface)"/><text x="460" y="174" font-size="15" text-anchor="middle" style="font-weight:700">(2) ツォルンの補題</text><text x="460" y="194" font-size="12.5" text-anchor="middle" class="muted">極大元がある</text><rect class="c1" x="10" y="150" width="180" height="56" rx="8" stroke-width="1.6" style="fill:var(--surface)"/><text x="100" y="174" font-size="15" text-anchor="middle" style="font-weight:700">(3) 整列可能定理</text><text x="100" y="194" font-size="12.5" text-anchor="middle" class="muted">並べられる</text><line class="c2" stroke-width="2" x1="330" y1="66" x2="430" y2="147" marker-end="url(#t-tip)"/><line class="c2" stroke-width="2" x1="368" y1="178" x2="193" y2="178" marker-end="url(#t-tip)"/><line class="c2" stroke-width="2" x1="130" y1="148" x2="230" y2="69" marker-end="url(#t-tip)"/><text x="394" y="102" font-size="12.5" text-anchor="start" class="muted">決まりに従って伸ばす</text><text x="280" y="200" font-size="12.5" text-anchor="middle" class="muted">整列した部分を延ばす</text><text x="166" y="102" font-size="12.5" text-anchor="end" class="muted">最小元を選ぶ</text></svg></div>
+  <figcaption><b>図 5.4</b>証明の道筋。3 つの矢印を順に示せば、どれからどれへもたどり着ける。</figcaption>
+</figure>
+
+<p>(1) ⇒ (2) の証明は、この科目でいちばん込み入っている。初読では方針だけを読み、(2) ⇒ (3) へ進んでもよい。</p>
+
+<h3>(1) ⇒ (2): 選択公理からツォルンの補題へ</h3>
+
+<div class="proof">
+  <p class="proof-plan">
+    方針: 極大元がないと仮定する。すると、どの鎖にも「次の要素」を決められる。その決まりに従って伸びる鎖をすべて集めると、もう伸ばせないはずの最長の鎖がさらに伸びて、矛盾する。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>準備。</strong>$X$ のどの鎖も上界を持ち、しかも $X$ に極大元がないと仮定する。$C$ を鎖とし、$u$ をその上界とする。$u$ は極大元でないので $u \prec v$ となる $v \in X$ があり、この $v$ は $C$ のどの要素よりも（等しくなく）大きい。そこで、鎖 $C$ のどの要素よりも大きい要素の全体を $S(C)$ とすると、$S(C)$ は空でない。選択公理により、各鎖 $C$ に対して $g(C) \in S(C)$ を 1 つずつ定める写像 $g$ がある。</p>
+  <p>
+    $A \subset X$ と $a \in A$ に対して、$A_{\prec a} = \{x \in A \mid x \prec a\}$ と書く。$A \subset X$ が次の 2 つを満たすとき、$A$ は<strong>決まりに従う</strong>と言うことにする。</p>
+  <ul>
+    <li>(a) $A$ は（$X$ の順序について）整列集合である。</li>
+    <li>(b) どの $a \in A$ についても、$a = g(A_{\prec a})$ である。</li>
+  </ul>
+  <p>
+    <strong>第 1 段: 決まりに従う 2 つの集合は、一方が他方の延長である。</strong>$A$, $B$ が決まりに従うとき、次のどちらかが成り立つことを示す。</p>
+  <ul>
+    <li>$A \subset B$ であり、$x \in A$, $y \in B$, $y \prec x$ ならば $y \in A$ である。</li>
+    <li>$B \subset A$ であり、$x \in B$, $y \in A$, $y \prec x$ ならば $y \in B$ である。</li>
+  </ul>
+  <p>
+    $I = \{x \in A \cap B \mid A_{\prec x} = B_{\prec x}\}$ とおく。$x \in I$, $y \in A$, $y \prec x$ とすると、$y \in A_{\prec x} = B_{\prec x}$ だから $y \in B$ であり、$A_{\prec y}$ と $B_{\prec y}$ は、どちらも $A_{\prec x} = B_{\prec x}$ の要素のうち $y$ より小さいものの全体だから等しい。よって $y \in I$ である。$y \in B$, $y \prec x$ のときも同様に $y \in I$ となる。つまり、$I$ は $A$ のなかでも $B$ のなかでも、下に向かって閉じている。</p>
+  <p>
+    したがって、$I = A$ または $I = B$ を示せばよい。どちらでもないと仮定し、$A \setminus I$ の最小元を $a$、$B \setminus I$ の最小元を $b$ とする。$a$ の最小性により $A_{\prec a} \subset I$ である。逆に $x \in I$ とすると、$a \preceq x$ なら $I$ が下に閉じていることから $a \in I$ となって矛盾するので、$x \prec a$ である。よって $A_{\prec a} = I$ であり、同様に $B_{\prec b} = I$ である。すると (b) により $a = g(I) = b$ となる。$a \in A \cap B$ であり、$A_{\prec a} = I = B_{\prec a}$ だから、$a \in I$ となって矛盾する。</p>
+  <p>
+    <strong>第 2 段: すべてを合わせても、決まりに従う。</strong>決まりに従う集合すべての和集合を $U$ とする。まず、次のことに注意する。</p>
+  <p>
+    （＊）$A$ が決まりに従い、$x \in A$, $y \in U$, $y \prec x$ ならば、$y \in A$ である。</p>
+  <p>
+    実際、$y$ は決まりに従うある $B$ に属し、第 1 段により、$B \subset A$ であるか、$A$ が $B$ のなかで下に閉じているので、どちらの場合も $y \in A$ となる。</p>
+  <p>
+    $U$ が (a) を満たすこと: $T \subset U$ を空でない集合とし、$t \in T$ を取る。$t$ は決まりに従うある $A$ に属し、$T \cap A$ には最小元 $m$ がある。$s \in T$ とする。$s$ と $m$ は、第 1 段により、決まりに従う 1 つの集合にともに属するので比べられる。$s \prec m$ なら（＊）により $s \in T \cap A$ となって $m$ の最小性に反するから、$m \preceq s$ である。よって $m$ は $T$ の最小元である。</p>
+  <p>
+    $U$ が (b) を満たすこと: $x \in U$ は決まりに従うある $A$ に属し、（＊）により $U_{\prec x} = A_{\prec x}$ である。よって $x = g(A_{\prec x}) = g(U_{\prec x})$ である。</p>
+  <p>
+    <strong>第 3 段: 矛盾。</strong>$U$ は整列集合だから鎖である。$w = g(U)$ とおくと、$w$ は $U$ のどの要素よりも大きく、$w \notin U$ である。$U \cup \{w\}$ は、$U$ の最後に $w$ を加えたものだから整列集合であり、$(U \cup \{w\})_{\prec w} = U$ なので (b) も満たす。つまり $U \cup \{w\}$ は決まりに従う。$U$ は決まりに従う集合すべての和集合だったから、$U \cup \{w\} \subset U$ となり、$w \notin U$ に反する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 180" width="580" role="img" aria-label="A は B の途中まで、B は U の途中までであり、U の先に w = g(U) がつく図"><text x="40" y="39" font-size="16" text-anchor="middle" style="font-style:italic">A</text><line class="line-muted" stroke-width="1.4" x1="70" y1="34" x2="202" y2="34"/><circle class="f1" cx="70.0" cy="34" r="5.50"/><circle class="f1" cx="114.0" cy="34" r="5.50"/><circle class="f1" cx="158.0" cy="34" r="5.50"/><circle class="f1" cx="202.0" cy="34" r="5.50"/><text x="40" y="87" font-size="16" text-anchor="middle" style="font-style:italic">B</text><line class="line-muted" stroke-width="1.4" x1="70" y1="82" x2="334" y2="82"/><circle class="f1" cx="70.0" cy="82" r="5.50"/><circle class="f1" cx="114.0" cy="82" r="5.50"/><circle class="f1" cx="158.0" cy="82" r="5.50"/><circle class="f1" cx="202.0" cy="82" r="5.50"/><circle class="f1" cx="246.0" cy="82" r="5.50"/><circle class="f1" cx="290.0" cy="82" r="5.50"/><circle class="f1" cx="334.0" cy="82" r="5.50"/><text x="40" y="135" font-size="16" text-anchor="middle" style="font-style:italic">U</text><line class="line-muted" stroke-width="1.4" x1="70" y1="130" x2="466" y2="130"/><circle class="f1" cx="70.0" cy="130" r="5.50"/><circle class="f1" cx="114.0" cy="130" r="5.50"/><circle class="f1" cx="158.0" cy="130" r="5.50"/><circle class="f1" cx="202.0" cy="130" r="5.50"/><circle class="f1" cx="246.0" cy="130" r="5.50"/><circle class="f1" cx="290.0" cy="130" r="5.50"/><circle class="f1" cx="334.0" cy="130" r="5.50"/><circle class="f1" cx="378.0" cy="130" r="5.50"/><circle class="f1" cx="422.0" cy="130" r="5.50"/><circle class="f1" cx="466.0" cy="130" r="5.50"/><text x="493" y="135" font-size="16" text-anchor="middle">…</text><circle class="f2" cx="528.0" cy="130" r="7.00"/><text x="528" y="114" font-size="14" text-anchor="middle">w = g(U)</text><line class="line-muted" stroke-width="1" stroke-dasharray="3 4" x1="202" y1="44" x2="202" y2="122"/><line class="line-muted" stroke-width="1" stroke-dasharray="3 4" x1="334" y1="92" x2="334" y2="122"/><text x="70" y="166" font-size="12.5" text-anchor="middle" class="muted">小さい</text><text x="466" y="166" font-size="12.5" text-anchor="middle" class="muted">大きい</text></svg></div>
+  <figcaption>
+    <b>図 5.5</b>証明の仕組み。決まりに従う集合は、どれも同じ道の途中までである。すべて合わせた $U$ の先に $g(U)$ をつけると、$U$ より長い、決まりに従う集合ができてしまう。</figcaption>
+</figure>
+
+<h3>(2) ⇒ (3): ツォルンの補題から整列可能定理へ</h3>
+
+<p>ツォルンの補題には、決まった使い方がある。</p>
+
+<ol>
+  <li>作りたいものの<strong>「途中まで」</strong>を全部集めて、延長の関係で順序を入れる。</li>
+  <li>どの鎖も、<strong>和集合を取れば</strong>上界になることを確かめる。</li>
+  <li>極大元が、<strong>途中ではなく完成品である</strong>ことを示す。未完成なら、もう一歩延ばせてしまうからである。</li>
+</ol>
+
+<div class="proof">
+  <p class="proof-plan">方針: 「途中まで」とは、$X$ の一部だけを整列させたものである。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>手順 1。</strong>$X$ の部分集合 $A$ と、$A$ 上の整列順序 $\le_A$ の組 $(A, \le_A)$ の全体を $\mathcal{W}$ とする。次の 2 つが成り立つとき、$(A, \le_A) \preceq (B, \le_B)$ と定める。</p>
+  <ul>
+    <li>$A \subset B$ であり、$A$ の要素どうしの大小は、$\le_A$ でも $\le_B$ でも同じである。</li>
+    <li>$a \in A$, $b \in B \setminus A$ ならば、$a \lt_B b$ である。（新しい要素は、必ず後ろにつける。）</li>
+  </ul>
+  <p>
+    $\preceq$ は順序である。反射律は明らかである。反対称律は、$A \subset B$ かつ $B \subset A$ なら $A = B$ であり、大小も一致することから成り立つ。推移律を示す。$A \preceq B \preceq C$ とする（順序の記号は略す）。$a \in A$, $c \in C \setminus A$ なら、$c \in B$ のとき $a \lt_B c$ だから $a \lt_C c$ であり、$c \notin B$ のとき、$a \in B$ だから $a \lt_C c$ である。残りの条件は明らかである。</p>
+  <p>
+    <strong>手順 2。</strong>$\mathcal{C} \subset \mathcal{W}$ を鎖とし、属する集合すべての和集合を $V$ とする。$V$ のどの 2 つの要素も $\mathcal{C}$ のある $A$ にともに属し、大小はどの $A$ で比べても同じなので、これを $V$ での大小とする。3 つの要素も 1 つの $A$ にともに属するから、$V$ は順序集合になる。</p>
+  <p>
+    $V$ が整列集合であることを示す。$T \subset V$ を空でない集合とし、$T \cap A \ne \varnothing$ となる $A \in \mathcal{C}$ を取って、$T \cap A$ の最小元を $m$ とする。$s \in T$ とする。$s \in A$ なら $m \le s$ である。$s \notin A$ なら、$s$ は $\mathcal{C}$ の別の $B$ に属する。$B \preceq A$ ではないので $A \preceq B$ であり、$s \in B \setminus A$ だから $m \lt s$ である。よって $m$ は $T$ の最小元である。</p>
+  <p>
+    同じ理由で、$A \in \mathcal{C}$, $a \in A$, $s \in V \setminus A$ なら $a \lt s$ である。よって $V$ は $\mathcal{C}$ の上界である。（$\mathcal{C}$ が空なら $V = \varnothing$ で、これも上界になる。）
+  </p>
+  <p>
+    <strong>手順 3。</strong>ツォルンの補題により、$\mathcal{W}$ に極大元 $(M, \le_M)$ がある。$M \ne X$ と仮定し、$x \in X \setminus M$ を取る。$x$ を $M$ のどの要素よりも大きいと定めて $M$ の最後に加えると、$M \cup \{x\}$ は整列集合であり、$M \prec M \cup \{x\}$ となって極大性に反する。よって $M = X$ であり、$\le_M$ が $X$ の整列順序である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<h3>(3) ⇒ (1): 整列可能定理から選択公理へ</h3>
+
+<div class="proof">
+  <p class="proof-plan">方針: 整列してしまえば、第 1 節の「最小の要素を選ぶ」というルールが、どんな集合でも使える。</p>
+  <p>
+    <span class="proof-head">証明</span>$\mathcal{F}$ を空でない集合からなる集合とし、$X = \bigcup_{A \in \mathcal{F}} A$ とおく。整列可能定理により、$X$ に整列順序を入れる。どの $A \in \mathcal{F}$ も $X$ の空でない部分集合だから、最小元がただ 1 つある。それを $c(A)$ とすれば、$c$ は選択関数である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  これで 3 つが輪のようにつながった。「選べる」ことと「並べられる」ことは、同じ強さの主張なのである。</p>
+
+<!-- ================================================================ -->
+<h2 id="consequences"><span class="sec-no">7</span>選択公理がもたらすもの</h2>
+
+<h3>濃度は、いつでも比べられる</h3>
+
+<p>前章の最後に残した、もう 1 つの問いに答えよう。ツォルンの補題の 3 つの手順を、もう一度見ることができる。</p>
+
+<div class="box thm" id="thm-comparable">
+  <p class="box-title"><span class="box-kind">定理 5.15</span>濃度の比較可能性</p>
+  <p>どんな集合 $X$, $Y$ についても、$|X| \le |Y|$ または $|Y| \le |X|$ が成り立つ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 作りたいのは単射である。$X$ の一部だけで定義された単射を「途中まで」とみなし、極大なものを取る。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>手順 1。</strong>$A \subset X$ と単射 $f : A \to Y$ の組 $(A, f)$ の全体を $\mathcal{M}$ とする。$A \subset B$ であり、$A$ 上で $f$ と $g$ の値が一致するとき、$(A, f) \preceq (B, g)$ と定める。これは順序である。</p>
+  <p>
+    <strong>手順 2。</strong>$\mathcal{C} \subset \mathcal{M}$ を鎖とし、定義域すべての和集合を $V$ とする。$x \in V$ に対して、$x \in A$ となる $(A, f) \in \mathcal{C}$ を取り、$h(x) = f(x)$ とする。鎖のなかでは一方が他方の延長だから、値は $(A, f)$ の取り方によらない。$x, x' \in V$ は、鎖に属する 1 つの $(A, f)$ の定義域 $A$ にともに属するので、$h(x) = h(x')$ なら、$f$ が単射であることから $x = x'$ である。よって $(V, h) \in \mathcal{M}$ であり、これは $\mathcal{C}$ の上界である。（$\mathcal{C}$ が空のときは、$A = \varnothing$ の組が上界になる。）
+  </p>
+  <p>
+    <strong>手順 3。</strong>ツォルンの補題により、極大元 $(M, f)$ がある。$M \ne X$ かつ $f(M) \ne Y$ と仮定する。$x \in X \setminus M$ と $y \in Y \setminus f(M)$ を取り、$x$ の行き先を $y$ と定めて $f$ を延ばすと、$M \cup \{x\}$ からの単射になり、極大性に反する。よって $M = X$ または $f(M) = Y$ である。</p>
+  <p>
+    $M = X$ なら、$f : X \to Y$ は単射だから $|X| \le |Y|$ である。$f(M) = Y$ なら、$f$ は $M$ から $Y$ への全単射であり、その逆写像は $Y$ から $X$ への単射とみなせるので、$|Y| \le |X|$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  ベルンシュタインの定理と合わせると、2 つの集合について、$|X| \lt |Y|$, $|X| = |Y|$, $|X| > |Y|$ のちょうど 1 つが成り立つ。無限の大きさは、1 列に並んでいる。</p>
+<p>
+  ツォルンの補題は、このあとの科目でも活躍する。「線形代数」では、どんなベクトル空間にも基底があることの証明に使う。「群・環・体」では、極大イデアルの存在に使う。どちらも、上の 3 つの手順どおりに進む。</p>
+
+<h3>奇妙な帰結</h3>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>1 つの球から、2 つの球を作る</p>
+  <p>
+    1924 年、バナッハとタルスキーは、選択公理を使って次のことを証明した。<strong>1 つの球を有限個の部分に分け、それぞれを回転と平行移動だけで動かして組み直すと、もとと同じ大きさの球が 2 つできる。</strong>
+  </p>
+  <p>
+    体積が 2 倍になるのだから、おかしいと思うだろう。しかし矛盾ではない。分けた部分は、体積というものを定められないほど複雑な集合なのである。この結果は、「すべての図形に体積がある」という思い込みのほうが誤りだったことを教えている。どんな集合なら体積を定められるのかは、「測度とルベーグ積分」の出発点になる。</p>
+</div>
+
+<p>
+  整列可能定理も、よく考えると不思議である。$\mathbb{R}$ にも整列順序がある。しかし、具体的な順序を書き下して「これが $\mathbb{R}$ の整列順序である」と証明することは、選択公理を含む標準的な公理系 ZFC でもできないことが知られている。あることは証明できるのに、これだと示すことはできない。</p>
+
+<h3>認めるべきか</h3>
+
+<p>
+  選択公理は、残りの公理（ZF）に矛盾がないかぎり、ZF から証明も否定もできない。だから、認めるか認めないかは、証明ではなく選択の問題である。現在では、ほとんどの数学者が選択公理を認めて研究している。認めなければ、濃度を比べられない 2 つの集合や、基底を持たないベクトル空間がありうるなど、失うもののほうが大きいからである。</p>
+<p>
+  その一方で、選択公理を使って示した「存在する」には、作り方の情報が含まれていない。そこで、証明のどこで使ったかを意識しておくことには、今でも意味がある。この教材でも、使う箇所ではそう断る。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>極大元は、ほかのどの要素よりも大きい</p>
+  <p>
+    正しくない。極大元について言えるのは、それより大きい要素がないことだけである。整除の順序で $\{4, 6\}$ を考えると、$4$ も $6$ も極大元だが、互いに比べられず、最大元はない。全順序なら区別はなくなる（定理 5.4）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>「1 つ選ぶ」と書いたら、選択公理を使っている</p>
+  <p>
+    正しくない。空でない集合から 1 つ取るだけなら不要である。無限個の集合が相手でも、「最小のものを選ぶ」のようにルールを書ければ不要である。必要なのは、<strong>無限個の選択を、ルールなしに一斉に行う</strong>ときである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>可算個の集合からなら、帰納法で順に選べるので、選択公理は要らない</p>
+  <p>
+    正しくない。帰納法で示せるのは、「どの自然数 $n$ についても、$A_1, \dots, A_n$ から 1 つずつ選べる」ことである。これは有限個の選択が、どの $n$ でもできると言っているにすぎない。<strong>すべての $A_n$ から選び終えた、1 つの無限の列</strong>が存在することは、ここからは出てこない。「どの $n$ についても」と「無限全体で」の違いは、帰納法で注意すべき点の 1 つである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>整列可能定理により、$\mathbb{R}$ の空でない部分集合には最小の数がある</p>
+  <p>
+    正しくない。ふつうの大小 $\le$ について、$(0, 1)$ に最小の数はない。整列可能定理が言うのは、<strong>$\le$ とは別の</strong>、うまい順序があることである。その順序は、足し算や数直線上の位置とは何の関係もない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の関係は順序か。順序なら、全順序かどうかも答えよ。順序でないなら、成り立たない性質を 1 つ挙げよ。</p>
+  <ol type="a">
+    <li>$\mathbb{R}$ 上の $x \lt y$</li>
+    <li>$\mathbb{Z}$ 上の「$x$ は $y$ の約数である（$y = kx$ となる整数 $k$ がある）」</li>
+    <li>$\mathbb{R} \times \mathbb{R}$ 上の「$a \le c$ かつ $b \le d$ のとき $(a, b) \preceq (c, d)$」</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) 順序でない。$x \lt x$ は成り立たないので、反射律が成り立たない。</li>
+        <li>(b) 順序でない。$1$ は $-1$ の約数であり、$-1$ は $1$ の約数だが、$1 \ne -1$ なので、反対称律が成り立たない。</li>
+        <li>(c) 順序である。各成分の $\le$ の性質から、3 つとも成り立つ。$(0, 1)$ と $(1, 0)$ は比べられないので、全順序ではない。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$\mathbb{N}$ に整除の順序を入れ、$A = \{2, 3, 4, 6, 8, 12\}$ とする。$A$ の最大元、最小元、極大元、極小元、上限、下限を求めよ。存在しないものは、存在しないと答えよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        極大元は $8$ と $12$、極小元は $2$ と $3$ である。どちらも 2 つあるので、最大元と最小元は存在しない。（最大元 $a$ があれば、どの極大元 $m$ も $m \preceq a$ を満たし、極大だから $m = a$ となって、極大元は 1 つしかない。）上限は最小公倍数 $24$、下限は最大公約数 $1$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$\mathbb{R}$ の次の部分集合は、ふつうの大小 $\le$ について整列集合か。</p>
+  <ol type="a">
+    <li>$\left\{\frac{1}{n} \mid n \in \mathbb{N}\right\}$</li>
+    <li>$\left\{1 - \frac{1}{n} \mid n \in \mathbb{N}\right\} \cup \{1\}$</li>
+    <li>$\{m \in \mathbb{Z} \mid m \ge -100\}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) 整列集合でない。$1, \frac{1}{2}, \frac{1}{3}, \dots$ といくらでも小さくなり、この集合自身に最小元がない。</li>
+        <li>(b) 整列集合である。$1 - \frac{1}{n}$ は $n$ とともに大きくなるので、並び方は「$\mathbb{N}$ の後ろに 1 つ加えたもの」（例 5.7）と同じである。</li>
+        <li>(c) 整列集合である。各要素に $101$ を足すと自然数の集合になり、大小は変わらないので、$\mathbb{N}$ の場合に帰着する。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>空でない有限の順序集合には、極大元が存在することを示せ。（要素の個数についての帰納法を使え。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>要素が 1 個なら、その要素が極大元である。$n$ 個の要素からなる順序集合には極大元があると仮定し、$X$ を $n + 1$ 個の要素からなる順序集合とする。$x \in X$ を 1 つ取ると、$X \setminus \{x\}$ には極大元 $m$ がある。</p>
+      <p>
+        $m \prec x$ でないとき、$m$ より大きい要素は $X$ にもないので、$m$ は $X$ の極大元である。$m \prec x$ のとき、$x$ が $X$ の極大元である。実際、$x \prec y$ となる $y \in X$ があれば、$y \in X \setminus \{x\}$ かつ $m \prec y$ となり、$m$ が極大であることに反する。<span class="qed">∎</span>
+      </p>
+      <p>無限集合では成り立たない。$\mathbb{N}$ に極大元はない。鎖に上界があるという仮定は、この穴をふさいでいる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>順序集合 $X$ の極大元が、ちょうど 1 つであるとする。</p>
+  <ol type="a">
+    <li>$X$ が有限集合なら、それは最大元であることを示せ。</li>
+    <li>$X$ が無限集合のとき、それが最大元でない例を挙げよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 極大元を $m$ とし、$x \in X$ を任意に取る。$B = \{y \in X \mid x \preceq y\}$ は $x$ を含む有限集合だから、問 4 により極大元 $b$ を持つ。$b \prec z$ となる $z \in X$ があれば、$x \preceq b \prec z$ より $z \in B$ となって $b$ の極大性に反する。よって $b$ は $X$ の極大元でもあり、$b = m$ である。したがって $x \preceq m$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $\mathbb{N}$ に、どの自然数とも比べられない要素 $p$ を 1 つ加えた順序集合を考える。どの自然数にもそれより大きい自然数があるので、極大元は $p$ だけである。しかし $1 \preceq p$ ではないので、$p$ は最大元ではない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>集合 $S$ のべき集合 $\mathcal{P}(S)$ に包含の順序を入れる。空でない $\mathcal{A} \subset \mathcal{P}(S)$ について、$\sup \mathcal{A} = \bigcup_{A \in \mathcal{A}} A$ であることを示せ。また、$\inf \mathcal{A}$ は何か。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$W = \bigcup_{A \in \mathcal{A}} A$ とおく。どの $A \in \mathcal{A}$ についても $A \subset W$ だから、$W$ は上界である。$V$ を $\mathcal{A}$ の任意の上界とする。$x \in W$ なら、ある $A \in \mathcal{A}$ について $x \in A \subset V$ だから、$x \in V$ である。よって $W \subset V$ であり、$W$ は最小の上界である。<span class="qed">∎</span>
+      </p>
+      <p>同様に、$\inf \mathcal{A} = \bigcap_{A \in \mathcal{A}} A$ である。ツォルンの補題を使うとき、鎖の上界として和集合を取るのは、このためである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>次の操作には、選択公理が必要か。不要なら、選び方を述べよ。</p>
+  <ol type="a">
+    <li>各 $n \in \mathbb{N}$ について、空でない集合 $A_n \subset \mathbb{Z}$ から要素を 1 つずつ選ぶ。</li>
+    <li>各 $n \in \mathbb{N}$ について、開区間 $(a_n, b_n)$（$a_n \lt b_n$）から要素を 1 つずつ選ぶ。</li>
+    <li>各 $n \in \mathbb{N}$ について、空でない集合 $A_n \subset \mathbb{R}$ から要素を 1 つずつ選ぶ。</li>
+    <li>空でない集合 $A_1, \dots, A_{100}$ から、要素を 1 つずつ選ぶ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) 不要。絶対値が最小の要素を選び、2 つあれば正のほうを選ぶ。</li>
+        <li>(b) 不要。中点 $\frac{a_n + b_n}{2}$ を選ぶ。</li>
+        <li>(c) 一般には必要である。$A_n$ について空でないことしか分からないので、どの $A_n$ にも通用するルールを書けない。</li>
+        <li>(d) 不要。有限個なので、順に選べば終わる。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$X$ を全順序集合とする。$X$ が整列集合であることと、$x_1 \succ x_2 \succ x_3 \succ \cdots$ と限りなく下がる $X$ の要素の列が存在しないことは、同値であることを示せ。（$x \succ y$ は $y \prec x$ の意味である。）また、選択公理をどこで使ったかを述べよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>（⇒）限りなく下がる列があると仮定する。整列集合だから、$\{x_1, x_2, x_3, \dots\}$ に最小元 $x_k$ がある。しかし $x_{k+1} \prec x_k$ なので、矛盾する。</p>
+      <p>
+        （⇐）対偶を示す。$X$ が整列集合でないとし、最小元を持たない空でない $A \subset X$ を取る。$A$ の空でない部分集合全体の選択関数 $c$ を取り、$x_1 = c(A)$, $x_{n+1} = c(\{x \in A \mid x \prec x_n\})$ と定める。$x_n$ は $A$ の最小元でなく、$X$ は全順序集合だから、$\{x \in A \mid x \prec x_n\}$ は空でない。よって限りなく下がる列が得られる。<span class="qed">∎</span>
+      </p>
+      <p>選択公理は、（⇐）で選択関数 $c$ を取るところで使った。（⇒）では使っていない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>$X$ を無限集合とする。</p>
+  <ol type="a">
+    <li>$p \notin X$ のとき、$|X \cup \{p\}| = |X|$ であることを示せ。</li>
+    <li>$X$ は、自分のある真部分集合と濃度が等しいことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>定理 5.12 により、単射 $\mathbb{N} \to X$, $n \mapsto x_n$ がある。$H = \{x_1, x_2, x_3, \dots\}$ とおく。$H$ を無限ホテルとみなす。</p>
+      <p>
+        (a) $h : X \cup \{p\} \to X$ を、$h(p) = x_1$, $h(x_n) = x_{n+1}$、$x \in X \setminus H$ なら $h(x) = x$ と定める。$h$ は $H \cup \{p\}$ を $H$ に全単射で写し、$X \setminus H$ を動かさないので、全単射である。</p>
+      <p>
+        (b) $h' : X \to X \setminus \{x_1\}$ を、$h'(x_n) = x_{n+1}$、$x \in X \setminus H$ なら $h'(x) = x$ と定めると、(a) と同様に全単射である。$X \setminus \{x_1\}$ は $X$ の真部分集合である。<span class="qed">∎</span>
+      </p>
+      <p>有限集合では、(b) は決して起こらない。デデキントは 1888 年に、(b) の性質を無限集合の定義そのものとして採用した。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>どんな順序も、全順序に延長できることを示そう。$\preceq$ を集合 $X$ 上の順序とする。</p>
+  <ol type="a">
+    <li>
+      $a, b \in X$ が比べられない（$a \preceq b$ でも $b \preceq a$ でもない）とする。「$x \preceq y$、または、$x \preceq a$ かつ $b \preceq y$」のとき $x \preceq' y$ と定めると、$\preceq'$ は順序であり、$a \preceq' b$ であることを示せ。</li>
+    <li>$X$ 上の全順序 $\le$ で、「$x \preceq y$ ならば $x \le y$」を満たすものが存在することを、ツォルンの補題を使って示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $a \preceq a$ かつ $b \preceq b$ だから、$a \preceq' b$ である。反射律は $x \preceq x$ から成り立つ。「$x \preceq a$ かつ $b \preceq y$」によって $x \preceq' y$ となることを、「新しい関係」と呼ぶことにする。</p>
+      <p>
+        反対称律: $x \preceq' y$ かつ $y \preceq' x$ とする。どちらも $\preceq$ によるなら $x = y$ である。$x \preceq y$ で、$y \preceq' x$ が新しい関係なら、$b \preceq x \preceq y \preceq a$ となり、仮定に反する。逆の場合も同様である。どちらも新しい関係なら、$b \preceq x \preceq a$ となり、やはり仮定に反する。</p>
+      <p>
+        推移律: $x \preceq' y$ かつ $y \preceq' z$ とする。どちらも $\preceq$ によるなら $x \preceq z$ である。$x \preceq y$ で、$y \preceq' z$ が新しい関係なら、$x \preceq y \preceq a$ かつ $b \preceq z$ だから $x \preceq' z$ である。$x \preceq' y$ が新しい関係で、$y \preceq z$ なら、$x \preceq a$ かつ $b \preceq y \preceq z$ だから $x \preceq' z$ である。どちらも新しい関係なら、$b \preceq y \preceq a$ となって仮定に反するので、起こらない。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $\preceq$ を延長した $X$ 上の順序（$x \preceq y$ なら必ず成り立つ順序）の全体を $\mathcal{O}$ とする。関係を「成り立つ組 $(x, y)$ 全体の集合」とみなし、$\mathcal{O}$ に包含で順序を入れる。空でない鎖の和集合は、また $\mathcal{O}$ に属する。反対称律や推移律の仮定に現れる 2 つの組は、鎖に属する 1 つの順序にともに属し、そこで結論が成り立つからである。よって和集合が上界になる。空の鎖の上界は $\preceq$ でよい。</p>
+      <p>
+        ツォルンの補題により極大元 $\le$ がある。$\le$ が全順序でないなら、比べられない $a$, $b$ があり、(a) により $\le$ を真に延長した順序が得られて、極大性に反する。よって $\le$ は全順序である。<span class="qed">∎</span>
+      </p>
+      <p>
+        身近な例でいえば、「この作業はあの作業より先に行う」という制約がいくつかあるとき、矛盾がなければ、すべての作業を 1 列に並べた手順が作れるということである。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>順序は、反射律、反対称律、推移律を満たす関係である。比べられない要素があってもよい。</li>
+    <li>最大元は「全員に勝つ」、極大元は「誰にも負けない」。上限は、上界のなかで最小のものである。</li>
+    <li>整列集合では、空でない部分集合がどれも最小元を持ち、帰納法が使える。</li>
+    <li>選択公理は、無限個の空でない集合から、ルールを言わずに 1 つずつ選んでよいという公理である。</li>
+    <li>選択公理、ツォルンの補題、整列可能定理は同値である。これらを認めると、どんな 2 つの濃度も比べられる。</li>
+  </ul>
+</div>
+
+<p>
+  これで「集合と写像」は終わりである。集合、写像、同値関係、濃度、順序。大学の数学は、ほとんどすべてこの言葉で書かれている。忘れたら、そのつど戻ってくればよい。</p>
+<p>
+  次は、いよいよ数学の本体に入る。「解析 I」は、例 5.5 で触れた実数の上限から始まり、極限と微分積分を土台から組み立てる。「線形代数」は、ベクトルと行列の背後にある構造を調べる。どちらを先に読んでもよい。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="04-cardinality.html">第 4 章 濃度</a>
+  </div>
+  <div class="next">
+    <small>次の科目</small>
+    <span class="pending">解析 I、線形代数（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 5.1: 選び方のルール ---- */
+(function () {
+  /* pick: [最小, 0 に最も近い, 区間の中点]。null は選べないこと */
+  var FAMILIES = [
+    { name: "自然数の集合", sets: [
+      { name: "{5, 8, 13}", pick: ["5", "5", null] },
+      { name: "素数全体", pick: ["2", "2", null] },
+      { name: "偶数全体", pick: ["2", "2", null] },
+      { name: "100 以上の自然数全体", pick: ["100", "100", null] }
+    ] },
+    { name: "整数の集合", sets: [
+      { name: "{−3, 3, 7}", pick: ["−3", "3", null] },
+      { name: "負の整数全体", pick: [null, "−1", null] },
+      { name: "偶数全体", pick: [null, "0", null] },
+      { name: "100 以下の整数全体", pick: [null, "0", null] }
+    ] },
+    { name: "実数の集合", sets: [
+      { name: "[0, 1]", pick: ["0", "0", "1/2"] },
+      { name: "(0, 1)", pick: [null, null, "1/2"] },
+      { name: "正の有理数全体", pick: [null, null, null] },
+      { name: "無理数全体", pick: [null, null, null] }
+    ] }
+  ];
+  var WHY = ["最小の要素がない", "最も近い要素がない", "区間ではない"];
+  var RULES = ["最小の要素", "0 に最も近い要素", "区間の中点"];
+  /* その種類の、空でないどの集合にも通用するか */
+  var WORKS = [[true, true, false], [false, true, false], [false, false, false]];
+  var cards = document.getElementById("pick-cards");
+  var verdict = document.getElementById("pick-verdict");
+  var fam = 0, rule = 0;
+  function list(id) { return Array.prototype.slice.call(document.querySelectorAll("#" + id + " button")); }
+  var famButtons = list("pick-family"), ruleButtons = list("pick-rule");
+  function draw() {
+    cards.innerHTML = FAMILIES[fam].sets.map(function (s) {
+      var v = s.pick[rule];
+      return '<div class="pick-card' + (v === null ? " none" : "") + '"><span>' + s.name + "</span><b>" +
+        (v === null ? "選べない" : v) + "</b><small>" + (v === null ? WHY[rule] : "を選ぶ") + "</small></div>";
+    }).join("");
+    var ok = WORKS[fam][rule];
+    var text = ok
+      ? "「" + RULES[rule] + "」は、" + FAMILIES[fam].name + "なら、空でないどんな集合にも通用する。" +
+        (rule === 1 ? "2 つあるときは正のほうを選ぶ。" : "")
+      : "「" + RULES[rule] + "」では選べない集合がある。" + (fam === 2 ? "ほかのルールではどうだろうか。" : "");
+    verdict.textContent = text;
+    verdict.className = "verdict " + (ok ? "ok" : "ng");
+    famButtons.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === fam)); });
+    ruleButtons.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === rule)); });
+  }
+  famButtons.forEach(function (b, i) { b.addEventListener("click", function () { fam = i; draw(); }); });
+  ruleButtons.forEach(function (b, i) { b.addEventListener("click", function () { rule = i; draw(); }); });
+  draw();
+})();
+
+/* ---- 図 5.2: 60 の約数のハッセ図 ---- */
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var X = [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60];
+  var PRESETS = [[4, 6], [2, 3, 12], [1, 2, 4, 12], [2, 3, 5, 10, 15], []];
+  var svg = document.getElementById("hasse-svg");
+  var table = document.getElementById("hasse-table");
+  var verdict = document.getElementById("hasse-verdict");
+  var chosen = {}, nodes = {};
+  function divides(a, b) { return b % a === 0; }
+  function exponent(n, p) { var k = 0; while (n % p === 0) { n /= p; k++; } return k; }
+  function position(n) {
+    var a = exponent(n, 2), b = exponent(n, 3), c = exponent(n, 5);
+    return { x: 205 - 80 * a + 80 * c, y: 300 - 67 * (a + b + c) };
+  }
+  function make(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e);
+    return e;
+  }
+  X.forEach(function (a) {
+    X.forEach(function (b) {
+      if (b % a || [2, 3, 5].indexOf(b / a) < 0) return;
+      var p = position(a), q = position(b);
+      make("line", { x1: p.x, y1: p.y, x2: q.x, y2: q.y, "class": "line-muted", "stroke-width": 1.4 }, svg);
+    });
+  });
+  X.forEach(function (n) {
+    var p = position(n);
+    var g = make("g", { "class": "node", role: "button", tabindex: 0, "aria-label": String(n) }, svg);
+    make("circle", { cx: p.x, cy: p.y, r: 20, "class": "base" }, g);
+    make("circle", { cx: p.x, cy: p.y, r: 20, "class": "disc" }, g);
+    make("text", { x: p.x, y: p.y + 5, "text-anchor": "middle", "font-size": 15 }, g).textContent = n;
+    function toggle() { chosen[n] = !chosen[n]; draw(); }
+    g.addEventListener("click", toggle);
+    g.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+    nodes[n] = g;
+  });
+  function draw() {
+    var A = X.filter(function (n) { return chosen[n]; });
+    function all(list, f) { return list.every(f); }
+    /* le(a, b) を順序とみなして、上側の 4 つを求める */
+    function side(le) {
+      var bounds = X.filter(function (u) { return all(A, function (x) { return le(x, u); }); });
+      return {
+        greatest: A.filter(function (a) { return all(A, function (x) { return le(x, a); }); }),
+        maximal: A.filter(function (a) { return all(A, function (x) { return x === a || !le(a, x); }); }),
+        bounds: bounds,
+        sup: bounds.filter(function (u) { return all(bounds, function (v) { return le(u, v); }); })
+      };
+    }
+    var up = side(divides), down = side(function (a, b) { return divides(b, a); });
+    var rows = [
+      ["最大元", up.greatest], ["極大元", up.maximal], ["上界", up.bounds], ["上限", up.sup],
+      ["最小元", down.greatest], ["極小元", down.maximal], ["下界", down.bounds], ["下限", down.sup]
+    ];
+    table.innerHTML = "<tbody>" + rows.map(function (r) {
+      return "<tr><th>" + r[0] + "</th><td>" + (A.length ? r[1].join(", ") || "なし" : "—") + "</td></tr>";
+    }).join("") + "</tbody>";
+    X.forEach(function (n) {
+      nodes[n].setAttribute("aria-pressed", String(!!chosen[n]));
+      nodes[n].setAttribute("class", "node" + (chosen[n] ? " on" : "") +
+        (A.length && up.sup[0] === n ? " sup" : ""));
+    });
+    if (!A.length) {
+      verdict.textContent = "数を押して、部分集合 A を作ろう。";
+      return;
+    }
+    var text = "A = {" + A.join(", ") + "}。";
+    text += up.greatest.length
+      ? "最大元 " + up.greatest[0] + " がある。このとき、極大元は最大元だけであり、上限とも一致する。"
+      : "極大元が " + up.maximal.length + " つあり、互いに比べられないので、最大元はない。上限 " + up.sup[0] + " は A に属していない。";
+    verdict.textContent = text + "太い枠が上限である。";
+  }
+  function preset(k) {
+    chosen = {};
+    PRESETS[k].forEach(function (n) { chosen[n] = true; });
+    draw();
+  }
+  Array.prototype.slice.call(document.querySelectorAll("#hasse-presets button")).forEach(function (b, k) {
+    b.addEventListener("click", function () { preset(k); });
+  });
+  preset(0);
+})();
+</script>
+</body>
+</html>
