@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第6章 表現行列と基底の取り替え | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #lens .two,
+  #table .two { gap: 0.4rem 1.6rem; }
+  #lens .two span,
+  #table .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #lens input[type="range"],
+  #table input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #lens output,
+  #table output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #lens-svg,
+  #table-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">線形代数</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">線形代数 第 6 章</p>
+  <h1>表現行列と基底の取り替え</h1>
+  <p class="subtitle">同じ動きを、いちばん見やすい目盛りで書く</p>
+  <p class="lead">
+    基底を選ぶと、ベクトルは数の組に、線形写像は行列になる。では、基底を取り替えると、行列はどう変わるのか。答えは $P^{-1}AP$ という短い式である。この式は、2 通りに読める。1 つの写像を違う目盛りで見た姿が、いくつもの行列になる。そして、目盛りをうまく選べば、複雑な行列を簡単な行列に変えられる。この章は、科目の後半すべての土台になる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>基底を選んで、線形写像を行列で表せる</li>
+      <li>基底の取り替え行列を、向きを間違えずに書ける</li>
+      <li>$P^{-1}AP$ の意味を説明し、見やすい基底で計算できる</li>
+      <li>トレースと階数が、基底の選び方によらないことを示せる</li>
+      <li>不変部分空間から、行列をブロックに分けられる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 行列は、写像そのものなのか</h2>
+
+<p>
+  $\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ という行列を見て、どんな変換かを思い浮かべるのは難しい。ところが、この変換は、斜め 45° の方向に 3 倍に引き伸ばすだけの、単純な動きである。<strong>動きは単純なのに、なぜ行列は単純に見えないのだろうか。</strong>
+</p>
+<p>
+  原因は、変換ではなく、目盛りにあるのかもしれない。図 6.1 では、変換 $f$ を固定したまま、目盛りに使う 2 本の矢印 $\boldsymbol{b}_1$, $\boldsymbol{b}_2$ を動かす。$f(\boldsymbol{b}_1)$ と $f(\boldsymbol{b}_2)$ を、$\boldsymbol{b}_1$, $\boldsymbol{b}_2$ で表した係数を並べたものが、右の行列である。</p>
+
+<div class="widget" id="lens">
+  <p class="widget-title"><span class="tag">図 6.1 操作できます</span>目盛りを変えると、行列が変わる</p>
+  <p class="note">太い矢印が $\boldsymbol{b}_1$（青）と $\boldsymbol{b}_2$（茶色）、破線の矢印がその行き先である。右の行列の第 1 列は $f(\boldsymbol{b}_1)$ の、第 2 列は $f(\boldsymbol{b}_2)$ の係数を表す。右上と左下を 0 にできるだろうか。</p>
+  <div class="row">
+    <label for="lens-f">変換</label>
+    <select id="lens-f">
+      <option value="2,1,1,2">引き伸ばし &#40;2x + y, x + 2y&#41;</option>
+      <option value="0,1,1,0">折り返し &#40;y, x&#41;</option>
+      <option value="1,1,0,1">せん断 &#40;x + y, y&#41;</option>
+      <option value="0,-1,1,0">90° 回転 &#40;−y, x&#41;</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="lens-a">b₁ の x = <output id="lens-a-out" for="lens-a"></output></label><input type="range" id="lens-a" min="-2" max="2" step="1" value="1"></span>
+    <span><label for="lens-b">b₁ の y = <output id="lens-b-out" for="lens-b"></output></label><input type="range" id="lens-b" min="-2" max="2" step="1" value="0"></span>
+  </div>
+  <div class="row two">
+    <span><label for="lens-c">b₂ の x = <output id="lens-c-out" for="lens-c"></output></label><input type="range" id="lens-c" min="-2" max="2" step="1" value="0"></span>
+    <span><label for="lens-d">b₂ の y = <output id="lens-d-out" for="lens-d"></output></label><input type="range" id="lens-d" min="-2" max="2" step="1" value="1"></span>
+  </div>
+  <svg id="lens-svg" viewBox="0 0 600 320" role="img" aria-label="左に基底とその行き先、右にその基底での行列"></svg>
+  <p class="verdict" id="lens-verdict" role="status"></p>
+</div>
+
+<p>
+  「引き伸ばし」では、$\boldsymbol{b}_1 = (1, 1)$, $\boldsymbol{b}_2 = (1, -1)$ とすると、行列は対角行列になり、動きが一目で分かる。一方、「せん断」と「90° 回転」では、どんなに探しても対角行列にならない。また、行列の成分は目盛りとともに激しく変わるのに、右下に表示した 2 つの数は、決して変わらない。</p>
+<p>
+  行列は、写像そのものではない。<strong>ある目盛りで見た、写像の姿</strong>である。この章では、姿の変わり方の規則と、変わらないものを調べる。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 座標を選びなおす</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1637 年</time>
+    デカルトが『幾何学』で、曲線を式で表して調べる方法を示す。目盛りの取り方は、問題に合わせて選ばれた。</li>
+  <li>
+    <time>1748 年</time>
+    オイラーが『無限解析入門』で、座標を取り替えて 2 次曲線の式を簡単にし、分類する。</li>
+  <li>
+    <time>1870 年</time>
+    ジョルダンが『置換論』で、一次の置き換えを、変数の選びなおしによって標準形に直す。</li>
+  <li>
+    <time>1878 年</time>
+    フロベニウスが、行列の「相似」などの関係を整理し、どんなときに 2 つの行列が移り合うかを論じる。</li>
+  <li>
+    <time>1926 年</time>
+    シュレーディンガーらが、見かけの異なる 2 つの量子力学が、同じ理論であることを示す。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>2 つの量子力学</p>
+  <p>
+    1925 年にハイゼンベルクらが作った量子力学は、行列の計算だった。翌年、シュレーディンガーが発表した量子力学は、波の微分方程式だった。まったく違う 2 つの理論が、同じ実験結果を正しく予言した。物理学者は戸惑い、どちらが本当の理論かが論争になった。</p>
+  <p>
+    やがて、両者は同じ理論だと分かった。関数の空間の上の線形写像を考え、特別な基底を選んで行列で表したものが、ハイゼンベルクの行列だったのである。ディラックは、これを、表し方の取り替えの理論としてまとめた。<strong>自然の法則は基底を知らない。基底を選ぶのは、計算する人間である。</strong>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="representation"><span class="sec-no">3</span>表現行列</h2>
+
+<p>
+  この章では、ベクトル空間はすべて $K$ 上の有限次元とし、基底はベクトルの順序も込めて考える。$V$ の基底 $\mathcal{B} = (\boldsymbol{v}_1, \dots, \boldsymbol{v}_n)$ について、$\boldsymbol{v} = \sum x_i\boldsymbol{v}_i$ の座標を縦に並べた列を、$[\boldsymbol{v}]_{\mathcal{B}} \in K^n$ と書く。</p>
+
+<div class="box def" id="def-rep">
+  <p class="box-title"><span class="box-kind">定義 6.1</span>表現行列</p>
+  <p>
+    $f : V \to W$ を線形写像、$\mathcal{B} = (\boldsymbol{v}_1, \dots, \boldsymbol{v}_n)$ を $V$ の基底、$\mathcal{C} = (\boldsymbol{w}_1, \dots, \boldsymbol{w}_m)$ を $W$ の基底とする。$f(\boldsymbol{v}_j)$ の $\mathcal{C}$ についての座標を第 $j$ 列とする $m \times n$ 行列を、$f$ の<span class="term">表現行列</span>といい、$[f]_{\mathcal{C}\mathcal{B}}$ と書く。つまり、$[f]_{\mathcal{C}\mathcal{B}} = (a_{ij})$ は次の式で定まる。</p>
+  $$f(\boldsymbol{v}_j) = a_{1j}\boldsymbol{w}_1 + a_{2j}\boldsymbol{w}_2 + \dots + a_{mj}\boldsymbol{w}_m$$
+  <p>$V = W$ で $\mathcal{B} = \mathcal{C}$ のときは、$[f]_{\mathcal{B}}$ と書く。</p>
+</div>
+
+<p>
+  <strong>第 $j$ 列は、$j$ 番目の基底ベクトルの行き先である。</strong>第 2 章のいちばん大切な一文が、そのまま使える。$K^n$ と $K^m$ の標準基底をとれば、$f_A$ の表現行列は $A$ そのものである。</p>
+
+<div class="box thm" id="thm-rep">
+  <p class="box-title"><span class="box-kind">定理 6.2</span>写像を、行列の掛け算で計算する</p>
+  <p>すべての $\boldsymbol{v} \in V$ について、次が成り立つ。</p>
+  $$[f(\boldsymbol{v})]_{\mathcal{C}} = [f]_{\mathcal{C}\mathcal{B}}\,[\boldsymbol{v}]_{\mathcal{B}}$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\boldsymbol{v} = \sum_j x_j\boldsymbol{v}_j$ とすると、$f(\boldsymbol{v}) = \sum_j x_jf(\boldsymbol{v}_j)$ である。座標をとる写像 $\boldsymbol{w} \mapsto [\boldsymbol{w}]_{\mathcal{C}}$ は線形だから、$[f(\boldsymbol{v})]_{\mathcal{C}} = \sum_j x_j[f(\boldsymbol{v}_j)]_{\mathcal{C}}$ となる。右辺は、表現行列の第 $j$ 列の $x_j$ 倍の和なので、$[f]_{\mathcal{C}\mathcal{B}}[\boldsymbol{v}]_{\mathcal{B}}$ に等しい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 590 214" width="590" role="img" aria-label="写像と行列の計算が対応する図式"><rect class="panel" x="60" y="30" width="170" height="44" rx="6" stroke-width="1.2"/><text x="145" y="58" font-size="17" text-anchor="middle">ベクトル v</text><rect class="panel" x="360" y="30" width="170" height="44" rx="6" stroke-width="1.2"/><text x="445" y="58" font-size="17" text-anchor="middle">ベクトル f(v)</text><rect class="panel" x="60" y="160" width="170" height="44" rx="6" stroke-width="1.2"/><text x="145" y="188" font-size="17" text-anchor="middle">v の座標</text><rect class="panel" x="360" y="160" width="170" height="44" rx="6" stroke-width="1.2"/><text x="445" y="188" font-size="17" text-anchor="middle">f(v) の座標</text><line class="line" x1="238" y1="52" x2="342" y2="52" stroke-width="2"/><path d="M352.0 52.0L342.0 57.0L342.0 47.0Z" style="fill:var(--text)"/><line class="line" x1="238" y1="182" x2="342" y2="182" stroke-width="2"/><path d="M352.0 182.0L342.0 187.0L342.0 177.0Z" style="fill:var(--text)"/><line class="line" x1="145" y1="80" x2="145" y2="144" stroke-width="2"/><path d="M145.0 154.0L140.0 144.0L150.0 144.0Z" style="fill:var(--text)"/><line class="line" x1="445" y1="80" x2="445" y2="144" stroke-width="2"/><path d="M445.0 154.0L440.0 144.0L450.0 144.0Z" style="fill:var(--text)"/><text x="295" y="42" font-size="18" text-anchor="middle" style="font-style:italic">f</text><text x="295" y="172" font-size="14" text-anchor="middle">表現行列</text><text x="155" y="122" font-size="14" text-anchor="start">基底 B で読む</text><text x="455" y="122" font-size="14" text-anchor="start">基底 C で読む</text></svg></div>
+  <figcaption>
+    <b>図 6.2</b>上の道は本来の写像、下の道は行列の計算である。どちらを通っても、右下に同じ数の組が得られる。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-derivative">
+  <p class="box-title"><span class="box-kind">例 6.3</span>微分を行列で書く</p>
+  <p>
+    次数が 3 以下の実数係数の多項式の空間 $P_3$ で、微分 $D(p) = p'$ を考える。基底を $\mathcal{B} = (1, x, x^2, x^3)$ とすると、$D(1) = 0$, $D(x) = 1$, $D(x^2) = 2x$, $D(x^3) = 3x^2$ なので、</p>
+  $$[D]_{\mathcal{B}} = \begin{pmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 2 & 0 \\ 0 & 0 & 0 & 3 \\ 0 & 0 & 0 & 0 \end{pmatrix}$$
+  <p>
+    である。たとえば、$p = 5 + 4x - x^3$ の微分は、$(5, 4, 0, -1)$ にこの行列を掛けた $(4, 0, -3, 0)$、つまり $4 - 3x^2$ になる。</p>
+  <p>
+    基底を $\mathcal{B}' = \left(1, x, \frac{x^2}{2}, \frac{x^3}{6}\right)$ に取り替えると、どの基底ベクトルも、微分すると 1 つ前の基底ベクトルになる。だから、2 と 3 も 1 に変わり、もっと見やすくなる。</p>
+  $$[D]_{\mathcal{B}'} = \begin{pmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}$$
+</div>
+
+<div class="widget" id="table">
+  <p class="widget-title"><span class="tag">図 6.3 操作できます</span>同じ操作を、いろいろな基底で表す</p>
+  <p class="note">$P_3$ の線形変換と基底を選ぶと、表現行列が表示される。列を選ぶと、その列が何を表しているかが分かる。</p>
+  <div class="row">
+    <label for="table-f">変換</label>
+    <select id="table-f">
+      <option value="D">微分 p′&#40;x&#41;</option>
+      <option value="E">ずらし p&#40;x + 1&#41;</option>
+      <option value="diff">差分 p&#40;x + 1&#41; − p&#40;x&#41;</option>
+      <option value="euler">x p′&#40;x&#41;</option>
+      <option value="flip">裏返し p&#40;−x&#41;</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="table-b">基底</label>
+    <select id="table-b">
+      <option value="0">1, x, x², x³</option>
+      <option value="1">1, x, x²/2, x³/6</option>
+      <option value="2">1, x − 1, &#40;x − 1&#41;², &#40;x − 1&#41;³</option>
+      <option value="3">1, x, x&#40;x − 1&#41;/2, x&#40;x − 1&#41;&#40;x − 2&#41;/6</option>
+    </select>
+    <label for="table-j">列</label>
+    <select id="table-j">
+      <option value="0">第 1 列</option>
+      <option value="1">第 2 列</option>
+      <option value="2" selected>第 3 列</option>
+      <option value="3">第 4 列</option>
+    </select>
+  </div>
+  <svg id="table-svg" viewBox="0 0 600 214" role="img" aria-label="選んだ基底についての 4 行 4 列の表現行列"></svg>
+  <p class="verdict" id="table-verdict" role="status"></p>
+</div>
+
+<p>
+  差分に、4 つめの基底を組み合わせてみよう。微分に 2 つめの基底を組み合わせたときと、まったく同じ行列になる。微分と差分は別の操作だが、それぞれに合う目盛りで見ると、同じ姿をしているのである（問 10）。</p>
+
+<div class="box thm" id="thm-repcompose">
+  <p class="box-title"><span class="box-kind">定理 6.4</span>合成は積になる</p>
+  <p>$U$, $V$, $W$ の基底をそれぞれ $\mathcal{A}$, $\mathcal{B}$, $\mathcal{C}$ とする。</p>
+  <ul>
+    <li>(1) $g : U \to V$, $f : V \to W$ が線形なら、$[f \circ g]_{\mathcal{C}\mathcal{A}} = [f]_{\mathcal{C}\mathcal{B}}\,[g]_{\mathcal{B}\mathcal{A}}$ である。</li>
+    <li>(2) $f \mapsto [f]_{\mathcal{C}\mathcal{B}}$ は、$\operatorname{Hom}(V, W)$ から $m \times n$ 行列の全体への同型写像である。</li>
+    <li>(3) $f : V \to W$ が同型写像であることは、$[f]_{\mathcal{C}\mathcal{B}}$ が正則であることと同値である。このとき、$[f^{-1}]_{\mathcal{B}\mathcal{C}} = ([f]_{\mathcal{C}\mathcal{B}})^{-1}$ である。</li>
+    <li>(4) $\operatorname{rank} f = \operatorname{rank}\,[f]_{\mathcal{C}\mathcal{B}}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 定理 6.2 を 2 回使うと、すべての $\boldsymbol{u} \in U$ について、$[f(g(\boldsymbol{u}))]_{\mathcal{C}} = [f]_{\mathcal{C}\mathcal{B}}[g(\boldsymbol{u})]_{\mathcal{B}} = [f]_{\mathcal{C}\mathcal{B}}[g]_{\mathcal{B}\mathcal{A}}[\boldsymbol{u}]_{\mathcal{A}}$ である。$\boldsymbol{u}$ を $\mathcal{A}$ の $j$ 番目のベクトルにすると、$[\boldsymbol{u}]_{\mathcal{A}} = \boldsymbol{e}_j$ なので、両辺の行列の第 $j$ 列が等しい。</p>
+  <p>
+    (2) 和とスカラー倍を保つことは、定義から分かる。定理 5.4 により、$f(\boldsymbol{v}_j)$ は勝手に選べて、それで $f$ が決まるので、全単射である。</p>
+  <p>
+    (3) $f$ が同型写像なら、(1) により $[f^{-1}]_{\mathcal{B}\mathcal{C}}[f]_{\mathcal{C}\mathcal{B}} = [\mathrm{id}_V]_{\mathcal{B}} = I$ であり、逆の順序でも同じである。逆に、$A = [f]_{\mathcal{C}\mathcal{B}}$ が正則なら、(2) により $[g]_{\mathcal{B}\mathcal{C}} = A^{-1}$ となる $g : W \to V$ があり、(1) と (2) により $g$ は $f$ の逆写像である。</p>
+  <p>
+    (4) 座標をとる写像 $W \to K^m$ は同型写像で、$\operatorname{Im} f$ を、$[f]_{\mathcal{C}\mathcal{B}}$ の列空間に写す（定理 6.2）。よって、2 つの次元は等しい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  記号 $[f]_{\mathcal{C}\mathcal{B}}$ は、「$\mathcal{B}$ の座標を受け取り、$\mathcal{C}$ の座標を返す」と右から左に読む。(1) では、内側で隣り合う $\mathcal{B}$ が、しりとりのようにつながって消える。式を書くときの、よい検算になる。</p>
+
+<!-- ================================================================ -->
+<h2 id="change"><span class="sec-no">4</span>基底の取り替え行列</h2>
+
+<p>$V$ に 2 つの基底、古い基底 $\mathcal{B}$ と新しい基底 $\mathcal{B}'$ があるとする。同じベクトルの 2 通りの座標は、どう結びつくだろうか。</p>
+
+<div class="box def" id="def-change">
+  <p class="box-title"><span class="box-kind">定義 6.5</span>基底の取り替え行列</p>
+  <p>
+    $\mathcal{B} = (\boldsymbol{v}_1, \dots, \boldsymbol{v}_n)$ と $\mathcal{B}' = (\boldsymbol{v}_1', \dots, \boldsymbol{v}_n')$ を $V$ の基底とする。<strong>新しい基底ベクトル $\boldsymbol{v}_j'$ の、古い座標 $[\boldsymbol{v}_j']_{\mathcal{B}}$ を第 $j$ 列とする</strong>行列 $P$ を、$\mathcal{B}$ から $\mathcal{B}'$ への<span class="term">基底の取り替え行列</span>という。</p>
+</div>
+
+<div class="box thm" id="thm-change">
+  <p class="box-title"><span class="box-kind">定理 6.6</span>座標の変わり方</p>
+  <p>$P$ を $\mathcal{B}$ から $\mathcal{B}'$ への基底の取り替え行列とする。</p>
+  <ul>
+    <li>(1) $[\boldsymbol{v}]_{\mathcal{B}} = P\,[\boldsymbol{v}]_{\mathcal{B}'}$ である。</li>
+    <li>(2) $P$ は正則で、$[\boldsymbol{v}]_{\mathcal{B}'} = P^{-1}[\boldsymbol{v}]_{\mathcal{B}}$ である。</li>
+    <li>(3) $\mathcal{B}$ を固定すると、どんな正則行列 $P$ も、ある基底 $\mathcal{B}'$ への取り替え行列になる。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $P$ は、何もしない写像（恒等写像）の表現行列である。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 恒等写像 $\mathrm{id} : V \to V$ を、出発側は $\mathcal{B}'$、到着側は $\mathcal{B}$ で表した行列 $[\mathrm{id}]_{\mathcal{B}\mathcal{B}'}$ の第 $j$ 列は $[\boldsymbol{v}_j']_{\mathcal{B}}$ なので、$P = [\mathrm{id}]_{\mathcal{B}\mathcal{B}'}$ である。定理 6.2 により (1) が成り立つ。(2) は、定理 6.4 (3) による。</p>
+  <p>
+    (3) $\boldsymbol{v}_j' = \sum_i p_{ij}\boldsymbol{v}_i$ とおく。$P$ の列は $K^n$ の基底であり、座標をとる写像は同型写像なので、$\boldsymbol{v}_1', \dots, \boldsymbol{v}_n'$ は $V$ の基底である（定理 5.14 (2)）。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  向きに注意しよう。$P$ の列は<strong>新しい基底</strong>を並べたものだが、$P$ を掛けると<strong>新しい座標が古い座標になる</strong>。基底と座標は、反対の向きに変わる。ものさしの目盛りを 2 倍に粗くすると、読み取る数は半分になるのと同じである。</p>
+
+<div class="box ex" id="ex-change">
+  <p class="box-title"><span class="box-kind">例 6.7</span>斜めの目盛りの座標を求める</p>
+  <p>第 4 章の図 4.1 の最初の設定では、$\boldsymbol{b}_1 = (2, 0)$, $\boldsymbol{b}_2 = (1, 1)$ だった。標準基底からの取り替え行列は、この 2 つを列に並べるだけでよい。</p>
+  $$P = \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix}, \quad P^{-1} = \frac{1}{2}\begin{pmatrix} 1 & -1 \\ 0 & 2 \end{pmatrix}$$
+  <p>点 $(3, 2)$ の新しい座標は、</p>
+  $$P^{-1}\begin{pmatrix} 3 \\ 2 \end{pmatrix} = \frac{1}{2}\begin{pmatrix} 1 \\ 4 \end{pmatrix} = \begin{pmatrix} 1/2 \\ 2 \end{pmatrix}$$
+  <p>となり、図の表示と一致する。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="similarity"><span class="sec-no">5</span>行列の変わり方と相似</h2>
+
+<div class="box thm" id="thm-similar">
+  <p class="box-title"><span class="box-kind">定理 6.8</span>基底の取り替えと表現行列</p>
+  <ul>
+    <li>
+      (1) $f : V \to W$ を線形写像とする。$V$ の基底を $\mathcal{B}$ から $\mathcal{B}'$ に取り替える行列を $P$、$W$ の基底を $\mathcal{C}$ から $\mathcal{C}'$ に取り替える行列を $Q$ とすると、$$[f]_{\mathcal{C}'\mathcal{B}'} = Q^{-1}[f]_{\mathcal{C}\mathcal{B}}P$$
+    </li>
+    <li>
+      (2) $f$ を $V$ の線形変換とし、$A = [f]_{\mathcal{B}}$, $B = [f]_{\mathcal{B}'}$ とすると、$$B = P^{-1}AP$$
+    </li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $f = \mathrm{id}_W \circ f \circ \mathrm{id}_V$ に定理 6.4 (1) を使うと、$[f]_{\mathcal{C}'\mathcal{B}'} = [\mathrm{id}]_{\mathcal{C}'\mathcal{C}}[f]_{\mathcal{C}\mathcal{B}}[\mathrm{id}]_{\mathcal{B}\mathcal{B}'}$ となる。$[\mathrm{id}]_{\mathcal{B}\mathcal{B}'} = P$, $[\mathrm{id}]_{\mathcal{C}'\mathcal{C}} = Q^{-1}$ である。(2) は、$W = V$, $Q = P$ の場合である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 590 214" width="590" role="img" aria-label="新しい座標から古い座標を経由して新しい座標に戻る回り道"><rect class="panel" x="60" y="30" width="170" height="44" rx="6" stroke-width="1.2"/><text x="145" y="58" font-size="14" text-anchor="middle">古い座標</text><rect class="panel" x="360" y="30" width="170" height="44" rx="6" stroke-width="1.2"/><text x="445" y="58" font-size="14" text-anchor="middle">行き先の古い座標</text><rect class="panel" x="60" y="160" width="170" height="44" rx="6" stroke-width="1.2"/><text x="145" y="188" font-size="14" text-anchor="middle">新しい座標</text><rect class="panel" x="360" y="160" width="170" height="44" rx="6" stroke-width="1.2"/><text x="445" y="188" font-size="14" text-anchor="middle">行き先の新しい座標</text><line class="c2" x1="238" y1="52" x2="342" y2="52" stroke-width="2.6"/><path d="M352.0 52.0L342.0 57.0L342.0 47.0Z" class="f2"/><line class="c1" x1="238" y1="182" x2="342" y2="182" stroke-width="2.6"/><path d="M352.0 182.0L342.0 187.0L342.0 177.0Z" class="f1"/><line class="c2" x1="145" y1="154" x2="145" y2="90" stroke-width="2.6"/><path d="M145.0 80.0L150.0 90.0L140.0 90.0Z" class="f2"/><line class="c2" x1="445" y1="80" x2="445" y2="144" stroke-width="2.6"/><path d="M445.0 154.0L440.0 144.0L450.0 144.0Z" class="f2"/><text x="295" y="41" font-size="18" text-anchor="middle" style="font-style:italic">A</text><text x="295" y="172" font-size="18" text-anchor="middle" style="font-style:italic">B</text><text x="130" y="123" font-size="18" text-anchor="end" style="font-style:italic">P</text><text x="458" y="123" font-size="18" text-anchor="start" style="font-style:italic">P⁻¹</text></svg></div>
+  <figcaption>
+    <b>図 6.4</b>$P^{-1}AP$ は右から読む。新しい座標を古い座標に直し（$P$）、古い目盛りで変換し（$A$）、新しい座標に戻す（$P^{-1}$）。この回り道が、新しい目盛りでの変換 $B$ である。</figcaption>
+</figure>
+
+<div class="box def" id="def-similar">
+  <p class="box-title"><span class="box-kind">定義 6.9</span>相似</p>
+  <p>$n \times n$ 行列 $A$, $B$ に対して、$B = P^{-1}AP$ となる正則行列 $P$ があるとき、$A$ と $B$ は<span class="term">相似</span>であるという。</p>
+</div>
+
+<div class="box thm" id="thm-same">
+  <p class="box-title"><span class="box-kind">定理 6.10</span>相似とは、同じ変換を表すこと</p>
+  <p>$n \times n$ 行列 $A$, $B$ が相似であることは、ある 1 つの線形変換の、2 つの基底についての表現行列であることと同値である。また、相似は同値関係である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>同じ変換を表すなら、定理 6.8 により相似である。逆に、$B = P^{-1}AP$ とする。$K^n$ の変換 $f_A$ の、標準基底についての表現行列は $A$ で、$P$ の列を並べた基底についての表現行列は $P^{-1}AP = B$ である。</p>
+  <p>
+    同値関係であること: $A = I^{-1}AI$ である。$B = P^{-1}AP$ なら $A = (P^{-1})^{-1}BP^{-1}$ である。$B = P^{-1}AP$, $C = Q^{-1}BQ$ なら $C = (PQ)^{-1}A(PQ)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  「集合と写像」第 3 章の言葉では、相似な行列の全体が 1 つの同値類で、<strong>1 つの同値類が 1 つの変換</strong>にあたる。行列は、その代表元である。すると、「代表元として、いちばん見やすい行列を選ぼう」という問題が生まれる。</p>
+
+<div class="box ex" id="ex-mirror">
+  <p class="box-title"><span class="box-kind">例 6.11</span>見やすい基底から、難しい行列を求める</p>
+  <p>
+    直線 $y = \frac{x}{2}$ についての対称移動 $f$ を表す行列 $A$ を求めよう。直線の方向 $\boldsymbol{b}_1 = (2, 1)$ は動かず、直線に垂直な $\boldsymbol{b}_2 = (-1, 2)$ は逆向きになる。だから、この基底についての表現行列は、計算するまでもなく対角行列である。$A$ は、それを標準基底に戻せばよい。</p>
+  $$\begin{aligned} A &= P\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}P^{-1} \\ &= \begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}\cdot\frac{1}{5}\begin{pmatrix} 2 & 1 \\ -1 & 2 \end{pmatrix} \\ &= \frac{1}{5}\begin{pmatrix} 3 & 4 \\ 4 & -3 \end{pmatrix} \end{aligned}$$
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 460 310" width="460" role="img" aria-label="斜めの直線についての対称移動と、それに合う基底"><rect class="panel" x="10" y="10" width="440" height="290" stroke-width="1"/><line class="line-muted" x1="10" y1="170" x2="450" y2="170" stroke-width="0.9"/><line class="line-muted" x1="230" y1="10" x2="230" y2="300" stroke-width="0.9"/><line class="line" x1="12.4" y1="278.8" x2="447.6" y2="61.2" stroke-width="2"/><line class="line-muted" x1="281" y1="59.5" x2="349" y2="195.5" stroke-width="1.6" stroke-dasharray="6 5"/><line class="line" x1="230" y1="170" x2="276.809" y2="68.5796" stroke-width="2.2"/><path d="M281.0 59.5L281.3 70.7L272.3 66.5Z" style="fill:var(--text)"/><line class="line" x1="230" y1="170" x2="339.222" y2="193.405" stroke-width="2.2"/><path d="M349.0 195.5L338.2 198.3L340.3 188.5Z" style="fill:var(--text)"/><line class="c1" x1="230" y1="170" x2="289.056" y2="140.472" stroke-width="3.2"/><path d="M298.0 136.0L291.3 144.9L286.8 136.0Z" class="f1"/><line class="c2" x1="230" y1="170" x2="200.472" y2="110.944" stroke-width="3.2"/><path d="M196.0 102.0L204.9 108.7L196.0 113.2Z" class="f2"/><circle class="line" cx="230" cy="170" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="296" y="160" font-size="17" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">b₁</text><text x="184" y="102" font-size="17" text-anchor="end" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">b₂</text><text x="291" y="57.5" font-size="18" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">v</text><text x="359" y="205.5" font-size="18" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">f(v)</text></svg></div>
+  <figcaption>
+    <b>図 6.5</b>例 6.11 の対称移動。$x$ 軸と $y$ 軸で見ると複雑だが、$\boldsymbol{b}_1$, $\boldsymbol{b}_2$ の目盛りで見ると、第 2 座標の符号が変わるだけである。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-power">
+  <p class="box-title"><span class="box-kind">例 6.12</span>行列の $n$ 乗</p>
+  <p>$A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ とする。図 6.1 で見たように、基底 $(1, 1)$, $(1, -1)$ では、変換は対角行列 $D$ で表される。</p>
+  $$D = P^{-1}AP = \begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix}, \quad P = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$$
+  <p>$A = PDP^{-1}$ を $n$ 回掛けると、間の $P^{-1}P$ がすべて消えて、$A^n = PD^nP^{-1}$ となる。</p>
+  $$A^n = P\begin{pmatrix} 3^n & 0 \\ 0 & 1 \end{pmatrix}P^{-1} = \frac{1}{2}\begin{pmatrix} 3^n + 1 & 3^n - 1 \\ 3^n - 1 & 3^n + 1 \end{pmatrix}$$
+  <p>都合のよい基底は、どうすれば見つかるのか。そもそも、いつ存在するのか。それが第 8 章の主題である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="invariants"><span class="sec-no">6</span>基底によらない量</h2>
+
+<p>行列の成分は、目盛りによって変わる。目盛りによらないものだけが、変換そのものの性質である。</p>
+
+<div class="box thm" id="thm-invariant">
+  <p class="box-title"><span class="box-kind">定理 6.13</span>相似な行列に共通のもの</p>
+  <p>$A$ と $B$ が相似なら、次が成り立つ。</p>
+  <ul>
+    <li>(1) $\operatorname{tr} A = \operatorname{tr} B$</li>
+    <li>(2) $\operatorname{rank} A = \operatorname{rank} B$。とくに、一方が正則なら、もう一方も正則である。</li>
+    <li>(3) すべての自然数 $k$ について、$A^k$ と $B^k$ も相似である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$B = P^{-1}AP$ とする。(1) $\operatorname{tr}(XY) = \operatorname{tr}(YX)$（第 2 章の問 10）により、$\operatorname{tr}(P^{-1}(AP)) = \operatorname{tr}((AP)P^{-1}) = \operatorname{tr} A$ である。(2) どちらも、同じ線形変換の階数である（定理 6.4 (4)）。(3) $B^k = P^{-1}A^kP$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  だから、線形変換 $f$ のトレースを、どれか 1 つの表現行列のトレースとして $\operatorname{tr} f$ と定めてよい。「集合と写像」第 3 章の言葉では、代表元の選び方によらないこと、つまり well-defined であることが示されたのである。図 6.1 に表示されていたもう 1 つの変わらない数 $ad - bc$ については、第 7 章で一般の $n$ について調べる。</p>
+
+<div class="box ex" id="ex-invariant">
+  <p class="box-title"><span class="box-kind">例 6.14</span>トレースから回転の角を読む</p>
+  <p>
+    空間の、原点を通るある軸のまわりの角 $\theta$ の回転を考える。軸の方向と、それに垂直な 2 方向を目盛りにすると、表現行列は次のようになる。</p>
+  $$\begin{pmatrix} 1 & 0 & 0 \\ 0 & \cos\theta & -\sin\theta \\ 0 & \sin\theta & \cos\theta \end{pmatrix}$$
+  <p>
+    トレースは $1 + 2\cos\theta$ である。トレースは目盛りによらないので、斜めの軸のまわりの回転で、行列がどんなに複雑に見えても、<strong>対角線の 3 つの数を足すだけで、回転の角が分かる</strong>。たとえば、$x$, $y$, $z$ 軸を順に入れ替える回転 $(x, y, z) \mapsto (z, x, y)$ の行列は、対角成分がすべて 0 である。$1 + 2\cos\theta = 0$ だから、角は 120° である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="forms"><span class="sec-no">7</span>どこまで見やすくできるか</h2>
+
+<p>出発側と到着側の基底を<strong>別々に</strong>選んでよければ、どんな線形写像も、これ以上ないほど簡単な形になる。</p>
+
+<div class="box thm" id="thm-rankform">
+  <p class="box-title"><span class="box-kind">定理 6.15</span>階数標準形</p>
+  <p>$f : V \to W$ を階数 $r$ の線形写像とする。$V$ と $W$ の基底をうまく選ぶと、表現行列は次の形になる。ただし、$I_r$ は $r \times r$ の単位行列、残りの成分はすべて 0 である。</p>
+  $$\begin{pmatrix} I_r & O \\ O & O \end{pmatrix}$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>次元定理の証明（定理 5.8）と同じように、$\operatorname{Ker} f$ の基底 $\boldsymbol{u}_1, \dots, \boldsymbol{u}_k$ に $\boldsymbol{v}_1, \dots, \boldsymbol{v}_r$ を足して、$V$ の基底にする。$f(\boldsymbol{v}_1), \dots, f(\boldsymbol{v}_r)$ は線形独立なので、これにベクトルを足して $W$ の基底にする。$V$ の基底を $(\boldsymbol{v}_1, \dots, \boldsymbol{v}_r, \boldsymbol{u}_1, \dots, \boldsymbol{u}_k)$ の順に並べれば、$\boldsymbol{v}_j$ は $W$ の $j$ 番目の基底ベクトルに、$\boldsymbol{u}_i$ は $\boldsymbol{0}$ に写るので、求める形になる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  つまり、2 つの基底を自由に選べるなら、写像の違いは階数だけになる。だが、線形変換 $f : V \to V$ を<strong>繰り返す</strong>ことを考えるときは、出発側と到着側に同じ目盛りを使わなければ意味がない。使えるのは $P^{-1}AP$ だけになり、話はずっと豊かで難しくなる。手がかりは、$f$ で写しても外に出ない部分空間である。</p>
+
+<div class="box def" id="def-stable">
+  <p class="box-title"><span class="box-kind">定義 6.16</span>不変部分空間</p>
+  <p>$f$ を $V$ の線形変換とする。部分空間 $W \subset V$ が、すべての $\boldsymbol{w} \in W$ について $f(\boldsymbol{w}) \in W$ を満たすとき、$W$ は $f$ の<span class="term">不変部分空間</span>であるという。</p>
+</div>
+
+<div class="box thm" id="thm-block">
+  <p class="box-title"><span class="box-kind">定理 6.17</span>不変部分空間とブロック</p>
+  <p>$f$ を $V$ の線形変換とする。</p>
+  <ul>
+    <li>(1) $W$ が不変部分空間なら、$W$ の基底に続けて $V$ の基底を作ると、表現行列は次の左の形になる。$A_1$ は、$f$ を $W$ に制限したものの表現行列である。</li>
+    <li>(2) $V = W_1 \oplus W_2$ で、$W_1$ も $W_2$ も不変部分空間なら、2 つの基底を並べると、表現行列は次の右の形になる。</li>
+  </ul>
+  $$\begin{pmatrix} A_1 & * \\ O & A_2 \end{pmatrix}, \qquad \begin{pmatrix} A_1 & O \\ O & A_2 \end{pmatrix}$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $W$ の基底ベクトル $\boldsymbol{w}_j$ の行き先 $f(\boldsymbol{w}_j)$ は $W$ に属するので、$W$ の基底だけで表せる。よって、第 $j$ 列の、残りの基底にあたる成分は 0 である。(2) $W_1$ と $W_2$ の基底を合わせると $V$ の基底になる（分け方が 1 通りであることから、どのベクトルも 1 通りに書ける）。(1) の議論を、$W_1$ と $W_2$ の両方に使えばよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 776 204" width="776" role="img" aria-label="一般の行列から、ブロック上三角、ブロック対角、対角行列へと 0 が増える"><rect x="10" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="36" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="62" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="88" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="114" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="140" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="10" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="36" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="62" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="88" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="114" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="140" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="10" y="64" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="36" y="64" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="62" y="64" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="88" y="64" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="114" y="64" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="140" y="64" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="10" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="36" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="62" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="88" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="114" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="140" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="10" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="36" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="62" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="88" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="114" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="140" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="10" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="36" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="62" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="88" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="114" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="140" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><text x="88" y="192" font-size="16" text-anchor="middle">一般の行列</text><text x="186" y="96" font-size="20" text-anchor="middle">→</text><rect x="210" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="236" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="262" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="288" y="12" width="24" height="24" rx="3" class="f1" opacity="0.22"/><rect x="314" y="12" width="24" height="24" rx="3" class="f1" opacity="0.22"/><rect x="340" y="12" width="24" height="24" rx="3" class="f1" opacity="0.22"/><rect x="210" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="236" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="262" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="288" y="38" width="24" height="24" rx="3" class="f1" opacity="0.22"/><rect x="314" y="38" width="24" height="24" rx="3" class="f1" opacity="0.22"/><rect x="340" y="38" width="24" height="24" rx="3" class="f1" opacity="0.22"/><rect x="210" y="64" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="236" y="64" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="262" y="64" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="288" y="64" width="24" height="24" rx="3" class="f1" opacity="0.22"/><rect x="314" y="64" width="24" height="24" rx="3" class="f1" opacity="0.22"/><rect x="340" y="64" width="24" height="24" rx="3" class="f1" opacity="0.22"/><rect x="210" y="90" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="236" y="90" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="262" y="90" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="288" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="314" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="340" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="210" y="116" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="236" y="116" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="262" y="116" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="288" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="314" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="340" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="210" y="142" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="236" y="142" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="262" y="142" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="288" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="314" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="340" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><text x="288" y="192" font-size="16" text-anchor="middle">W が不変</text><text x="386" y="96" font-size="20" text-anchor="middle">→</text><rect x="410" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="436" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="462" y="12" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="488" y="12" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="514" y="12" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="540" y="12" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="410" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="436" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="462" y="38" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="488" y="38" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="514" y="38" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="540" y="38" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="410" y="64" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="436" y="64" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="462" y="64" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="488" y="64" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="514" y="64" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="540" y="64" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="410" y="90" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="436" y="90" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="462" y="90" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="488" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="514" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="540" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="410" y="116" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="436" y="116" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="462" y="116" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="488" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="514" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="540" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="410" y="142" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="436" y="142" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="462" y="142" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="488" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="514" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="540" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><text x="488" y="192" font-size="16" text-anchor="middle">さらに分解</text><text x="586" y="96" font-size="20" text-anchor="middle">→</text><rect x="610" y="12" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="636" y="12" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="662" y="12" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="688" y="12" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="714" y="12" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="740" y="12" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="610" y="38" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="636" y="38" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="662" y="38" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="688" y="38" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="714" y="38" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="740" y="38" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="610" y="64" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="636" y="64" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="662" y="64" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="688" y="64" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="714" y="64" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="740" y="64" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="610" y="90" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="636" y="90" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="662" y="90" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="688" y="90" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="714" y="90" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="740" y="90" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="610" y="116" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="636" y="116" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="662" y="116" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="688" y="116" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="714" y="116" width="24" height="24" rx="3" class="f1" opacity="0.6"/><rect x="740" y="116" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="610" y="142" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="636" y="142" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="662" y="142" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="688" y="142" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="714" y="142" width="24" height="24" rx="3" class="panel" stroke-width="0.8"/><rect x="740" y="142" width="24" height="24" rx="3" class="f1" opacity="0.6"/><text x="688" y="192" font-size="16" text-anchor="middle">対角行列</text></svg></div>
+  <figcaption>
+    <b>図 6.6</b>空間を不変部分空間に細かく分けるほど、行列の 0 が増える。すべてが 1 次元に分かれたものが、対角行列である。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-projection">
+  <p class="box-title"><span class="box-kind">例 6.18</span>射影のトレースは、像の次元である</p>
+  <p>
+    $p$ を実数上のベクトル空間 $V$ の射影とする。定理 5.18 により、$V = \operatorname{Im} p \oplus \operatorname{Ker} p$ である。$\operatorname{Im} p$ の上では $p$ は何も動かさず、$\operatorname{Ker} p$ の上では 0 である。よって、この分解に合う基底では、</p>
+  $$[p] = \begin{pmatrix} I_r & O \\ O & O \end{pmatrix}, \quad r = \dim(\operatorname{Im} p)$$
+  <p>
+    となり、$\operatorname{tr} p = r = \operatorname{rank} p$ である。どんな目盛りで書かれた射影の行列でも、対角成分を足すだけで、像の次元が分かる。第 5 章の問 7 の $\begin{pmatrix} 0 & 1 \\ 0 & 1 \end{pmatrix}$ では、たしかに 1 になっている。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>新しい座標は、$P$ を掛ければ求まる</p>
+  <p>
+    正しくない。$P$ の列に新しい基底を並べたとき、$P$ は新しい座標を<strong>古い座標に</strong>直す。新しい座標を求めるには、$P^{-1}$ を掛ける。迷ったら、新しい基底の 1 つめのベクトルで確かめるとよい。新しい座標は $\boldsymbol{e}_1$ で、$P\boldsymbol{e}_1$ は $P$ の第 1 列、つまり古い座標になる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>トレースと階数が等しければ、相似である</p>
+  <p>
+    正しくない。$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ と $I$ は、トレースも階数も 2 で、$ad - bc$ も 1 で等しい。しかし、どんな $P$ についても $P^{-1}IP = I$ だから、$I$ と相似な行列は $I$ だけである。共通の量が違えば相似でないと言えるが、同じでも相似とは限らない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>行基本変形をしても、同じ変換を表している</p>
+  <p>
+    正しくない。行基本変形は $A$ を $EA$ に変えるもので、$E^{-1}AE$ ではない。$\begin{pmatrix} 2 & 0 \\ 0 & 3 \end{pmatrix}$ の簡約階段形は $I$ だが、2 倍と 3 倍に伸ばす変換が、何もしない変換と同じはずはない。掃き出し法は、方程式の解や階数を求めるためのもので、変換を調べるためのものではない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$W$ が不変部分空間なら、$V = W \oplus W'$ となる不変部分空間 $W'$ がある</p>
+  <p>
+    正しくない。せん断 $f(x, y) = (x + y, y)$ では、$x$ 軸が不変部分空間である。もう 1 つ、原点を通る不変な直線があるとし、その方向を $(a, 1)$ とすると、$f(a, 1) = (a + 1, 1)$ が $(a, 1)$ のスカラー倍になるはずだが、第 2 成分から倍率は 1 で、$a + 1 = a$ となって矛盾する。だから、定理 6.17 の右の形にはできない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次数が 2 以下の実数係数の多項式の空間 $P_2$ で、$f(p) = p + p'$ と定める。</p>
+  <ol type="a">
+    <li>基底 $1, x, x^2$ についての $f$ の表現行列を求めよ。</li>
+    <li>それを使って、$f(3 - x + 2x^2)$ を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $f(1) = 1$, $f(x) = 1 + x$, $f(x^2) = 2x + x^2$ なので、これらの座標を列に並べる。</p>
+      $$\begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 2 \\ 0 & 0 & 1 \end{pmatrix}$$
+      <p>(b) $(3, -1, 2)$ に掛けると $(2, 3, 2)$ となる。よって $2 + 3x + 2x^2$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$\mathbb{R}^2$ の基底 $\boldsymbol{b}_1 = (1, 2)$, $\boldsymbol{b}_2 = (1, 3)$ を考える。</p>
+  <ol type="a">
+    <li>この基底についての、$(4, 9)$ の座標を求めよ。</li>
+    <li>$A = \begin{pmatrix} 4 & -1 \\ 6 & -1 \end{pmatrix}$ による変換の、この基底についての表現行列を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>標準基底からの取り替え行列と、その逆行列は次のとおりである。</p>
+      $$P = \begin{pmatrix} 1 & 1 \\ 2 & 3 \end{pmatrix}, \quad P^{-1} = \begin{pmatrix} 3 & -1 \\ -2 & 1 \end{pmatrix}$$
+      <p>(a) $P^{-1}$ を $(4, 9)$ に掛けて、$(3, 1)$ である。</p>
+      <p>
+        (b) $A\boldsymbol{b}_1 = (2, 4) = 2\boldsymbol{b}_1$, $A\boldsymbol{b}_2 = (1, 3) = \boldsymbol{b}_2$ なので、表現行列は次のようになる。$P^{-1}AP$ を計算しても、同じ結果になる。</p>
+      $$\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$$
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の 2 つの行列は相似か。</p>
+  $$\text{(a)}\ \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}, \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix} \qquad \text{(b)}\ \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}, \begin{pmatrix} 1 & 3 \\ 2 & 5 \end{pmatrix}$$
+  $$\text{(c)}\ \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 相似である。基底の順序を入れ替えればよい。(b) 相似でない。トレースが 5 と 6 で違う。(c) 相似である。$f(\boldsymbol{e}_2) = \boldsymbol{e}_1$, $f(\boldsymbol{e}_1) = \boldsymbol{0}$ という変換は、基底の順序を $(\boldsymbol{e}_2, \boldsymbol{e}_1)$ に入れ替えると、「1 番目が 2 番目に、2 番目が $\boldsymbol{0}$ に写る」変換になる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>問 2 の行列 $A$ について、$A^n$ を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$A = PDP^{-1}$ で、$D$ は対角成分が 2, 1 の対角行列である。よって、</p>
+      $$\begin{aligned} A^n &= \begin{pmatrix} 1 & 1 \\ 2 & 3 \end{pmatrix}\begin{pmatrix} 2^n & 0 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 3 & -1 \\ -2 & 1 \end{pmatrix} \\ &= \begin{pmatrix} 3 \cdot 2^n - 2 & 1 - 2^n \\ 6 \cdot 2^n - 6 & 3 - 2 \cdot 2^n \end{pmatrix} \end{aligned}$$
+      <p>となる。$n = 1$ とすると、たしかに $A$ になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$V$ を $\mathbb{R}$ 上の $n$ 次元のベクトル空間とし、$p_1, \dots, p_k$ を $V$ の射影で、$p_1 + \dots + p_k = I$（恒等写像）を満たすものとする。どの $\boldsymbol{v} \in V$ も、$\boldsymbol{v} = \boldsymbol{w}_1 + \dots + \boldsymbol{w}_k$（$\boldsymbol{w}_i \in \operatorname{Im} p_i$）とただ 1 通りに書けることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$\boldsymbol{v} = p_1(\boldsymbol{v}) + \dots + p_k(\boldsymbol{v})$ なので、少なくとも 1 通りには書ける。各 $\operatorname{Im} p_i$ の基底を選び、すべて並べた組を $S$ とすると、$S$ は $V$ を張る。例 6.18 により、$S$ の個数は、</p>
+      $$\sum_{i} \dim(\operatorname{Im} p_i) = \sum_{i} \operatorname{tr} p_i = \operatorname{tr}(p_1 + \dots + p_k) = \operatorname{tr} I = n$$
+      <p>である。$n$ 次元の空間を張る $n$ 個のベクトルは基底なので（定理 4.13）、書き方は 1 通りである。<span class="qed">∎</span></p>
+      <p>足し算しか仮定していないのに、トレースを数えるだけで、空間がきれいに分かれることが分かった。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$M$ を実数を成分とする $n \times n$ 行列の全体とし、$M$ の線形変換 $T$ を $T(X) = X^{\mathsf{T}}$ と定める。$\operatorname{tr} T$ を 2 通りの方法で計算し、対称行列の全体 $W_1$ と、交代行列の全体 $W_2$ の次元を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $(i, j)$ 成分だけが 1 の行列 $E_{ij}$ を基底とする。$T(E_{ij}) = E_{ji}$ なので、対角成分に 1 が現れるのは $i = j$ のときだけで、$\operatorname{tr} T = n$ である。</p>
+      <p>
+        一方、$M = W_1 \oplus W_2$ である（第 3 章の問 5）。$T$ は $W_1$ の上では 1 倍、$W_2$ の上では $-1$ 倍なので、この分解に合う基底では、表現行列は対角行列で、$\operatorname{tr} T = \dim W_1 - \dim W_2$ である。よって、</p>
+      $$\dim W_1 - \dim W_2 = n, \quad \dim W_1 + \dim W_2 = n^2$$
+      <p>となり、$\dim W_1 = \frac{n(n+1)}{2}$, $\dim W_2 = \frac{n(n-1)}{2}$ が得られる。第 4 章の問 5 の答えと一致する。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ は、どんな対角行列とも相似でないことを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$P^{-1}AP$ が、対角成分 $a$, $d$ の対角行列になったとする。$AP = P\begin{pmatrix} a & 0 \\ 0 & d \end{pmatrix}$ の両辺の列を比べると、$P$ の第 1 列は $A\boldsymbol{p} = a\boldsymbol{p}$ を、第 2 列は $A\boldsymbol{p} = d\boldsymbol{p}$ を満たす。</p>
+      <p>
+        一般に、$A\boldsymbol{p} = c\boldsymbol{p}$, $\boldsymbol{p} = (x, y)$ とすると、$x + y = cx$, $y = cy$ である。$y \ne 0$ なら $c = 1$ となり、1 つめの式から $y = 0$ となって矛盾する。よって $y = 0$ である。だから、$P$ の列は 2 つとも第 2 成分が 0 で、$P$ は正則でない。これは矛盾である。<span class="qed">∎</span>
+      </p>
+      <p>対角行列にできるかどうかは、$A\boldsymbol{p} = c\boldsymbol{p}$ となる $\boldsymbol{p}$ が十分にあるかどうかで決まる。この $c$ が固有値、$\boldsymbol{p}$ が固有ベクトルで、第 8 章の主役である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$V$ の線形変換 $f$ の表現行列が、どの基底についても同じ行列 $A$ になるとする。$f$ は、ある $c \in K$ による $c$ 倍の写像であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$n = \dim V$ とする。$n \le 1$ なら明らかなので、$n \ge 2$ とする。定理 6.6 (3) により、すべての正則行列 $P$ について $P^{-1}AP = A$、つまり $AP = PA$ である。$i \ne j$ として、$(i, j)$ 成分だけが 1 の行列を $E_{ij}$ とする。$E_{ij}^2 = O$ なので、$(I + E_{ij})(I - E_{ij}) = I$ となり、$P = I + E_{ij}$ は正則である。$AP = PA$ から、$AE_{ij} = E_{ij}A$ が得られる。</p>
+      <p>
+        左辺は、$A$ の第 $i$ 列を第 $j$ 列に置き、残りを 0 とした行列である。右辺は、$A$ の第 $j$ 行を第 $i$ 行に置き、残りを 0 とした行列である。$(i, j)$ 成分を比べると $a_{ii} = a_{jj}$、第 $j$ 列のほかの成分を比べると、$k \ne i$ のとき $a_{ki} = 0$ である。$i$, $j$ は任意なので、$A = cI$ である。<span class="qed">∎</span>
+      </p>
+      <p>どの目盛りで見ても同じに見える変換は、方向を区別しない変換、つまり、全体を一様に拡大・縮小するものだけである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>$\mathbb{C}$ を $\mathbb{R}$ 上の 2 次元のベクトル空間とみて、基底 $1$, $i$ をとる。</p>
+  <ol type="a">
+    <li>複素数 $z = a + bi$ を掛ける写像 $m_z(w) = zw$ の表現行列を求め、そのトレースと $ad - bc$ にあたる数を、$z$ で表せ。</li>
+    <li>$\mathbb{R}$ 上の線形変換 $f : \mathbb{C} \to \mathbb{C}$ が、$f(iw) = if(w)$ をすべての $w$ について満たすなら、$f = m_z$ となる $z$ があることを示せ。</li>
+    <li>共役 $w \mapsto \bar{w}$ の表現行列を求め、これが (a) の形にならないことを確かめよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $m_z(1) = a + bi$, $m_z(i) = -b + ai$ なので、</p>
+      $$[m_z] = \begin{pmatrix} a & -b \\ b & a \end{pmatrix}$$
+      <p>
+        である。第 2 章の問 8 で「複素数を行列で表した」式は、掛け算という写像の表現行列だったのである。トレースは $2a = z + \bar{z}$、$ad - bc$ にあたる数は $a^2 + b^2 = z\bar{z}$ である。</p>
+      <p>
+        (b) $z = f(1)$ とおく。$f(i) = if(1) = iz$ である。$w = x + yi$（$x$, $y$ は実数）について、$f(w) = xf(1) + yf(i) = xz + yiz = zw$ となる。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) $1 \mapsto 1$, $i \mapsto -i$ なので、表現行列は対角成分が $1$, $-1$ の対角行列である。(a) の形なら、2 つの対角成分は等しいはずなので、(a) の形ではない。</p>
+      <p>(b) は、「複素解析」で、複素数の意味で微分できる関数が、実数の微分よりはるかに強い性質をもつことの出発点になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p>
+    <span class="ex-no">問 10</span>次数が $n$ 以下の実数係数の多項式の空間 $P_n$ で、微分を $D$、差分を $\Delta(p) = p(x + 1) - p(x)$、ずらしを $E(p) = p(x + 1)$ とする。また、次のようにおく。</p>
+  $$c_0 = 1, \quad c_k(x) = \frac{x(x - 1)\cdots(x - k + 1)}{k!} \quad (k \ge 1)$$
+  <ol type="a">
+    <li>$\Delta(c_k) = c_{k-1}$（$k \ge 1$）を示せ。</li>
+    <li>$D$ の表現行列と $\Delta$ の表現行列は、相似であることを示せ。</li>
+    <li>すべての $p \in P_n$ について、次の式を示せ。</li>
+  </ol>
+  $$p(x) = \sum_{k=0}^{n} \Delta^k(p)(0)\, c_k(x)$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $k = 1$ のときは、$(x + 1) - x = 1$ である。$k \ge 2$ のとき、共通の因子 $x(x - 1)\cdots(x - k + 2)$ をくくり出すと、</p>
+      $$\begin{aligned} \Delta(c_k) &= \frac{x(x - 1)\cdots(x - k + 2)}{k!}\{(x + 1) - (x - k + 1)\} \\ &= c_{k-1} \end{aligned}$$
+      <p>となる。中かっこの中が $k$ だからである。<span class="qed">∎</span></p>
+      <p>
+        (b) $c_k$ の次数は $k$ なので、$c_0, \dots, c_n$ は線形独立で、$P_n$ の基底である。(a) と $\Delta(c_0) = 0$ により、この基底についての $\Delta$ の表現行列は、対角線の 1 つ右上に 1 が並び、残りが 0 の行列である。例 6.3 と同じように、$1, x, \frac{x^2}{2!}, \dots, \frac{x^n}{n!}$ についての $D$ の表現行列も、同じ行列である。よって、相似である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) $p = \sum a_kc_k$ と書く。$\Delta^j$ を使うと、$\Delta^j(p) = \sum_{k \ge j} a_kc_{k-j}$ となる。$x = 0$ を代入すると、$c_0(0) = 1$ で、$k \ge 1$ なら $c_k(0) = 0$ なので、$\Delta^j(p)(0) = a_j$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) はニュートンの補間公式と呼ばれ、マクローリン展開 $p(x) = \sum D^k(p)(0)\frac{x^k}{k!}$ とそっくりである。似ているのは偶然ではない。微分と差分は、同じ線形変換を違う目盛りで見たものだからである。マクローリン展開と同じ考えで、$P_n$ の上では、$E = I + D + \frac{D^2}{2!} + \dots + \frac{D^n}{n!}$、いわば $E = e^D$ となることも確かめられる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>基底を選ぶと、線形写像は行列で表される。第 $j$ 列は、$j$ 番目の基底ベクトルの行き先の座標である。合成は積になる。</li>
+    <li>基底の取り替え行列 $P$ の列には、新しい基底の古い座標を並べる。$P$ は新しい座標を古い座標に直す。</li>
+    <li>線形変換の表現行列は、$B = P^{-1}AP$ と変わる。相似な行列は、同じ変換を違う基底で見た姿である。</li>
+    <li>トレースと階数は、基底の選び方によらない。</li>
+    <li>2 つの基底を別々に選べるなら、写像の違いは階数だけになる。変換を同じ基底で表すときは、不変部分空間への分解が鍵になる。</li>
+  </ul>
+</div>
+
+<p>
+  「見やすい基底」を探す準備は、ほぼ整った。残っているのは、変換が空間をつぶすかどうかを、1 つの数で判定する道具である。$2 \times 2$ 行列の $ad - bc$ を、一般の大きさに広げたもの、行列式を次の章で作る。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="05-maps.html">第 5 章 線形写像</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 7 章 行列式（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var LA = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  /* 分母が 12 以下の分数として文字にする */
+  frac: function (v) {
+    for (var d = 1; d < 12; d++) if (Math.abs(v * d - Math.round(v * d)) < 1e-7) break;
+    return LA.num(Math.round(v * d)) + (d === 1 ? "" : "/" + d);
+  },
+  /* 係数 c と名前 n から、線形結合を文字にする */
+  comb: function (c, n) {
+    var s = "";
+    c.forEach(function (v, i) {
+      if (Math.abs(v) < 1e-9) return;
+      var m = LA.frac(Math.abs(v));
+      s += (s ? (v < 0 ? " − " : " + ") : v < 0 ? "−" : "") + (m === "1" ? "" : m.indexOf("/") > 0 ? "(" + m + ")" : m) + n[i];
+    });
+    return s || "0";
+  },
+  pair: function (p) { return "(" + LA.num(p[0]) + ", " + LA.num(p[1]) + ")"; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return '<circle class="f' + n + '" cx="' + x0 + '" cy="' + y0 + '" r="5"/>';
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  },
+  line: function (x1, y1, x2, y2, cls, w, extra) {
+    return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"' + (extra || "") + "/>";
+  }
+};
+
+/* ---- 図 6.1: 目盛りを変えると、行列が変わる ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var K = ["a", "b", "c", "d"], CX = 160, CY = 160, U = 21, HW = 150, NAMES = ["b₁", "b₂"];
+  function px(x) { return CX + x * U; }
+  function py(y) { return CY - y * U; }
+  function label(p, t) {
+    var d = Math.sqrt(p[0] * p[0] + p[1] * p[1]) || 1, x = px(p[0]) + 15 * p[0] / d, y = py(p[1]) - 15 * p[1] / d + 6;
+    return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="15" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">' + t + "</text>";
+  }
+  function big(x, y, t, cls, size) { return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 24) + '" text-anchor="middle"' + (cls ? ' class="' + cls + '" style="font-weight:700"' : "") + ">" + t + "</text>"; }
+  function draw() {
+    var A = $("lens-f").value.split(",").map(Number), m = K.map(function (k) { return Number($("lens-" + k).value); });
+    var b1 = [m[0], m[1]], b2 = [m[2], m[3]], det = m[0] * m[3] - m[1] * m[2], h = "", i;
+    function f(p) { return [A[0] * p[0] + A[1] * p[1], A[2] * p[0] + A[3] * p[1]]; }
+    var g1 = f(b1), g2 = f(b2);
+    var g = '<rect class="panel" x="0.5" y="0.5" width="299" height="299" stroke-width="1"/>', O = CX - HW, Q = CY - HW;
+    for (i = -7; i <= 7; i++) g += LA.line(px(i) - O, 0, px(i) - O, 300, "line-muted", i ? 0.25 : 0.8) + LA.line(0, py(i) - Q, 300, py(i) - Q, "line-muted", i ? 0.25 : 0.8);
+    function strip(o, v, w) { g += LA.line(px(o[0] - 20 * v[0]) - O, py(o[1] - 20 * v[1]) - Q, px(o[0] + 20 * v[0]) - O, py(o[1] + 20 * v[1]) - Q, "line", w, ' opacity="0.35"'); }
+    if (det) for (i = -16; i <= 16; i++) { strip([i * b2[0], i * b2[1]], b1, i ? 0.7 : 1.6); strip([i * b1[0], i * b1[1]], b2, i ? 0.7 : 1.6); }
+    h += '<svg x="' + O + '" y="' + Q + '" width="300" height="300" overflow="hidden">' + g + "</svg>";
+    [[g1, 1], [g2, 2]].forEach(function (t) { h += LA.arrow(CX, CY, px(t[0][0]), py(t[0][1]), t[1]).replace('stroke-width="3.2"', 'stroke-width="1.8" stroke-dasharray="5 4"'); });
+    h += LA.arrow(CX, CY, px(b1[0]), py(b1[1]), 1).replace('stroke-width="3.2"', 'stroke-width="5"') + LA.arrow(CX, CY, px(b2[0]), py(b2[1]), 2).replace('stroke-width="3.2"', 'stroke-width="5"');
+    if (b1[0] || b1[1]) h += label(b1, "b₁");
+    if (b2[0] || b2[1]) h += label(b2, "b₂");
+    var msg, x0 = 385, x1 = 495, B;
+    if (det) {
+      B = [g1, g2].map(function (w) { return [(w[0] * m[3] - w[1] * m[2]) / det, (m[0] * w[1] - m[1] * w[0]) / det]; });
+      h += big(440, 50, "この目盛りでの行列", "", 16) + big(x0, 110, LA.frac(B[0][0]), "f1") + big(x0, 160, LA.frac(B[0][1]), "f1") + big(x1, 110, LA.frac(B[1][0]), "f2") + big(x1, 160, LA.frac(B[1][1]), "f2");
+      h += '<path class="line" fill="none" stroke-width="2" d="M350 78Q332 128 350 178M530 78Q548 128 530 178"/>';
+      var diag = Math.abs(B[0][1]) < 1e-9 && Math.abs(B[1][0]) < 1e-9;
+      h += big(440, 232, "トレース = " + LA.frac(B[0][0] + B[1][1]), "", 16) + big(440, 262, "ad − bc = " + LA.frac(B[0][0] * B[1][1] - B[0][1] * B[1][0]), "", 16);
+      msg = "f(b₁) = " + LA.comb(B[0], NAMES) + "、f(b₂) = " + LA.comb(B[1], NAMES) + "。" + (diag ? "対角行列になった。b₁ と b₂ の方向には、伸び縮みするだけである。" : "");
+    } else {
+      h += big(440, 150, "行列は作れない", "", 17);
+      msg = "b₁ と b₂ が線形従属なので、基底にならない。";
+    }
+    $("lens-svg").innerHTML = h;
+    K.forEach(function (k, j) { $("lens-" + k + "-out").textContent = LA.num(m[j]); });
+    $("lens-verdict").textContent = msg;
+  }
+  $("lens-f").addEventListener("change", draw);
+  K.forEach(function (k) { $("lens-" + k).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 6.3: 多項式の変換の表現行列 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var N = ["v₁", "v₂", "v₃", "v₄"];
+  /* 基底: 係数を低い次数から並べたもの */
+  var BASES = [
+    [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],
+    [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1 / 2, 0], [0, 0, 0, 1 / 6]],
+    [[1, 0, 0, 0], [-1, 1, 0, 0], [1, -2, 1, 0], [-1, 3, -3, 1]],
+    [[1, 0, 0, 0], [0, 1, 0, 0], [0, -1 / 2, 1 / 2, 0], [0, 1 / 3, -1 / 2, 1 / 6]]
+  ];
+  var F = {
+    D: function (p) { return [p[1], 2 * p[2], 3 * p[3], 0]; },
+    E: function (p) { return [p[0] + p[1] + p[2] + p[3], p[1] + 2 * p[2] + 3 * p[3], p[2] + 3 * p[3], p[3]]; },
+    diff: function (p) { return [p[1] + p[2] + p[3], 2 * p[2] + 3 * p[3], 3 * p[3], 0]; },
+    euler: function (p) { return [0, p[1], 2 * p[2], 3 * p[3]]; },
+    flip: function (p) { return [p[0], -p[1], p[2], -p[3]]; }
+  };
+  /* k 番目の基底ベクトルの次数は k なので、最高次から順に座標が決まる */
+  function coords(p, B) {
+    var c = [0, 0, 0, 0], k;
+    p = p.slice();
+    for (k = 3; k >= 0; k--) { c[k] = p[k] / B[k][k]; p = p.map(function (v, i) { return v - c[k] * B[k][i]; }); }
+    return c;
+  }
+  function draw() {
+    var B = BASES[$("table-b").value], f = F[$("table-f").value], j = Number($("table-j").value), h = "", X0 = 165, W = 90, Y0 = 38, H = 46, tr = 0, diag = true;
+    var M = B.map(function (v) { return coords(f(v), B); });
+    h += '<rect class="f1" opacity="0.2" x="' + (X0 + j * W - 38) + '" y="8" width="76" height="196" rx="8"/><path class="line" fill="none" stroke-width="2" d="M' + (X0 - 46) + ' 6Q' + (X0 - 66) + " 106 " + (X0 - 46) + " 206M" + (X0 + 3 * W + 46) + " 6Q" + (X0 + 3 * W + 66) + " 106 " + (X0 + 3 * W + 46) + ' 206"/>';
+    M.forEach(function (c, k) {
+      c.forEach(function (v, i) {
+        var zero = Math.abs(v) < 1e-9;
+        if (i === k) tr += v;
+        if (i !== k && !zero) diag = false;
+        h += '<text data-ij="' + i + k + '" x="' + (X0 + k * W) + '" y="' + (Y0 + i * H + 7) + '" font-size="21" text-anchor="middle"' + (zero ? ' opacity="0.4"' : ' style="font-weight:700"') + ">" + LA.frac(v) + "</text>";
+      });
+    });
+    $("table-svg").innerHTML = h;
+    $("table-verdict").textContent = "基底を順に v₁, v₂, v₃, v₄ とする。第 " + (j + 1) + " 列は、" + N[j] + " の行き先が " + LA.comb(M[j], N) + " であることを表す。トレースは " + LA.frac(tr) + " である。" + (diag ? "対角行列なので、どの基底ベクトルも、写すとスカラー倍になるだけである。" : "");
+  }
+  ["table-f", "table-b", "table-j"].forEach(function (id) { $(id).addEventListener("change", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
