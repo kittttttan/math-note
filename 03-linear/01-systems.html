@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1章 連立一次方程式と掃き出し法 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #lines input[type="range"] {
+    flex: 1;
+    min-width: 8rem;
+    accent-color: var(--accent);
+  }
+  #lines output {
+    display: inline-block;
+    min-width: 1.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #lines-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #sweep button:disabled { opacity: 0.45; cursor: default; }
+  #sweep .op { margin: 0.8rem 0 0; font-weight: 700; }
+  /* 左右の縦線で行列のかっこを表す */
+  .mat {
+    margin: 0.8rem auto;
+    border-left: 2px solid var(--text);
+    border-right: 2px solid var(--text);
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .mat td { min-width: 3.6rem; border-bottom: 0; }
+  .mat .rhs { border-left: 1px solid var(--muted); }
+  .mat .piv { color: var(--accent); font-weight: 700; }
+  .mat .hit td { background: var(--def-bg); }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">線形代数</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">線形代数 第 1 章</p>
+  <h1>連立一次方程式と掃き出し法</h1>
+  <p class="subtitle">解の個数は、なぜ 0 個、1 個、無数の 3 通りしかないのか</p>
+  <p class="lead">
+    線形代数は、「まっすぐなもの」の数学である。直線、平面、そしてそれらを何次元にも広げたものを扱う。その出発点は、中学校から解いてきた連立一次方程式である。この章では、どんなに大きな連立一次方程式でも必ず最後まで解ける手順を作り、解がどのような形になるかを完全に決める。予備知識は高校の数学だけでよい。行列は、ここで初めて学ぶものとして説明する。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>連立一次方程式を行列で書き、掃き出し法で解ける</li>
+      <li>行の操作をしても解が変わらない理由を説明できる</li>
+      <li>解の個数が 0 個、1 個、無数のどれかに限られることを証明できる</li>
+      <li>無数にある解を、1 つの解とパラメータで過不足なく表せる</li>
+      <li>階数を求め、解があるかどうかを判定できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 解はいくつあるのか</h2>
+
+<p>およそ 2000 年前の中国の数学書『九章算術』に、次のような問題がある。</p>
+
+<blockquote>
+  <p>
+    上等の稲 3 束、中等の稲 2 束、下等の稲 1 束から、合わせて 39 斗の実がとれる。上等 2 束、中等 3 束、下等 1 束からは 34 斗、上等 1 束、中等 2 束、下等 3 束からは 26 斗とれる。それぞれ 1 束からは何斗とれるか。</p>
+</blockquote>
+
+<p>1 束からとれる量を、上等から順に $x$, $y$, $z$ とすると、次の連立方程式になる。</p>
+
+$$\begin{aligned} 3x + 2y + z &= 39 \\ 2x + 3y + z &= 34 \\ x + 2y + 3z &= 26 \end{aligned}$$
+
+<p>
+  文字を 1 つずつ消していけば解ける。しかし、運がよかっただけかもしれない。3 つの式から 3 つの未知数が決まるとは限らないからである。まず、未知数が 2 つの場合で、何が起こりうるかを観察しよう。1 つの式は、平面の上の 1 本の直線を表す。</p>
+
+<div class="widget" id="lines">
+  <p class="widget-title"><span class="tag">図 1.1 操作できます</span>2 本の直線の位置と、解の個数</p>
+  <p class="note">第 1 式は $x + 2y = 4$ に固定し、第 2 式 $ax + by = c$（青）の係数を動かす。両方の式を満たす点が解である。</p>
+  <div class="row">
+    <label for="lines-a">a = <output id="lines-a-out" for="lines-a"></output></label>
+    <input type="range" id="lines-a" min="-4" max="4" step="1" value="1">
+  </div>
+  <div class="row">
+    <label for="lines-b">b = <output id="lines-b-out" for="lines-b"></output></label>
+    <input type="range" id="lines-b" min="-4" max="4" step="1" value="-1">
+  </div>
+  <div class="row">
+    <label for="lines-c">c = <output id="lines-c-out" for="lines-c"></output></label>
+    <input type="range" id="lines-c" min="-8" max="8" step="1" value="1">
+  </div>
+  <svg id="lines-svg" viewBox="0 0 600 330" role="img" aria-label="2 つの一次方程式が表す 2 本の直線"></svg>
+  <p class="verdict" id="lines-verdict" role="status"></p>
+</div>
+
+<p>
+  たいていは 1 点で交わり、解は 1 つである。$a = 2$, $b = 4$ とすると 2 直線は平行になり、$c$ の値によって、解がなかったり、直線全体が解になったりする。ちょうど 2 個や 5 個になることは、どう動かしてもない。</p>
+<p>
+  未知数が 3 つ、4 つ、100 個と増えたら、どうだろうか。もう図は描けない。<strong>図に頼らず、式だけから解の様子を完全に知る方法</strong>がほしい。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 2000 年前の行列</h2>
+
+<ol class="timeline">
+  <li>
+    <time>紀元前後</time>
+    中国の『九章算術』が、「方程」という章で連立一次方程式の解き方を述べる。係数だけを盤の上に並べ、式どうしを引いて未知数を消していく。</li>
+  <li>
+    <time>1683 年</time>
+    関孝和が、連立方程式から未知数を消去する研究のなかで、いまの行列式にあたる式を扱う。ライプニッツも、1693 年の手紙で同じ種類の式を書いている。</li>
+  <li>
+    <time>1750 年</time>
+    クラメルが、解を係数だけで表す公式を発表する。</li>
+  <li>
+    <time>1810 年ごろ</time>
+    ガウスが、小惑星パラスの軌道を決めるために、未知数を順に消去する方法を組織的に使う。</li>
+  <li>
+    <time>1870 年代末</time>
+    フロベニウスが、階数の考えを導入する。</li>
+  <li>
+    <time>1888 年</time>
+    測量学者ヴィルヘルム・ジョルダンが、測量の教科書のなかで、消去を最後まで進める計算法を広める。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>名前の由来</p>
+  <p>
+    「方程式」という言葉は、『九章算術』の章の名前「方程」に由来する。当時は、算木という短い棒を盤に並べて数を表した。文字は使わず、どの位置に置かれた数かだけで、どの未知数の係数かを区別した。引き算の途中で負の数が必要になるので、正負の計算規則も同じ章で述べられている。</p>
+  <p>
+    この章で学ぶ方法は、ふつう「ガウスの消去法」や「ガウス・ジョルダンの消去法」と呼ばれる。だが、手順の核心は『九章算術』と同じである。また、このジョルダンは測量学者で、第 10 章に出てくるジョルダン標準形の数学者カミーユ・ジョルダンとは別人である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="rowops"><span class="sec-no">3</span>解を変えない操作</h2>
+
+<div class="box def" id="def-system">
+  <p class="box-title"><span class="box-kind">定義 1.1</span>連立一次方程式</p>
+  <p>
+    $a_{ij}$ と $b_i$ を実数の定数とする。$n$ 個の未知数 $x_1, \dots, x_n$ についての $m$ 個の一次式の組
+  </p>
+  $$\begin{aligned} a_{11}x_1 + a_{12}x_2 + \dots + a_{1n}x_n &= b_1 \\ a_{21}x_1 + a_{22}x_2 + \dots + a_{2n}x_n &= b_2 \\ &\ \,\vdots \\ a_{m1}x_1 + a_{m2}x_2 + \dots + a_{mn}x_n &= b_m \end{aligned}$$
+  <p>
+    を<span class="term">連立一次方程式</span>という。すべての式を同時に満たす数の組 $(x_1, \dots, x_n)$ を<span class="term">解</span>という。$b_1 = \dots = b_m = 0$ のとき、<span class="term">同次</span>であるという。</p>
+</div>
+
+<p>
+  $a_{ij}$ の番号は、「第 $i$ 式の、$x_j$ の係数」と読む。解とは 1 つの数ではなく、$n$ 個の数の組である。このような組の全体を $\mathbb{R}^n$ と書く。</p>
+<p>中学校以来の解き方を振り返ると、使っている操作は 3 種類しかない。</p>
+
+<div class="box def" id="def-rowops">
+  <p class="box-title"><span class="box-kind">定義 1.2</span>行基本変形</p>
+  <p>連立一次方程式に対する次の 3 つの操作を、<span class="term">行基本変形</span>という。</p>
+  <ul>
+    <li>(1) 2 つの式を入れ替える。</li>
+    <li>(2) 1 つの式の両辺を、0 でない定数倍する。</li>
+    <li>(3) 1 つの式に、別の式の定数倍を加える。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-same">
+  <p class="box-title"><span class="box-kind">定理 1.3</span>行基本変形は解を変えない</p>
+  <p>行基本変形の前と後で、連立一次方程式の解全体の集合は等しい。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 「前の解は後の解である」ことと、「どの操作も、同じ種類の操作で元に戻せる」ことを示す。</p>
+  <p>
+    <span class="proof-head">証明</span>$(x_1, \dots, x_n)$ が前の式をすべて満たすとする。成り立つ等式を入れ替えても、定数倍しても、別の等式の定数倍を加えても、やはり成り立つ等式である。よって、この組は後の式もすべて満たす。つまり、前の解は後の解である。</p>
+  <p>
+    逆を示すには、後の式から前の式に戻せればよい。(1) は、もう一度入れ替えれば戻る。(2) の $c$ 倍は、$c \ne 0$ なので、$\frac{1}{c}$ 倍すれば戻る。(3) で第 $j$ 式の $c$ 倍を第 $i$ 式に加えたのなら、第 $j$ 式は変わっていないので、その $-c$ 倍を第 $i$ 式に加えれば戻る。どれも行基本変形だから、前半により、後の解は前の解である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  <strong>戻せる</strong>ことが鍵である。(2) で 0 倍を許すと、式が $0 = 0$ になって情報が消え、解が増えてしまう。(3) で「別の」式と断っているのも、自分自身の $-1$ 倍を加えると式が消えるからである。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 610 182" width="610" role="img" aria-label="行基本変形の各段階での 2 直線。交点は動かない"><rect class="panel" x="20" y="10" width="120" height="120" stroke-width="1"/><line class="line-muted" x1="20" y1="106" x2="140" y2="106" stroke-width="0.9"/><line class="line-muted" x1="44" y1="130" x2="44" y2="10" stroke-width="0.9"/><line class="line" x1="20" y1="46" x2="140" y2="106" stroke-width="2.2"/><line class="c1" x1="140" y1="34" x2="44" y2="130" stroke-width="2.2"/><circle class="line" cx="92" cy="82" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="80" y="153" font-size="14" text-anchor="middle">x + 2y = 4</text><text x="80" y="173" font-size="14" text-anchor="middle" style="fill:var(--accent)">x − y = 1</text><text x="155" y="76" font-size="18" text-anchor="middle" class="muted">→</text><rect class="panel" x="170" y="10" width="120" height="120" stroke-width="1"/><line class="line-muted" x1="170" y1="106" x2="290" y2="106" stroke-width="0.9"/><line class="line-muted" x1="194" y1="130" x2="194" y2="10" stroke-width="0.9"/><line class="line" x1="170" y1="46" x2="290" y2="106" stroke-width="2.2"/><line class="c1" x1="170" y1="82" x2="290" y2="82" stroke-width="2.2"/><circle class="line" cx="242" cy="82" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="230" y="153" font-size="14" text-anchor="middle">x + 2y = 4</text><text x="230" y="173" font-size="14" text-anchor="middle" style="fill:var(--accent)">−3y = −3</text><text x="305" y="76" font-size="18" text-anchor="middle" class="muted">→</text><rect class="panel" x="320" y="10" width="120" height="120" stroke-width="1"/><line class="line-muted" x1="320" y1="106" x2="440" y2="106" stroke-width="0.9"/><line class="line-muted" x1="344" y1="130" x2="344" y2="10" stroke-width="0.9"/><line class="line" x1="320" y1="46" x2="440" y2="106" stroke-width="2.2"/><line class="c1" x1="320" y1="82" x2="440" y2="82" stroke-width="2.2"/><circle class="line" cx="392" cy="82" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="380" y="153" font-size="14" text-anchor="middle">x + 2y = 4</text><text x="380" y="173" font-size="14" text-anchor="middle" style="fill:var(--accent)">y = 1</text><text x="455" y="76" font-size="18" text-anchor="middle" class="muted">→</text><rect class="panel" x="470" y="10" width="120" height="120" stroke-width="1"/><line class="line-muted" x1="470" y1="106" x2="590" y2="106" stroke-width="0.9"/><line class="line-muted" x1="494" y1="130" x2="494" y2="10" stroke-width="0.9"/><line class="line" x1="542" y1="130" x2="542" y2="10" stroke-width="2.2"/><line class="c1" x1="470" y1="82" x2="590" y2="82" stroke-width="2.2"/><circle class="line" cx="542" cy="82" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="530" y="153" font-size="14" text-anchor="middle">x = 2</text><text x="530" y="173" font-size="14" text-anchor="middle" style="fill:var(--accent)">y = 1</text></svg></div>
+  <figcaption>
+    <b>図 1.2</b>$x + 2y = 4$, $x - y = 1$ を行基本変形で解く様子。直線は動くが、交点は動かない。最後には、座標軸に平行な 2 直線 $x = 2$, $y = 1$ になる。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="matrix"><span class="sec-no">4</span>行列で書く</h2>
+
+<p>
+  計算の途中で変わるのは係数だけであり、$x$, $y$, $z$ や等号は、位置を示す目印にすぎない。それなら、『九章算術』と同じように、数だけを並べればよい。</p>
+
+<div class="box def" id="def-matrix">
+  <p class="box-title"><span class="box-kind">定義 1.4</span>行列</p>
+  <p>
+    数を長方形に並べたものを<span class="term">行列</span>という。横の並びを<span class="term">行</span>、縦の並びを<span class="term">列</span>といい、$m$ 個の行と $n$ 個の列を持つ行列を $m \times n$ 行列という。並んでいる数を<span class="term">成分</span>という。</p>
+  <p>
+    連立一次方程式の係数を並べた行列 $A$ を<span class="term">係数行列</span>、その右に定数項の列 $\boldsymbol{b}$ を付け加えた行列 $(A \mid \boldsymbol{b})$ を<span class="term">拡大係数行列</span>という。</p>
+</div>
+
+<p>定義 1.2 の操作は、行列では「行の入れ替え」「行の定数倍」「行に別の行の定数倍を加える」になる。行基本変形という名前は、ここから来ている。</p>
+
+<div class="box ex" id="ex-nine">
+  <p class="box-title"><span class="box-kind">例 1.5</span>稲の問題を解く</p>
+  <p>第 1 節の問題の拡大係数行列に、行基本変形を続ける。まず、左上に 1 を置きたいので、第 1 行と第 3 行を入れ替える。</p>
+  $$\left(\begin{array}{ccc|c} 3 & 2 & 1 & 39 \\ 2 & 3 & 1 & 34 \\ 1 & 2 & 3 & 26 \end{array}\right) \to \left(\begin{array}{ccc|c} 1 & 2 & 3 & 26 \\ 2 & 3 & 1 & 34 \\ 3 & 2 & 1 & 39 \end{array}\right)$$
+  <p>第 2 行に第 1 行の $-2$ 倍を、第 3 行に第 1 行の $-3$ 倍を加えて、第 1 列を掃き出す。続けて、第 2 行を $-1$ 倍する。</p>
+  $$\begin{aligned} &\to \left(\begin{array}{ccc|c} 1 & 2 & 3 & 26 \\ 0 & -1 & -5 & -18 \\ 0 & -4 & -8 & -39 \end{array}\right) \\[0.6em] &\to \left(\begin{array}{ccc|c} 1 & 2 & 3 & 26 \\ 0 & 1 & 5 & 18 \\ 0 & -4 & -8 & -39 \end{array}\right) \end{aligned}$$
+  <p>第 2 列を掃き出す。第 1 行に第 2 行の $-2$ 倍を、第 3 行に第 2 行の 4 倍を加える。続けて、第 3 行を $\frac{1}{12}$ 倍する。</p>
+  $$\to \left(\begin{array}{ccc|c} 1 & 0 & -7 & -10 \\ 0 & 1 & 5 & 18 \\ 0 & 0 & 12 & 33 \end{array}\right) \to \left(\begin{array}{ccc|c} 1 & 0 & -7 & -10 \\ 0 & 1 & 5 & 18 \\ 0 & 0 & 1 & \frac{11}{4} \end{array}\right)$$
+  <p>最後に、第 3 列を掃き出す。</p>
+  $$\to \left(\begin{array}{ccc|c} 1 & 0 & 0 & \frac{37}{4} \\[0.3em] 0 & 1 & 0 & \frac{17}{4} \\[0.3em] 0 & 0 & 1 & \frac{11}{4} \end{array}\right)$$
+  <p>
+    式に戻すと、$x = \frac{37}{4}$, $y = \frac{17}{4}$, $z = \frac{11}{4}$ である。定理 1.3 により、これが元の方程式の解であり、ほかに解はない。『九章算術』の答えも、9 斗 4 分の 1、4 斗 4 分の 1、2 斗 4 分の 3 である。</p>
+</div>
+
+<p>
+  1 つの列を、1 つの 1 を除いて 0 にする。これを左の列から順に進めるので、<span class="term">掃き出し法</span>という。次の図で、手順を 1 手ずつ進めてみよう。</p>
+
+<div class="widget" id="sweep">
+  <p class="widget-title"><span class="tag">図 1.3 操作できます</span>掃き出し法を 1 手ずつ進める</p>
+  <p class="note">縦線の右は定数項である。色のついた行が、直前の操作で変わった行。太字は、その列の掃き出しに使う 1（主成分）である。</p>
+  <div class="row">
+    <label for="sweep-p">問題</label>
+    <select id="sweep-p">
+      <option value="nine">稲の問題</option>
+      <option value="many">例 1.8 の (a)</option>
+      <option value="none">例 1.8 の (b)</option>
+      <option value="wide">未知数 4 つ、式 3 つ</option>
+      <option value="tall">未知数 2 つ、式 3 つ</option>
+    </select>
+  </div>
+  <div class="row">
+    <button type="button" id="sweep-next" class="primary">次の一手</button>
+    <button type="button" id="sweep-back">1 手戻る</button>
+    <button type="button" id="sweep-reset">はじめから</button>
+  </div>
+  <p class="op" id="sweep-op"></p>
+  <div class="scroll"><table class="mat" id="sweep-table" aria-label="拡大係数行列"></table></div>
+  <p class="verdict" id="sweep-verdict" role="status"></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="echelon"><span class="sec-no">5</span>どこまで簡単にできるか</h2>
+
+<p>
+  いつも例 1.5 のように、対角線に 1 が並ぶ形になるとは限らない。途中で、使いたい場所に 0 しかないことがあるからである。それでも、必ずたどり着ける形がある。</p>
+
+<div class="box def" id="def-rref">
+  <p class="box-title"><span class="box-kind">定義 1.6</span>簡約階段形</p>
+  <p>行列の、0 でない行の一番左にある 0 でない成分を、その行の<span class="term">主成分</span>という。次の 4 つを満たす行列を<span class="term">簡約階段形</span>という。</p>
+  <ul>
+    <li>(1) すべての成分が 0 である行は、あるとすれば、下にまとまっている。</li>
+    <li>(2) 下の行の主成分ほど、右にある。</li>
+    <li>(3) 主成分はすべて 1 である。</li>
+    <li>(4) 主成分のある列では、主成分以外の成分はすべて 0 である。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 445 180" width="445" role="img" aria-label="4 行 7 列の簡約階段形。主成分が右下へ階段状に並ぶ"><rect x="92" y="14" width="52" height="152" style="fill:var(--shade)"/><rect x="196" y="14" width="52" height="152" style="fill:var(--shade)"/><rect x="248" y="14" width="52" height="152" style="fill:var(--shade)"/><text x="66" y="39" font-size="18" text-anchor="middle" class="muted">0</text><text x="118" y="39" font-size="18" text-anchor="middle" style="font-weight:700">1</text><text x="170" y="39" font-size="18" text-anchor="middle">∗</text><text x="222" y="39" font-size="18" text-anchor="middle" class="muted">0</text><text x="274" y="39" font-size="18" text-anchor="middle" class="muted">0</text><text x="326" y="39" font-size="18" text-anchor="middle">∗</text><text x="378" y="39" font-size="18" text-anchor="middle">∗</text><text x="66" y="77" font-size="18" text-anchor="middle" class="muted">0</text><text x="118" y="77" font-size="18" text-anchor="middle" class="muted">0</text><text x="170" y="77" font-size="18" text-anchor="middle" class="muted">0</text><text x="222" y="77" font-size="18" text-anchor="middle" style="font-weight:700">1</text><text x="274" y="77" font-size="18" text-anchor="middle" class="muted">0</text><text x="326" y="77" font-size="18" text-anchor="middle">∗</text><text x="378" y="77" font-size="18" text-anchor="middle">∗</text><text x="66" y="115" font-size="18" text-anchor="middle" class="muted">0</text><text x="118" y="115" font-size="18" text-anchor="middle" class="muted">0</text><text x="170" y="115" font-size="18" text-anchor="middle" class="muted">0</text><text x="222" y="115" font-size="18" text-anchor="middle" class="muted">0</text><text x="274" y="115" font-size="18" text-anchor="middle" style="font-weight:700">1</text><text x="326" y="115" font-size="18" text-anchor="middle">∗</text><text x="378" y="115" font-size="18" text-anchor="middle">∗</text><text x="66" y="153" font-size="18" text-anchor="middle" class="muted">0</text><text x="118" y="153" font-size="18" text-anchor="middle" class="muted">0</text><text x="170" y="153" font-size="18" text-anchor="middle" class="muted">0</text><text x="222" y="153" font-size="18" text-anchor="middle" class="muted">0</text><text x="274" y="153" font-size="18" text-anchor="middle" class="muted">0</text><text x="326" y="153" font-size="18" text-anchor="middle" class="muted">0</text><text x="378" y="153" font-size="18" text-anchor="middle" class="muted">0</text><path class="c2" fill="none" stroke-width="2.6" d="M40.0 14.0L92.0 14.0L92.0 52.0L196.0 52.0L196.0 90.0L248.0 90.0L248.0 128.0L404.0 128.0"/><line class="line" x1="33" y1="12" x2="33" y2="168" stroke-width="1.6"/><line class="line" x1="411" y1="12" x2="411" y2="168" stroke-width="1.6"/></svg></div>
+  <figcaption>
+    <b>図 1.4</b>簡約階段形の例。∗ は何の数でもよい。青い列が主成分のある列で、階段の下はすべて 0 である。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-rref">
+  <p class="box-title"><span class="box-kind">定理 1.7</span>掃き出し法は必ず成功する</p>
+  <p>どんな行列も、行基本変形を有限回行って、簡約階段形にすることができる。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 左の列から順に処理する手順を書き下し、1 列ごとに「ここまでの列は完成している」ことを保つ。</p>
+  <p>
+    <span class="proof-head">証明</span>左から $j - 1$ 列までを取り出した部分が、すでに簡約階段形になっていて、そこに主成分が $r$ 個あるとする（はじめは $j = 1$, $r = 0$）。その部分では、第 $r + 1$ 行から下の成分はすべて 0 である。次に第 $j$ 列を見る。</p>
+  <p>
+    <strong>第 $r + 1$ 行から下の成分がすべて 0 の場合。</strong>何もしなくても、左から $j$ 列までが簡約階段形である。</p>
+  <p>
+    <strong>第 $r + 1$ 行から下に、0 でない成分がある場合。</strong>その行を第 $r + 1$ 行と入れ替え、その成分の逆数を掛けて 1 にする。そして、ほかのすべての行に、第 $r + 1$ 行の適当な定数倍を加えて、第 $j$ 列のほかの成分を 0 にする。第 $r + 1$ 行の $j - 1$ 列までは 0 なので、これらの操作で、左側の完成した部分は変わらない。よって、左から $j$ 列までが簡約階段形になり、主成分は $r + 1$ 個になる。</p>
+  <p>これを最後の列まで繰り返せばよい。1 列ごとの操作は有限回で、列も有限個だから、全体も有限回で終わる。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  この証明は、そのまま計算の手順書になっている。ひらめきは要らない。割り算を使うのは、0 でない成分を 1 にするときだけである。</p>
+
+<div class="box ex" id="ex-three">
+  <p class="box-title"><span class="box-kind">例 1.8</span>1 か所だけ違う 2 つの方程式</p>
+  $$\text{(a)}\ \begin{aligned} x + 2y - z &= 3 \\ 2x + 4y + z &= 9 \\ x + 2y + 2z &= 6 \end{aligned} \qquad \text{(b)}\ \begin{aligned} x + 2y - z &= 3 \\ 2x + 4y + z &= 9 \\ x + 2y + 2z &= 7 \end{aligned}$$
+  <p>掃き出すと、それぞれ次の簡約階段形になる。</p>
+  $$\text{(a)}\ \left(\begin{array}{ccc|c} 1 & 2 & 0 & 4 \\ 0 & 0 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{array}\right) \qquad \text{(b)}\ \left(\begin{array}{ccc|c} 1 & 2 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{array}\right)$$
+  <p>
+    <strong>(a) 解は無数にある。</strong>式に戻すと、$x + 2y = 4$, $z = 1$, $0 = 0$ である。$y$ は何でもよく、$y = t$ とおくと $x = 4 - 2t$ と決まる。解は $(x, y, z) = (4 - 2t,\ t,\ 1)$（$t$ は任意の実数）である。</p>
+  <p>
+    <strong>(b) 解はない。</strong>第 3 行は $0x + 0y + 0z = 1$、つまり $0 = 1$ を表す。どんな $x$, $y$, $z$ でも成り立たない。</p>
+</div>
+
+<p>
+  未知数が 3 つのとき、1 つの式は空間の平面を表す。(a) では、3 つの平面が 1 本の直線を共有している。(b) では、第 3 の平面が平行にずれたため、共有する点がなくなった。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 595 236" width="595" role="img" aria-label="3 つの平面の断面。左は 1 点を通り、右は三角形を囲む"><rect class="panel" x="20" y="17.6" width="254.2" height="182.4" stroke-width="1"/><line class="line" x1="90.6272" y1="200" x2="195.991" y2="17.6" stroke-width="2.4"/><line class="c1" x1="169.65" y1="200" x2="116.968" y2="17.6" stroke-width="2.4"/><line class="c2" x1="248.672" y1="200" x2="37.9454" y2="17.6" stroke-width="2.4"/><text x="70.84" y="178.4" font-size="15" text-anchor="middle">①</text><text x="102.46" y="39.2" font-size="15" text-anchor="middle">②</text><text x="221.2" y="161.43" font-size="15" text-anchor="middle">③</text><circle class="line" cx="143.309" cy="108.8" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="147" y="226" font-size="15" text-anchor="middle">(a) 1 本の直線を共有する</text><rect class="panel" x="320" y="17.6" width="254.2" height="182.4" stroke-width="1"/><line class="line" x1="390.627" y1="200" x2="495.991" y2="17.6" stroke-width="2.4"/><line class="c1" x1="469.65" y1="200" x2="416.968" y2="17.6" stroke-width="2.4"/><line class="c2" x1="574.2" y1="198.096" x2="365.673" y2="17.6" stroke-width="2.4"/><text x="370.84" y="178.4" font-size="15" text-anchor="middle">①</text><text x="402.46" y="39.2" font-size="15" text-anchor="middle">②</text><text x="521.2" y="137.43" font-size="15" text-anchor="middle">③</text><text x="447" y="226" font-size="15" text-anchor="middle">(b) 共有する点がない</text></svg></div>
+  <figcaption>
+    <b>図 1.5</b>例 1.8 の 3 つの平面を、すべてを真横から見る方向（ベクトル $(-2, 1, 0)$ の方向）から見た図。平面は直線に見える。番号は式の番号である。(b) では、2 つずつは交わるのに、3 つに共通する点がない。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="count"><span class="sec-no">6</span>解の個数</h2>
+
+<p>簡約階段形にしてしまえば、解は読み取るだけである。例 1.8 で見たことを、一般の形で述べよう。</p>
+
+<div class="box thm" id="thm-count">
+  <p class="box-title"><span class="box-kind">定理 1.9</span>解の個数</p>
+  <p>$n$ 個の未知数を持つ連立一次方程式の拡大係数行列を簡約階段形にしたとき、主成分が $r$ 個あったとする。</p>
+  <ul>
+    <li>(1) 主成分が最後の列（定数項の列）にあれば、解はない。</li>
+    <li>(2) そうでなく、$r = n$ なら、解はただ 1 つである。</li>
+    <li>(3) そうでなく、$r \lt n$ なら、解は無数にある。$n - r$ 個の未知数の値は自由に決めることができ、残りの $r$ 個の未知数の値は、それに応じてただ 1 通りに決まる。</li>
+  </ul>
+  <p>とくに、解の個数は 0 個、1 個、無数のどれかである。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 簡約階段形を式に戻し、主成分のある未知数について解く。</p>
+  <p>
+    <span class="proof-head">証明</span>定理 1.3 により、簡約階段形が表す方程式の解を調べればよい。</p>
+  <p>(1) 主成分が最後の列にある行は、$0x_1 + \dots + 0x_n = 1$ を表す。これを満たす数の組はない。</p>
+  <p>
+    (2), (3) 主成分のある列に対応する $r$ 個の未知数を<strong>主変数</strong>、残りの $n - r$ 個を<strong>自由変数</strong>と呼ぶ。定義 1.6 の (4) により、1 つの行には主変数がちょうど 1 つ、係数 1 で現れる。よって、主成分を持つ行は、どれも
+  </p>
+  $$(\text{主変数}) = (\text{定数}) - (\text{自由変数の定数倍の和})$$
+  <p>
+    という形に書ける。すべての成分が 0 の行は $0 = 0$ で、何も条件を与えない。したがって、自由変数にどんな値を与えても、主変数の値がただ 1 通りに決まって解になり、解はすべてこうして得られる。$r = n$ なら自由変数がないので、解は 1 つである。$r \lt n$ なら自由変数が少なくとも 1 つあり、その値の選び方が無数にあるので、解も無数にある。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>第 1 節の観察は、未知数がいくつでも正しかった。とくに役に立つのは、次の場合である。</p>
+
+<div class="box thm" id="thm-wide">
+  <p class="box-title"><span class="box-kind">定理 1.10</span>式より未知数が多い同次方程式</p>
+  <p>同次連立一次方程式で、未知数の個数 $n$ が式の個数 $m$ より大きければ、すべてが 0 ではない解がある。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$x_1 = \dots = x_n = 0$ は必ず解なので、定理 1.9 の (1) は起こらない。主成分は 1 つの行に多くても 1 つだから、$r \le m \lt n$ である。よって (3) の場合になり、解は無数にある。そのなかに、すべてが 0 ではないものがある。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  何でもないように見えるが、第 4 章で「次元」が意味を持つことの証明は、この定理に支えられている。すべてが 0 の解を<span class="term">自明な解</span>、そうでない解を<span class="term">非自明な解</span>という。</p>
+
+<div class="box ex" id="ex-chem">
+  <p class="box-title"><span class="box-kind">例 1.11</span>化学反応式の係数</p>
+  <p>エタン $\mathrm{C_2H_6}$ が燃えて、二酸化炭素と水になる反応の係数を求める。</p>
+  $$x_1\,\mathrm{C_2H_6} + x_2\,\mathrm{O_2} \to x_3\,\mathrm{CO_2} + x_4\,\mathrm{H_2O}$$
+  <p>
+    炭素、水素、酸素の原子の数が両辺で等しいので、$2x_1 - x_3 = 0$, $6x_1 - 2x_4 = 0$, $2x_2 - 2x_3 - x_4 = 0$ である。未知数 4 つに対して式が 3 つなので、計算する前から、非自明な解があると分かる。$x_4 = t$ とすると $x_1 = \frac{t}{3}$, $x_2 = \frac{7t}{6}$, $x_3 = \frac{2t}{3}$ である。$t = 6$ とすれば、係数は $2, 7, 4, 6$ となる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="structure"><span class="sec-no">7</span>解全体の形</h2>
+
+<p>
+  例 1.8 (a) の解は、$(4 - 2t,\ t,\ 1) = (4, 0, 1) + t(-2, 1, 0)$ と書ける。前の部分 $(4, 0, 1)$ は 1 つの解である。では、後ろの $(-2, 1, 0)$ は何だろうか。元の式の左辺に代入すると、すべて 0 になる。つまり、<strong>右辺を 0 に変えた方程式の解</strong>である。</p>
+<p>
+  $\mathbb{R}^n$ の 2 つの組の和と定数倍は、高校のベクトルと同じように、成分ごとに計算する。太字の $\boldsymbol{x}$ で、組 $(x_1, \dots, x_n)$ を表す。</p>
+
+<div class="box thm" id="thm-structure">
+  <p class="box-title"><span class="box-kind">定理 1.12</span>解の構造</p>
+  <p>
+    連立一次方程式が解を持つとし、その 1 つを $\boldsymbol{p}$ とする。右辺をすべて 0 に変えた同次方程式の解全体を $H$ とすると、元の方程式の解全体は $\{\boldsymbol{p} + \boldsymbol{h} \mid \boldsymbol{h} \in H\}$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 一次式の値は、和を和に写す。2 つの解の差を考える。</p>
+  <p>
+    <span class="proof-head">証明</span>第 $i$ 式の左辺を $f_i(\boldsymbol{x}) = a_{i1}x_1 + \dots + a_{in}x_n$ と書く。展開すれば、$f_i(\boldsymbol{x} + \boldsymbol{y}) = f_i(\boldsymbol{x}) + f_i(\boldsymbol{y})$ と $f_i(\boldsymbol{x} - \boldsymbol{y}) = f_i(\boldsymbol{x}) - f_i(\boldsymbol{y})$ が分かる。</p>
+  <p>
+    $\boldsymbol{h} \in H$ なら、すべての $i$ について $f_i(\boldsymbol{p} + \boldsymbol{h}) = b_i + 0 = b_i$ だから、$\boldsymbol{p} + \boldsymbol{h}$ は解である。逆に、$\boldsymbol{q}$ を任意の解とし、$\boldsymbol{h} = \boldsymbol{q} - \boldsymbol{p}$ とおくと、$f_i(\boldsymbol{h}) = b_i - b_i = 0$ だから $\boldsymbol{h} \in H$ であり、$\boldsymbol{q} = \boldsymbol{p} + \boldsymbol{h}$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 560 225" width="560" role="img" aria-label="平行な 2 直線。同次方程式の解を平行移動すると、元の方程式の解になる"><line class="line-muted" x1="55.2" y1="162.2" x2="463.2" y2="162.2" stroke-width="1.1"/><line class="line-muted" x1="204" y1="215" x2="204" y2="8.6" stroke-width="1.1"/><line class="c2" x1="60" y1="90.2" x2="300" y2="210.2" stroke-width="2.8"/><line class="c1" x1="98.4" y1="13.4" x2="453.6" y2="191" stroke-width="2.8"/><line class="line" x1="108" y1="114.2" x2="195.056" y2="70.6721" stroke-width="1.1"/><path d="M204.0 66.2L197.3 75.1L192.8 66.2Z" style="fill:var(--text)"/><line class="line" x1="204" y1="162.2" x2="291.056" y2="118.672" stroke-width="2"/><path d="M300.0 114.2L293.3 123.1L288.8 114.2Z" style="fill:var(--text)"/><line class="line" x1="271.2" y1="195.8" x2="358.256" y2="152.272" stroke-width="1.1"/><path d="M367.2 147.8L360.5 156.7L356.0 147.8Z" style="fill:var(--text)"/><text x="250.4" y="124.44" font-size="18" text-anchor="end" style="font-weight:700;font-style:italic">p</text><text x="400.8" y="126.2" font-size="15" text-anchor="start">x + 2y = 4</text><text x="62.4" y="147.8" font-size="15" text-anchor="start">H: x + 2y = 0</text><text x="195" y="180.2" font-size="14" text-anchor="end" class="muted">0</text></svg></div>
+  <figcaption>
+    <b>図 1.6</b>$x + 2y = 4$ の解全体（青）は、$x + 2y = 0$ の解全体 $H$（茶）を、1 つの解 $\boldsymbol{p}$ の分だけ平行移動したものである。</figcaption>
+</figure>
+
+<p>
+  この証明で使ったのは、$f(\boldsymbol{x} + \boldsymbol{y}) = f(\boldsymbol{x}) + f(\boldsymbol{y})$ という性質だけである。この性質と、定数倍についての同じ性質を合わせて<strong>線形性</strong>という。線形代数の「線形」である。同じ論法は、数列の漸化式や微分方程式にもそのまま通用する。何に通用するのかをはっきりさせるのが、第 3 章からの仕事である。</p>
+
+<!-- ================================================================ -->
+<h2 id="rank"><span class="sec-no">8</span>階数</h2>
+
+<p>
+  掃き出し法には、入れ替える行の選び方などに自由がある。手順が違えば、違う簡約階段形に着くのではないか。もしそうなら、「主成分の個数」は計算した人によって変わる、意味のない数になってしまう。</p>
+
+<div class="box thm" id="thm-unique">
+  <p class="box-title"><span class="box-kind">定理 1.13</span>簡約階段形はただ 1 つ</p>
+  <p>1 つの行列から行基本変形で得られる簡約階段形は、途中の手順によらず、ただ 1 つである。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 簡約階段形の成分が、すべて「同次方程式の解」から読み取れることを示す。解は手順によらないので、成分も手順によらない。</p>
+  <p>
+    <span class="proof-head">証明</span>行列 $A$ から、2 つの簡約階段形 $R$, $S$ が得られたとする。$A$, $R$, $S$ を係数行列とする同次方程式は、定理 1.3 により、同じ解を持つ。その解全体を $H$ とする。</p>
+  <p>
+    <strong>主成分のある列は、$H$ だけで決まる。</strong>$R$ の第 $j$ 列に主成分があれば、その行は、$x_j$ と、$j$ より大きい番号の未知数だけを含む式である。よって、$x_k = 0$（$k > j$）である解では、必ず $x_j = 0$ となる。一方、第 $j$ 列に主成分がなければ、$x_j$ は自由変数である。$x_j = 1$ とし、ほかの自由変数を 0 とした解を $\boldsymbol{h}_j$ とする。$j$ より右に主成分がある行の式は、その主変数と、さらに右の自由変数だけを含むので、その主変数の値は 0 になる。よって、$\boldsymbol{h}_j$ は $x_j = 1$, $x_k = 0$（$k > j$）を満たす。</p>
+  <p>
+    つまり、第 $j$ 列に主成分がないことは、「$x_j = 1$, $x_k = 0$（$k > j$）となる解が $H$ にある」ことと同値である。この条件は $R$ によらないので、$R$ と $S$ の主成分は同じ列にあり、個数も等しい。主成分は上の行から順に並ぶので、同じ位置にある。</p>
+  <p>
+    <strong>残りの列も、$H$ だけで決まる。</strong>主成分のない第 $j$ 列の成分を $r_{1j}, r_{2j}, \dots$ とすると、第 $i$ 行の主変数の、$\boldsymbol{h}_j$ での値は $-r_{ij}$ である。自由変数の値を決めれば解は 1 つに決まるので、$\boldsymbol{h}_j$ は $R$ から作っても $S$ から作っても同じである。よって、$R$ と $S$ の第 $j$ 列は等しい。（主成分のない行の成分は、どちらも 0 である。）<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box def" id="def-rank">
+  <p class="box-title"><span class="box-kind">定義 1.14</span>階数</p>
+  <p>行列 $A$ の簡約階段形の主成分の個数を、$A$ の<span class="term">階数</span>（ランク）といい、$\operatorname{rank} A$ と書く。</p>
+</div>
+
+<p>
+  主成分は、1 つの行にも 1 つの列にも、多くても 1 つである。よって、$m \times n$ 行列の階数は、$m$ 以下であり $n$ 以下でもある。階数は、<strong>見かけの式の個数から、むだな式を除いた、本当の条件の個数</strong>である。例 1.8 (a) では、式は 3 つあるが、係数行列の階数は 2 である。</p>
+
+<div class="box thm" id="thm-rank">
+  <p class="box-title"><span class="box-kind">定理 1.15</span>階数による判定</p>
+  <p>$n$ 個の未知数を持つ連立一次方程式の、係数行列を $A$、定数項の列を $\boldsymbol{b}$ とする。</p>
+  <ul>
+    <li>(1) 解があるための必要十分条件は、$\operatorname{rank}(A \mid \boldsymbol{b}) = \operatorname{rank} A$ である。</li>
+    <li>(2) 解があるとき、自由に決められる未知数の個数は $n - \operatorname{rank} A$ である。とくに、解がただ 1 つであることは、$\operatorname{rank} A = n$ と同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$(A \mid \boldsymbol{b})$ の簡約階段形から最後の列を除くと、$A$ の簡約階段形になる。よって、$\operatorname{rank}(A \mid \boldsymbol{b})$ は、最後の列に主成分がなければ $\operatorname{rank} A$ に等しく、あれば 1 だけ大きい。あとは定理 1.9 による。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-param">
+  <p class="box-title"><span class="box-kind">例 1.16</span>3 通りすべてが起こる方程式</p>
+  <p>$a$ を定数とし、$x + y + az = 1$, $x + ay + z = 1$, $ax + y + z = 1$ を解く。第 2 式から第 1 式を引き、第 3 式から第 1 式の $a$ 倍を引くと、</p>
+  $$\begin{aligned} x + y + az &= 1 \\ (a - 1)y - (a - 1)z &= 0 \\ -(a - 1)y - (a - 1)(a + 1)z &= -(a - 1) \end{aligned}$$
+  <p>
+    となる。ここで $a - 1$ で割りたいが、0 かもしれないので、場合を分ける。</p>
+  <ul>
+    <li><strong>$a = 1$ のとき</strong>、残るのは $x + y + z = 1$ だけである。階数は 1 で、解は $(1 - s - t,\ s,\ t)$ と、2 つのパラメータで表される。</li>
+    <li><strong>$a \ne 1$ のとき</strong>、第 2 式は $y - z = 0$、第 3 式は $y + (a + 1)z = 1$ となる。引き算すると $(a + 2)z = 1$ である。$a = -2$ なら $0 = 1$ となり、解はない。$a \ne -2$ なら、解はただ 1 つで、$x = y = z = \frac{1}{a + 2}$ である。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">9</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>未知数と同じ個数の式があれば、解は 1 つに決まる</p>
+  <p>
+    正しくない。例 1.8 の (a) と (b) は、どちらも未知数 3 つ、式 3 つだが、一方は解が無数にあり、他方は解がない。見るべきなのは、式の個数ではなく階数である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>式より未知数が多ければ、必ず解がある</p>
+  <p>
+    正しくない。$x + y + z = 1$, $x + y + z = 2$ には解がない。定理 1.10 は、同次方程式についての定理である。解があると分かっている場合に限り、「無数にある」と言える。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>行の操作は、まとめて同時にしてもよい</p>
+  <p>
+    場合による。例 1.5 で第 1 列を一度に掃き出してよいのは、使っている第 1 行が変わらないからである。$x + y = 3$, $x - y = 1$ で、「第 1 式から第 2 式を引く」と「第 2 式から第 1 式を引く」を同時に行うと、$2y = 2$ と $-2y = -2$ になり、$x$ についての情報が消える。元に戻せない操作は、行基本変形ではない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>文字を含む式でも、係数を 1 にするために割ってよい</p>
+  <p>
+    正しくない。割る式が 0 になる場合を分けなければならない。例 1.16 で、いきなり $a - 1$ で割ると、$a = 1$ のときの無数の解を見落とす。0 倍と同じく、0 で割ることも、行基本変形には含まれていない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">10</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>掃き出し法で、次の方程式の解をすべて求めよ。</p>
+  <ol type="a">
+    <li>$x + y + z = 6$, $x + 2y + 3z = 14$, $x + 4y + 9z = 36$</li>
+    <li>$x - y + 2z = 1$, $2x - 2y + 3z = 3$, $-x + y - z = -2$</li>
+    <li>$x + y = 1$, $x - y = 3$, $2x + y = 4$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 第 1 列、第 2 列、第 3 列の順に掃き出す。</p>
+      $$\begin{aligned} &\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & 1 & 2 & 8 \\ 0 & 3 & 8 & 30 \end{array}\right) \\[0.6em] &\to \left(\begin{array}{ccc|c} 1 & 0 & -1 & -2 \\ 0 & 1 & 2 & 8 \\ 0 & 0 & 2 & 6 \end{array}\right) \\[0.6em] &\to \left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 0 & 1 & 0 & 2 \\ 0 & 0 & 1 & 3 \end{array}\right) \end{aligned}$$
+      <p>解は $(1, 2, 3)$ だけである。</p>
+      <p>(b) 第 2 列には、使える成分がない。</p>
+      $$\left(\begin{array}{ccc|c} 1 & -1 & 2 & 1 \\ 0 & 0 & -1 & 1 \\ 0 & 0 & 1 & -1 \end{array}\right) \to \left(\begin{array}{ccc|c} 1 & -1 & 0 & 3 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{array}\right)$$
+      <p>$y = t$ とおいて、解は $(3 + t,\ t,\ -1)$（$t$ は任意の実数）である。</p>
+      <p>(c) 初めの 2 式から $x = 2$, $y = -1$ と決まるが、第 3 式の左辺は 3 になる。掃き出し法では $0 = 1$ の行が現れる。解はない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の行列は簡約階段形か。そうでなければ、定義 1.6 のどの条件を満たさないかを述べ、簡約階段形に直せ。</p>
+  $$\text{(a)}\ \begin{pmatrix} 1 & 2 & 0 \\ 0 & 0 & 1 \end{pmatrix} \quad \text{(b)}\ \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \end{pmatrix} \quad \text{(c)}\ \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 0 \end{pmatrix}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 簡約階段形である。主成分が隣り合う列に並ぶ必要はない。(b) 条件 (2) を満たさない。2 つの行を入れ替えればよい。(c) 条件 (4) を満たさない。第 2 列の主成分の上に 1 がある。第 1 行から第 2 行を引けばよい。(b) も (c) も、結果は次の行列になる。</p>
+      $$\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \end{pmatrix}$$
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>3 点 $(1, 2)$, $(2, 3)$, $(3, 6)$ を通る放物線 $y = ax^2 + bx + c$ を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $a + b + c = 2$, $4a + 2b + c = 3$, $9a + 3b + c = 6$ である。隣どうしを引くと $3a + b = 1$, $5a + b = 3$ だから、$a = 1$, $b = -2$, $c = 3$ となり、$y = x^2 - 2x + 3$ である。</p>
+      <p>曲線は曲がっているが、求めたい係数 $a$, $b$, $c$ については一次方程式である。「何が未知数か」を見れば、曲がったものも線形代数で扱える。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$x + ky = 0$, $kx + (k + 2)y = 0$ が非自明な解を持つような定数 $k$ をすべて求め、そのときの解を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        第 2 式から第 1 式の $k$ 倍を引くと、$(k + 2 - k^2)y = 0$ である。$k + 2 - k^2 \ne 0$ なら $y = 0$、したがって $x = 0$ で、自明な解しかない。$k + 2 - k^2 = -(k - 2)(k + 1) = 0$ となるのは、$k = 2, -1$ のときである。</p>
+      <p>
+        $k = 2$ では $x + 2y = 0$ だけが残り、解は $(-2t,\ t)$ である。$k = -1$ では $x - y = 0$ だけが残り、解は $(t,\ t)$ である。このように、特別な値でだけ非自明な解が現れる現象は、第 8 章の固有値の計算そのものである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>行の入れ替えは、残り 2 種類の行基本変形（0 でない定数倍と、別の行の定数倍を加えること）だけで実現できることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>入れ替えたい 2 つの行を $\boldsymbol{u}$, $\boldsymbol{v}$ とする。上の行に下の行を加え、次に下の行から上の行を引き、また上の行に下の行を加えると、</p>
+      $$\begin{pmatrix} \boldsymbol{u} \\ \boldsymbol{v} \end{pmatrix} \to \begin{pmatrix} \boldsymbol{u} + \boldsymbol{v} \\ \boldsymbol{v} \end{pmatrix} \to \begin{pmatrix} \boldsymbol{u} + \boldsymbol{v} \\ -\boldsymbol{u} \end{pmatrix} \to \begin{pmatrix} \boldsymbol{v} \\ -\boldsymbol{u} \end{pmatrix}$$
+      <p>
+        となる。最後に下の行を $-1$ 倍すればよい。<span class="qed">∎</span>
+      </p>
+      <p>最後に符号の調整が必要なことには意味がある。第 7 章で、行の入れ替えが行列式の符号を変えることと結びつく。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>掃き出し法を使わずに、次を示せ。連立一次方程式が異なる 2 つの解 $\boldsymbol{p}$, $\boldsymbol{q}$ を持つなら、解は無数にある。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>実数 $t$ に対して $\boldsymbol{x}_t = (1 - t)\boldsymbol{p} + t\boldsymbol{q}$ とおく。第 $i$ 式の左辺を $f_i$ とすると、展開して整理すれば
+      </p>
+      $$f_i(\boldsymbol{x}_t) = (1 - t)f_i(\boldsymbol{p}) + tf_i(\boldsymbol{q}) = (1 - t)b_i + tb_i = b_i$$
+      <p>
+        だから、$\boldsymbol{x}_t$ はすべて解である。$\boldsymbol{x}_t = \boldsymbol{p} + t(\boldsymbol{q} - \boldsymbol{p})$ で $\boldsymbol{q} - \boldsymbol{p}$ には 0 でない成分があるので、$t$ が違えば $\boldsymbol{x}_t$ も違う。よって、解は無数にある。<span class="qed">∎</span>
+      </p>
+      <p>図形で言えば、解の集合は、2 点を含めば、その 2 点を通る直線を丸ごと含む。これが「まっすぐ」ということの、式による表現である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>未知数も式も $n$ 個である連立一次方程式について、係数行列 $A$ を固定する。次の 2 つが同値であることを示せ。</p>
+  <ul>
+    <li>(1) 同次方程式（右辺がすべて 0）の解は、自明な解だけである。</li>
+    <li>(2) 右辺 $\boldsymbol{b}$ が何であっても、解がただ 1 つ存在する。</li>
+  </ul>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(2) ⇒ (1) は、$\boldsymbol{b}$ をすべて 0 とすればよい。(1) ⇒ (2) を示す。(1) と定理 1.15 により、$\operatorname{rank} A = n$ である。$(A \mid \boldsymbol{b})$ は $n$ 行しかないので、その階数は $n$ 以下である。一方、$\operatorname{rank} A = n$ 以上でもある。よって $\operatorname{rank}(A \mid \boldsymbol{b}) = n = \operatorname{rank} A$ となり、定理 1.15 により、解はただ 1 つ存在する。<span class="qed">∎</span>
+      </p>
+      <p>
+        「解が 2 つ以上ないこと」を確かめるだけで、「どんな右辺でも解があること」が分かる。存在を一意性から導く、とても強力な道具である。問 10 で使う。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>連立一次方程式の係数と定数項が、すべて有理数であるとする。</p>
+  <ol type="a">
+    <li>実数の解があれば、有理数だけからなる解もあることを示せ。</li>
+    <li>同次方程式に非自明な実数の解があれば、整数だけからなる非自明な解もあることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 掃き出し法で使う計算は、四則だけである。有理数の四則の結果は有理数だから、簡約階段形の成分もすべて有理数である。実数の解があるので、最後の列に主成分はない。自由変数をすべて 0 とすると、主変数の値は簡約階段形の成分になり、すべて有理数である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 非自明な解があるので、自由変数が少なくとも 1 つある。1 つを 1、ほかを 0 とすれば、(a) と同じ理由で、非自明な有理数の解が得られる。同次方程式の解は定数倍しても解なので、分母の公倍数を掛ければ、整数の解になる。<span class="qed">∎</span>
+      </p>
+      <p>
+        (a) は、一次でない方程式では成り立たない。$x^2 = 2$ には実数の解があるが、有理数の解はない。また、この解答が使ったのは、「有理数は四則で閉じている」ことだけである。四則のできる数の世界なら、この章の理論はそのまま成り立つ。第 3 章では、そのような世界を「体」と呼ぶ。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p>
+    <span class="ex-no">問 9</span>$n$ 個のランプが横一列に並び、それぞれにボタンが付いている。ボタンを押すと、そのランプと両隣のランプの、点灯と消灯が入れ替わる。はじめはすべて消えている。</p>
+  <ol type="a">
+    <li>$n = 3$ のとき、どんな点灯の状態も作れることを示せ。</li>
+    <li>$n = 5$ のとき、左端のランプだけが点灯した状態は作れないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        同じボタンを 2 回押すと元に戻り、押す順序も結果に関係しない。そこで、ボタン $i$ を押すなら $x_i = 1$、押さないなら $x_i = 0$ とし、0 と 1 だけを使って、$1 + 1 = 0$ という足し算をする。$b_i$ を、ランプ $i$ が点灯なら 1、消灯なら 0 とする。</p>
+      <p>
+        (a) $x_1 + x_2 = b_1$, $x_1 + x_2 + x_3 = b_2$, $x_2 + x_3 = b_3$ を解けばよい。この世界では、引き算は足し算と同じである。第 1 式と第 2 式から $x_3 = b_1 + b_2$、第 2 式と第 3 式から $x_1 = b_2 + b_3$、第 1 式から $x_2 = b_1 + b_2 + b_3$ となる。代入すれば、3 つの式を満たすことが確かめられる。よって、どんな状態も作れる。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) ランプ 1, 2, 4, 5 に注目する。どのボタンも、この 4 個のうち、ちょうど 2 個を切り替える。よって、この 4 個のなかで点灯している個数は、いつも偶数である。左端だけが点灯した状態では 1 個なので、作れない。<span class="qed">∎</span>
+      </p>
+      <p>
+        注目する 4 個は、方程式から見つかる。同次方程式を解くと、非自明な解 $(1, 1, 0, 1, 1)$ があり、問 7 と同じ理由で、作れない状態があると分かるのである。0 と 1 だけの世界でも、掃き出し法はそのまま働く。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p>
+    <span class="ex-no">問 10</span>金属の板に、碁盤の目のように点を取る。ふちの点の温度は決められていて、内部の点の温度は、上下左右の 4 点の温度の平均になるとする。内部の点は有限個で、どの内部の点からも、上下左右にたどっていけば、ふちの点に着けるとする。</p>
+  <ol type="a">
+    <li>ふちの温度をどう決めても、内部の温度がただ 1 通りに定まることを示せ。</li>
+    <li>内部の点が $2 \times 2$ の 4 個で、上のふちの温度が 100、ほかの 3 つのふちの温度が 0 のとき、内部の温度を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 内部の点が $n$ 個なら、その温度を未知数として、「4 倍から、内部の隣の点の温度を引いたものが、ふちの隣の点の温度の和に等しい」という $n$ 個の一次方程式ができる。ふちの温度は、右辺にしか現れない。問 7 により、ふちがすべて 0 のとき、内部もすべて 0 に限ることを示せばよい。</p>
+      <p>
+        内部の温度の最大値を $M$ とし、$M > 0$ と仮定する。温度が $M$ の点では、4 つの隣の平均が $M$ で、どの隣も $M$ 以下だから、4 つの隣はすべて $M$ である。隣が内部の点なら、そこでも同じことが言える。これを繰り返して、ふちの点までたどると、ふちの温度も $M > 0$ となり、0 であることに矛盾する。よって $M \le 0$ である。同じように、最小値は 0 以上である。したがって、内部はすべて 0 である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 左右を裏返しても条件は同じで、解は 1 つだから、温度は左右対称である。上の 2 点の温度を $u$、下の 2 点の温度を $v$ とすると、$4u = 100 + u + v$, $4v = u + v$ である。第 2 式から $u = 3v$ で、第 1 式に代入すると $8v = 100$ となる。よって、上が $37.5$、下が $12.5$ である。</p>
+      <p>
+        (a) では、方程式を 1 つも解かずに、解の存在を証明した。点を細かくしていくと、これは「ラプラス方程式」と呼ばれる微分方程式になる。「複素解析」で、同じ最大値の議論にもう一度出会う。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">11</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>行基本変形は、元に戻せる操作なので、連立一次方程式の解を変えない。</li>
+    <li>どんな行列も、掃き出し法で簡約階段形にできる。簡約階段形は、手順によらずただ 1 つである。</li>
+    <li>解の個数は、0 個、1 個、無数のどれかである。最後の列に主成分があれば 0 個、なければ、自由変数の有無で決まる。</li>
+    <li>解の全体は、1 つの解に、同次方程式の解をすべて加えたものである。</li>
+    <li>階数は、本当の条件の個数である。未知数が式より多い同次方程式には、必ず非自明な解がある。</li>
+  </ul>
+</div>
+
+<p>
+  この章では、行列は係数を並べた表にすぎなかった。次の章では、行列を、<strong>点を点に写す写像</strong>とみる。すると、連立一次方程式を解くことは「写った先から、元の点を探すこと」になり、行列どうしの掛け算が自然に現れる。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の科目</small>
+    <a href="../02-analysis1/09-elementary.html">解析 I 第 9 章 べき級数と初等関数</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 2 章 行列と一次変換（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 1.1: 2 本の直線 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CX = 300, CY = 165, U = 27;
+  function gcd(p, q) { return q ? gcd(q, p % q) : Math.abs(p); }
+  function frac(p, q) {
+    var g = gcd(p, q) || 1;
+    if (q < 0) g = -g;
+    p /= g; q /= g;
+    return (p < 0 ? "−" : "") + Math.abs(p) + (q === 1 ? "" : "/" + q);
+  }
+  function px(x) { return CX + x * U; }
+  function py(y) { return CY - y * U; }
+  /* 直線 ax + by = c を、図の外まで十分に長く引く */
+  function line(a, b, c, cls, w, dash) {
+    var n = a * a + b * b, x0 = a * c / n, y0 = b * c / n, L = 30 / Math.sqrt(n);
+    return '<line class="' + cls + '" x1="' + px(x0 - b * L).toFixed(1) + '" y1="' + py(y0 + a * L).toFixed(1) + '" x2="' + px(x0 + b * L).toFixed(1) + '" y2="' + py(y0 - a * L).toFixed(1) + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="9 7"' : "") + "/>";
+  }
+  function draw() {
+    var a = Number($("lines-a").value), b = Number($("lines-b").value), c = Number($("lines-c").value), h = "", i, t;
+    var d = b - 2 * a, e = c - 4 * a;
+    for (i = -10; i <= 10; i++) h += '<line class="line-muted" x1="' + px(i) + '" x2="' + px(i) + '" y1="0" y2="330" stroke-width="' + (i ? 0.25 : 1.2) + '"/>';
+    for (i = -6; i <= 6; i++) h += '<line class="line-muted" x1="0" x2="600" y1="' + py(i) + '" y2="' + py(i) + '" stroke-width="' + (i ? 0.25 : 1.2) + '"/>';
+    if (!a && !b && !c) h = '<rect x="0" y="0" width="600" height="330" style="fill:var(--shade)"/>' + h;
+    h += line(1, 2, 4, "line", 2.4, false);
+    if (a || b) h += line(a, b, c, "c1", 3, d === 0 && e === 0);
+    if (d !== 0) {
+      t = [4 * b - 2 * c, c - 4 * a];
+      var X = px(t[0] / d), Y = py(t[1] / d), out = X < 0 || X > 600 || Y < 0 || Y > 330;
+      if (!out) h += '<circle class="f1" cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="6.5"/>';
+      t = "2 直線は 1 点で交わる。解は (x, y) = (" + frac(t[0], d) + ", " + frac(t[1], d) + ") の 1 つだけである。" + (out ? "交点は図の外にある。" : "");
+    } else if (!a && !b) t = c ? "第 2 式は 0 = " + frac(c, 1) + " となり、成り立たない。解はない。" : "第 2 式は 0 = 0 で、何も条件を与えない。第 1 式の直線の全体が解である。解は無数にある。";
+    else t = e ? "2 直線は平行で、共有点がない。解はない。" : "2 直線は重なっている。直線の全体が解である。解は無数にある。";
+    $("lines-svg").innerHTML = h;
+    $("lines-a-out").textContent = frac(a, 1);
+    $("lines-b-out").textContent = frac(b, 1);
+    $("lines-c-out").textContent = frac(c, 1);
+    $("lines-verdict").textContent = t;
+  }
+  ["lines-a", "lines-b", "lines-c"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 1.3: 掃き出し法 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var P = {
+    nine: [[3, 2, 1, 39], [2, 3, 1, 34], [1, 2, 3, 26]],
+    many: [[1, 2, -1, 3], [2, 4, 1, 9], [1, 2, 2, 6]],
+    none: [[1, 2, -1, 3], [2, 4, 1, 9], [1, 2, 2, 7]],
+    wide: [[1, 1, 1, 1, 6], [2, 1, 3, 3, 13], [1, 2, 0, 0, 5]],
+    tall: [[1, 2, 4], [1, -1, 1], [3, 1, 7]]
+  };
+  /* 分数は [分子, 分母] で表し、分母は正、既約にしておく */
+  function gcd(p, q) { return q ? gcd(q, p % q) : Math.abs(p); }
+  function fr(p, q) { var g = gcd(p, q) || 1; if (q < 0) g = -g; return [p / g, q / g]; }
+  function mul(a, b) { return fr(a[0] * b[0], a[1] * b[1]); }
+  function add(a, b) { return fr(a[0] * b[1] + b[0] * a[1], a[1] * b[1]); }
+  function neg(a) { return [-a[0], a[1]]; }
+  function str(a) { return (a[0] < 0 ? "−" : "") + Math.abs(a[0]) + (a[1] === 1 ? "" : "/" + a[1]); }
+  function copy(M) { return M.map(function (r) { return r.slice(); }); }
+
+  /* 定理 1.7 の手順を実行し、途中の行列をすべて記録する */
+  function steps(src) {
+    var M = src.map(function (r) { return r.map(function (v) { return [v, 1]; }); });
+    var m = M.length, w = M[0].length, r = 0, piv = [], S = [];
+    function rec(text, rows) { S.push({ M: copy(M), text: text, rows: rows, piv: piv.slice() }); }
+    rec("はじめの拡大係数行列。", []);
+    for (var j = 0; j < w && r < m; j++) {
+      var k = -1, i;
+      for (i = r; i < m; i++) if (M[i][j][0]) {
+        if (k < 0) k = i;
+        if (M[i][j][0] === 1 && M[i][j][1] === 1) { k = i; break; }
+      }
+      if (k < 0) continue;
+      if (k !== r) {
+        var t = M[k]; M[k] = M[r]; M[r] = t;
+        rec("第 " + (r + 1) + " 行と第 " + (k + 1) + " 行を入れ替える。", [r, k]);
+      }
+      var p = M[r][j];
+      if (p[0] !== 1 || p[1] !== 1) {
+        var inv = fr(p[1], p[0]);
+        M[r] = M[r].map(function (v) { return mul(v, inv); });
+        rec("第 " + (r + 1) + " 行を " + str(inv) + " 倍する。", [r]);
+      }
+      piv.push([r, j]);
+      S[S.length - 1].piv = piv.slice();
+      for (i = 0; i < m; i++) if (i !== r && M[i][j][0]) {
+        var c = neg(M[i][j]), R = M[r];
+        M[i] = M[i].map(function (v, q) { return add(v, mul(c, R[q])); });
+        rec("第 " + (i + 1) + " 行に、第 " + (r + 1) + " 行の " + str(c) + " 倍を加える。", [i]);
+      }
+      r++;
+    }
+    return S;
+  }
+
+  function conclude(s) {
+    var M = s.M, n = M[0].length - 1, names = n === 4 ? ["x₁", "x₂", "x₃", "x₄"] : ["x", "y", "z"].slice(0, n);
+    var cols = s.piv.map(function (p) { return p[1]; });
+    if (cols.indexOf(n) >= 0) return "簡約階段形になった。最後の列に主成分があり、その行は 0 = 1 を表す。解はない。";
+    var free = [], par = ["t", "s"], eq = [];
+    names.forEach(function (v, j) { if (cols.indexOf(j) < 0) free.push(j); });
+    names.forEach(function (v, j) {
+      var f = free.indexOf(j);
+      if (f >= 0) { eq.push(v + " = " + par[f]); return; }
+      var row = M[cols.indexOf(j)], e = row[n][0] ? str(row[n]) : "";
+      free.forEach(function (q, g) {
+        var c = neg(row[q]);
+        if (!c[0]) return;
+        var a = str([Math.abs(c[0]), c[1]]);
+        e += (e ? (c[0] < 0 ? " − " : " + ") : c[0] < 0 ? "−" : "") + (a === "1" ? "" : a) + par[g];
+      });
+      eq.push(v + " = " + (e || "0"));
+    });
+    return "簡約階段形になった。" + (free.length
+      ? "自由変数が " + free.length + " 個あるので、解は無数にある。" + eq.join(", ") + "（" + par.slice(0, free.length).join(", ") + " は任意の実数）。"
+      : "自由変数がないので、解は 1 つだけである。" + eq.join(", ") + "。");
+  }
+
+  var S = [], at = 0;
+  function draw() {
+    var s = S[at], n = s.M[0].length - 1, last = at === S.length - 1;
+    $("sweep-table").innerHTML = "<tbody>" + s.M.map(function (r, i) {
+      return "<tr" + (s.rows.indexOf(i) >= 0 ? ' class="hit"' : "") + ">" + r.map(function (v, j) {
+        var c = [];
+        if (j === n) c.push("rhs");
+        if (s.piv.some(function (p) { return p[0] === i && p[1] === j; })) c.push("piv");
+        return "<td" + (c.length ? ' class="' + c.join(" ") + '"' : "") + ">" + str(v) + "</td>";
+      }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+    $("sweep-op").textContent = (at ? at + " 手目: " : "") + s.text;
+    $("sweep-verdict").textContent = last ? conclude(s) : at ? "まだ簡約階段形ではない。" : "「次の一手」を押そう。";
+    $("sweep-next").disabled = last;
+    $("sweep-back").disabled = $("sweep-reset").disabled = at === 0;
+  }
+  function load() { S = steps(P[$("sweep-p").value]); at = 0; draw(); }
+  $("sweep-p").addEventListener("change", load);
+  $("sweep-next").addEventListener("click", function () { if (at < S.length - 1) at++; draw(); });
+  $("sweep-back").addEventListener("click", function () { if (at) at--; draw(); });
+  $("sweep-reset").addEventListener("click", function () { at = 0; draw(); });
+  load();
+})();
+</script>
+</body>
+</html>
