@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第2章 数列の極限 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #powers input[type="range"],
+  #speed input[type="range"] {
+    flex: 1;
+    min-width: 8rem;
+    accent-color: var(--accent);
+  }
+  #powers output,
+  #speed output {
+    display: inline-block;
+    min-width: 5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #powers-table,
+  #speed-table { width: 100%; }
+  #powers-table th,
+  #powers-table td,
+  #speed-table th,
+  #speed-table td { white-space: nowrap; }
+  #powers-table td,
+  #speed-table td.num { font-variant-numeric: tabular-nums; }
+  #powers-table th:first-child { width: 28%; }
+  #powers-table td { width: 36%; }
+  #speed-table th:first-child { width: 6rem; }
+  #speed-table td.num { width: 11rem; text-align: right; }
+  #speed-table .bar {
+    display: block;
+    height: 0.8rem;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">解析 I</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">解析 I 第 2 章</p>
+  <h1>数列の極限</h1>
+  <p class="subtitle">「限りなく近づく」を、証明できる文にする</p>
+  <p class="lead">
+    高校では、極限の計算法則を当然のものとして使った。この章では、極限をきちんと定義し、計算法則をすべて証明する。さらに、極限の値が分からなくても収束を言い切れる「単調収束定理」を示し、それを使って数 $e$ を定義する。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>簡単な数列の収束を、$\varepsilon$ と $N$ を使って証明できる</li>
+      <li>和、積、商の極限の法則が、なぜ成り立つのかを説明できる</li>
+      <li>はさみうちの原理と単調収束定理を、使い分けられる</li>
+      <li>漸化式で決まる数列の極限を、収束の証明も含めて求められる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 1 に近い数を、何度も掛けるとどうなるか</h2>
+
+<p>
+  元金 1 円を、年利 100% で 1 年間預ける。1 年後にまとめて利子がつけば 2 円になる。半年ごとに 50% ずつなら $\left(1 + \frac{1}{2}\right)^2 = 2.25$ 円、毎月なら $\left(1 + \frac{1}{12}\right)^{12}$ 円である。利子をつける回数 $n$ を増やしていくと、$\left(1 + \frac{1}{n}\right)^n$ 円はどうなるだろうか。</p>
+<p>もっともらしい答えが 2 つある。</p>
+<ul>
+  <li>$1 + \frac{1}{n}$ は 1 に近づく。1 は何回掛けても 1 だから、<strong>1 に近づく</strong>。</li>
+  <li>1 より大きい数は、掛け続ければいくらでも大きくなる。掛ける回数は限りなく増えるから、<strong>いくらでも大きくなる</strong>。</li>
+</ul>
+
+<div class="widget" id="powers">
+  <p class="widget-title"><span class="tag">図 2.1 操作できます</span>1 に近い数の $n$ 乗</p>
+  <p class="note">$n$ を大きくしながら、3 つの数を比べてみよう。どれも、かっこの中は 1 に近づいていく。</p>
+  <div class="row">
+    <label for="powers-n">n = <output id="powers-out" for="powers-n"></output></label>
+    <input type="range" id="powers-n" min="0" max="9" step="1" value="0">
+  </div>
+  <div class="scroll"><table id="powers-table">
+    <thead><tr><th>数</th><th>かっこの中</th><th>$n$ 乗した値</th></tr></thead>
+    <tbody>
+      <tr><th>$\left(1 + \frac{1}{n^2}\right)^n$</th><td></td><td></td></tr>
+      <tr><th>$\left(1 + \frac{1}{n}\right)^n$</th><td></td><td></td></tr>
+      <tr><th>$\left(1 + \frac{1}{\sqrt{n}}\right)^n$</th><td></td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p class="verdict" id="powers-verdict" role="status"></p>
+</div>
+
+<p>
+  同じ「1 に近い数を何度も掛ける」でも、結果はまるで違う。1 に近づくものも、いくらでも大きくなるものもあり、$\left(1 + \frac{1}{n}\right)^n$ はそのどちらでもない、$2.718\cdots$ という半端な値に落ち着くように見える。もっともらしい説明は、当てにならない。</p>
+<p>
+  では、「見える」を証明に変えるには、どうすればよいか。しかも、近づく先の $2.718\cdots$ がどんな数なのか、まだ誰も教えてくれていない。<strong>行き先を知らないまま、行き着くことを証明できるだろうか。</strong>この章の終わりに答えが出る。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 幽霊を追い払うまで</h2>
+
+<ol class="timeline">
+  <li>
+    <time>紀元前 3 世紀</time>
+    アルキメデスが、放物線で囲まれた図形の面積を求める。三角形を次々に足して図形を埋め、答えより大きくても小さくても矛盾することを示した。「限りなく」という言葉に頼らない、隙のない証明だった。</li>
+  <li>
+    <time>17 世紀後半</time>
+    ニュートンとライプニッツの微分積分が広まる。計算では「限りなく小さい量」を、あるときは 0 でないとして割り、あるときは 0 とみなして捨てた。</li>
+  <li>
+    <time>1683 年</time>
+    ヤコブ・ベルヌーイが、利子をつける回数を限りなく増やす問題を考え、結果が 2 と 3 の間の値になることを示す。</li>
+  <li>
+    <time>1734 年</time>
+    哲学者バークリーが『解析者』で、微分積分の土台のあいまいさを批判する。</li>
+  <li>
+    <time>1748 年</time>
+    オイラーが『無限解析入門』で、問いの数を $e$ と書き、$1 + \frac{1}{1!} + \frac{1}{2!} + \frac{1}{3!} + \cdots$ に等しいことを使って、小数点以下 23 桁まで計算する。</li>
+  <li>
+    <time>1821 年</time>
+    コーシーが『解析教程』で、極限を微分積分の中心に置き、収束についての定理を体系的に証明する。</li>
+  <li>
+    <time>19 世紀後半</time>
+    ワイエルシュトラスがベルリン大学の講義で、「近づく」という動きの言葉を使わず、不等式だけで極限を扱う方法を徹底する。現在の $\varepsilon$ を使う書き方が定着した。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>消え去った量の幽霊</p>
+  <p>
+    バークリーの批判は鋭かった。0 でないと言って割り算をし、そのあとで 0 だと言って消す。それは何なのか。有限の量でもなく、無でもない。<strong>「消え去った量の幽霊」とでも呼ぶべきではないか</strong>、と彼は書いた。</p>
+  <p>
+    計算の答えは合っていたので、数学者たちは先へ進んだ。だが、扱う対象が複雑になると、直観どうしが食い違うようになった。幽霊が本当に追い払われたのは、「限りなく小さい量」を使うのをやめ、「どんな正の誤差に対しても」と言い換えたときである。批判から 100 年以上がたっていた。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="definition"><span class="sec-no">3</span>収束の定義</h2>
+
+<p>「論理と証明」第 2 章で見た定義を、もう一度掲げる。この科目の土台になる文である。</p>
+
+<div class="box def" id="def-limit">
+  <p class="box-title"><span class="box-kind">定義 2.1</span>数列の収束</p>
+  <p>数列 $(a_n) = (a_1, a_2, a_3, \dots)$ が実数 $\alpha$ に<span class="term">収束する</span>とは、次が成り立つことをいう。</p>
+  <p><strong>どんな $\varepsilon > 0$ に対しても、ある自然数 $N$ が存在して、$n \ge N$ であるすべての $n$ について $|a_n - \alpha| \lt \varepsilon$ となる。</strong></p>
+  <p>
+    このとき、$\alpha$ を数列の<span class="term">極限</span>といい、$\displaystyle\lim_{n \to \infty} a_n = \alpha$、または $a_n \to \alpha$ と書く。どんな実数にも収束しないとき、数列は<span class="term">発散する</span>という。</p>
+</div>
+
+<p>
+  相手が誤差 $\varepsilon$ を指定し、こちらが番号 $N$ を答える。どんなに厳しい $\varepsilon$ を出されても、答えられればよい。$N$ は $\varepsilon$ を見てから決めるので、$\varepsilon$ ごとに違ってよい。しかも、ぎりぎりの $N$ を答える必要はない。<strong>十分に大きければ、いくら大きすぎてもよい。</strong>この気楽さが、証明を書くときの助けになる。</p>
+
+<div class="widget" id="speed">
+  <p class="widget-title"><span class="tag">図 2.2 操作できます</span>誤差 $\varepsilon$ に対して、必要な番号 $N$</p>
+  <p class="note">3 つの数列は、どれも 0 に収束する。$\varepsilon$ を小さくすると、必要な最小の $N$ がどう変わるかを比べよう。棒の長さは、$N$ の桁数の目安である。</p>
+  <div class="row">
+    <label for="speed-e">ε = <output id="speed-out" for="speed-e"></output></label>
+    <input type="range" id="speed-e" min="1" max="6" step="1" value="1">
+  </div>
+  <div class="scroll"><table id="speed-table">
+    <thead><tr><th>$a_n$</th><th>最小の $N$</th><th></th></tr></thead>
+    <tbody>
+      <tr><th>$0.9^n$</th><td class="num"></td><td><span class="bar"></span></td></tr>
+      <tr><th>$\frac{1}{n}$</th><td class="num"></td><td><span class="bar"></span></td></tr>
+      <tr><th>$\frac{1}{\sqrt{n}}$</th><td class="num"></td><td><span class="bar"></span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="verdict" id="speed-verdict" role="status"></p>
+</div>
+
+<h3>証明の書き方</h3>
+
+<p>
+  収束の証明では、$N$ を見つける下書きと、読み手に見せる清書とで、考える向きが逆になる。下書きでは、ほしい不等式 $|a_n - \alpha| \lt \varepsilon$ から出発して $n$ の条件へさかのぼる。清書では、$N$ を先に宣言して、不等式を導く。</p>
+
+<div class="box ex" id="ex-fraction">
+  <p class="box-title"><span class="box-kind">例 2.2</span>下書きと清書</p>
+  <p><strong>主張。</strong>$\displaystyle\lim_{n \to \infty} \frac{2n + 1}{n + 3} = 2$ である。</p>
+  <p>
+    <strong>下書き。</strong>差を計算すると $\left|\frac{2n+1}{n+3} - 2\right| = \left|\frac{-5}{n+3}\right| = \frac{5}{n+3}$ である。これを $\varepsilon$ より小さくしたい。まともに解くと $n > \frac{5}{\varepsilon} - 3$ だが、ぎりぎりを狙う必要はない。$\frac{5}{n+3} \lt \frac{5}{n}$ と<strong>大きめに見積もって</strong>、$\frac{5}{n} \lt \varepsilon$、つまり $n > \frac{5}{\varepsilon}$ であれば十分である。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>$\varepsilon > 0$ を任意に取る。アルキメデスの性質（定理 1.6）により、$N > \frac{5}{\varepsilon}$ となる自然数 $N$ がある。$n \ge N$ ならば
+    </p>
+    $$\left|\frac{2n+1}{n+3} - 2\right| = \frac{5}{n+3} \lt \frac{5}{n} \le \frac{5}{N} \lt \varepsilon$$
+    <p>である。よって、極限は 2 である。<span class="qed">∎</span></p>
+  </div>
+</div>
+
+<p>
+  同じように、$N > \frac{1}{\varepsilon}$ と取れば $\frac{1}{n} \to 0$ が分かる。また、すべての項が $c$ である数列は、どんな $\varepsilon$ に対しても $N = 1$ でよいので、$c$ に収束する。この 2 つは、これから断りなく使う。</p>
+
+<h3>三角不等式</h3>
+
+<p>「近いものに近いものは近い」と言うための道具を用意する。極限の証明のほとんどで、これを使う。</p>
+
+<div class="box thm" id="thm-triangle">
+  <p class="box-title"><span class="box-kind">定理 2.3</span>三角不等式</p>
+  <p>どんな実数 $x$, $y$, $z$ についても、次が成り立つ。</p>
+  <ul>
+    <li>(1) $|x + y| \le |x| + |y|$</li>
+    <li>(2) $|x - z| \le |x - y| + |y - z|$</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $|a| \le c$ とは $-c \le a \le c$ のことである。この形の不等式を足し合わせる。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $-|x| \le x \le |x|$ と $-|y| \le y \le |y|$ を足すと、$-(|x| + |y|) \le x + y \le |x| + |y|$ である。よって $|x + y| \le |x| + |y|$ である。(2) (1) の $x$ と $y$ を、それぞれ $x - y$ と $y - z$ に置き換えればよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>(2) は、$x$ から $z$ へ行くのに、途中で $y$ に寄り道をすると、近くはならないと言っている。</p>
+
+<h3>極限の基本性質</h3>
+
+<div class="box thm" id="thm-unique">
+  <p class="box-title"><span class="box-kind">定理 2.4</span>極限の一意性</p>
+  <p>数列の極限は、存在すればただ 1 つである。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 極限が 2 つあるなら、その間の距離の半分を $\varepsilon$ にする。2 つの帯が重ならないので、同時に入ることはできない。</p>
+  <p>
+    <span class="proof-head">証明</span>$a_n \to \alpha$ かつ $a_n \to \beta$ であり、$\alpha \ne \beta$ であると仮定する。$\varepsilon = \frac{|\alpha - \beta|}{2} > 0$ とおく。$n \ge N_1$ なら $|a_n - \alpha| \lt \varepsilon$、$n \ge N_2$ なら $|a_n - \beta| \lt \varepsilon$ となる $N_1$, $N_2$ がある。$n$ を $N_1$ と $N_2$ の小さくないほうとすると、</p>
+  $$|\alpha - \beta| \le |\alpha - a_n| + |a_n - \beta| \lt \varepsilon + \varepsilon = |\alpha - \beta|$$
+  <p>となって矛盾する。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 210" width="600" role="img" aria-label="α のまわりと β のまわりの帯が重ならず、点の列がやがて α の帯だけに入る図"><rect x="60" y="20" width="490" height="80" style="fill:var(--shade)"/><rect x="60" y="100" width="490" height="80" style="fill:var(--shade-2)"/><line class="c1" x1="60" y1="60" x2="550" y2="60" stroke-width="1.8"/><line class="c2" x1="60" y1="140" x2="550" y2="140" stroke-width="1.8"/><line class="line-muted" x1="60" y1="195" x2="565" y2="195" stroke-width="1.4"/><line class="line-muted" x1="60" y1="12" x2="60" y2="195" stroke-width="1.4"/><text x="46" y="65" font-size="17" text-anchor="middle" style="font-style:italic">α</text><text x="46" y="145" font-size="17" text-anchor="middle" style="font-style:italic">β</text><text x="575" y="200" font-size="15" text-anchor="middle" style="font-style:italic">n</text><text x="556" y="46" font-size="13" text-anchor="start" class="muted">± ε</text><text x="556" y="126" font-size="13" text-anchor="start" class="muted">± ε</text><circle cx="90" cy="170" r="4.5" style="fill:var(--text)"/><circle cx="126" cy="30" r="4.5" style="fill:var(--text)"/><circle cx="162" cy="150" r="4.5" style="fill:var(--text)"/><circle cx="198" cy="45" r="4.5" style="fill:var(--text)"/><circle cx="234" cy="125" r="4.5" style="fill:var(--text)"/><circle cx="270" cy="80" r="4.5" style="fill:var(--text)"/><circle cx="306" cy="66" r="4.5" style="fill:var(--text)"/><circle cx="342" cy="54" r="4.5" style="fill:var(--text)"/><circle cx="378" cy="63" r="4.5" style="fill:var(--text)"/><circle cx="414" cy="58" r="4.5" style="fill:var(--text)"/><circle cx="450" cy="61" r="4.5" style="fill:var(--text)"/><circle cx="486" cy="60" r="4.5" style="fill:var(--text)"/><circle cx="522" cy="60" r="4.5" style="fill:var(--text)"/></svg></div>
+  <figcaption>
+    <b>図 2.3</b>定理 2.4 の証明。$\varepsilon$ を距離の半分にすると、$\alpha$ のまわりの帯と $\beta$ のまわりの帯は重ならない。ある番号から先のすべての項が、両方の帯に入ることはできない。</figcaption>
+</figure>
+
+<p>この定理があるので、$\lim a_n$ を 1 つの数を表す記号として使ってよい。</p>
+
+<div class="box thm" id="thm-bounded">
+  <p class="box-title"><span class="box-kind">定理 2.5</span>収束する数列は有界である</p>
+  <p>$(a_n)$ が収束するならば、すべての $n$ について $|a_n| \le M$ となる実数 $M$ が存在する。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: ある番号から先は極限の近くにある。残りは有限個なので、その最大を取ればよい。</p>
+  <p>
+    <span class="proof-head">証明</span>$a_n \to \alpha$ とする。定義を $\varepsilon = 1$ として使うと、$n \ge N$ なら $|a_n - \alpha| \lt 1$ となる $N$ がある。このとき $|a_n| \le |a_n - \alpha| + |\alpha| \lt 1 + |\alpha|$ である。$|a_1|, |a_2|, \dots, |a_N|$ と $1 + |\alpha|$ のうち最大のものを $M$ とすれば、すべての $n$ について $|a_n| \le M$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>逆は成り立たない。$(-1)^n$ は有界だが、収束しない（問 3）。対偶を取ると、「有界でない数列は発散する」となる。</p>
+
+<!-- ================================================================ -->
+<h2 id="laws"><span class="sec-no">4</span>極限の計算法則</h2>
+
+<p>毎回 $\varepsilon$ と $N$ を持ち出すのは大変である。一度だけ苦労して計算法則を証明しておけば、あとは高校と同じように計算できる。</p>
+
+<div class="box thm" id="thm-laws">
+  <p class="box-title"><span class="box-kind">定理 2.6</span>和、積、商の極限</p>
+  <p>$a_n \to \alpha$, $b_n \to \beta$ とする。</p>
+  <ul>
+    <li>(1) $a_n + b_n \to \alpha + \beta$</li>
+    <li>(2) $a_n b_n \to \alpha\beta$。とくに、定数 $c$ について $c\,a_n \to c\,\alpha$</li>
+    <li>(3) $\beta \ne 0$ で、すべての $n$ について $b_n \ne 0$ ならば、$\displaystyle\frac{a_n}{b_n} \to \frac{\alpha}{\beta}$</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 目標の誤差 $\varepsilon$ を、$a_n$ の誤差と $b_n$ の誤差に割り当てる。それぞれの誤差が何倍に拡大されるかを見積もり、その分だけ初めから小さくしておく。</p>
+  <p><span class="proof-head">証明</span>$\varepsilon > 0$ を任意に取る。</p>
+  <p>
+    (1) $\frac{\varepsilon}{2} > 0$ だから、$n \ge N_1$ なら $|a_n - \alpha| \lt \frac{\varepsilon}{2}$、$n \ge N_2$ なら $|b_n - \beta| \lt \frac{\varepsilon}{2}$ となる $N_1$, $N_2$ がある。$N$ を $N_1$ と $N_2$ の小さくないほうとすると、$n \ge N$ のとき
+  </p>
+  $$|(a_n + b_n) - (\alpha + \beta)| \le |a_n - \alpha| + |b_n - \beta| \lt \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon$$
+  <p>である。</p>
+  <p>
+    (2) <strong>下書き。</strong>$a_n$ と $b_n$ が同時に動くと扱いにくいので、1 つずつ動かす。間に $a_n \beta$ をはさむと、</p>
+  $$a_n b_n - \alpha\beta = a_n(b_n - \beta) + (a_n - \alpha)\beta$$
+  <p>
+    である。$b_n$ の誤差は $|a_n|$ 倍、$a_n$ の誤差は $|\beta|$ 倍になる。$|a_n|$ は $n$ によって変わるが、定理 2.5 により、一定の数で抑えられる。</p>
+  <p>
+    <strong>清書。</strong>定理 2.5 により、すべての $n$ について $|a_n| \le M$ となる $M$ がある。$M$ を大きく取り直して、$M > 0$ かつ $|\beta| \le M$ としてよい。$n \ge N$ なら $|a_n - \alpha| \lt \frac{\varepsilon}{2M}$ と $|b_n - \beta| \lt \frac{\varepsilon}{2M}$ がともに成り立つような $N$ を取る。$n \ge N$ のとき
+  </p>
+  $$|a_n b_n - \alpha\beta| \le |a_n||b_n - \beta| + |a_n - \alpha||\beta| \lt M \cdot \frac{\varepsilon}{2M} + \frac{\varepsilon}{2M} \cdot M = \varepsilon$$
+  <p>である。$b_n$ がすべて $c$ に等しい場合を考えれば、後半が得られる。</p>
+  <p>
+    (3) $\frac{1}{b_n} \to \frac{1}{\beta}$ を示せば、(2) と合わせて結論が得られる。まず、分母が 0 に近づきすぎないことを確かめる。$\frac{|\beta|}{2} > 0$ だから、$n \ge N_1$ なら $|b_n - \beta| \lt \frac{|\beta|}{2}$ となる $N_1$ がある。このとき $|\beta| \le |\beta - b_n| + |b_n| \lt \frac{|\beta|}{2} + |b_n|$ だから、$|b_n| > \frac{|\beta|}{2}$ である。</p>
+  <p>
+    次に、$n \ge N_2$ なら $|b_n - \beta| \lt \frac{\beta^2}{2}\varepsilon$ となる $N_2$ を取る。$n$ が $N_1$ 以上かつ $N_2$ 以上なら、</p>
+  $$\left|\frac{1}{b_n} - \frac{1}{\beta}\right| = \frac{|b_n - \beta|}{|b_n||\beta|} \lt \frac{2}{\beta^2}|b_n - \beta| \lt \varepsilon$$
+  <p>である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  2 つの番号 $N_1$, $N_2$ の大きいほうを取れば、両方の条件が同時に成り立つ。これも決まり文句なので、これからは「$n$ が十分大きければ」と書いて済ませることがある。また、数列の最初の有限個を取り替えても、収束するかどうかと極限の値は変わらない。</p>
+
+<div class="box ex" id="ex-rational">
+  <p class="box-title"><span class="box-kind">例 2.7</span>高校の計算を、根拠つきで</p>
+  $$\frac{3n^2 + n}{2n^2 + 5} = \frac{3 + \frac{1}{n}}{2 + 5 \cdot \frac{1}{n} \cdot \frac{1}{n}} \to \frac{3 + 0}{2 + 5 \cdot 0 \cdot 0} = \frac{3}{2}$$
+  <p>
+    $\frac{1}{n} \to 0$ と、定理 2.6 だけを使っている。分母の極限が 0 でないことを確かめてから、(3) を使っていることに注意しよう。はじめの形のままでは、分母も分子も収束しないので、(3) は使えない。</p>
+</div>
+
+<h3>大小関係と極限</h3>
+
+<div class="box thm" id="thm-order">
+  <p class="box-title"><span class="box-kind">定理 2.8</span>順序の保存と、はさみうちの原理</p>
+  <ul>
+    <li>(1) $a_n \to \alpha$, $b_n \to \beta$ であり、すべての $n$ について $a_n \le b_n$ ならば、$\alpha \le \beta$ である。</li>
+    <li>(2) すべての $n$ について $a_n \le c_n \le b_n$ であり、$a_n \to \alpha$, $b_n \to \alpha$ ならば、$c_n \to \alpha$ である。（<span class="term">はさみうちの原理</span>）</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は背理法による。$\alpha > \beta$ なら、差の半分を $\varepsilon$ にすると、大小が入れ替わってしまう。(2) は、$c_n$ が帯の外に出られないことを見る。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $\alpha > \beta$ と仮定し、$\varepsilon = \frac{\alpha - \beta}{2} > 0$ とおく。$n$ が十分大きければ、$a_n > \alpha - \varepsilon$ かつ $b_n \lt \beta + \varepsilon$ である。$\alpha - \varepsilon = \beta + \varepsilon$ だから $a_n > b_n$ となり、仮定に反する。</p>
+  <p>
+    (2) $\varepsilon > 0$ を任意に取る。$n$ が十分大きければ、$\alpha - \varepsilon \lt a_n$ かつ $b_n \lt \alpha + \varepsilon$ である。このとき $\alpha - \varepsilon \lt a_n \le c_n \le b_n \lt \alpha + \varepsilon$ だから、$|c_n - \alpha| \lt \varepsilon$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (1) は両方の収束を仮定しているが、(2) は $c_n$ の収束を<strong>結論</strong>している。はさみうちの原理が強力なのは、このためである。なお、不等式が成り立つのは、ある番号から先だけでもよい。</p>
+
+<div class="box ex" id="ex-power">
+  <p class="box-title"><span class="box-kind">例 2.9</span>累乗の極限</p>
+  <p><strong>主張。</strong>(1) $|r| \lt 1$ ならば $r^n \to 0$ である。(2) $\displaystyle\frac{n}{2^n} \to 0$ である。</p>
+  <div class="proof">
+    <p class="proof-plan">方針: 累乗を、二項定理を途中で打ち切ったもの（$n$ の 1 次式や 2 次式）と比べる。</p>
+    <p>
+      <span class="proof-head">証明</span>(1) $r = 0$ なら明らかである。$0 \lt |r| \lt 1$ のとき、$h = \frac{1}{|r|} - 1 > 0$ とおくと $|r| = \frac{1}{1 + h}$ である。ベルヌーイの不等式（「論理と証明」第 4 章の問 4）により $(1 + h)^n \ge 1 + nh > nh$ だから、</p>
+    $$0 \le |r^n| = \frac{1}{(1 + h)^n} \lt \frac{1}{h} \cdot \frac{1}{n}$$
+    <p>
+      である。右辺は 0 に収束するので、はさみうちの原理により $|r^n| \to 0$ である。$|r^n - 0| = |r^n|$ だから、これは $r^n \to 0$ と同じことである。</p>
+    <p>
+      (2) $n \ge 2$ のとき、二項定理により $2^n = (1 + 1)^n \ge 1 + n + \frac{n(n-1)}{2} > \frac{n^2}{2}$ だから、$0 \lt \frac{n}{2^n} \lt \frac{2}{n}$ である。はさみうちの原理により、$\frac{n}{2^n} \to 0$ である。<span class="qed">∎</span>
+    </p>
+  </div>
+  <p>(2) は、$2^n$ が $n$ よりはるかに速く大きくなることを示している。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="infinity"><span class="sec-no">5</span>無限大への発散</h2>
+
+<p>発散する数列のなかには、「いくらでも大きくなる」という、はっきりした傾向を持つものがある。</p>
+
+<div class="box def" id="def-infinity">
+  <p class="box-title"><span class="box-kind">定義 2.10</span>無限大に発散する</p>
+  <p>
+    どんな実数 $K$ に対しても、ある自然数 $N$ が存在して、$n \ge N$ であるすべての $n$ について $a_n > K$ となるとき、数列 $(a_n)$ は<span class="term">正の無限大に発散する</span>といい、$\displaystyle\lim_{n \to \infty} a_n = \infty$、または $a_n \to \infty$ と書く。$-a_n \to \infty$ であるとき、$a_n \to -\infty$ と書く。</p>
+</div>
+
+<p>
+  収束の定義とよく似ているが、$\infty$ は数ではない。$a_n \to \infty$ は「$\infty$ という数に近づく」という意味ではなく、上の文全体を短く書いた記号である。したがって、定理 2.6 に $\alpha = \infty$ を代入してはいけない。</p>
+
+<div class="box thm" id="thm-reciprocal">
+  <p class="box-title"><span class="box-kind">定理 2.11</span>無限大と 0</p>
+  <ul>
+    <li>(1) すべての $n$ について $a_n > 0$ であるとき、$a_n \to \infty$ であることと、$\frac{1}{a_n} \to 0$ であることは同値である。</li>
+    <li>(2) $r > 1$ ならば $r^n \to \infty$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) では、$K$ と $\varepsilon$ を逆数の関係で対応させる。(2) は (1) と例 2.9 から出る。</p>
+  <p>
+    <span class="proof-head">証明</span>(1)（⇒）$\varepsilon > 0$ を任意に取る。$K = \frac{1}{\varepsilon}$ とすると、$n$ が十分大きければ $a_n > \frac{1}{\varepsilon}$ だから、$0 \lt \frac{1}{a_n} \lt \varepsilon$ である。（⇐）$K$ を任意に取る。$K \le 0$ なら、つねに $a_n > K$ である。$K > 0$ のとき、$\varepsilon = \frac{1}{K}$ とすると、$n$ が十分大きければ $\frac{1}{a_n} \lt \frac{1}{K}$ だから、$a_n > K$ である。</p>
+  <p>
+    (2) $0 \lt \frac{1}{r} \lt 1$ だから、例 2.9 により $\frac{1}{r^n} = \left(\frac{1}{r}\right)^n \to 0$ である。(1) により $r^n \to \infty$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $a_n \to \infty$, $b_n \to 0$ のとき、積 $a_n b_n$ がどうなるかは、これだけでは決まらない。$n \cdot \frac{1}{n^2} \to 0$、$n \cdot \frac{5}{n} \to 5$、$n^2 \cdot \frac{1}{n} \to \infty$ と、何でも起こる。高校で<strong>不定形</strong>と呼んだのは、このことである。第 1 節の「1 に近づく数の $n$ 乗」も不定形の一種だった。</p>
+
+<!-- ================================================================ -->
+<h2 id="monotone"><span class="sec-no">6</span>単調収束定理</h2>
+
+<p>
+  ここまでの方法には、共通の弱点がある。定義 2.1 には $\alpha$ が入っているので、<strong>極限の値を先に知らないと、収束を証明できない</strong>のである。値を知らずに収束を言う方法が、第 1 章の連続性から得られる。</p>
+
+<div class="box def" id="def-monotone">
+  <p class="box-title"><span class="box-kind">定義 2.12</span>単調な数列</p>
+  <p>
+    すべての $n$ について $a_n \le a_{n+1}$ である数列を<span class="term">単調増加</span>、$a_n \ge a_{n+1}$ である数列を<span class="term">単調減少</span>といい、合わせて<span class="term">単調</span>な数列という。数列が上に有界、下に有界であるとは、項全体の集合 $\{a_n \mid n \in \mathbb{N}\}$ がそうであることをいう。</p>
+</div>
+
+<div class="box thm" id="thm-monotone">
+  <p class="box-title"><span class="box-kind">定理 2.13</span>単調収束定理</p>
+  <p>単調増加で上に有界な数列は収束する。極限は、項全体の集合の上限である。同様に、単調減少で下に有界な数列は、下限に収束する。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 行き先の候補は上限しかない。上限の性質（定理 1.2）により、$\varepsilon$ だけ手前を超える項がある。単調だから、そこから先はすべて超えたままである。</p>
+  <p>
+    <span class="proof-head">証明</span>$(a_n)$ を単調増加で上に有界な数列とする。連続性により、$\alpha = \sup\{a_n \mid n \in \mathbb{N}\}$ が存在する。$\varepsilon > 0$ を任意に取る。定理 1.2 により、$\alpha - \varepsilon \lt a_N$ となる $N$ がある。$n \ge N$ なら、単調増加だから $a_N \le a_n$ であり、$\alpha$ は上界だから $a_n \le \alpha$ である。よって
+  </p>
+  $$\alpha - \varepsilon \lt a_N \le a_n \le \alpha \lt \alpha + \varepsilon$$
+  <p>
+    となり、$|a_n - \alpha| \lt \varepsilon$ である。単調減少の場合は、$(-a_n)$ に今の結果を使えばよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 232" width="600" role="img" aria-label="単調に増える点の列が、番号 N から先は α − ε と α の間の帯に入り続ける図"><rect x="60" y="40" width="490" height="34" style="fill:var(--shade)"/><line class="c1" x1="60" y1="40" x2="550" y2="40" stroke-width="2"/><line class="c1" x1="60" y1="74" x2="550" y2="74" stroke-width="1.2" stroke-dasharray="5 4"/><line class="line-muted" x1="60" y1="14" x2="60" y2="205" stroke-width="1.4"/><line class="line-muted" x1="60" y1="205" x2="565" y2="205" stroke-width="1.4"/><text x="575" y="210" font-size="15" text-anchor="middle" style="font-style:italic">n</text><text x="50" y="45" font-size="17" text-anchor="end" style="font-style:italic">α</text><text x="50" y="79" font-size="14" text-anchor="end" style="font-style:italic">α − ε</text><circle class="f1" cx="90" cy="190.0" r="5"/><circle class="f1" cx="126" cy="154.0" r="5"/><circle class="f1" cx="162" cy="126.6" r="5"/><circle class="f1" cx="198" cy="105.8" r="5"/><circle class="f1" cx="234" cy="90.0" r="5"/><circle class="f1" cx="270" cy="78.0" r="5"/><circle class="f2" cx="306" cy="68.9" r="5"/><circle class="f2" cx="342" cy="62.0" r="5"/><circle class="f2" cx="378" cy="56.7" r="5"/><circle class="f2" cx="414" cy="52.7" r="5"/><circle class="f2" cx="450" cy="49.6" r="5"/><circle class="f2" cx="486" cy="47.3" r="5"/><circle class="f2" cx="522" cy="45.6" r="5"/><line class="line-muted" x1="306" y1="76.905" x2="306" y2="205" stroke-width="1.2" stroke-dasharray="3 4"/><text x="306" y="224" font-size="15" text-anchor="middle" style="font-style:italic">N</text><text x="318" y="150" font-size="13.5" text-anchor="start" class="muted">ここから先は、帯から出られない</text></svg></div>
+  <figcaption>
+    <b>図 2.4</b>単調収束定理。一度 $\alpha - \varepsilon$ を超えると、単調なので下に戻れず、$\alpha$ が上界なので上にも抜けられない。</figcaption>
+</figure>
+
+<p>
+  デデキントが講義で説明に困ったのは、この定理だった（第 1 章）。有理数の世界では成り立たない。$1, 1.4, 1.41, 1.414, \dots$ は有理数からなる単調増加で上に有界な数列だが、有理数の極限を持たない。</p>
+
+<div class="box ex" id="ex-newton">
+  <p class="box-title"><span class="box-kind">例 2.14</span>漸化式で $\sqrt{2}$ に迫る</p>
+  <p>$a_1 = 2$, $a_{n+1} = \dfrac{1}{2}\left(a_n + \dfrac{2}{a_n}\right)$ で決まる数列を考える。$a_n$ が $\sqrt{2}$ より大きければ $\frac{2}{a_n}$ は $\sqrt{2}$ より小さいので、その平均はもっと近いはずだ、という発想である。</p>
+  <p><strong>主張。</strong>$a_n \to \sqrt{2}$ である。</p>
+  <div class="proof">
+    <p class="proof-plan">方針: 単調減少で下に有界であることを示し、まず収束を確保する。そのあとで、漸化式の両辺の極限を取って値を求める。</p>
+    <p>
+      <span class="proof-head">証明</span>漸化式の形から、つねに $a_n > 0$ である。また、</p>
+    $$a_{n+1}^2 - 2 = \frac{1}{4}\left(a_n + \frac{2}{a_n}\right)^2 - 2 = \frac{1}{4}\left(a_n - \frac{2}{a_n}\right)^2 \ge 0$$
+    <p>
+      であり、$a_1^2 = 4 \ge 2$ だから、すべての $n$ について $a_n^2 \ge 2$、つまり $a_n \ge \sqrt{2}$ である。さらに
+    </p>
+    $$a_n - a_{n+1} = \frac{1}{2}\left(a_n - \frac{2}{a_n}\right) = \frac{a_n^2 - 2}{2a_n} \ge 0$$
+    <p>
+      だから、$(a_n)$ は単調減少である。単調収束定理により、ある $\alpha$ に収束し、定理 2.8 (1) により $\alpha \ge \sqrt{2} > 0$ である。</p>
+    <p>
+      $(a_{n+1})$ も同じ $\alpha$ に収束するので、漸化式の両辺の極限を取ると、定理 2.6 により $\alpha = \frac{1}{2}\left(\alpha + \frac{2}{\alpha}\right)$ である。整理すると $\alpha^2 = 2$ となり、$\alpha > 0$ だから $\alpha = \sqrt{2}$ である。<span class="qed">∎</span>
+    </p>
+  </div>
+  <p>
+    収束は驚くほど速い。$2,\ 1.5,\ 1.41666\cdots,\ 1.4142156\cdots,\ 1.41421356237\cdots$ と、正しい桁数が毎回ほぼ 2 倍になる。</p>
+</div>
+
+<p>
+  <strong>先に収束を示すことを、省いてはいけない。</strong>たとえば $a_1 = 1$, $a_{n+1} = 2a_n$ で、収束を確かめずに両辺の極限を取ると、$\alpha = 2\alpha$ から $\alpha = 0$ となる。しかし実際には $a_n = 2^{n-1} \to \infty$ である。漸化式の極限から分かるのは、「収束するなら、行き先はこれしかない」ことだけである。</p>
+
+<!-- ================================================================ -->
+<h2 id="e"><span class="sec-no">7</span>数 $e$ の誕生</h2>
+
+<p>第 1 節の問いに答える準備が整った。行き先を知らなくても、増え続けて上に有界であることさえ分かれば、収束する。</p>
+
+<div class="box thm" id="thm-e">
+  <p class="box-title"><span class="box-kind">定理 2.15</span>$e$ の存在</p>
+  <p>数列 $e_n = \left(1 + \frac{1}{n}\right)^n$ は単調増加で、すべての $n$ について $2 \le e_n \lt 3$ である。したがって収束する。その極限を $e$ と書く。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 二項定理で展開し、$n$ を増やすと各項が大きくなり、項の数も増えることを見る。上から抑えるには、$\frac{1}{k!}$ を $\frac{1}{2^{k-1}}$ と比べる。</p>
+  <p><span class="proof-head">証明</span>二項定理により</p>
+  $$
+  \begin{aligned}
+  e_n &= \sum_{k=0}^{n} \binom{n}{k}\frac{1}{n^k} = 1 + \sum_{k=1}^{n} \frac{1}{k!} \cdot \frac{n(n-1)\cdots(n-k+1)}{n^k}\\
+  &= 1 + \sum_{k=1}^{n} \frac{1}{k!}\left(1 - \frac{1}{n}\right)\left(1 - \frac{2}{n}\right)\cdots\left(1 - \frac{k-1}{n}\right)
+  \end{aligned}
+  $$
+  <p>
+    である（$\binom{n}{k}$ は二項係数 ${}_n\mathrm{C}_k$ を表す。$k = 1$ のとき、かっこの積は 1 とする）。</p>
+  <p>
+    <strong>単調増加。</strong>$n$ を $n + 1$ に変えると、$1 - \frac{j}{n} \lt 1 - \frac{j}{n+1}$ だから、$k$ を決めたときの各項は小さくならない。さらに、$k = n + 1$ の正の項が 1 つ増える。よって $e_n \lt e_{n+1}$ であり、とくに $e_n \ge e_1 = 2$ である。</p>
+  <p>
+    <strong>上に有界。</strong>かっこの積は 1 以下である。また、$k \ge 1$ のとき $k! = 1 \cdot 2 \cdot 3 \cdots k \ge 2^{k-1}$ である。よって、等比数列の和の公式により
+  </p>
+  $$e_n \le 1 + \sum_{k=1}^{n} \frac{1}{k!} \le 1 + \sum_{k=1}^{n} \frac{1}{2^{k-1}} = 1 + 2\left(1 - \frac{1}{2^n}\right) \lt 3$$
+  <p>である。単調収束定理により、$(e_n)$ は収束する。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  これで、「行き先を知らずに、行き着くことを証明する」ことができた。証明に使った 2 つの見積もりは、どちらも粗い。それでも、収束を言うには十分なのである。</p>
+<p>
+  もっとも、$e$ の値を計算するのに $e_n$ は向いていない。収束が遅いからである。証明の途中に現れた和のほうが、ずっと速い。</p>
+
+<div class="box thm" id="thm-e-series">
+  <p class="box-title"><span class="box-kind">定理 2.16</span>$e$ を和で表す</p>
+  <p>$s_n = 1 + \dfrac{1}{1!} + \dfrac{1}{2!} + \cdots + \dfrac{1}{n!}$ とおくと、$s_n \to e$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $e_n \le s_n$ はすでに分かっている。逆向きには、展開を途中の $m$ 項目で打ち切り、$m$ を止めたまま $n$ だけを大きくする。</p>
+  <p>
+    <span class="proof-head">証明</span>定理 2.15 の証明で示したとおり、$e_n \le s_n \lt 3$ である。$(s_n)$ は単調増加で上に有界だから、ある $s$ に収束する。$e_n \le s_n$ と定理 2.8 (1) により、$e \le s$ である。</p>
+  <p>
+    逆の不等式を示す。自然数 $m$ を 1 つ決める。$n \ge m$ のとき、$e_n$ の展開の $k > m$ の項（どれも 0 以上）を捨てると
+  </p>
+  $$e_n \ge 1 + \sum_{k=1}^{m} \frac{1}{k!}\left(1 - \frac{1}{n}\right)\cdots\left(1 - \frac{k-1}{n}\right)$$
+  <p>
+    である。$m$ を止めたまま $n \to \infty$ とする。右辺は決まった個数の和と積だから、定理 2.6 を繰り返し使えて、$1 + \sum_{k=1}^{m} \frac{1}{k!} = s_m$ に収束する。よって $e \ge s_m$ である。これがどの $m$ についても成り立つので、$m \to \infty$ として $e \ge s$ が得られる。したがって $e = s$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="scroll">
+  <table>
+    <thead><tr><th>$n$</th><th>$e_n = \left(1 + \frac{1}{n}\right)^n$</th><th>$s_n = 1 + \frac{1}{1!} + \cdots + \frac{1}{n!}$</th></tr></thead>
+    <tbody>
+      <tr><td>$1$</td><td>$2$</td><td>$2$</td></tr>
+      <tr><td>$2$</td><td>$2.25$</td><td>$2.5$</td></tr>
+      <tr><td>$5$</td><td>$2.48832$</td><td>$2.71666\cdots$</td></tr>
+      <tr><td>$10$</td><td>$2.59374\cdots$</td><td>$2.7182818\cdots$</td></tr>
+      <tr><td>$100$</td><td>$2.70481\cdots$</td><td>$2.718281828459\cdots$</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  $n \to \infty$ としてよいのは、$m$ を止めて、項の数を固定したからである。「$e_n$ の各項が $\frac{1}{k!}$ に近づくから、和も $s$ に近づく」とだけ書くと、項の数も増えていることを見落とす。定理 2.6 (1) は 2 つの和の法則であり、有限回は繰り返せるが、<strong>無限個の和には使えない</strong>。</p>
+<p>$e$ がなぜ微分積分でこれほど大切なのかは、第 9 章で明らかになる。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>極限には、限りなく近づくだけで、決して届かない</p>
+  <p>
+    正しくない。定義が求めているのは $|a_n - \alpha| \lt \varepsilon$ だけであり、$a_n = \alpha$ でもかまわない。定数の数列は、初めから極限に届いている。$\frac{1 + (-1)^n}{n}$ のように、0 に届いたり離れたりしながら 0 に収束する数列もある。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>どんどん近づいていけば、それが極限である</p>
+  <p>
+    正しくない。$1 + \frac{1}{n}$ は、$n$ が増えるたびに 0 に近づいていくが、極限は 0 ではなく 1 である。大切なのは、差が<strong>どんな $\varepsilon$ よりも小さくなる</strong>ことである。逆に、差が毎回小さくなる必要もない。近づいたり離れたりしながら収束してもよい。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>隣どうしの差が 0 に近づけば、数列は収束する</p>
+  <p>
+    正しくない。$a_n = \sqrt{n}$ では、$a_{n+1} - a_n = \sqrt{n+1} - \sqrt{n} = \frac{1}{\sqrt{n+1} + \sqrt{n}} \to 0$ だが、$a_n \to \infty$ である。一歩が小さくなっても、歩数が多ければ、いくらでも遠くへ行ける。正しい判定法（コーシー列）は、次章で学ぶ。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>すべての $n$ について $a_n \lt b_n$ ならば、$\lim a_n \lt \lim b_n$ である</p>
+  <p>
+    正しくない。$0 \lt \frac{1}{n}$ だが、極限はどちらも 0 である。極限を取ると、$\lt$ は $\le$ に弱まる。言えるのは $\lim a_n \le \lim b_n$ までである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$\displaystyle\lim_{n \to \infty} \frac{3n - 1}{n + 2} = 3$ であることを、定義 2.1 に従って証明せよ。また、$\varepsilon = \frac{1}{100}$ に対して、使える $N$ を 1 つ答えよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$\varepsilon > 0$ を任意に取り、$N > \frac{7}{\varepsilon}$ となる自然数 $N$ を取る。$n \ge N$ ならば
+      </p>
+      $$\left|\frac{3n-1}{n+2} - 3\right| = \frac{7}{n+2} \lt \frac{7}{n} \le \frac{7}{N} \lt \varepsilon$$
+      <p>である。<span class="qed">∎</span></p>
+      <p>$\varepsilon = \frac{1}{100}$ のときは、$N = 701$ とすればよい。（最小の $N$ は $\frac{7}{n+2} \lt \frac{1}{100}$ から $699$ だが、最小でなくてよい。）</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の数列の極限を求めよ。発散するときは、$\infty$ に発散するかどうかも答えよ。</p>
+  <ol type="a">
+    <li>$\dfrac{n^2 - 4n}{5n^2 + 1}$</li>
+    <li>$\sqrt{n^2 + n} - n$</li>
+    <li>$\dfrac{3^n + 2^n}{3^{n+1} - 2^n}$</li>
+    <li>$2^n - n$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) $\dfrac{1 - \frac{4}{n}}{5 + \frac{1}{n^2}} \to \dfrac{1}{5}$</li>
+        <li>
+          (b) $\dfrac{(n^2 + n) - n^2}{\sqrt{n^2 + n} + n} = \dfrac{1}{\sqrt{1 + \frac{1}{n}} + 1} \to \dfrac{1}{2}$。ここで $1 \le \sqrt{1 + \frac{1}{n}} \le 1 + \frac{1}{n}$ だから、はさみうちの原理により $\sqrt{1 + \frac{1}{n}} \to 1$ である。</li>
+        <li>(c) $\dfrac{1 + \left(\frac{2}{3}\right)^n}{3 - \left(\frac{2}{3}\right)^n} \to \dfrac{1}{3}$</li>
+        <li>(d) $\infty$ に発散する。$2^n - n = 2^n\left(1 - \frac{n}{2^n}\right)$ であり、例 2.9 により、$n$ が十分大きければ $1 - \frac{n}{2^n} > \frac{1}{2}$ だから、$2^n - n > 2^{n-1} \to \infty$ である。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>「数列 $(a_n)$ は $\alpha$ に収束しない」を、「すべての」と「ある」を使って書け。それを使って、$a_n = (-1)^n$ がどんな実数 $\alpha$ にも収束しないことを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>ある $\varepsilon > 0$ が存在して、どんな自然数 $N$ に対しても、$n \ge N$ かつ $|a_n - \alpha| \ge \varepsilon$ となる $n$ が存在する。</p>
+      <p>
+        <span class="proof-head">証明</span>$\alpha$ を任意の実数とし、$\varepsilon = 1$ とする。$N$ を任意に取る。三角不等式により $|1 - \alpha| + |\alpha - (-1)| \ge |1 - (-1)| = 2$ だから、$|1 - \alpha| \ge 1$ または $|-1 - \alpha| \ge 1$ である。前者なら $N$ 以上の偶数を、後者なら $N$ 以上の奇数を $n$ とすれば、$|a_n - \alpha| \ge 1$ である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$a_n \to \alpha$ ならば $|a_n| \to |\alpha|$ であることを示せ。逆は成り立つか。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>まず、$\bigl||x| - |y|\bigr| \le |x - y|$ を示す。三角不等式により $|x| \le |x - y| + |y|$ だから $|x| - |y| \le |x - y|$ である。$x$ と $y$ を入れ替えると $|y| - |x| \le |x - y|$ である。合わせて主張を得る。</p>
+      <p>
+        $\varepsilon > 0$ を任意に取る。$n$ が十分大きければ $|a_n - \alpha| \lt \varepsilon$ だから、$\bigl||a_n| - |\alpha|\bigr| \le |a_n - \alpha| \lt \varepsilon$ である。<span class="qed">∎</span>
+      </p>
+      <p>逆は成り立たない。$a_n = (-1)^n$ では $|a_n| \to 1$ だが、$(a_n)$ は収束しない。ただし、$\alpha = 0$ のときは逆も成り立つ（例 2.9 で使った）。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>図 2.1 の残りの 2 つについて、次を示せ。（ヒント: ベルヌーイの不等式。(a) では逆数 $\frac{1}{1 + \frac{1}{n^2}} = 1 - \frac{1}{n^2 + 1}$ を考える。）</p>
+  <ol type="a">
+    <li>$\left(1 + \dfrac{1}{n^2}\right)^n \to 1$</li>
+    <li>$\left(1 + \dfrac{1}{\sqrt{n}}\right)^n \to \infty$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) ベルヌーイの不等式を $x = -\frac{1}{n^2 + 1} \ge -1$ として使うと、</p>
+      $$\frac{1}{\left(1 + \frac{1}{n^2}\right)^n} = \left(1 - \frac{1}{n^2 + 1}\right)^n \ge 1 - \frac{n}{n^2 + 1} = \frac{n^2 - n + 1}{n^2 + 1} > 0$$
+      <p>である。逆数を取ると</p>
+      $$1 \le \left(1 + \frac{1}{n^2}\right)^n \le \frac{n^2 + 1}{n^2 - n + 1} \to 1$$
+      <p>だから、はさみうちの原理により、極限は 1 である。<span class="qed">∎</span></p>
+      <p>
+        (b) $\left(1 + \frac{1}{\sqrt{n}}\right)^n \ge 1 + n \cdot \frac{1}{\sqrt{n}} > \sqrt{n}$ である。どんな $K > 0$ に対しても、$n > K^2$ なら $\sqrt{n} > K$ だから、$\infty$ に発散する。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$a_1 = \sqrt{2}$, $a_{n+1} = \sqrt{2 + a_n}$ で決まる数列（$\sqrt{2}$, $\sqrt{2 + \sqrt{2}}$, $\sqrt{2 + \sqrt{2 + \sqrt{2}}}$, …）が収束することを示し、極限を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span><strong>上に有界。</strong>$a_n \lt 2$ を帰納法で示す。$a_1 = \sqrt{2} \lt 2$ である。$a_n \lt 2$ なら $a_{n+1} = \sqrt{2 + a_n} \lt \sqrt{4} = 2$ である。</p>
+      <p>
+        <strong>単調増加。</strong>$0 \lt a_n \lt 2$ だから、$a_{n+1}^2 - a_n^2 = 2 + a_n - a_n^2 = (2 - a_n)(1 + a_n) > 0$ であり、$a_{n+1} > a_n$ である。</p>
+      <p>
+        単調収束定理により、ある $\alpha$ に収束する。$a_{n+1}^2 = 2 + a_n$ の両辺の極限を取ると、$\alpha^2 = 2 + \alpha$、つまり $(\alpha - 2)(\alpha + 1) = 0$ である。$a_n > 0$ より $\alpha \ge 0$ だから、$\alpha = 2$ である。<span class="qed">∎</span>
+      </p>
+      <p>$\sqrt{\phantom{x}}$ のまま極限を取らず、2 乗した式を使ったので、定理 2.6 だけで済んでいる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$A$ を、空でなく上に有界な $\mathbb{R}$ の部分集合とし、$s = \sup A$ とする。$A$ の要素からなる数列で、$s$ に収束するものが存在することを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>各自然数 $n$ について、定理 1.2 を $\varepsilon = \frac{1}{n}$ として使うと、$s - \frac{1}{n} \lt a_n \le s$ となる $a_n \in A$ がある。$s - \frac{1}{n} \to s$ だから、はさみうちの原理により $a_n \to s$ である。<span class="qed">∎</span>
+      </p>
+      <p>「各 $n$ について 1 つずつ選ぶ」ところで、選択公理（「集合と写像」第 5 章）を使っている。解析では、このような選び方が日常的に現れる。今後はとくに断らない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$a_n \to \alpha$ ならば、平均 $b_n = \dfrac{a_1 + a_2 + \cdots + a_n}{n}$ も $\alpha$ に収束することを示せ。逆は成り立つか。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <strong>下書き。</strong>$b_n - \alpha$ は、$a_k - \alpha$ の平均である。番号の大きい項は小さいが、はじめのほうの項は小さくない。そこで、前と後ろに分ける。前の部分は大きくても有限個なので、$n$ で割れば小さくなる。</p>
+      <p>
+        <span class="proof-head">証明</span>$\varepsilon > 0$ を任意に取る。$k > N_1$ なら $|a_k - \alpha| \lt \frac{\varepsilon}{2}$ となる $N_1$ を取り、$C = |a_1 - \alpha| + \cdots + |a_{N_1} - \alpha|$ とおく。$n > N_1$ のとき
+      </p>
+      $$|b_n - \alpha| \le \frac{1}{n}\sum_{k=1}^{n} |a_k - \alpha| \le \frac{C}{n} + \frac{n - N_1}{n} \cdot \frac{\varepsilon}{2} \lt \frac{C}{n} + \frac{\varepsilon}{2}$$
+      <p>
+        である。$C$ は $n$ によらないので、$n$ が十分大きければ $\frac{C}{n} \lt \frac{\varepsilon}{2}$ であり、$|b_n - \alpha| \lt \varepsilon$ となる。<span class="qed">∎</span>
+      </p>
+      <p>逆は成り立たない。$a_n = (-1)^n$ の平均は 0 に収束するが、$(a_n)$ は収束しない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>$s_n = 1 + \frac{1}{1!} + \cdots + \frac{1}{n!}$ とする。</p>
+  <ol type="a">
+    <li>すべての自然数 $n$ について、$0 \lt e - s_n \lt \dfrac{1}{n \cdot n!}$ であることを示せ。</li>
+    <li>$e$ が無理数であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $(s_n)$ はつねに増加して $e$ に収束するので、$e \ge s_{n+1} > s_n$ である。$m > n + 1$ のとき、</p>
+      $$
+      \begin{aligned}
+      s_m - s_n &= \frac{1}{(n+1)!}\left(1 + \frac{1}{n+2} + \frac{1}{(n+2)(n+3)} + \cdots + \frac{1}{(n+2)\cdots m}\right)\\
+      &\le \frac{1}{(n+1)!}\sum_{j=0}^{m-n-1} \frac{1}{(n+2)^j} \lt \frac{1}{(n+1)!} \cdot \frac{n+2}{n+1}
+      \end{aligned}
+      $$
+      <p>
+        である（最後は等比数列の和）。$m \to \infty$ とすると $e - s_n \le \frac{1}{n!} \cdot \frac{n+2}{(n+1)^2}$ であり、$n(n+2) \lt (n+1)^2$ だから、$\frac{n+2}{(n+1)^2} \lt \frac{1}{n}$ となって主張を得る。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $e$ が有理数であると仮定し、自然数 $p$, $q$ を使って $e = \frac{p}{q}$ と書く。(a) を $n = q$ として使い、$q!$ を掛けると
+      </p>
+      $$0 \lt q!\,(e - s_q) \lt \frac{1}{q} \le 1$$
+      <p>
+        である。ところが、$q!\,e = p \cdot (q-1)!$ は整数であり、$q!\,s_q = \sum_{k=0}^{q} \frac{q!}{k!}$ も整数である。よって $q!\,(e - s_q)$ は 0 と 1 の間の整数となり、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>収束の<strong>速さ</strong>の見積もりが、無理数であることの証明に化けた。(a) で $n = 10$ とすれば、$s_{10}$ の誤差は $\frac{1}{10 \cdot 10!} \lt 0.00000003$ であることも分かる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>第 1 章の公理 1.4 (1), (2) だけを認めたうえで、「上に有界な単調増加数列は、必ず収束する」と仮定する。次の 2 つを導け。（第 1 章の問 10 と合わせると、これは単調収束定理が連続性と同値であることを示している。）</p>
+  <ol type="a">
+    <li>アルキメデスの性質: どんな実数 $x$ に対しても、$n > x$ となる自然数 $n$ がある。</li>
+    <li>区間縮小法の原理: 閉区間の列 $[a_1, b_1] \supset [a_2, b_2] \supset \cdots$ には、すべてに属する実数がある。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>証明で使う定理 2.4、定理 2.6 (1)、定理 2.8 (1) は、連続性もアルキメデスの性質も使わずに証明されていることに注意する。</p>
+      <p>
+        (a) すべての自然数 $n$ について $n \le x$ であると仮定する。数列 $a_n = n$ は単調増加で上に有界だから、仮定により、ある $\alpha$ に収束する。$a_{n+1} = a_n + 1$ の両辺の極限を取ると、$\alpha = \alpha + 1$ となって矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 左端の列 $(a_n)$ は単調増加で、$b_1$ を上界に持つので、ある $c$ に収束する。$n$ を 1 つ決める。$m \ge n$ なら $a_n \le a_m \le b_m \le b_n$ だから、$m \to \infty$ とすると、定理 2.8 (1) により $a_n \le c \le b_n$ である。よって $c$ はすべての区間に属する。<span class="qed">∎</span>
+      </p>
+      <p>「半分ずつ縮めると、長さがいくらでも小さくなる」ことには (a) が要る。だから、(a) と (b) の両方を示しておく必要があった。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>$a_n \to \alpha$ とは、どんな $\varepsilon > 0$ に対しても、ある番号から先のすべての $n$ で $|a_n - \alpha| \lt \varepsilon$ となることである。</li>
+    <li>証明では、差を大きめに見積もって $N$ を選ぶ。誤差は $\frac{\varepsilon}{2}$ ずつに分け合い、三角不等式でつなぐ。</li>
+    <li>和、積、商と極限は入れ替えられる。ただし、収束する数列どうしの、有限回の計算に限る。</li>
+    <li>単調で有界な数列は、極限の値を知らなくても、収束すると言える。これは実数の連続性の言い換えである。</li>
+    <li>$e$ は、$\left(1 + \frac{1}{n}\right)^n$ の極限として定義され、$1 + \frac{1}{1!} + \frac{1}{2!} + \cdots$ とも表せる。</li>
+  </ul>
+</div>
+
+<p>
+  単調収束定理は便利だが、単調でない数列には使えない。増えたり減ったりする数列でも、値を知らずに収束を判定する方法はないだろうか。次章では、数列の一部だけを取り出す「部分列」と、項どうしの近さを見る「コーシー列」を使って、この問いに完全な答えを出す。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="01-reals.html">第 1 章 実数の連続性</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 3 章 収束の判定（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 2.1: 1 に近い数の n 乗 ---- */
+(function () {
+  var NS = [1, 2, 4, 12, 100, 365, 10000, 1000000, 100000000, 10000000000];
+  var slider = document.getElementById("powers-n");
+  var out = document.getElementById("powers-out");
+  var rows = document.querySelectorAll("#powers-table tbody tr");
+  var verdict = document.getElementById("powers-verdict");
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ","); }
+  function cut(v, d) { return v.toFixed(d).replace(/\.?0+$/, ""); }
+  function draw() {
+    var n = NS[Number(slider.value)];
+    out.textContent = group(n);
+    [1 / (n * n), 1 / n, 1 / Math.sqrt(n)].forEach(function (h, i) {
+      var log = n * Math.log1p(h), digits = log / Math.LN10;
+      var base = h < 1e-12 ? "1 + 10 の −" + Math.round(-Math.log(h) / Math.LN10) + " 乗" : cut(1 + h, 12);
+      rows[i].cells[1].textContent = base;
+      rows[i].cells[2].textContent = digits < 6 ? cut(Math.exp(log), i ? 6 : 10) : "約 10 の " + group(Math.floor(digits)) + " 乗";
+    });
+    verdict.textContent = n < 100
+      ? "まだ違いははっきりしない。n をもっと大きくしてみよう。"
+      : "上は 1 に近づき、下はいくらでも大きくなる。まん中は 2.718… のあたりに落ち着くように見える。";
+  }
+  slider.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 2.2: 誤差と番号 ---- */
+(function () {
+  var slider = document.getElementById("speed-e");
+  var out = document.getElementById("speed-out");
+  var rows = document.querySelectorAll("#speed-table tbody tr");
+  var verdict = document.getElementById("speed-verdict");
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ","); }
+  function draw() {
+    var k = Number(slider.value);
+    var N = [Math.floor(k * Math.LN10 / -Math.log(0.9)) + 1, Math.pow(10, k) + 1, Math.pow(10, 2 * k) + 1];
+    out.textContent = (1 / Math.pow(10, k)).toFixed(k);
+    N.forEach(function (n, i) {
+      rows[i].cells[1].textContent = group(n);
+      rows[i].cells[2].firstChild.style.width = (Math.log(n) / Math.LN10 / 12 * 100).toFixed(1) + "%";
+    });
+    verdict.textContent = "ε を 1/10 にするたびに、必要な N は、0.9 の n 乗では約 22 増えるだけだが、1/n では約 10 倍、1/√n では約 100 倍になる。それでも、どの ε に対しても答えはあるので、3 つとも 0 に収束する。";
+  }
+  slider.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
