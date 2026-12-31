@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第9章 べき級数と初等関数 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #terms input[type="range"],
+  #circle input[type="range"] {
+    flex: 1;
+    min-width: 8rem;
+    accent-color: var(--accent);
+  }
+  #terms output,
+  #circle output {
+    display: inline-block;
+    min-width: 2.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #terms-svg,
+  #circle-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">解析 I</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">解析 I 第 9 章</p>
+  <h1>べき級数と初等関数</h1>
+  <p class="subtitle">指数関数、対数、三角関数、円周率を、極限だけから組み立てる</p>
+  <p class="lead">
+    指数関数、対数関数、三角関数は、これまで高校で学んだ性質を借りて、例と演習のなかでだけ使ってきた。この章で、その借りを返す。無限に長い多項式であるべき級数を調べ、項ごとに微分や積分ができることを証明する。そのうえで、図形にも直観にも頼らずに、これらの関数と円周率を定義しなおす。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>べき級数の収束半径を求め、端の点を別に調べられる</li>
+      <li>べき級数を項ごとに微分、積分してよいことを証明できる</li>
+      <li>指数法則や加法定理を、級数による定義から導ける</li>
+      <li>円周率を、図形を使わずに定義し、円の周の長さと結びつけられる</li>
+      <li>$1 - \frac{1}{3} + \frac{1}{5} - \cdots = \frac{\pi}{4}$ を証明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: sin 1 とは、どんな数か</h2>
+
+<p>
+  高校の答えはこうである。半径 1 の円周上を、点 $(1, 0)$ から左回りに長さ 1 だけ進む。着いた点の $y$ 座標が $\sin 1$ である。</p>
+<p>
+  では、曲がった線の「長さ 1」とは何か。それを決めないまま、高校では $\frac{\sin x}{x} \to 1$ を扇形の面積から導き、そこから $\sin$ の微分を導いた。扇形の面積は円の面積から、円の面積は円周の長さから説明されていた。<strong>土台の部分は、図を見て納得しただけなのである。</strong>
+</p>
+<p>
+  $e^{\sqrt{2}}$ も同じである。「$e$ を $\sqrt{2}$ 回掛ける」では意味をなさない。</p>
+<p>
+  手がかりは、前の章までに得られている。第 7 章で、$e^x$ と $\sin x$ は無限に続く多項式で表せることを見た。それなら<strong>順序を逆にして、級数のほうを定義にすればよい</strong>。足し算と掛け算と極限しか使わないので、あいまいなところがない。まず、このような級数がどんな $x$ で意味を持つのかを観察しよう。</p>
+
+<div class="widget" id="terms">
+  <p class="widget-title"><span class="tag">図 9.1 操作できます</span>どの x で収束するか</p>
+  <p class="note">横軸は足した項の数、縦軸はそこまでの和である。30 項まで表示する。図の範囲を超えた点は描かない。破線は、収束する場合の和である。</p>
+  <div class="row">
+    <label for="terms-f">級数</label>
+    <select id="terms-f">
+      <option value="geo">1 + x + x² + x³ + …</option>
+      <option value="har">x + x²/2 + x³/3 + …</option>
+      <option value="sq">x + x²/2² + x³/3² + …</option>
+      <option value="exp">1 + x + x²/2! + x³/3! + …</option>
+      <option value="bad">1 + x + 2! x² + 3! x³ + …</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="terms-x">x = <output id="terms-out" for="terms-x"></output></label>
+    <input type="range" id="terms-x" min="-200" max="200" step="5" value="70">
+  </div>
+  <svg id="terms-svg" viewBox="0 0 600 270" role="img" aria-label="級数の部分和を、足した項の数に対して描いたグラフ"></svg>
+  <p class="verdict" id="terms-verdict" role="status"></p>
+</div>
+
+<p>
+  上の 3 つは、どれも $|x| \lt 1$ で収束し、$|x| > 1$ で発散する。違いが出るのは $x = 1$ と $x = -1$ だけである。4 つめはいつでも収束し、5 つめは $x = 0$ でしか収束しない。収束と発散が入り混じることはなく、<strong>境目は左右対称に 1 つずつあるように見える</strong>。これは偶然ではない。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 無限に長い多項式</h2>
+
+<ol class="timeline">
+  <li>
+    <time>14〜16 世紀</time>
+    南インドのケーララ地方で、$\sin$ や円周率を表す級数が見つかる。16 世紀の書物は、これを 14 世紀の天文学者マーダヴァの業績として伝えている。</li>
+  <li>
+    <time>1614 年</time>
+    ネイピアが、掛け算を足し算に直すための数表とともに、対数を発表する。</li>
+  <li>
+    <time>1660 年代</time>
+    ニュートンが、指数が分数のときにも使える二項定理を見つける。1668 年、メルカトルが $\log(1 + x)$ の級数を出版する。</li>
+  <li>
+    <time>1670 年代</time>
+    グレゴリーとライプニッツが、$\tan$ の逆関数の級数を見つける。$1 - \frac{1}{3} + \frac{1}{5} - \cdots = \frac{\pi}{4}$ は、ここから出る。</li>
+  <li>
+    <time>1748 年</time>
+    オイラーが『無限解析入門』で、指数関数、対数関数、三角関数を級数で組織的に扱い、$e^{ix} = \cos x + i\sin x$ を示す。</li>
+  <li>
+    <time>1821 年</time>
+    コーシーが『解析教程』で、べき級数の収束する範囲を、係数の $n$ 乗根から定める。</li>
+  <li>
+    <time>1826 年</time>
+    アーベルが、二項級数の収束を、端の点まで含めて厳密に論じる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>計算の道具から、定義へ</p>
+  <p>
+    17 世紀の数学者にとって、級数はまず計算の道具だった。$\log$ や $\sin$ の値は、足し算と掛け算だけでは求められない。級数に直せば、手で好きなだけ正確に計算できる。円周率の計算も、正多角形を使う方法から、級数を使う方法へ移っていった。</p>
+  <p>
+    オイラーは、級数を有限の多項式と同じように自由に計算して、すばらしい結果を次々に得た。しかし、なぜそれが許されるのかは説明しなかった。収束する範囲と、項ごとに計算してよい理由が明らかになったのは、19 世紀である。そうなると、級数は「すでにある関数を計算する方法」から、「<strong>関数を定義する方法</strong>」に変わる。この章の書き方は、その立場による。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="radius"><span class="sec-no">3</span>収束半径</h2>
+
+<div class="box def" id="def-power">
+  <p class="box-title"><span class="box-kind">定義 9.1</span>べき級数</p>
+  <p>
+    数列 $a_0, a_1, a_2, \dots$ と変数 $x$ について、次の形の級数を<span class="term">べき級数</span>といい、$a_n$ をその<span class="term">係数</span>という。ただし、$x^0$ は $x = 0$ でも 1 とする。</p>
+  $$\sum_{n=0}^{\infty} a_n x^n = a_0 + a_1 x + a_2 x^2 + a_3 x^3 + \cdots$$
+</div>
+
+<p>$x$ を $x - a$ に置き換えれば、$a$ のまわりのべき級数になる。平行移動するだけなので、以下では 0 のまわりだけを考える。</p>
+
+<div class="box thm" id="thm-inside">
+  <p class="box-title"><span class="box-kind">定理 9.2</span>収束する点の内側</p>
+  <p>$\sum a_n x^n$ が $x = c$（$c \ne 0$）で収束するなら、$|x| \lt |c|$ であるすべての $x$ で絶対収束する。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 等比級数と比べる。</p>
+  <p>
+    <span class="proof-head">証明</span>定理 4.3 (3) により $a_n c^n \to 0$ だから、$(a_n c^n)$ は有界である。$|a_n c^n| \le M$ とすると、</p>
+  $$|a_n x^n| = |a_n c^n| \cdot \left|\frac{x}{c}\right|^n \le M\left|\frac{x}{c}\right|^n$$
+  <p>である。$\left|\frac{x}{c}\right| \lt 1$ なので、右辺の級数は収束する。比較判定法により、$\sum |a_n x^n|$ も収束する。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  $c$ で収束するかどうかしか仮定していないのに、内側ではずっと強い絶対収束が言える。対偶をとれば、$c$ で発散するなら、その外側ではつねに発散する。したがって、収束する点と発散する点は、1 つの境目で分かれる。</p>
+
+<div class="box def" id="def-radius">
+  <p class="box-title"><span class="box-kind">定義 9.3</span>収束半径</p>
+  <p>
+    $\sum a_n x^n$ が収束するような $x$ についての $|x|$ の上限を $R$ とする（上に有界でないときは $R = \infty$）。$R$ を、このべき級数の<span class="term">収束半径</span>という。</p>
+</div>
+
+<p>
+  $|x| \lt R$ なら、上限の性質により $|x| \lt |c|$ である収束点 $c$ があるので、定理 9.2 により<strong>絶対収束</strong>する。$|x| > R$ なら、定義により<strong>発散</strong>する。$|x| = R$ では、どちらもありうる。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 142" width="580" role="img" aria-label="数直線上で、−R と R の間では絶対収束し、外側では発散することを示す図"><line class="line-muted" x1="20" y1="70" x2="560" y2="70" stroke-width="1.4"/><line class="c1" x1="150" y1="70" x2="430" y2="70" stroke-width="7"/><circle class="line" cx="150" cy="70" r="7" stroke-width="2" style="fill:var(--bg)"/><text x="150" y="104" font-size="16" text-anchor="middle" style="font-style:italic">−R</text><line class="line" x1="290" y1="61" x2="290" y2="79" stroke-width="1.6"/><text x="290" y="104" font-size="16" text-anchor="middle">0</text><circle class="line" cx="430" cy="70" r="7" stroke-width="2" style="fill:var(--bg)"/><text x="430" y="104" font-size="16" text-anchor="middle" style="font-style:italic">R</text><text x="290" y="42" font-size="16" text-anchor="middle">絶対収束する</text><text x="76" y="42" font-size="16" text-anchor="middle">発散する</text><text x="504" y="42" font-size="16" text-anchor="middle">発散する</text><text x="150" y="132" font-size="14" text-anchor="middle" class="muted">調べないと分からない</text><text x="430" y="132" font-size="14" text-anchor="middle" class="muted">調べないと分からない</text></svg></div>
+  <figcaption>
+    <b>図 9.2</b>べき級数の収束する範囲は、0 を中心とする区間である。両端だけは、級数ごとに調べなければならない。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-radius">
+  <p class="box-title"><span class="box-kind">定理 9.4</span>収束半径の求め方</p>
+  <p>$\frac{1}{0} = \infty$, $\frac{1}{\infty} = 0$ と約束する。$\sum a_n x^n$ の収束半径 $R$ について、次が成り立つ。</p>
+  <ul>
+    <li>(1) （コーシー・アダマールの公式）つねに $R = \dfrac{1}{\displaystyle\limsup_{n \to \infty} \sqrt[n]{|a_n|}}$ である。</li>
+    <li>(2) $\displaystyle\lim_{n \to \infty} \left|\frac{a_{n+1}}{a_n}\right|$ が存在する（または $\infty$ である）なら、その値を $\ell$ として $R = \dfrac{1}{\ell}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $x$ を固定し、第 4 章の根の判定法と比の判定法を、$a_n x^n$ に使う。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $\rho = \limsup \sqrt[n]{|a_n|}$ とし、$x \ne 0$ とする。$\sqrt[n]{|a_n x^n|} = |x|\sqrt[n]{|a_n|}$ の上極限は $\rho|x|$（$\rho = \infty$ なら $\infty$）である。根の判定法（定理 4.12）により、$\rho|x| \lt 1$ なら絶対収束し、$\rho|x| > 1$ なら発散する。つまり、$|x| \lt \frac{1}{\rho}$ なら収束し、$|x| > \frac{1}{\rho}$ なら発散するので、$R = \frac{1}{\rho}$ である。</p>
+  <p>
+    (2) 比の絶対値 $\left|\frac{a_{n+1}x^{n+1}}{a_n x^n}\right|$ は $\ell|x|$ に近づく。比の判定法（定理 4.11）により、(1) と同じように分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>第 3 章で上極限を用意したのは、(1) のためでもある。$\sqrt[n]{|a_n|}$ が収束しない場合にも、上極限なら必ずある。だから、公式に例外がない。</p>
+
+<div class="box ex" id="ex-radius">
+  <p class="box-title"><span class="box-kind">例 9.5</span>収束半径と両端</p>
+  <ul>
+    <li><strong>$\sum x^n$, $\sum \dfrac{x^n}{n}$, $\sum \dfrac{x^n}{n^2}$</strong> では、どれも比の極限が 1 なので、$R = 1$ である。ところが、端での様子は違う。1 つめは両端で発散する。2 つめは $x = 1$ で発散し（調和級数）、$x = -1$ で収束する（交代級数）。3 つめは両端で収束する。</li>
+    <li><strong>$\sum \dfrac{x^n}{n!}$</strong> では、比 $\dfrac{1}{n+1} \to 0$ なので、$R = \infty$ である。</li>
+    <li><strong>$\sum n!\,x^n$</strong> では、比 $n + 1 \to \infty$ なので、$R = 0$ である。</li>
+    <li><strong>$1 - x^2 + x^4 - x^6 + \cdots$</strong> では、奇数番目の係数が 0 なので、比は使えない。$\sqrt[n]{|a_n|}$ は 1 と 0 を交互に取り、上極限は 1 だから、$R = 1$ である。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="termwise"><span class="sec-no">4</span>項ごとの微分と積分</h2>
+
+<p>
+  多項式の微分は、項ごとにすればよい。無限個の項があるときも、同じようにしてよいだろうか。第 4 章では、無限個の和では項の並べ替えすら許されないことがあった。自明なことではない。微分も極限なので、これは<strong>2 つの極限の順序を入れ替えてよいか</strong>という問いである。</p>
+
+<div class="box thm" id="lem-sameradius">
+  <p class="box-title"><span class="box-kind">補題 9.6</span>項ごとに微分しても、収束半径は変わらない</p>
+  <p>$\displaystyle\sum_{n=0}^{\infty} a_n x^n$ と $\displaystyle\sum_{n=1}^{\infty} na_n x^{n-1}$ の収束半径は等しい。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 係数が $n$ 倍になっても、少し外側の等比級数の勢いにはかなわない。</p>
+  <p>
+    <span class="proof-head">証明</span>収束半径を、順に $R$, $R'$ とする。$0 \lt |x| \lt R$ とし、$|x| \lt r \lt R$ となる $r$ を取る。</p>
+  $$|na_n x^{n-1}| = \frac{1}{|x|} \cdot n\left(\frac{|x|}{r}\right)^n \cdot |a_n| r^n$$
+  <p>
+    である。$q = \frac{|x|}{r} \lt 1$ とすると、比の判定法により $\sum nq^n$ は収束するので、$nq^n \to 0$ である。とくに有界だから、右辺は $|a_n|r^n$ の定数倍以下である。$\sum |a_n| r^n$ は収束するので、左辺の級数も収束する。よって $R \le R'$ である。</p>
+  <p>
+    逆に、$|x| \lt R'$ なら、$n \ge 1$ のとき $|a_n x^n| \le |x| \cdot |na_n x^{n-1}|$ だから、$\sum a_n x^n$ も絶対収束する。よって $R' \le R$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-diff">
+  <p class="box-title"><span class="box-kind">定理 9.7</span>項別微分</p>
+  <p>$\sum a_n x^n$ の収束半径 $R$ が正であるとき、$f(x) = \displaystyle\sum_{n=0}^{\infty} a_n x^n$ は $|x| \lt R$ で微分可能で、次が成り立つ。</p>
+  $$f'(x) = \sum_{n=1}^{\infty} na_n x^{n-1}$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $x^n$ ごとに「差の割合」と「微分係数」の誤差を見積もる。どの誤差も $|h|$ の定数倍以下で、その定数の合計が有限であることを使う。</p>
+  <p>
+    <span class="proof-head">証明</span>$|x| \lt r \lt R$ となる $r$ を取り、$0 \lt |h| \lt r - |x|$ とする。$x$ も $x + h$ も、$-r$ と $r$ の間にある。$n \ge 2$ のとき、$t^n$ にテイラーの定理（定理 7.4）を使うと、$x$ と $x + h$ の間のある $c$ について $(x+h)^n = x^n + nx^{n-1}h + \frac{n(n-1)}{2}c^{n-2}h^2$ だから、</p>
+  $$\left|\frac{(x+h)^n - x^n}{h} - nx^{n-1}\right| \le |h| \cdot \frac{n(n-1)}{2}r^{n-2}$$
+  <p>
+    である。$n = 0, 1$ では左辺は 0 である。補題 9.6 により、$g(x) = \sum na_n x^{n-1}$ は収束する。$a_n$ を掛けて足し合わせると、</p>
+  $$\left|\frac{f(x+h) - f(x)}{h} - g(x)\right| \le |h| \sum_{n=2}^{\infty} \frac{n(n-1)}{2}|a_n|r^{n-2}$$
+  <p>
+    となる。補題 9.6 を 2 回使うと、$\sum n(n-1)a_n x^{n-2}$ の収束半径も $R$ だから、右辺の級数は収束し、その和は $h$ によらない定数である。$h \to 0$ とすれば、右辺は 0 に収束する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-coef">
+  <p class="box-title"><span class="box-kind">定理 9.8</span>べき級数は、自分自身のテイラー級数である</p>
+  <p>定理 9.7 の $f$ は、$|x| \lt R$ で無限回微分可能で、すべての $n \ge 0$ について $a_n = \dfrac{f^{(n)}(0)}{n!}$ である。とくに、0 の近くで同じ関数を表すべき級数は、係数がすべて等しい。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f'$ もまた収束半径 $R$ のべき級数だから、定理 9.7 を繰り返し使える。$n$ 回微分すると、$n$ 次より低い項は消え、$f^{(n)}(x) = n!\,a_n + (n+1)!\,a_{n+1}x + \cdots$ となる。$x = 0$ とすればよい。関数が等しければ $f^{(n)}(0)$ が等しいので、係数も等しい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-int">
+  <p class="box-title"><span class="box-kind">定理 9.9</span>項別積分</p>
+  <p>定理 9.7 の $f$ と $|x| \lt R$ について、次が成り立つ。</p>
+  $$\int_0^x f(t)\,dt = \sum_{n=0}^{\infty} \frac{a_n}{n+1}x^{n+1}$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>右辺のべき級数を $G(x)$ とする。項ごとに微分すると $f$ の級数になるので、補題 9.6 により収束半径は $R$ であり、定理 9.7 により $G' = f$ である。$f$ は微分可能だから連続である。$G(0) = 0$ と基本定理（定理 8.12）により、$\int_0^x f(t)\,dt = G(x) - G(0) = G(x)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-geo">
+  <p class="box-title"><span class="box-kind">例 9.10</span>等比級数から新しい公式を作る</p>
+  <p>$|x| \lt 1$ で $1 + x + x^2 + x^3 + \cdots = \dfrac{1}{1 - x}$ である。両辺を微分すると、</p>
+  $$1 + 2x + 3x^2 + 4x^3 + \cdots = \frac{1}{(1 - x)^2}$$
+  <p>
+    となる。$x$ を掛けて $x = \frac{1}{2}$ とすれば、$\displaystyle\sum_{n=1}^{\infty} \frac{n}{2^n} = 2$ である。表が出るまで硬貨を投げるときの、投げる回数の平均が 2 回であることを意味している。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exp"><span class="sec-no">5</span>指数関数</h2>
+
+<div class="box def" id="def-exp">
+  <p class="box-title"><span class="box-kind">定義 9.11</span>指数関数</p>
+  <p>すべての実数 $x$ に対して、次のように定める。</p>
+  $$\exp(x) = \sum_{n=0}^{\infty} \frac{x^n}{n!} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots$$
+</div>
+
+<p>収束半径は $\infty$ なので（例 9.5）、すべての $x$ で意味を持ち、項ごとに微分してよい。</p>
+
+<div class="box thm" id="thm-exp">
+  <p class="box-title"><span class="box-kind">定理 9.12</span>指数関数の性質</p>
+  <ul>
+    <li>(1) $\exp' = \exp$ であり、$\exp(0) = 1$ である。</li>
+    <li>(2) $\exp(x + y) = \exp(x)\exp(y)$ である。</li>
+    <li>(3) つねに $\exp(x) > 0$ であり、$\exp$ は狭義単調増加である。</li>
+    <li>(4) $x \to \infty$ で $\exp(x) \to \infty$、$x \to -\infty$ で $\exp(x) \to 0$ であり、$\exp$ は $\mathbb{R}$ から $(0, \infty)$ への全単射である。</li>
+    <li>(5) すべての有理数 $r$ について $\exp(r) = e^r$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は項別微分である。残りはすべて (1) から出る。(2) では、微分して 0 になる式を作る。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $\left(\frac{x^n}{n!}\right)' = \frac{x^{n-1}}{(n-1)!}$ だから、項ごとに微分すると、番号が 1 つずれて元の級数に戻る。</p>
+  <p>
+    (2) $a$ を固定し、$g(x) = \exp(x)\exp(a - x)$ とおく。積の微分により $g'(x) = \exp(x)\exp(a - x) - \exp(x)\exp(a - x) = 0$ だから、$g$ は定数で、$g(x) = g(0) = \exp(a)$ である。$a = x + y$ とすればよい。</p>
+  <p>
+    (3) $x \ge 0$ なら、定義から $\exp(x) \ge 1$ である。$x \lt 0$ なら、(2) により $\exp(x)\exp(-x) = 1$ だから、$\exp(x) = \frac{1}{\exp(-x)} > 0$ である。導関数が $\exp > 0$ なので、狭義単調増加である。</p>
+  <p>
+    (4) $x > 0$ なら $\exp(x) > 1 + x$ だから、$x \to \infty$ で $\exp(x) \to \infty$ である。$\exp(-x) = \frac{1}{\exp(x)}$ により、$x \to -\infty$ では 0 に収束する。よって、どんな正の数も、$\exp$ の 2 つの値の間にある。中間値の定理により全射であり、(3) により単射である。</p>
+  <p>
+    (5) 定理 2.16 により $\exp(1) = e$ である。$n$ を自然数、$m$ を整数とすると、(2) により $\exp\left(\frac{m}{n}\right)^n = \exp(m) = e^m$ である。正の $n$ 乗根は 1 つしかないので、$\exp\left(\frac{m}{n}\right) = e^{\frac{m}{n}}$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) は、第 4 章の問 8 ではコーシー積で示した。今度は微分だけですんでいる。(5) により、$\exp(x)$ は、有理数で $e^x$ に一致する連続関数である。第 5 章の問 5 により、そのような連続関数は 1 つしかない。そこで、すべての実数 $x$ について $e^x = \exp(x)$ と<strong>定める</strong>。$e^{\sqrt{2}}$ は、これで意味を持った。</p>
+
+<div class="box thm" id="thm-ode">
+  <p class="box-title"><span class="box-kind">定理 9.13</span>変化の速さが、自分自身に比例する関数</p>
+  <p>$k$ を定数とする。$\mathbb{R}$ 上で $f'(x) = kf(x)$ を満たす関数は、$f(x) = f(0)e^{kx}$ だけである。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f(x)e^{-kx}$ を微分すると、$kf(x)e^{-kx} - kf(x)e^{-kx} = 0$ である。よって定数で、その値は $f(0)$ である。両辺に $e^{kx}$ を掛ければよい。逆に、$f(0)e^{kx}$ が条件を満たすことは、微分すれば分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  <strong>$e$ が大切なのは、このためである。</strong>放射性物質の崩壊、細菌の増殖、複利の利息のように、「いまある量に比例して変わる」現象は、すべて $e^{kx}$ で表される。</p>
+
+<div class="box ex" id="ex-growth">
+  <p class="box-title"><span class="box-kind">例 9.14</span>指数関数と多項式の速さくらべ</p>
+  <p>
+    $x > 0$ のとき、級数の 1 つの項だけを残すと $e^x > \dfrac{x^{n+1}}{(n+1)!}$ である。よって、どんな自然数 $n$ についても
+  </p>
+  $$0 \lt \frac{x^n}{e^x} \lt \frac{(n+1)!}{x} \to 0 \quad (x \to \infty)$$
+  <p>である。$x^{100}$ のような大きな次数でも、いつかは $e^x$ が追い越し、差は限りなく開く。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="log"><span class="sec-no">6</span>対数関数と、実数乗</h2>
+
+<div class="box def" id="def-log">
+  <p class="box-title"><span class="box-kind">定義 9.15</span>自然対数</p>
+  <p>$\exp : \mathbb{R} \to (0, \infty)$ の逆関数を $\log : (0, \infty) \to \mathbb{R}$ と書き、<span class="term">自然対数</span>という。</p>
+</div>
+
+<div class="box thm" id="thm-log">
+  <p class="box-title"><span class="box-kind">定理 9.16</span>対数関数の性質</p>
+  <ul>
+    <li>(1) $x > 0$ で $(\log x)' = \dfrac{1}{x}$ であり、$\log x = \displaystyle\int_1^x \frac{dt}{t}$ である。</li>
+    <li>(2) $x, y > 0$ のとき、$\log(xy) = \log x + \log y$ である。</li>
+    <li>(3) $-1 \lt x \le 1$ のとき、$\log(1 + x) = x - \dfrac{x^2}{2} + \dfrac{x^3}{3} - \dfrac{x^4}{4} + \cdots$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (3) は $\frac{1}{1+t}$ を積分する。端の $x = 1$ には項別積分の定理が使えないので、有限個の和で止めて、残りを見積もる。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 逆関数の微分（定理 6.7）により、$(\log x)' = \frac{1}{\exp(\log x)} = \frac{1}{x}$ である。$\exp(0) = 1$ より $\log 1 = 0$ だから、基本定理により積分の式を得る。</p>
+  <p>(2) $\exp(\log x + \log y) = \exp(\log x)\exp(\log y) = xy$ である。両辺の $\log$ を取ればよい。</p>
+  <p>
+    (3) $|x| \lt 1$ のとき、$\frac{1}{1+t} = 1 - t + t^2 - \cdots$ を 0 から $x$ まで項別積分すると、右辺は求める級数に、左辺は $\log(1 + x)$ になる。$x = 1$ のときは、等比数列の和の公式
+  </p>
+  $$\frac{1}{1+t} = 1 - t + t^2 - \dots + (-1)^{n-1}t^{n-1} + \frac{(-1)^n t^n}{1+t}$$
+  <p>を 0 から 1 まで積分する。$0 \le t \le 1$ では $\frac{t^n}{1+t} \le t^n$ だから、</p>
+  $$\left|\log 2 - \left(1 - \frac{1}{2} + \dots + \frac{(-1)^{n-1}}{n}\right)\right| \le \int_0^1 t^n\,dt = \frac{1}{n+1}$$
+  <p>となる。右辺は 0 に収束する。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 272" width="580" role="img" aria-label="左は指数関数と対数関数のグラフ、右は 1/t のグラフの下の面積"><line class="line-muted" x1="16.6" y1="150" x2="264.5" y2="150" stroke-width="1.2"/><line class="line-muted" x1="135" y1="264.7" x2="135" y2="16.8" stroke-width="1.2"/><line class="line-muted" x1="27.7" y1="257.3" x2="257.1" y2="27.9" stroke-width="1.2" stroke-dasharray="6 5"/><path class="c1" fill="none" stroke-width="2.6" d="M16.6 148.5L18.4 148.4L20.3 148.3L22.1 148.2L24.0 148.2L25.8 148.1L27.7 148.0L29.5 147.9L31.4 147.8L33.2 147.6L35.1 147.5L36.9 147.4L38.8 147.3L40.6 147.1L42.5 147.0L44.3 146.8L46.2 146.6L48.0 146.5L49.9 146.3L51.8 146.1L53.6 145.9L55.4 145.7L57.3 145.5L59.2 145.2L61.0 145.0L62.8 144.7L64.7 144.5L66.5 144.2L68.4 143.9L70.2 143.6L72.1 143.2L73.9 142.9L75.8 142.5L77.7 142.1L79.5 141.7L81.3 141.3L83.2 140.9L85.0 140.4L86.9 139.9L88.8 139.4L90.6 138.9L92.5 138.3L94.3 137.7L96.1 137.1L98.0 136.4L99.8 135.7L101.7 135.0L103.5 134.2L105.4 133.4L107.2 132.5L109.1 131.6L111.0 130.7L112.8 129.7L114.7 128.7L116.5 127.6L118.3 126.4L120.2 125.2L122.0 123.9L123.9 122.6L125.8 121.2L127.6 119.7L129.4 118.2L131.3 116.5L133.2 114.8L135.0 113.0L136.8 111.1L138.7 109.1L140.6 107.0L142.4 104.8L144.2 102.5L146.1 100.1L147.9 97.5L149.8 94.8L151.7 92.0L153.5 89.0L155.3 85.9L157.2 82.6L159.1 79.1L160.9 75.5L162.8 71.7L164.6 67.7L166.4 63.4L168.3 59.0L170.2 54.3L172.0 49.4L173.8 44.3L175.7 38.8L177.6 33.1L179.4 27.2L181.2 20.9"/><path class="line" fill="none" stroke-width="2.6" d="M136.7 264.7L136.8 262.9L136.8 261.0L136.9 259.1L137.0 257.3L137.1 255.4L137.2 253.6L137.4 251.8L137.5 249.9L137.6 248.1L137.7 246.2L137.9 244.3L138.0 242.5L138.2 240.7L138.4 238.8L138.5 236.9L138.7 235.1L138.9 233.2L139.1 231.4L139.3 229.6L139.5 227.7L139.8 225.8L140.0 224.0L140.3 222.1L140.5 220.3L140.8 218.4L141.1 216.6L141.4 214.8L141.8 212.9L142.1 211.1L142.5 209.2L142.9 207.3L143.3 205.5L143.7 203.7L144.1 201.8L144.6 199.9L145.1 198.1L145.6 196.2L146.1 194.4L146.7 192.6L147.3 190.7L147.9 188.8L148.6 187.0L149.3 185.2L150.0 183.3L150.8 181.4L151.6 179.6L152.5 177.8L153.4 175.9L154.3 174.1L155.3 172.2L156.3 170.3L157.4 168.5L158.6 166.6L159.8 164.8L161.1 162.9L162.4 161.1L163.8 159.2L165.3 157.4L166.8 155.6L168.5 153.7L170.2 151.8L172.0 150.0L173.9 148.1L175.9 146.3L178.0 144.4L180.2 142.6L182.5 140.8L184.9 138.9L187.5 137.1L190.2 135.2L193.0 133.3L196.0 131.5L199.1 129.6L202.4 127.8L205.9 126.0L209.5 124.1L213.3 122.2L217.3 120.4L221.6 118.5L226.0 116.7L230.7 114.9L235.6 113.0L240.7 111.1L246.2 109.3L251.9 107.5L257.8 105.6"/><text x="186.95" y="26.05" font-size="15" text-anchor="start" style="font-style:italic">y = eˣ</text><text x="216.4" y="137.05" font-size="15" text-anchor="start" style="font-style:italic">y = log x</text><circle class="line" cx="135" cy="113" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="172" cy="150" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="126" y="107" font-size="14" text-anchor="end">1</text><text x="176" y="169" font-size="14" text-anchor="start">1</text><path style="fill:var(--shade)" d="M397.0 235L397.0 143.0L399.0 145.8L400.9 148.5L402.9 151.0L404.9 153.3L406.8 155.6L408.8 157.7L410.7 159.7L412.7 161.6L414.7 163.4L416.6 165.1L418.6 166.8L420.6 168.3L422.5 169.8L424.5 171.3L426.4 172.6L428.4 173.9L430.4 175.2L432.3 176.4L434.3 177.6L436.3 178.7L438.2 179.7L440.2 180.8L442.2 181.8L444.1 182.7L446.1 183.7L448.0 184.5L450.0 185.4L452.0 186.2L453.9 187.0L455.9 187.8L457.9 188.6L459.8 189.3L461.8 190.0L463.8 190.7L465.7 191.4L467.7 192.0L469.6 192.6L471.6 193.2L473.6 193.8L475.5 194.4L477.5 195.0L479.5 195.5L481.4 196.0L483.4 196.6L485.4 197.1L487.3 197.6L489.3 198.0L491.2 198.5L493.2 198.9L495.2 199.4L497.1 199.8L499.1 200.2L501.1 200.7L503.0 201.1L505.0 201.4L506.9 201.8L508.9 202.2L510.9 202.6L512.8 202.9L514.8 203.3L514.8 235Z"/><path class="line" fill="none" stroke-width="2.4" d="M362.9 30.6L366.0 51.0L369.1 67.7L372.2 81.7L375.3 93.5L378.4 103.6L381.5 112.3L384.6 120.0L387.7 126.8L390.8 132.8L393.9 138.2L397.0 143.0L400.1 147.4L403.2 151.4L406.3 155.0L409.4 158.3L412.5 161.4L415.6 164.2L418.7 166.9L421.8 169.3L424.9 171.6L428.0 173.7L431.1 175.6L434.2 177.5L437.3 179.2L440.4 180.9L443.5 182.4L446.6 183.9L449.7 185.3L452.8 186.6L455.9 187.8L459.0 189.0L462.1 190.1L465.2 191.2L468.3 192.2L471.4 193.2L474.5 194.1L477.6 195.0L480.7 195.9L483.8 196.7L486.9 197.4L490.0 198.2L493.1 198.9L496.2 199.6L499.3 200.3L502.4 200.9L505.5 201.5L508.6 202.1L511.7 202.7L514.8 203.3L517.9 203.8L521.0 204.3L524.1 204.8L527.2 205.3L530.3 205.8L533.4 206.2L536.5 206.7L539.6 207.1L542.7 207.5L545.8 207.9L548.9 208.3L552.0 208.7L555.1 209.1L558.2 209.4L561.3 209.8L564.4 210.1"/><line class="line-muted" x1="335" y1="235" x2="570.6" y2="235" stroke-width="1.2"/><line class="line-muted" x1="335" y1="235" x2="335" y2="20" stroke-width="1.2"/><line class="line" x1="397" y1="235" x2="397" y2="143" stroke-width="1.2"/><line class="line" x1="514.8" y1="235" x2="514.8" y2="203.276" stroke-width="1.2"/><text x="397" y="256" font-size="14" text-anchor="middle">1</text><text x="514.8" y="256" font-size="16" text-anchor="middle" style="font-style:italic">x</text><text x="443.5" y="212" font-size="16" text-anchor="middle" style="font-style:italic">log x</text><text x="383.36" y="85.96" font-size="15" text-anchor="start" style="font-style:italic">y = 1/t</text></svg></div>
+  <figcaption>
+    <b>図 9.3</b>左: $e^x$ と $\log x$ のグラフは、直線 $y = x$ について対称である。右: $\log x$ は、$\frac{1}{t}$ のグラフの下の、1 から $x$ までの面積である。</figcaption>
+</figure>
+
+<p>
+  (1) の積分は、例 8.13 の $L(x)$ である。面積として作った関数が、指数関数の逆関数と一致した。(3) で $x = 1$ とすれば、第 3 章で行き先を知らないまま収束を示した $1 - \frac{1}{2} + \frac{1}{3} - \cdots$ の和が、$\log 2$ であると分かる。</p>
+
+<h3>実数乗</h3>
+
+<div class="box def" id="def-pow">
+  <p class="box-title"><span class="box-kind">定義 9.17</span>実数乗</p>
+  <p>$a > 0$ と実数 $x$ に対して、$a^x = e^{x\log a}$ と定める。</p>
+</div>
+
+<div class="box thm" id="thm-pow">
+  <p class="box-title"><span class="box-kind">定理 9.18</span>実数乗の性質</p>
+  <p>$a, b > 0$ とし、$x$, $y$, $p$ を実数とする。</p>
+  <ul>
+    <li>(1) $x$ が有理数なら、$a^x$ はこれまでの有理数乗と一致する。</li>
+    <li>(2) $a^{x+y} = a^x a^y$, $(a^x)^y = a^{xy}$, $(ab)^x = a^x b^x$, $\log a^x = x\log a$ である。</li>
+    <li>(3) $x$ の関数として、$(a^x)' = a^x \log a$ である。</li>
+    <li>(4) $x > 0$ の関数として、$(x^p)' = px^{p-1}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(2) 定義の両辺の $\log$ を取ると、$\log a^x = x\log a$ である。よって、$(a^x)^y = e^{y\log a^x} = e^{xy\log a} = a^{xy}$ である。残りの 2 つは、$e^{(x+y)\log a}$ と $e^{x(\log a + \log b)}$ に指数法則を使えばよい。</p>
+  <p>
+    (1) $a^1 = e^{\log a} = a$ である。(2) により、$a^{\frac{m}{n}}$ は $n$ 乗すると $a^m$ になる正の数なので、$\sqrt[n]{a^m}$ に等しい。</p>
+  <p>
+    (3) 合成関数の微分により $(e^{x\log a})' = e^{x\log a}\log a$ である。(4) $(e^{p\log x})' = e^{p\log x} \cdot \frac{p}{x} = px^{p-1}$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>(3) から、$a^x$ を微分したときに余計な係数がつかないのは、$\log a = 1$、つまり $a = e$ のときだけである。</p>
+
+<div class="box ex" id="ex-compound">
+  <p class="box-title"><span class="box-kind">例 9.19</span>複利の極限</p>
+  <p>
+    <strong>すべての実数 $x$ について、$\left(1 + \dfrac{x}{n}\right)^n \to e^x$ である。</strong>$x = 0$ なら明らかである。$x \ne 0$ とし、$n > |x|$ とする。$\log$ の 1 での微分係数は 1 だから、$h \to 0$ のとき $\frac{\log(1+h)}{h} \to 1$ である。$h = \frac{x}{n}$ とすると、</p>
+  $$n\log\left(1 + \frac{x}{n}\right) = x \cdot \frac{\log(1+h)}{h} \to x$$
+  <p>である。$\exp$ は連続だから、$\exp$ で写せば結論を得る。$x = 1$ とすると、第 2 章で $e$ を定義した極限になる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="trig"><span class="sec-no">7</span>三角関数</h2>
+
+<p>
+  第 7 章の問 9 で、$f'' = -f$, $f(0) = 0$, $f'(0) = 1$ を満たす関数は、1 つの級数で表されるものしかないことを見た。その級数を、$\sin$ の定義にする。</p>
+
+<div class="box def" id="def-trig">
+  <p class="box-title"><span class="box-kind">定義 9.20</span>正弦関数と余弦関数</p>
+  <p>すべての実数 $x$ に対して、次のように定める。</p>
+  $$\begin{aligned} \sin x &= \sum_{n=0}^{\infty} \frac{(-1)^n x^{2n+1}}{(2n+1)!} = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots \\ \cos x &= \sum_{n=0}^{\infty} \frac{(-1)^n x^{2n}}{(2n)!} = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots \end{aligned}$$
+</div>
+
+<p>項の絶対値は、$\exp(|x|)$ の級数の項の一部である。よって、どちらもすべての $x$ で絶対収束し、収束半径は $\infty$ である。</p>
+
+<div class="box thm" id="thm-trig">
+  <p class="box-title"><span class="box-kind">定理 9.21</span>三角関数の性質</p>
+  <ul>
+    <li>(1) $\sin' = \cos$, $\cos' = -\sin$, $\sin 0 = 0$, $\cos 0 = 1$ である。</li>
+    <li>(2) $\sin(-x) = -\sin x$, $\cos(-x) = \cos x$ である。</li>
+    <li>(3) $\cos^2 x + \sin^2 x = 1$ である。とくに、$|\sin x| \le 1$, $|\cos x| \le 1$ である。</li>
+    <li>(4) （加法定理）次が成り立つ。$$\begin{aligned} \sin(x + a) &= \sin x\cos a + \cos x\sin a \\ \cos(x + a) &= \cos x\cos a - \sin x\sin a \end{aligned}$$
+    </li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (3) も (4) も、「微分すると 0 になる」ことから導く。図形は使わない。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 項別微分による。(2) $\sin$ の級数には奇数乗だけが、$\cos$ の級数には偶数乗だけが現れるからである。</p>
+  <p>(3) 左辺を微分すると、$-2\cos x\sin x + 2\sin x\cos x = 0$ である。よって定数で、$x = 0$ での値は 1 である。</p>
+  <p>(4) $a$ を固定し、左辺と右辺の差を、それぞれ</p>
+  $$\begin{aligned} u(x) &= \sin(x + a) - \sin x\cos a - \cos x\sin a \\ v(x) &= \cos(x + a) - \cos x\cos a + \sin x\sin a \end{aligned}$$
+  <p>
+    とおく。微分すると $u' = v$, $v' = -u$ であるから、$(u^2 + v^2)' = 2uv - 2vu = 0$ となり、$u^2 + v^2$ は定数である。$u(0) = v(0) = 0$ だから、その値は 0 である。よって、つねに $u = v = 0$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (3) は、点 $(\cos x, \sin x)$ がつねに単位円の上にあることを意味している。級数だけで定義したのに、円が現れた。</p>
+<p>
+  指数関数の級数と三角関数の級数は、符号を除けばよく似ている。$\exp$ の級数に、$i^2 = -1$ となる $i$ を使って $ix$ を形式的に代入すると、$e^{ix} = \cos x + i\sin x$ になる。複素数の級数の収束は「複素解析」で扱うが、加法定理が指数法則に姿を変えることは、いまでも確かめられる。</p>
+
+<!-- ================================================================ -->
+<h2 id="pi"><span class="sec-no">8</span>円周率</h2>
+
+<h3>π を定義する</h3>
+
+<div class="box thm" id="thm-pi">
+  <p class="box-title"><span class="box-kind">定理と定義 9.22</span>円周率</p>
+  <p>
+    $0 \lt x \lt 2$ で $\cos x = 0$ となる $x$ が、ただ 1 つ存在する。その 2 倍を<span class="term">円周率</span>といい、$\pi$ と書く。このとき、$\sin\dfrac{\pi}{2} = 1$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 級数を途中で切って $\cos 2 \lt 0$ と $\sin x > 0$ を示し、中間値の定理と単調性を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>$0 \lt x \le 2$ とする。$\sin x$ の級数で、隣どうしの項の絶対値の比は $\frac{x^2}{(2n+2)(2n+3)} \le \frac{4}{6}$ だから、項の絶対値は減少して 0 に収束する。交代級数の判定法（定理 4.14）により、和と最初の項 $x$ の差は $\frac{x^3}{6}$ 以下なので、</p>
+  $$\sin x \ge x - \frac{x^3}{6} = x\left(1 - \frac{x^2}{6}\right) > 0$$
+  <p>
+    である。よって $\cos' = -\sin \lt 0$ となり、$\cos$ は $[0, 2]$ で狭義単調減少である。</p>
+  <p>
+    次に、$1 - \cos 2 = \frac{2^2}{2!} - \frac{2^4}{4!} + \frac{2^6}{6!} - \cdots$ でも、同じ理由で項は減少するので、和と最初の項 2 の差は $\frac{2^4}{4!} = \frac{2}{3}$ 以下である。よって $1 - \cos 2 \ge \frac{4}{3}$、つまり $\cos 2 \le -\frac{1}{3}$ である。$\cos 0 = 1 > 0$ だから、中間値の定理により $\cos x = 0$ となる $x$ が 0 と 2 の間にある。単調性により、ただ 1 つである。</p>
+  <p>
+    最後に、$\sin^2\frac{\pi}{2} = 1 - \cos^2\frac{\pi}{2} = 1$ と $\sin\frac{\pi}{2} > 0$ により、$\sin\frac{\pi}{2} = 1$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 640 242" width="600" role="img" aria-label="0 から 2 までの余弦関数のグラフと、それをはさむ 2 つの多項式のグラフ"><line class="line-muted" x1="60" y1="125" x2="515" y2="125" stroke-width="1.2"/><line class="line-muted" x1="60" y1="12" x2="60" y2="232" stroke-width="1.2"/><path class="line-muted" fill="none" stroke-width="1.4" d="M60.0 27.0L64.3 27.0L68.6 27.1L72.9 27.2L77.2 27.3L81.5 27.5L85.8 27.7L90.1 28.0L94.4 28.3L98.7 28.6L103.0 29.0L107.3 29.4L111.6 29.8L115.9 30.3L120.2 30.8L124.5 31.4L128.8 32.0L133.1 32.7L137.4 33.4L141.7 34.1L146.0 34.8L150.3 35.6L154.6 36.5L158.9 37.4L163.2 38.3L167.5 39.2L171.8 40.2L176.1 41.3L180.4 42.4L184.7 43.5L189.0 44.6L193.3 45.8L197.6 47.1L201.9 48.3L206.2 49.7L210.5 51.0L214.8 52.4L219.1 53.8L223.4 55.3L227.7 56.8L232.0 58.4L236.3 59.9L240.6 61.6L244.9 63.2L249.2 64.9L253.5 66.7L257.8 68.5L262.1 70.3L266.4 72.2L270.7 74.1L275.0 76.0L279.3 78.0L283.6 80.0L287.9 82.1L292.2 84.2L296.5 86.3L300.8 88.5L305.1 90.7L309.4 92.9L313.7 95.2L318.0 97.6L322.3 99.9L326.6 102.3L330.9 104.8L335.2 107.3L339.5 109.8L343.8 112.4L348.1 115.0L352.4 117.6L356.7 120.3L361.0 123.0L365.3 125.8L369.6 128.6L373.9 131.4L378.2 134.3L382.5 137.2L386.8 140.2L391.1 143.2L395.4 146.2L399.7 149.3L404.0 152.4L408.3 155.6L412.6 158.8L416.9 162.0L421.2 165.3L425.5 168.6L429.8 172.0L434.1 175.4L438.4 178.8L442.7 182.3L447.0 185.8L451.3 189.3L455.6 192.9L459.9 196.5L464.2 200.2L468.5 203.9L472.8 207.6L477.1 211.4L481.4 215.2L485.7 219.1L490.0 223.0"/><path class="line-muted" fill="none" stroke-width="1.4" d="M60.0 27.0L64.3 27.0L68.6 27.1L72.9 27.2L77.2 27.3L81.5 27.5L85.8 27.7L90.1 28.0L94.4 28.3L98.7 28.6L103.0 29.0L107.3 29.4L111.6 29.8L115.9 30.3L120.2 30.8L124.5 31.4L128.8 32.0L133.1 32.6L137.4 33.3L141.7 34.0L146.0 34.7L150.3 35.5L154.6 36.3L158.9 37.2L163.2 38.1L167.5 39.0L171.8 40.0L176.1 40.9L180.4 42.0L184.7 43.0L189.0 44.1L193.3 45.2L197.6 46.4L201.9 47.6L206.2 48.8L210.5 50.0L214.8 51.3L219.1 52.6L223.4 53.9L227.7 55.3L232.0 56.7L236.3 58.1L240.6 59.5L244.9 61.0L249.2 62.5L253.5 64.0L257.8 65.5L262.1 67.1L266.4 68.7L270.7 70.3L275.0 71.9L279.3 73.6L283.6 75.2L287.9 76.9L292.2 78.6L296.5 80.3L300.8 82.0L305.1 83.8L309.4 85.5L313.7 87.3L318.0 89.1L322.3 90.9L326.6 92.7L330.9 94.5L335.2 96.3L339.5 98.1L343.8 100.0L348.1 101.8L352.4 103.7L356.7 105.5L361.0 107.4L365.3 109.2L369.6 111.0L373.9 112.9L378.2 114.7L382.5 116.6L386.8 118.4L391.1 120.2L395.4 122.1L399.7 123.9L404.0 125.7L408.3 127.5L412.6 129.3L416.9 131.0L421.2 132.8L425.5 134.5L429.8 136.2L434.1 137.9L438.4 139.6L442.7 141.3L447.0 142.9L451.3 144.5L455.6 146.1L459.9 147.6L464.2 149.2L468.5 150.7L472.8 152.1L477.1 153.6L481.4 155.0L485.7 156.3L490.0 157.7"/><path class="c1" fill="none" stroke-width="3" d="M60.0 27.0L64.3 27.0L68.6 27.1L72.9 27.2L77.2 27.3L81.5 27.5L85.8 27.7L90.1 28.0L94.4 28.3L98.7 28.6L103.0 29.0L107.3 29.4L111.6 29.8L115.9 30.3L120.2 30.8L124.5 31.4L128.8 32.0L133.1 32.6L137.4 33.3L141.7 34.0L146.0 34.7L150.3 35.5L154.6 36.3L158.9 37.2L163.2 38.1L167.5 39.0L171.8 40.0L176.1 40.9L180.4 42.0L184.7 43.0L189.0 44.1L193.3 45.2L197.6 46.4L201.9 47.6L206.2 48.8L210.5 50.0L214.8 51.3L219.1 52.6L223.4 54.0L227.7 55.3L232.0 56.7L236.3 58.1L240.6 59.6L244.9 61.1L249.2 62.6L253.5 64.1L257.8 65.6L262.1 67.2L266.4 68.8L270.7 70.4L275.0 72.1L279.3 73.7L283.6 75.4L287.9 77.1L292.2 78.8L296.5 80.5L300.8 82.3L305.1 84.1L309.4 85.9L313.7 87.7L318.0 89.5L322.3 91.3L326.6 93.2L330.9 95.0L335.2 96.9L339.5 98.8L343.8 100.7L348.1 102.6L352.4 104.5L356.7 106.4L361.0 108.3L365.3 110.3L369.6 112.2L373.9 114.2L378.2 116.1L382.5 118.1L386.8 120.0L391.1 122.0L395.4 123.9L399.7 125.9L404.0 127.9L408.3 129.8L412.6 131.8L416.9 133.7L421.2 135.7L425.5 137.6L429.8 139.6L434.1 141.5L438.4 143.4L442.7 145.4L447.0 147.3L451.3 149.2L455.6 151.1L459.9 152.9L464.2 154.8L468.5 156.7L472.8 158.5L477.1 160.4L481.4 162.2L485.7 164.0L490.0 165.8"/><text x="498" y="229" font-size="14" text-anchor="start">1 − x²/2</text><text x="498" y="155.667" font-size="14" text-anchor="start">1 − x²/2 + x⁴/24</text><text x="498" y="178.782" font-size="14" text-anchor="start" style="font-style:italic">cos x</text><circle class="line" cx="397.721" cy="125" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="405.721" y="111" font-size="16" text-anchor="start">π/2</text><text x="51" y="32" font-size="14" text-anchor="end" class="muted">1</text><line class="line" x1="490" y1="120" x2="490" y2="130" stroke-width="1.4"/><text x="490" y="113" font-size="14" text-anchor="middle" class="muted">2</text><text x="51" y="130" font-size="14" text-anchor="end" class="muted">0</text></svg></div>
+  <figcaption>
+    <b>図 9.4</b>$y = \cos x$（太線）は、級数を途中で切った 2 つの多項式（細線）の間にある。$x$ 軸を横切るところが $\frac{\pi}{2}$ である。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-period">
+  <p class="box-title"><span class="box-kind">定理 9.23</span>三角関数と単位円</p>
+  <ul>
+    <li>(1) $\sin\left(x + \frac{\pi}{2}\right) = \cos x$, $\cos\left(x + \frac{\pi}{2}\right) = -\sin x$ である。よって、$\sin(x + \pi) = -\sin x$, $\cos(x + \pi) = -\cos x$ であり、どちらも周期 $2\pi$ を持つ。</li>
+    <li>(2) $0 \le t \lt 2\pi$ のとき、点 $(\cos t, \sin t)$ は単位円 $x^2 + y^2 = 1$ の上のすべての点を、ちょうど 1 回ずつ通る。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (2) は、右上の 4 分の 1 だけを調べ、残りは 90° ずつの回転で写す。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 加法定理で $a = \frac{\pi}{2}$ とし、$\cos\frac{\pi}{2} = 0$, $\sin\frac{\pi}{2} = 1$ を使う。これを 2 回、4 回と繰り返せば、残りを得る。</p>
+  <p>
+    (2) $\left[0, \frac{\pi}{2}\right]$ で、$\cos$ は 1 から 0 まで狭義単調に減少する。円周上の点 $(x, y)$ が $x > 0$, $y \ge 0$ を満たすなら、$\cos t = x$ となる $t$ が $\left[0, \frac{\pi}{2}\right)$ にただ 1 つあり、$\sin t \ge 0$ だから $\sin t = \sqrt{1 - x^2} = y$ である。</p>
+  <p>
+    (1) により、$t$ を $\frac{\pi}{2}$ 増やすと、点 $(x, y)$ は $(-y, x)$ に移る。これは 90° の回転である。よって、$\left[\frac{\pi}{2}, \pi\right)$, $\left[\pi, \frac{3\pi}{2}\right)$, $\left[\frac{3\pi}{2}, 2\pi\right)$ では、円周の残りの 3 つの部分を、1 回ずつ通る。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>(2) により、$0 \lt p \lt 2\pi$ では $(\cos p, \sin p) \ne (1, 0)$ である。したがって、$2\pi$ より小さい正の周期はない。</p>
+
+<div class="widget" id="circle">
+  <p class="widget-title"><span class="tag">図 9.5 操作できます</span>級数が円を描く</p>
+  <p class="note">点 $(\cos t, \sin t)$ が、$t = 0$ から通った道を描く。級数を途中で切ると、はじめは円に沿って進み、やがて離れていく。</p>
+  <div class="row">
+    <label for="circle-d">級数</label>
+    <select id="circle-d">
+      <option value="0">最後まで足す</option>
+      <option value="3">3 次までで切る</option>
+      <option value="7">7 次までで切る</option>
+      <option value="11">11 次までで切る</option>
+      <option value="15">15 次までで切る</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="circle-t">t = <output id="circle-out" for="circle-t"></output></label>
+    <input type="range" id="circle-t" min="0" max="700" step="5" value="100">
+  </div>
+  <svg id="circle-svg" viewBox="0 0 600 320" role="img" aria-label="単位円と、点 (cos t, sin t) が通った道"></svg>
+  <p class="verdict" id="circle-verdict" role="status"></p>
+</div>
+
+<h3>円周の長さと結びつける</h3>
+
+<p>
+  この $\pi$ は、小学校から知っている円周率だろうか。曲線の長さを、<strong>曲線の上に順に点を取って結んだ折れ線の長さの上限</strong>と定めて、確かめよう。</p>
+
+<div class="box thm" id="thm-arc">
+  <p class="box-title"><span class="box-kind">定理 9.24</span>弧の長さ</p>
+  <p>$0 \lt \theta \le 2\pi$ とする。$t$ が 0 から $\theta$ まで動くとき、点 $(\cos t, \sin t)$ が描く弧の長さは $\theta$ である。とくに、単位円の周の長さは $2\pi$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 弦の長さを $\sin$ で表す。$\sin u \le u$ から上限は $\theta$ 以下になり、等分すれば $\theta$ に近づく。</p>
+  <p>
+    <span class="proof-head">証明</span>$s \lt t$ に対応する 2 点の距離の 2 乗は、加法定理により
+  </p>
+  $$\begin{aligned} (\cos t - \cos s)^2 + (\sin t - \sin s)^2 &= 2 - 2\cos(t - s) \\ &= 4\sin^2\frac{t - s}{2} \end{aligned}$$
+  <p>
+    である。$0 \le \frac{t - s}{2} \le \pi$ では $\sin$ は 0 以上なので、弦の長さは $2\sin\frac{t - s}{2}$ である。</p>
+  <p>
+    $u \ge 0$ で $(u - \sin u)' = 1 - \cos u \ge 0$ だから、$\sin u \le u$ である。よって、弦の長さは $t - s$ 以下であり、どんな折れ線の長さも、合計して $\theta$ 以下である。一方、$[0, \theta]$ を $n$ 等分した折れ線の長さは $2n\sin\frac{\theta}{2n}$ である。$u = \frac{\theta}{2n}$ とおくと、これは $\theta \cdot \frac{\sin u}{u}$ であり、$\sin'(0) = \cos 0 = 1$ だから、$n \to \infty$ のとき $\theta$ に収束する。したがって、上限は $\theta$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 500 232" width="500" role="img" aria-label="円の弧の上に点を取り、弦で結んだ図"><line class="line-muted" x1="75" y1="205" x2="440" y2="205" stroke-width="1.2"/><path class="line-muted" fill="none" stroke-width="1.4" d="M415.0 205.0L414.9 199.8L414.7 194.6L414.3 189.5L413.7 184.3L413.0 179.2L412.1 174.1L411.0 169.0L409.8 164.0L408.4 159.0L406.9 154.0L405.2 149.1L403.4 144.3L401.4 139.5L399.3 134.7L397.0 130.1L394.6 125.5L392.0 121.0L389.3 116.6L386.5 112.3L383.5 108.0L380.4 103.9L377.1 99.8L373.8 95.9L370.3 92.0L366.7 88.3L363.0 84.7L359.1 81.2L355.2 77.9L351.1 74.6L347.0 71.5L342.7 68.5L338.4 65.7L334.0 63.0L329.5 60.4L324.9 58.0L320.3 55.7L315.5 53.6L310.7 51.6L305.9 49.8L301.0 48.1L296.0 46.6L291.0 45.2L286.0 44.0L280.9 42.9L275.8 42.0L270.7 41.3L265.5 40.7L260.4 40.3L255.2 40.1L250.0 40.0L244.8 40.1L239.6 40.3L234.5 40.7L229.3 41.3L224.2 42.0L219.1 42.9L214.0 44.0L209.0 45.2L204.0 46.6L199.0 48.1L194.1 49.8L189.3 51.6L184.5 53.6L179.7 55.7L175.1 58.0L170.5 60.4L166.0 63.0L161.6 65.7L157.3 68.5L153.0 71.5L148.9 74.6L144.8 77.9L140.9 81.2L137.0 84.7L133.3 88.3L129.7 92.0L126.2 95.9L122.9 99.8L119.6 103.9L116.5 108.0L113.5 112.3L110.7 116.6L108.0 121.0L105.4 125.5L103.0 130.1L100.7 134.7L98.6 139.5L96.6 144.3L94.8 149.1L93.1 154.0L91.6 159.0L90.2 164.0L89.0 169.0L87.9 174.1L87.0 179.2L86.3 184.3L85.7 189.5L85.3 194.6L85.1 199.8L85.0 205.0"/><path class="c1" fill="none" stroke-width="3" d="M415.0 205.0L415.0 201.0L414.8 197.1L414.6 193.1L414.2 189.2L413.8 185.2L413.3 181.3L412.7 177.4L412.0 173.5L411.2 169.6L410.3 165.8L409.3 161.9L408.2 158.1L407.0 154.4L405.8 150.6L404.4 146.9L403.0 143.2L401.5 139.5L399.8 135.9L398.1 132.3L396.4 128.8L394.5 125.3L392.5 121.9L390.5 118.5L388.4 115.1L386.2 111.8L383.9 108.6L381.6 105.4L379.1 102.3L376.6 99.2L374.0 96.2L371.4 93.3L368.7 90.4L365.9 87.6L363.0 84.8L360.1 82.1L357.2 79.5L354.1 77.0L351.0 74.5L347.8 72.1L344.6 69.8L341.4 67.6L338.0 65.4L334.7 63.4L331.2 61.4L327.8 59.5L324.3 57.7L320.7 55.9L317.1 54.3L313.5 52.7L309.8 51.2L306.1 49.8L302.3 48.5L298.6 47.3L294.8 46.2L290.9 45.2L287.1 44.2L283.2 43.4L279.3 42.6L275.4 42.0L271.5 41.4L267.6 40.9L263.6 40.6L259.7 40.3L255.7 40.1L251.8 40.0L247.8 40.0L243.9 40.1L239.9 40.3L236.0 40.6L232.0 41.0L228.1 41.5L224.2 42.0L220.3 42.7L216.4 43.5L212.5 44.3L208.7 45.3L204.8 46.3L201.0 47.4L197.3 48.6L193.5 50.0L189.8 51.4L186.2 52.8L182.5 54.4L178.9 56.1L175.4 57.8L171.9 59.7L168.4 61.6L165.0 63.6L161.6 65.7L158.3 67.8L155.0 70.1L151.8 72.4L148.7 74.8L145.6 77.2L142.5 79.8L139.6 82.4L136.7 85.1L133.8 87.8L131.0 90.7L128.3 93.5"/><line class="line-muted" x1="250" y1="205" x2="415" y2="205" stroke-width="1"/><line class="line-muted" x1="250" y1="205" x2="364.957" y2="86.6362" stroke-width="1"/><line class="line-muted" x1="250" y1="205" x2="245.182" y2="40.0704" stroke-width="1"/><line class="line-muted" x1="250" y1="205" x2="128.33" y2="93.5486" stroke-width="1"/><path class="line" fill="none" stroke-width="2" d="M415.0 205.0L365.0 86.6L245.2 40.1L128.3 93.5"/><circle class="line" cx="415" cy="205" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="364.957" cy="86.6362" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="245.182" cy="40.0704" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="128.33" cy="93.5486" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="416.712" y="138.515" font-size="15" text-anchor="start">弧 h</text><text x="289.858" y="190.864" font-size="15" text-anchor="middle" style="font-style:italic">h</text><text x="293.121" y="94.0873" font-size="15" text-anchor="middle">弦 2 sin(h/2)</text><text x="425" y="225" font-size="14" text-anchor="middle">t = 0</text><text x="118.33" y="85.5486" font-size="14" text-anchor="end">t = θ</text></svg></div>
+  <figcaption>
+    <b>図 9.6</b>弧の上に点を取り、弦で結ぶ。1 本の弦の長さは $2\sin\frac{h}{2}$ で、対応する弧の長さ $h$ よりわずかに短い。</figcaption>
+</figure>
+
+<p>
+  これで、級数で定義した $\sin t$ と $\cos t$ は、「単位円周上を長さ $t$ だけ進んだ点の座標」という高校の定義と一致した。例 8.16 で求めた円の面積 $\pi$ も、同じ $\pi$ である。</p>
+
+<h3>π を計算する</h3>
+
+<p>
+  $\tan x = \dfrac{\sin x}{\cos x}$ とする。$-\frac{\pi}{2} \lt x \lt \frac{\pi}{2}$ では $\cos x > 0$ であり、商の微分により $(\tan x)' = \dfrac{\cos^2 x + \sin^2 x}{\cos^2 x} = 1 + \tan^2 x > 0$ である。両端で $\tan x \to \pm\infty$ となるので、$\tan$ はこの区間から $\mathbb{R}$ への全単射である。その逆関数を $\arctan$ と書く。</p>
+
+<div class="box thm" id="thm-arctan">
+  <p class="box-title"><span class="box-kind">定理 9.25</span>arctan の級数</p>
+  <p>すべての実数 $x$ で $(\arctan x)' = \dfrac{1}{1 + x^2}$ である。$|x| \le 1$ のとき、</p>
+  $$\arctan x = x - \frac{x^3}{3} + \frac{x^5}{5} - \frac{x^7}{7} + \cdots$$
+  <p>が成り立つ。とくに、$\dfrac{\pi}{4} = 1 - \dfrac{1}{3} + \dfrac{1}{5} - \dfrac{1}{7} + \cdots$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $\log(1 + x)$ のときと同じである。有限個の和で止め、残りを積分で見積もる。</p>
+  <p>
+    <span class="proof-head">証明</span>$y = \arctan x$ とすると、逆関数の微分により $(\arctan x)' = \frac{1}{1 + \tan^2 y} = \frac{1}{1 + x^2}$ である。$\arctan 0 = 0$ だから、$\arctan x = \int_0^x \frac{dt}{1 + t^2}$ である。等比数列の和の公式により、</p>
+  $$\frac{1}{1 + t^2} = 1 - t^2 + t^4 - \dots + (-1)^{n-1}t^{2n-2} + \frac{(-1)^n t^{2n}}{1 + t^2}$$
+  <p>である。0 から $x$ まで積分する。$|x| \le 1$ なら、最後の項の積分の絶対値は</p>
+  $$\left|\int_0^x \frac{t^{2n}}{1 + t^2}\,dt\right| \le \int_0^{|x|} t^{2n}\,dt \le \frac{1}{2n+1}$$
+  <p>であり、0 に収束する。よって、級数の式が成り立つ。</p>
+  <p>
+    定理 9.23 (1) で $x = -\frac{\pi}{4}$ とすると、$\sin\frac{\pi}{4} = \cos\left(-\frac{\pi}{4}\right) = \cos\frac{\pi}{4}$ である。よって $\tan\frac{\pi}{4} = 1$、つまり $\arctan 1 = \frac{\pi}{4}$ であり、$x = 1$ とすればよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-machin">
+  <p class="box-title"><span class="box-kind">例 9.26</span>美しいが、遅い</p>
+  <p>
+    $x = 1$ での級数は、奇数だけで $\pi$ を表す美しい式である。しかし、計算には向かない。1000 項まで足して 4 倍しても $3.1405\cdots$ で、小数第 2 位までしか合わない。</p>
+  <p>
+    $x$ が小さければ、$x^{2n+1}$ が急速に小さくなるので、収束はずっと速い。1706 年、マチンは
+  </p>
+  $$\frac{\pi}{4} = 4\arctan\frac{1}{5} - \arctan\frac{1}{239}$$
+  <p>を使って、$\pi$ を 100 桁まで計算した（問 5）。1949 年に、初期のコンピュータ ENIAC が 2000 桁あまりを計算したときも、この式が使われた。</p>
+</div>
+
+<h3>借りを返す</h3>
+
+<p>これまでの章で「第 9 章で示す」としてきたことは、次のように片づいた。</p>
+
+<ul>
+  <li><strong>三角関数と指数関数の連続性と導関数</strong>（第 5〜8 章の例）は、定理 9.12、9.21 で示した。級数の定義から出発し、これまでの例を根拠にはしていないので、堂々巡りにはなっていない。</li>
+  <li><strong>$1 - \frac{1}{2} + \frac{1}{3} - \cdots$ の行き先</strong>（第 3 章）は $\log 2$（定理 9.16）、<strong>$1 - \frac{1}{3} + \frac{1}{5} - \cdots$ の和</strong>（第 4 章）は $\frac{\pi}{4}$ である（定理 9.25）。</li>
+  <li><strong>$f' = f$ を満たす関数の存在</strong>（第 6 章の問 9）は、定理 9.12 (1) である。</li>
+  <li><strong>面積で作った関数 $L$ の正体</strong>（第 8 章）は、$\log$ である（定理 9.16）。</li>
+</ul>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">9</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>収束半径が分かれば、収束する範囲が決まる</p>
+  <p>
+    正しくない。両端は別に調べなければならない。例 9.5 の 3 つの級数は、収束半径がどれも 1 だが、収束する範囲は $(-1, 1)$, $[-1, 1)$, $[-1, 1]$ とすべて違う。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>関数の級数は、いつでも項ごとに微分してよい</p>
+  <p>
+    正しくない。べき級数だから許されるのである。$\displaystyle\sum_{n=1}^{\infty} \frac{\sin nx}{n^2}$ は、すべての $x$ で絶対収束する。しかし、項ごとに微分した $\displaystyle\sum_{n=1}^{\infty} \frac{\cos nx}{n}$ は、$x = 0$ で調和級数になって発散する。一般の場合に何が必要かは、「解析 II」の一様収束で明らかになる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>関数が定義されているところでは、その級数も収束する</p>
+  <p>
+    正しくない。$\log(1 + x)$ は $x = 2$ で値 $\log 3$ を持つが、級数 $2 - \frac{2^2}{2} + \frac{2^3}{3} - \cdots$ は発散する。$\dfrac{1}{1 + x^2}$ は、すべての実数で定義され、なめらかでもあるのに、級数 $1 - x^2 + x^4 - \cdots$ の収束半径は 1 である。原因は、実数の範囲では見えない。$1 + x^2$ は $x = \pm i$ で 0 になり、0 からそこまでの距離が 1 なのである。くわしくは「複素解析」で扱う。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>級数で定義した $\sin$ は、図形の $\sin$ とは別のものである</p>
+  <p>
+    正しくない。定理 9.24 により、同じ関数である。変わったのは、証明の順序だけである。図形から始めれば円との関係は明らかで、微分が難しい。級数から始めれば微分は明らかで、円との関係に証明が要る。どちらから始めても、同じ所にたどり着く。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">10</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次のべき級数の収束半径を求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\sum_{n=1}^{\infty} n^2 x^n$</li>
+    <li>$\displaystyle\sum_{n=1}^{\infty} \frac{2^n}{n}x^n$</li>
+    <li>$\displaystyle\sum_{n=1}^{\infty} \frac{x^n}{n^n}$</li>
+    <li>$\displaystyle\sum_{n=1}^{\infty} \frac{n^n}{n!}x^n$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) 比 $\left(\frac{n+1}{n}\right)^2 \to 1$ だから、1 である。</li>
+        <li>(b) 比 $\frac{2n}{n+1} \to 2$ だから、$\frac{1}{2}$ である。</li>
+        <li>(c) $\sqrt[n]{\frac{1}{n^n}} = \frac{1}{n} \to 0$ だから、$\infty$ である。</li>
+        <li>(d) 比は $\frac{(n+1)^{n+1}}{(n+1)!} \cdot \frac{n!}{n^n} = \left(1 + \frac{1}{n}\right)^n \to e$ だから、$\frac{1}{e}$ である。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$|x| \lt 1$ のとき $\displaystyle\sum_{n=1}^{\infty} n^2 x^n$ を $x$ の分数式で表し、$\displaystyle\sum_{n=1}^{\infty} \frac{n^2}{2^n}$ を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>例 9.10 により、$\sum nx^n = \frac{x}{(1-x)^2}$ である。両辺を微分して $x$ を掛けると、</p>
+      $$\sum_{n=1}^{\infty} n^2 x^n = x \cdot \frac{(1-x)^2 + 2x(1-x)}{(1-x)^4} = \frac{x(1+x)}{(1-x)^3}$$
+      <p>である。$x = \frac{1}{2}$ とすると、$\frac{3}{4} \div \frac{1}{8} = 6$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$x > 0$ で $f(x) = x^x$ とする。</p>
+  <ol type="a">
+    <li>$f'(x)$ を求め、$f$ の最小値を求めよ。</li>
+    <li>$x \to +0$ のときの $f(x)$ の極限を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $f(x) = e^{x\log x}$ だから、$f'(x) = x^x(\log x + 1)$ である。$x \lt \frac{1}{e}$ で負、$x > \frac{1}{e}$ で正だから、$x = \frac{1}{e}$ で最小値 $e^{-\frac{1}{e}} = 0.692\cdots$ を取る。</p>
+      <p>
+        (b) $x = e^{-u}$ とおくと、$x \to +0$ のとき $u \to \infty$ である。$x\log x = -\frac{u}{e^u}$ は、例 9.14 により 0 に収束する。$\exp$ は連続だから、$f(x) \to e^0 = 1$ である。</p>
+      <p>$a^x$ や $x^p$ の公式は、底か指数のどちらかが定数のときのものである。どちらも動くときは、$e$ の指数の形に直す。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>この章の定義と定理だけを使って、次を示せ。</p>
+  <ol type="a">
+    <li>$\cos\dfrac{\pi}{4} = \sin\dfrac{\pi}{4} = \dfrac{1}{\sqrt{2}}$</li>
+    <li>$\sin 3x = 3\sin x - 4\sin^3 x$ と、$\sin\dfrac{\pi}{6} = \dfrac{1}{2}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 定理 9.25 の証明で、2 つが等しいことを示した。2 乗の和が 1 で、どちらも正だから、$\frac{1}{\sqrt{2}}$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 加法定理により $\sin 2x = 2\sin x\cos x$, $\cos 2x = 1 - 2\sin^2 x$ である。よって、</p>
+      $$\begin{aligned} \sin 3x &= \sin 2x\cos x + \cos 2x\sin x \\ &= 2\sin x(1 - \sin^2 x) + (1 - 2\sin^2 x)\sin x \\ &= 3\sin x - 4\sin^3 x \end{aligned}$$
+      <p>
+        である。$s = \sin\frac{\pi}{6}$ とおくと、$\sin\frac{\pi}{2} = 1$ により $4s^3 - 3s + 1 = 0$、つまり $(s + 1)(2s - 1)^2 = 0$ である。$s > 0$ だから $s = \frac{1}{2}$ である。<span class="qed">∎</span>
+      </p>
+      <p>高校で正三角形の図から読み取った値が、級数で定義した関数でも、たしかに成り立っている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>マチンの公式 $\dfrac{\pi}{4} = 4\arctan\dfrac{1}{5} - \arctan\dfrac{1}{239}$ について、</p>
+  <ol type="a">
+    <li>公式を証明せよ。</li>
+    <li>$\arctan\frac{1}{5}$ を 4 項、$\arctan\frac{1}{239}$ を 1 項で計算し、$\pi$ の値を誤差の範囲とともに求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $\theta = \arctan\frac{1}{5}$ とする。加法定理から $\tan(x + y) = \frac{\tan x + \tan y}{1 - \tan x\tan y}$ が出るので、</p>
+      $$\begin{aligned} \tan 2\theta &= \frac{\frac{2}{5}}{1 - \frac{1}{25}} = \frac{5}{12} \\ \tan 4\theta &= \frac{\frac{5}{6}}{1 - \frac{25}{144}} = \frac{120}{119} \\ \tan\left(4\theta - \frac{\pi}{4}\right) &= \frac{\frac{120}{119} - 1}{1 + \frac{120}{119}} = \frac{1}{239} \end{aligned}$$
+      <p>
+        である。あとは、$4\theta - \frac{\pi}{4}$ が $-\frac{\pi}{2}$ と $\frac{\pi}{2}$ の間にあることを言えばよい。$(\arctan x)' \le 1$ により $0 \lt \theta \lt \frac{1}{5}$、定理 9.22 により $\frac{\pi}{4} \lt 1$ である。また、交代級数の評価により $\cos 1 \ge 1 - \frac{1}{2} > 0$ だから、$\frac{\pi}{2} > 1$ である。よって $-1 \lt 4\theta - \frac{\pi}{4} \lt \frac{4}{5}$ であり、条件を満たす。<span class="qed">∎</span>
+      </p>
+      <p>(b) $\arctan$ の級数を途中で切ると、</p>
+      $$16\left(\frac{1}{5} - \frac{1}{3 \cdot 5^3} + \frac{1}{5 \cdot 5^5} - \frac{1}{7 \cdot 5^7}\right) - \frac{4}{239} = 3.14159167\cdots$$
+      <p>
+        である。交代級数なので、誤差は次の項の大きさ以下である。$\arctan\frac{1}{5}$ からの誤差は $\frac{16}{9 \cdot 5^9} \lt 0.00000092$、$\arctan\frac{1}{239}$ からの誤差は $\frac{4}{3 \cdot 239^3} \lt 0.0000001$ で、どちらも値を大きくする向きである。よって $3.141591 \lt \pi \lt 3.141593$ である。わずか 5 項で、小数第 5 位まで確定した。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$f$ は $\mathbb{R}$ 上で連続で、すべての実数 $x$, $y$ について $f(x + y) = f(x)f(y)$ を満たすとする。$f$ は、恒等的に 0 であるか、ある $a > 0$ によって $f(x) = a^x$ と書けることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>ある $c$ で $f(c) = 0$ なら、$f(x) = f(c)f(x - c) = 0$ だから、恒等的に 0 である。そうでないとき、$f(x) = f\left(\frac{x}{2}\right)^2 > 0$ なので、$g(x) = \log f(x)$ とおける。$g$ は連続で、$g(x + y) = g(x) + g(y)$ を満たす。第 5 章の問 8 により $g(x) = g(1)x$ である。$a = f(1)$ とすれば、$f(x) = e^{x\log a} = a^x$ である。<span class="qed">∎</span>
+      </p>
+      <p>指数法則と連続性だけで、指数関数が決まった。微分可能であることは、仮定しなくても自動的に出てくる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$H_n = 1 + \dfrac{1}{2} + \dots + \dfrac{1}{n}$ とする。</p>
+  <ol type="a">
+    <li>$H_n - \log n$ は、$n \to \infty$ のとき収束することを示せ。</li>
+    <li>第 3 章の図 3.1 の C では、0 以下の場所と 1 以上の場所で交互に折り返す。$k$ 回目の折り返しが $n_k$ 歩目に起こるとき、$\dfrac{n_{k+1}}{n_k} \to e$ であることを示せ。ただし、折り返す場所と 0 または 1 との差は $\frac{1}{n_k}$ 以下であることを使ってよい。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $\gamma_n = H_n - \log n$ とおく。例 8.21 により $H_n \ge \log(n + 1) > \log n$ だから、$\gamma_n > 0$ である。また、$n \le t \le n + 1$ で $\frac{1}{t} \ge \frac{1}{n+1}$ だから、</p>
+      $$\gamma_n - \gamma_{n+1} = \int_n^{n+1} \frac{dt}{t} - \frac{1}{n+1} \ge 0$$
+      <p>である。$(\gamma_n)$ は単調減少で下に有界だから、収束する。<span class="qed">∎</span></p>
+      <p>
+        (b) $n_k$ 歩目から $n_{k+1}$ 歩目までに歩いた距離は $H_{n_{k+1}} - H_{n_k}$ である。折り返す場所の条件により、この距離と 1 の差は $\frac{1}{n_k} + \frac{1}{n_{k+1}}$ 以下なので、距離は 1 に収束する。(a) により、</p>
+      $$\log\frac{n_{k+1}}{n_k} = (H_{n_{k+1}} - H_{n_k}) - (\gamma_{n_{k+1}} - \gamma_{n_k}) \to 1 - 0 = 1$$
+      <p>である。$\exp$ は連続だから、$\frac{n_{k+1}}{n_k} \to e$ である。<span class="qed">∎</span></p>
+      <p>(a) の極限 $0.577\cdots$ をオイラーの定数という。無理数かどうかは、いまも分かっていない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（アーベルの定理）$\displaystyle\sum_{n=0}^{\infty} a_n$ が収束して和が $s$ であるとし、$|x| \lt 1$ で $f(x) = \displaystyle\sum_{n=0}^{\infty} a_n x^n$ とおく。$x \to 1 - 0$ のとき $f(x) \to s$ であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$s_n = a_0 + \dots + a_n$ とする。$a_n = s_n - s_{n-1}$ を代入して整理すると、</p>
+      $$\sum_{n=0}^{N} a_n x^n = (1 - x)\sum_{n=0}^{N-1} s_n x^n + s_N x^N$$
+      <p>
+        である。$(s_n)$ は有界だから、$|x| \lt 1$ のとき $s_N x^N \to 0$ であり、$f(x) = (1 - x)\sum_{n=0}^{\infty} s_n x^n$ となる。また、$s = (1 - x)\sum_{n=0}^{\infty} s x^n$ である。引き算すると、$0 \lt x \lt 1$ のとき
+      </p>
+      $$|f(x) - s| \le (1 - x)\sum_{n=0}^{\infty} |s_n - s|x^n$$
+      <p>
+        である。$\varepsilon > 0$ に対し、$n \ge M$ なら $|s_n - s| \lt \frac{\varepsilon}{2}$ となる $M$ を取る。$n \ge M$ の部分の寄与は、$(1 - x)\sum \frac{\varepsilon}{2}x^n \le \frac{\varepsilon}{2}$ である。$n \lt M$ の部分は、$(1 - x)\sum_{n \lt M} |s_n - s|$ 以下で、$x$ が 1 に十分近ければ $\frac{\varepsilon}{2}$ より小さい。よって $|f(x) - s| \lt \varepsilon$ となる。<span class="qed">∎</span>
+      </p>
+      <p>
+        この定理を使えば、$\log 2$ や $\frac{\pi}{4}$ の級数で、端の点を別に見積もらなくてもすむ。級数が端で収束することさえ確かめれば、$\log(1 + x)$ と $\arctan x$ の連続性から、和の値が決まる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（二項級数）$p$ を実数とし、$c_0 = 1$, $c_n = \dfrac{p(p-1)\cdots(p-n+1)}{n!}$ とする。</p>
+  <ol type="a">
+    <li>$p$ が 0 以上の整数でないとき、$\sum c_n x^n$ の収束半径は 1 であることを示せ。</li>
+    <li>$|x| \lt 1$ のとき、$(1 + x)^p = \displaystyle\sum_{n=0}^{\infty} c_n x^n$ であることを示せ。</li>
+    <li>$\sqrt{2} = \frac{7}{5}\sqrt{1 + \frac{1}{49}}$ を使い、3 次の項までで $\sqrt{2}$ を計算せよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $c_n \ne 0$ であり、$\left|\frac{c_{n+1}}{c_n}\right| = \frac{|p - n|}{n + 1} \to 1$ だから、定理 9.4 (2) により収束半径は 1 である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 右辺を $f(x)$ とおく。$(n+1)c_{n+1} = (p - n)c_n$ である。項別微分により、$(1 + x)f'(x)$ の $x^n$ の係数は $(n+1)c_{n+1} + nc_n = pc_n$ となる。よって $(1 + x)f'(x) = pf(x)$ である。したがって、</p>
+      $$\bigl(f(x)(1+x)^{-p}\bigr)' = (1+x)^{-p-1}\bigl((1+x)f'(x) - pf(x)\bigr) = 0$$
+      <p>となり、$f(x)(1+x)^{-p}$ は定数で、その値は $f(0) = 1$ である。<span class="qed">∎</span></p>
+      <p>
+        （$p$ が 0 以上の整数なら、ある番号から先の $c_n$ は 0 で、ふつうの二項定理である。）
+      </p>
+      <p>
+        (c) $p = \frac{1}{2}$ では $c_1 = \frac{1}{2}$, $c_2 = -\frac{1}{8}$, $c_3 = \frac{1}{16}$ である。$x = \frac{1}{49}$ とすると、</p>
+      $$\frac{7}{5}\left(1 + \frac{1}{2 \cdot 49} - \frac{1}{8 \cdot 49^2} + \frac{1}{16 \cdot 49^3}\right) = 1.4142136$$
+      <p>となる（8 桁目を四捨五入）。真の値 $1.41421356\cdots$ と、小数第 7 位までの四捨五入で一致する。これが、ニュートンの見つけた「分数乗の二項定理」である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p>
+    <span class="ex-no">問 10</span>（バーゼル問題）$\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}$ を示す。$n \ge 0$ に対して、$I_n = \displaystyle\int_0^{\frac{\pi}{2}} \cos^{2n} x\,dx$, $J_n = \displaystyle\int_0^{\frac{\pi}{2}} x^2\cos^{2n} x\,dx$ とおく。</p>
+  <ol type="a">
+    <li>$n \ge 1$ のとき、$I_n = \dfrac{2n-1}{2n}I_{n-1}$ と $I_n = n(2n-1)J_{n-1} - 2n^2 J_n$ を示せ。</li>
+    <li>$\dfrac{1}{n^2} = 2\left(\dfrac{J_{n-1}}{I_{n-1}} - \dfrac{J_n}{I_n}\right)$ を示せ。</li>
+    <li>$0 \le x \le \frac{\pi}{2}$ で $x \le \frac{\pi}{2}\sin x$ であることを使って、$\dfrac{J_n}{I_n} \to 0$ を示し、結論を導け。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $\cos^{2n} x = \cos^{2n-1} x \cdot (\sin x)'$ と見て部分積分すると、$I_n = (2n-1)\int_0^{\frac{\pi}{2}} \cos^{2n-2} x\sin^2 x\,dx = (2n-1)(I_{n-1} - I_n)$ となり、1 つめを得る。</p>
+      <p>次に、$\cos^{2n} x = (x)'\cos^{2n} x$ と見て部分積分し、もう一度 $x = \left(\frac{x^2}{2}\right)'$ と見て部分積分する。端での値はどちらも 0 なので、</p>
+      $$\begin{aligned} I_n &= 2n\int_0^{\frac{\pi}{2}} x\sin x\cos^{2n-1} x\,dx \\ &= -n\int_0^{\frac{\pi}{2}} x^2(\sin x\cos^{2n-1} x)'\,dx \end{aligned}$$
+      <p>である。$\sin^2 x = 1 - \cos^2 x$ を使うと、</p>
+      $$\begin{aligned} (\sin x\cos^{2n-1} x)' &= \cos^{2n} x - (2n-1)\sin^2 x\cos^{2n-2} x \\ &= 2n\cos^{2n} x - (2n-1)\cos^{2n-2} x \end{aligned}$$
+      <p>なので、2 つめを得る。<span class="qed">∎</span></p>
+      <p>
+        (b) 2 つめの式を $n^2 I_n$ で割ると、$\frac{1}{n^2} = \frac{2n-1}{n} \cdot \frac{J_{n-1}}{I_n} - \frac{2J_n}{I_n}$ である。1 つめの式から $\frac{2n-1}{nI_n} = \frac{2}{I_{n-1}}$ なので、結論を得る。<span class="qed">∎</span>
+      </p>
+      <p>(c) $x^2 \le \frac{\pi^2}{4}\sin^2 x$ により、</p>
+      $$\begin{aligned} 0 \le J_n &\le \frac{\pi^2}{4}\int_0^{\frac{\pi}{2}} \sin^2 x\cos^{2n} x\,dx \\ &= \frac{\pi^2}{4}(I_n - I_{n+1}) = \frac{\pi^2}{4} \cdot \frac{I_n}{2n+2} \end{aligned}$$
+      <p>である。よって $\frac{J_n}{I_n} \to 0$ である。(b) を $n = 1, \dots, N$ について足すと、途中の項が消えて、</p>
+      $$\sum_{n=1}^{N} \frac{1}{n^2} = 2\left(\frac{J_0}{I_0} - \frac{J_N}{I_N}\right) \to \frac{2J_0}{I_0} = 2 \cdot \frac{\pi^3}{24} \cdot \frac{2}{\pi} = \frac{\pi^2}{6}$$
+      <p>となる。<span class="qed">∎</span></p>
+      <p>
+        なお、$x \le \frac{\pi}{2}\sin x$ は、$-\sin$ が $(0, \pi)$ で凸であることから分かる（定理 7.14）。$\sin$ のグラフは、原点と $\left(\frac{\pi}{2}, 1\right)$ を結ぶ弦より下に出ない。</p>
+      <p>
+        平方数の逆数の和に、なぜ円周率が現れるのか。1734 年ごろにオイラーがこの値を見つけたとき、証明には大胆な飛躍があった。この解答は、解析 I の道具だけを使っている。別の説明は、「複素解析」やフーリエ級数でも得られる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">11</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>べき級数は、収束半径 $R$ の内側で絶対収束し、外側で発散する。端の点は別に調べる。</li>
+    <li>収束半径の内側では、項ごとに微分も積分もできる。係数は $\frac{f^{(n)}(0)}{n!}$ に限られる。</li>
+    <li>$e^x$ は $\sum \frac{x^n}{n!}$ で定める。$\exp' = \exp$ から、指数法則もほかの性質も出る。$\log$ はその逆関数で、$a^x = e^{x\log a}$ である。</li>
+    <li>$\sin$ と $\cos$ も級数で定める。$\cos$ の最初の正の零点の 2 倍が $\pi$ であり、単位円の周の長さは $2\pi$ である。</li>
+    <li>$\frac{1}{1+t}$ と $\frac{1}{1+t^2}$ の積分から、$\log 2$ と $\frac{\pi}{4}$ の級数が得られる。</li>
+  </ul>
+</div>
+
+<h3>解析 I を終えて</h3>
+
+<p>
+  出発点は、四則計算と大小の規則に、「上に有界な集合には上限がある」という公理を 1 つ加えたものだった。そこから、数列の極限、級数、連続、微分、積分を順に組み立て、最後に、$e$ も $\pi$ も $\sin$ も、同じ土台の上に作りなおした。高校で認めて使っていた微分積分は、これですべて証明された。</p>
+<p>
+  この先には、2 つの問いが残っている。変数が 2 つ以上になると、微分や積分はどう変わるのか。関数の列の極限は、いつ微分や積分と入れ替えられるのか。これらは「解析 II」で扱う。多変数の微分は、曲がったものをまっすぐなもので近似することであり、「まっすぐなもの」の理論が先に必要になる。それが、次の科目「線形代数」である。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="08-integral.html">第 8 章 積分</a>
+  </div>
+  <div class="next">
+    <small>次の科目</small>
+    <span class="pending">線形代数（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 9.1: 部分和の動き ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var N = 30, X0 = 50, X1 = 580, Y0 = 245, Y1 = 15, LO = -4, HI = 8;
+  /* next(t, n) は n 番目の項から次の項を作る */
+  var F = {
+    geo: { from: 0, next: function (t, n, x) { return t * x; }, conv: function (x) { return Math.abs(x) < 1; }, sum: function (x) { return 1 / (1 - x); } },
+    har: { from: 1, next: function (t, n, x) { return t * x * n / (n + 1); }, conv: function (x) { return x >= -1 && x < 1; }, sum: function (x) { return -Math.log(1 - x); } },
+    sq: { from: 1, next: function (t, n, x) { return t * x * n * n / (n + 1) / (n + 1); }, conv: function (x) { return Math.abs(x) <= 1; },
+      sum: function (x) { if (x === 1) return Math.PI * Math.PI / 6; if (x === -1) return -Math.PI * Math.PI / 12; for (var s = 0, k = 1, p = x; k < 2000; k++, p *= x) s += p / k / k; return s; } },
+    exp: { from: 0, next: function (t, n, x) { return t * x / (n + 1); }, conv: function () { return true; }, sum: Math.exp },
+    bad: { from: 0, next: function (t, n, x) { return t * x * (n + 1); }, conv: function (x) { return x === 0; }, sum: function () { return 1; } }
+  };
+  var RULE = { geo: "|x| < 1", har: "−1 ≤ x < 1", sq: "−1 ≤ x ≤ 1", exp: "すべての x", bad: "x = 0" };
+  function px(n) { return X0 + n / N * (X1 - X0); }
+  function py(v) { return Y0 - (v - LO) / (HI - LO) * (Y0 - Y1); }
+  function num(v) {
+    if (Math.abs(v) < 1e5) return (Math.abs(v) < 0.00005 ? 0 : v).toFixed(4).replace("-", "−");
+    return (v < 0 ? "−" : "") + "10 の " + Math.floor(Math.log(Math.abs(v)) / Math.LN10) + " 乗を超える大きさ";
+  }
+  function draw() {
+    var k = $("terms-f").value, o = F[k], x = Number($("terms-x").value) / 100, h = "", S = [], s = 0, i;
+    var t = o.from ? x : 1;
+    for (i = 0; i < N; i++) { s += t; S.push(s); t = o.next(t, i + o.from, x); }
+    for (i = LO; i <= HI; i += 4) {
+      h += '<line class="line-muted" x1="' + X0 + '" x2="' + X1 + '" y1="' + py(i) + '" y2="' + py(i) + '" stroke-width="' + (i ? 0.5 : 1.3) + '"/>';
+      h += '<text class="muted" x="' + (X0 - 9) + '" y="' + (py(i) + 5) + '" font-size="14" text-anchor="end">' + String(i).replace("-", "−") + "</text>";
+    }
+    [1, 10, 20, 30].forEach(function (n) { h += '<text class="muted" x="' + px(n) + '" y="' + (Y0 + 20) + '" font-size="14" text-anchor="middle">' + n + "</text>"; });
+    var conv = o.conv(x), v = conv ? o.sum(x) : null;
+    if (conv && v <= HI) h += '<line class="c1" x1="' + X0 + '" x2="' + X1 + '" y1="' + py(v).toFixed(1) + '" y2="' + py(v).toFixed(1) + '" stroke-width="1.8" stroke-dasharray="7 5"/>';
+    var inside = function (y) { return y >= LO && y <= HI; };
+    for (i = 1; i < N; i++) if (inside(S[i - 1]) && inside(S[i]))
+      h += '<line class="line-muted" x1="' + px(i) + '" x2="' + px(i + 1) + '" y1="' + py(S[i - 1]).toFixed(1) + '" y2="' + py(S[i]).toFixed(1) + '" stroke-width="1"/>';
+    S.forEach(function (y, j) { if (inside(y)) h += '<circle class="f1" cx="' + px(j + 1).toFixed(1) + '" cy="' + py(y).toFixed(1) + '" r="4"/>'; });
+    $("terms-svg").innerHTML = h;
+    $("terms-out").textContent = x.toFixed(2).replace("-", "−");
+    $("terms-verdict").textContent = "30 項までの和は " + num(s) + "。" +
+      (conv ? "収束し、和は " + num(v) + " である。" : "発散する。") +
+      (k === "exp" ? "この級数は、すべての x で収束する。" : "この級数が収束するのは、" + RULE[k] + " のときである。");
+  }
+  $("terms-f").addEventListener("change", draw);
+  $("terms-x").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 9.5: 級数が描く円 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CX = 300, CY = 160, R = 105;
+  /* d 次までの項を足す。d = 0 なら、値が変わらなくなるまで足す */
+  function point(t, d) {
+    var c = 0, s = 0, p = 1, n;
+    for (n = 0; n <= (d || 60); n++) {
+      if (n) p *= t / n;
+      if (n % 2) s += n % 4 === 1 ? p : -p; else c += n % 4 ? -p : p;
+    }
+    return [c, s];
+  }
+  function num(v) { return (Math.abs(v) < 0.00005 ? 0 : v).toFixed(4).replace("-", "−"); }
+  function draw() {
+    var d = Number($("circle-d").value), t = Number($("circle-t").value) / 100, h = "", i, q, path = "";
+    h += '<line class="line-muted" x1="20" x2="580" y1="' + CY + '" y2="' + CY + '" stroke-width="1"/><line class="line-muted" x1="' + CX + '" x2="' + CX + '" y1="8" y2="312" stroke-width="1"/>';
+    h += '<circle class="line-muted" fill="none" cx="' + CX + '" cy="' + CY + '" r="' + R + '" stroke-width="1.4" stroke-dasharray="4 4"/>';
+    for (i = 0; i <= 300; i++) {
+      q = point(t * i / 300, d);
+      path += (i ? "L" : "M") + (CX + R * q[0]).toFixed(1) + " " + (CY - R * q[1]).toFixed(1);
+    }
+    h += '<path class="c1" fill="none" stroke-width="3.2" d="' + path + '"/>';
+    q = point(t, d);
+    var x = CX + R * q[0], y = CY - R * q[1], out = x < 0 || x > 600 || y < 0 || y > 320, r2 = q[0] * q[0] + q[1] * q[1];
+    if (!out) h += '<line class="line" x1="' + CX + '" y1="' + CY + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke-width="1.3"/><circle class="f1" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="6"/>';
+    $("circle-svg").innerHTML = h;
+    $("circle-out").textContent = t.toFixed(2);
+    var m = "点は (" + num(q[0]) + ", " + num(q[1]) + ")、x² + y² = " + num(r2) + "。";
+    if (!d) m += "点が円周に沿って進んだ長さは " + t.toFixed(2) + " である。" + (t > 2 * Math.PI ? "2π = 6.2831… を過ぎたので、2 周めに入っている。" : "");
+    else m += out ? "点は図の外へ出てしまった。" : Math.abs(r2 - 1) < 0.0005 ? "まだ、円とほとんど見分けがつかない。" : "円からずれている。";
+    $("circle-verdict").textContent = m;
+  }
+  $("circle-d").addEventListener("change", draw);
+  $("circle-t").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
