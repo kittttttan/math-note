@@ -466,7 +466,9 @@ table.plain th {
   text-align: center;
 }
 
-.fig svg {
+/* 直下の図だけに効かせる。KaTeX も根号などを svg で描くため */
+.fig > svg,
+.fig > .scroll > svg {
   max-width: 100%;
   height: auto;
 }

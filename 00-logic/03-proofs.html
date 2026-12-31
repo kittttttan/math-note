@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3章 証明の型 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #frac-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  #frac label {
+    display: flex;
+    flex: 1 1 16rem;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  #frac input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #frac output {
+    min-width: 3.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .widget #prime-list button {
+    min-width: 3rem;
+  }
+  .widget #prime-list button[aria-pressed="true"] {
+    background: var(--def-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">論理と証明</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">論理と証明 第 3 章</p>
+  <h1>証明の型</h1>
+  <p class="subtitle">直接証明、対偶、背理法</p>
+  <p class="lead">
+    前の 2 章で、数学の文を正確に読む道具がそろった。この章では書く側に回る。証明にはいくつかの決まった型があり、それぞれ「何を仮定し、何を目指すか」が違う。型を使い分けて、$\sqrt{2}$ が無理数であることと、素数が無限にあることを証明する。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>直接証明、対偶による証明、背理法のそれぞれで、何を仮定して何を示すのかを言える</li>
+      <li>下書きで見つけた考えを、仮定から結論へ向かう文章に清書できる</li>
+      <li>$\sqrt{2}$ が無理数であることと、素数が無限にあることを自力で証明できる</li>
+      <li>誤った証明のどこが誤りかを指摘できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question" data-toc="1 問い: √2 は分数で書けるか"><span class="sec-no">1</span>問い: $\sqrt{2}$ は分数で書けるか</h2>
+
+<p>
+  1 辺の長さが 1 の正方形の対角線は、長さが $\sqrt{2} = 1.41421356\ldots$ である。この数を分数 $\frac{p}{q}$（$p$, $q$ は自然数）で表せるだろうか。もし表せるなら、$\frac{p^2}{q^2} = 2$、つまり
+</p>
+$$p^2 - 2q^2 = 0$$
+<p>となる自然数 $p$, $q$ があるはずだ。探してみよう。</p>
+
+<div class="widget" id="frac">
+  <p class="widget-title"><span class="tag">図 3.1 操作できます</span>$\sqrt{2}$ に等しい分数を探す</p>
+  <p class="note">
+    分母 $q$ を選ぶと、$q\sqrt{2}$ にいちばん近い整数を分子 $p$ とする。点の高さは $p^2 - 2q^2$ の値。高さ 0 の線にちょうど乗る点があれば、発見である。</p>
+  <svg id="frac-svg" viewBox="0 0 660 250" role="img" aria-label="分母ごとの p の 2 乗引く 2 q の 2 乗の値を表すグラフ"></svg>
+  <div class="row">
+    <label>分母 q <input type="range" id="frac-q" min="1" max="60" value="5"><output id="frac-out"></output></label>
+  </div>
+  <p class="verdict" id="frac-verdict" role="status"></p>
+</div>
+
+<p>
+  $q = 1, 2, 5, 12, 29$ では差が $1$ か $-1$ まで縮まる。$\frac{41}{29} = 1.41379\ldots$ はかなりよい近似だ。しかし、差が 0 になる点は 1 つもない。</p>
+
+<p>
+  では、分母を 100 万まで調べて見つからなければ、「$\sqrt{2}$ は分数で書けない」と言ってよいだろうか。前章で見たとおり、それでは足りない。主張は「<strong>すべての</strong>自然数 $p$, $q$ について $p^2 \ne 2q^2$」であり、調べる相手は無限にいる。無限個の可能性を、有限の長さの文章で一度に片づける。それが証明の仕事である。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 証明という文化</h2>
+
+<p>
+  計算の技術は、バビロニアやエジプトでも高度に発達していた。一方、「正しいことを、誰もが認める前提から順に導いて示す」という様式を数学の中心に据えたのは、古代ギリシャの人々である。</p>
+
+<ol class="timeline">
+  <li>
+    <time>紀元前 5 世紀ごろ</time>
+    正方形の辺と対角線の比が整数の比で表せないことが知られるようになる。ピタゴラス派の発見とされる。発見者のヒッパソスが罰として海で溺れたという話が有名だが、後世の伝承であり、史実かどうかは分からない。</li>
+  <li>
+    <time>紀元前 4 世紀</time>
+    アリストテレスが背理法の例として、「もし対角線と辺の比が整数の比なら、奇数が偶数に等しくなってしまう」という証明に触れている。この章で書く証明と同じ筋道だと考えられている。</li>
+  <li>
+    <time>紀元前 300 年ごろ</time>
+    ユークリッドが『原論』をまとめる。少数の定義と公理から出発して定理を積み上げる構成は、2000 年以上にわたって数学書の手本になった。素数が限りなくあることの証明は第 9 巻にある。</li>
+  <li>
+    <time>1908 年〜1920 年代</time>
+    ブラウワーが、無限の対象について排中律「$P$ または $\lnot P$」を無条件に使うことを批判する。背理法で「存在しないはずがない」と示しても、そのものを見つけたことにはならない、という立場である。ヒルベルトはこれに反対し、激しい論争になった。</li>
+  <li>
+    <time>1976 年</time>
+    アッペルとハーケンが、膨大な場合分けをコンピュータで処理して四色定理を証明したと発表する。人が全体を目で確かめられない証明を認めてよいのか、という議論を呼んだ。2005 年には、ゴンティエが証明全体を検証用のソフトウェアで確かめている。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>勝負そのものを差し出す</p>
+  <p>
+    数学者ハーディは『ある数学者の弁明』（1940 年）で、この章で証明する 2 つの定理を美しい数学の代表に選んだ。そこで彼は背理法をチェスの捨て駒にたとえている。チェスの指し手が差し出すのは駒だが、数学者は勝負そのものを差し出す。「相手の主張が正しいとしよう」と、いったん全面的に譲ってしまうからである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="direct"><span class="sec-no">3</span>直接証明</h2>
+
+<div class="box def" id="def-proof">
+  <p class="box-title"><span class="box-kind">定義 3.1</span>証明</p>
+  <p>
+    命題の<span class="term">証明</span>とは、仮定、定義、すでに認められた事実（公理や証明ずみの定理）から出発し、正しい推論だけを重ねて、その命題に到達する文章のことである。</p>
+</div>
+
+<p>
+  $P \Rightarrow Q$ が偽になるのは、$P$ が真で $Q$ が偽のときだけだった（定義 1.5）。だから、$P$ が偽の場合は考えなくてよく、$P$ が真であると仮定して $Q$ が真であることを導けば十分である。これを<span class="term">直接証明</span>という。もっとも基本的な型である。</p>
+
+<p>証明で使う言葉は、式で扱える形に定義しておく。</p>
+
+<div class="box def" id="def-divides">
+  <p class="box-title"><span class="box-kind">定義 3.2</span>倍数、約数、偶数、奇数、素数</p>
+  <ul>
+    <li>
+      整数 $a$, $n$ について、$n = ak$ となる整数 $k$ が存在するとき、$n$ は $a$ の<span class="term">倍数</span>、$a$ は $n$ の<span class="term">約数</span>であるといい、$a \mid n$ と書く。</li>
+    <li>2 の倍数である整数を<span class="term">偶数</span>、$n = 2k + 1$（$k$ は整数）と書ける整数を<span class="term">奇数</span>という。</li>
+    <li>2 以上の自然数で、正の約数が 1 と自分自身だけであるものを<span class="term">素数</span>という。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-divides">
+  <p class="box-title"><span class="box-kind">定理 3.3</span>倍数の和と差</p>
+  <p>整数 $a$, $m$, $n$ について、$a \mid m$ かつ $a \mid n$ ならば、$a \mid (m + n)$ かつ $a \mid (m - n)$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 仮定を定義で式に直し、足し引きして、結論の定義の形にまとめる。</p>
+  <p>
+    <span class="proof-head">証明</span>$a \mid m$ かつ $a \mid n$ とする。定義により、整数 $k$, $l$ が存在して $m = ak$, $n = al$ と書ける。このとき
+  </p>
+  $$m + n = a(k + l), \qquad m - n = a(k - l)$$
+  <p>
+    であり、$k + l$ と $k - l$ は整数である。よって $a \mid (m + n)$ かつ $a \mid (m - n)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  「仮定を定義で開く → 計算する → 結論の定義に閉じる」。初歩的な証明の多くは、この 3 段階でできている。何をすればよいか分からないときは、まず仮定と結論に出てくる言葉の定義を書き出すとよい。なお、$m = ak$ と $n = al$ で違う文字を使ったことに注意してほしい。理由は第 8 節で述べる。</p>
+
+<h3>下書きは逆向き、清書は順向き</h3>
+
+<p>
+  証明を思いつく順序と、書く順序は違う。次の例で両方を見せよう。</p>
+
+<div class="box ex" id="ex-amgm">
+  <p class="box-title"><span class="box-kind">例 3.4</span>相加平均と相乗平均</p>
+  <p><strong>主張。</strong>$a \ge 0$, $b \ge 0$ ならば、$\dfrac{a + b}{2} \ge \sqrt{ab}$ である。</p>
+  <p>
+    <strong>下書き。</strong>結論から逆にたどる。両辺を 2 倍して右辺を移すと $a - 2\sqrt{ab} + b \ge 0$。左辺は $(\sqrt{a} - \sqrt{b})^2$ だ。これは確かに 0 以上である。出発点が見つかった。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>$a \ge 0$, $b \ge 0$ だから、$\sqrt{a}$, $\sqrt{b}$, $\sqrt{ab}$ は実数であり、$\sqrt{a}\sqrt{b} = \sqrt{ab}$ が成り立つ。実数の 2 乗は 0 以上なので、</p>
+    $$0 \le (\sqrt{a} - \sqrt{b})^2 = a - 2\sqrt{ab} + b$$
+    <p>である。両辺に $2\sqrt{ab}$ を加えて 2 で割ると、$\sqrt{ab} \le \dfrac{a + b}{2}$ を得る。<span class="qed">∎</span></p>
+  </div>
+  <p>
+    清書だけを読むと、$(\sqrt{a} - \sqrt{b})^2$ がどこから現れたのか不思議に見える。本に載っている証明が天下り的に感じられるのは、たいてい下書きが省かれているからである。</p>
+</div>
+
+<figure class="fig">
+  <svg viewBox="0 0 560 230" width="560" role="img"
+       aria-label="直径を a と b に分けた半円。分ける点に立てた垂線の長さが ab の平方根、半径が a 足す b の半分で、垂線は半径より長くならない。">
+    <path class="line" d="M150 180A130 130 0 0 1 410 180Z" stroke-width="1.5"/>
+    <line class="c1" x1="280" y1="180" x2="280" y2="50" stroke-width="3"/>
+    <line class="c2" x1="330" y1="180" x2="330" y2="60" stroke-width="3"/>
+    <g class="line-muted" stroke-width="1.2" stroke-dasharray="4 4">
+      <line x1="150" y1="180" x2="330" y2="60"/><line x1="410" y1="180" x2="330" y2="60"/>
+    </g>
+    <circle class="f1" cx="280" cy="180" r="4"/><circle class="f2" cx="330" cy="180" r="4"/>
+    <g class="line-muted" stroke-width="1.2">
+      <path d="M150 194v8h178v-8"/><path d="M332 194v8h78v-8"/>
+    </g>
+    <g font-size="14" text-anchor="middle">
+      <text x="239" y="221">a</text><text x="371" y="221">b</text>
+      <text x="272" y="36">半径 (a + b) / 2</text>
+      <text x="420" y="80" text-anchor="start">垂線 √(ab)</text>
+    </g>
+    <line class="c2" x1="334" y1="100" x2="416" y2="78" stroke-width="1"/>
+  </svg>
+  <figcaption>
+    <b>図 3.2</b>長さ $a + b$ の直径を持つ半円。破線の三角形は、半円に対する円周角により直角三角形になる。相似を使うと垂線の長さは $\sqrt{ab}$ と分かる。垂線が半径より長くなることはなく、等しくなるのは $a = b$ のときである。</figcaption>
+</figure>
+
+<h3>場合分け</h3>
+
+<p>
+  仮定だけでは話を進めにくいとき、起こりうる場合をすべて挙げ、それぞれで結論を示す。漏れがないことが生命線である。</p>
+
+<div class="box ex" id="ex-mod4">
+  <p class="box-title"><span class="box-kind">例 3.5</span>平方数を 4 で割った余り</p>
+  <p><strong>主張。</strong>整数 $n$ について、$n^2$ を 4 で割った余りは 0 か 1 である。</p>
+  <div class="proof">
+    <p><span class="proof-head">証明</span>整数は偶数か奇数のどちらかである。</p>
+    <ul>
+      <li>$n$ が偶数の場合。$n = 2k$ と書けるので $n^2 = 4k^2$ であり、余りは 0。</li>
+      <li>$n$ が奇数の場合。$n = 2k + 1$ と書けるので $n^2 = 4(k^2 + k) + 1$ であり、余りは 1。</li>
+    </ul>
+    <p>よって、どちらの場合も余りは 0 か 1 である。<span class="qed">∎</span></p>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="contrapositive"><span class="sec-no">4</span>対偶による証明</h2>
+
+<p>
+  $P \Rightarrow Q$ と $\lnot Q \Rightarrow \lnot P$ は論理同値である（定理 1.14）。そこで、$\lnot Q$ を仮定して $\lnot P$ を導いてもよい。これが対偶による証明である。第 1 章の例 1.15 で、次の事実をこの方法で示した。あとで使うので再掲する。</p>
+
+<div class="box thm" id="thm-even-square">
+  <p class="box-title"><span class="box-kind">定理 3.6</span>（例 1.15 の再掲）</p>
+  <p>整数 $n$ について、$n^2$ が偶数ならば $n$ は偶数である。</p>
+</div>
+
+<p>
+  対偶が役に立つのは、$P$ より $\lnot Q$ のほうが<strong>具体的な手がかりを与えてくれる</strong>ときである。定理 3.6 では、「$n^2$ が偶数」より「$n$ が奇数」のほうが、$n = 2k + 1$ という使いやすい式になった。もう 1 つ、解析学で何度も使う例を挙げる。</p>
+
+<div class="box ex" id="ex-epsilon">
+  <p class="box-title"><span class="box-kind">例 3.7</span>どんな正の数よりも小さければ</p>
+  <p><strong>主張。</strong>実数 $x$ について、「すべての $\varepsilon > 0$ に対して $x \lt \varepsilon$」ならば、$x \le 0$ である。</p>
+  <p>
+    仮定には無限個の不等式が含まれていて、どれを使えばよいか分からない。そこで対偶を作る。仮定の否定は、前章の手順で $\forall$ を $\exists$ に替えて中身を否定すればよい。</p>
+  <p><strong>対偶。</strong>$x > 0$ ならば、ある $\varepsilon > 0$ が存在して $x \ge \varepsilon$ である。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>対偶を示す。$x > 0$ とする。$\varepsilon = \frac{x}{2}$ とおくと、$\varepsilon > 0$ であり、$x \ge \frac{x}{2} = \varepsilon$ である。<span class="qed">∎</span>
+    </p>
+  </div>
+  <p>
+    とくに $x = |a - b|$ とすると、「どんな $\varepsilon > 0$ に対しても $|a - b| \lt \varepsilon$ ならば $a = b$」が得られる。2 つの実数が等しいことを、差をいくらでも小さく抑えることで示す。解析 I の常套手段である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="contradiction"><span class="sec-no">5</span>背理法</h2>
+
+<div class="box thm" id="thm-contradiction">
+  <p class="box-title"><span class="box-kind">定理 3.8</span>背理法の原理</p>
+  <p>命題 $P$, $R$ について、次が成り立つ。</p>
+  $$P \;\equiv\; \lnot P \Rightarrow (R \land \lnot R).$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 真理値表を書いて、2 つの列が一致することを見る。</p>
+  <p><span class="proof-head">証明</span></p>
+  <div class="scroll">
+  <table class="tt">
+    <thead>
+      <tr><th>$P$</th><th class="in">$R$</th><th>$\lnot P$</th><th>$R \land \lnot R$</th><th>$\lnot P \Rightarrow (R \land \lnot R)$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="t key">T</td><td class="t in">T</td><td class="f">F</td><td class="f">F</td><td class="t key">T</td></tr>
+      <tr><td class="t key">T</td><td class="f in">F</td><td class="f">F</td><td class="f">F</td><td class="t key">T</td></tr>
+      <tr><td class="f key">F</td><td class="t in">T</td><td class="t">T</td><td class="f">F</td><td class="f key">F</td></tr>
+      <tr><td class="f key">F</td><td class="f in">F</td><td class="t">T</td><td class="f">F</td><td class="f key">F</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>色をつけた 2 つの列は一致する。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  $R \land \lnot R$ の形の、決して真にならない命題を<span class="term">矛盾</span>という。定理 3.8 は、「$P$ でないと仮定して矛盾を導けば、$P$ を証明したことになる」と述べている。この方法を<span class="term">背理法</span>という。どんな矛盾 $R$ に行き着くかは、あらかじめ決まっていなくてよい。</p>
+
+<p>
+  とくに $P \Rightarrow Q$ を背理法で示すときは、その否定 $P \land \lnot Q$ を仮定する（定理 1.12 (2)）。仮定が $P$ と $\lnot Q$ の 2 つに増えるので、使える材料が多い。</p>
+
+<h3>$\sqrt{2}$ は無理数である</h3>
+
+<p>
+  整数 $p$, $q$（$q \ne 0$）を使って $\frac{p}{q}$ と書ける実数を<span class="term">有理数</span>、有理数でない実数を<span class="term">無理数</span>という。「書けない」ことを直接示すのは難しい。しかし「書ける」と仮定すれば、$p$ と $q$ という具体的な手がかりが手に入る。背理法がもっとも力を発揮する場面である。</p>
+
+<div class="box thm" id="thm-sqrt2">
+  <p class="box-title"><span class="box-kind">定理 3.9</span>$\sqrt{2}$ の無理性</p>
+  <p>$\sqrt{2}$ は無理数である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 有理数だと仮定し、これ以上約分できない分数で表す。それでも分母と分子がともに偶数になることを示し、矛盾を得る。</p>
+  <p>
+    <span class="proof-head">証明</span>$\sqrt{2}$ が有理数であると仮定する。$\sqrt{2} > 0$ だから、自然数 $p$, $q$ を使って $\sqrt{2} = \frac{p}{q}$ と書ける。約分を済ませておくことで、$p$ と $q$ は 1 以外の正の公約数を持たないとしてよい。</p>
+  <p>
+    両辺を 2 乗して分母を払うと $p^2 = 2q^2$ となる。右辺は偶数だから $p^2$ は偶数であり、定理 3.6 により $p$ は偶数である。そこで $p = 2k$（$k$ は整数）と書いて代入すると、$4k^2 = 2q^2$、すなわち $q^2 = 2k^2$ となる。よって $q^2$ は偶数であり、ふたたび定理 3.6 により $q$ も偶数である。</p>
+  <p>
+    したがって $p$ と $q$ は公約数 2 を持つ。これは、1 以外の正の公約数を持たないことに矛盾する。ゆえに $\sqrt{2}$ は無理数である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  第 1 節の図で、高さ 0 の線に乗る点が見つからなかったのは、探し方が足りなかったからではない。無限にあるすべての分数を、この数行がまとめて退けている。</p>
+
+<p>同じ定理を、偶数と奇数を使わずに図で示すこともできる。</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 560 262" width="560" role="img"
+       aria-label="1 辺 p の大きな正方形の左下と右上に、1 辺 q の正方形を 2 つ重ねて置いた図。中央に重なりの正方形、左上と右下に覆われない小さな正方形が 2 つできる。">
+    <rect x="40" y="20" width="204" height="204" fill="var(--surface)"/>
+    <rect x="40" y="80" width="144" height="144" fill="var(--shade)"/>
+    <rect x="100" y="20" width="144" height="144" fill="var(--shade)"/>
+    <rect class="c1" x="40" y="80" width="144" height="144" fill="none" stroke-width="2"/>
+    <rect class="c1" x="100" y="20" width="144" height="144" fill="none" stroke-width="2"/>
+    <rect class="line" x="40" y="20" width="204" height="204" stroke-width="2"/>
+    <g font-size="13" text-anchor="middle">
+      <text x="142" y="127">2q − p</text><text x="70" y="55">p − q</text><text x="214" y="199">p − q</text>
+      <text x="142" y="252">1 辺 p</text>
+    </g>
+    <path class="line-muted" d="M40 230v6h204v-6" stroke-width="1.2"/>
+    <g font-size="13.5">
+      <text x="280" y="50">大きな正方形の面積 p²</text>
+      <text x="280" y="74">＝ 色つき正方形 2 つ分 2q²</text>
+      <text x="280" y="112">だから、2 回塗られた中央の面積と、</text>
+      <text x="280" y="134">塗られていない 2 つの隅の面積は等しい。</text>
+      <text x="280" y="172" font-weight="700">(2q − p)² ＝ 2(p − q)²</text>
+      <text x="280" y="206">同じ形の式が、より小さい自然数で</text>
+      <text x="280" y="228">成り立ってしまう。</text>
+    </g>
+  </svg>
+  <figcaption>
+    <b>図 3.3</b>$p^2 = 2q^2$ が成り立つと仮定した図。1950 年代にテネンバウムが見つけたとされる証明である。</figcaption>
+</figure>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">図 3.3 による別証明</span>$p^2 = 2q^2$ を満たす自然数の組 $(p, q)$ があると仮定し、そのうち $p$ が最小のものを取る。$q^2 \lt 2q^2 = p^2 \lt 4q^2$ だから $q \lt p \lt 2q$ であり、$p' = 2q - p$ と $q' = p - q$ はともに自然数である。$p^2 = 2q^2$ を使って計算すると、</p>
+  $$p'^2 - 2q'^2 = (2q - p)^2 - 2(p - q)^2 = 2q^2 - p^2 = 0$$
+  <p>
+    となるので、$(p', q')$ も条件を満たす。しかし $q \lt p$ より $p' = 2q - p \lt p$ であり、$p$ が最小であることに矛盾する。<span class="qed">∎</span>
+  </p>
+  <p>
+    「最小のものを取ったのに、もっと小さいものができてしまう」という論法は、次章で学ぶ帰納法と深く結びついている。</p>
+</div>
+
+<h3>素数は無限にある</h3>
+
+<div class="box thm" id="thm-prime-divisor">
+  <p class="box-title"><span class="box-kind">定理 3.10</span>素数の約数</p>
+  <p>2 以上の自然数 $n$ は、素数の約数を少なくとも 1 つ持つ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 1 より大きい約数のうち最小のものが、素数になることを示す。</p>
+  <p>
+    <span class="proof-head">証明</span>$n$ の約数のうち、1 より大きいもの全体を考える。$n$ 自身があるので空ではない。そのうち最小のものを $p$ とする。$p$ が素数でないと仮定すると、$p$ は $1 \lt d \lt p$ を満たす約数 $d$ を持つ。$d \mid p$ かつ $p \mid n$ だから $d \mid n$ である（$p = dk$, $n = pl$ なら $n = d(kl)$）。すると $d$ は、1 より大きく $p$ より小さい $n$ の約数となり、$p$ が最小であることに矛盾する。よって $p$ は素数である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-euclid">
+  <p class="box-title"><span class="box-kind">定理 3.11</span>ユークリッドの定理</p>
+  <p>素数は無限に多く存在する。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 有限個しかないと仮定し、そのどれでも割り切れない数を作る。</p>
+  <p>
+    <span class="proof-head">証明</span>素数が有限個しかないと仮定し、そのすべてを $p_1, p_2, \dots, p_r$ とする。ここで
+  </p>
+  $$N = p_1 p_2 \cdots p_r + 1$$
+  <p>
+    とおく。$N \ge 2$ だから、定理 3.10 により $N$ は素数の約数 $q$ を持つ。$p_1, \dots, p_r$ がすべての素数なので、$q$ はそのどれかに等しく、したがって $q \mid p_1 p_2 \cdots p_r$ である。$q \mid N$ でもあるから、定理 3.3 により $q$ は差 $N - p_1 p_2 \cdots p_r = 1$ の約数である。しかし、1 の正の約数は 1 だけであり、$q \ge 2$ であることに矛盾する。よって素数は無限に多く存在する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="widget" id="euclid">
+  <p class="widget-title"><span class="tag">図 3.4 操作できます</span>手持ちの素数から新しい素数を作る</p>
+  <p class="note">素数をいくつか選ぶと、それらの積に 1 を足した数 $N$ を作り、その最小の素数の約数を求める。</p>
+  <div class="row" id="prime-list"></div>
+  <p class="verdict" id="prime-verdict" role="status"></p>
+</div>
+
+<p>
+  何を選んでも、得られる素数は手持ちの一覧に入っていない。じつは、ユークリッドの元の証明はこの形に近い。「どんな有限個の素数の一覧が与えられても、そこにない素数が作れる」と示しており、「素数が有限個しかない」という仮定は必要ない。背理法で書いた証明が、よく見ると直接証明に書き直せることは珍しくない。</p>
+
+<h3>対偶と背理法の違い</h3>
+
+<p>どちらも $\lnot Q$ を仮定するので混同しやすい。$P \Rightarrow Q$ を示す場合で比べよう。</p>
+
+<div class="scroll">
+<table class="plain">
+  <thead><tr><th>型</th><th>仮定するもの</th><th>目指すもの</th></tr></thead>
+  <tbody>
+    <tr><td>直接証明</td><td>$P$</td><td>$Q$</td></tr>
+    <tr><td>対偶</td><td>$\lnot Q$</td><td>$\lnot P$</td></tr>
+    <tr><td>背理法</td><td>$P$ と $\lnot Q$ の両方</td><td>何らかの矛盾</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  背理法は使える仮定が多い代わりに、目的地がはっきりしない。また、背理法の途中で得た式は偽の仮定から導かれたものなので、あとで再利用できない。直接証明や対偶で書けるなら、そのほうが読みやすく、得られるものも多い。背理法で書いた証明のなかで仮定 $P$ を一度も使わず $\lnot P$ を導いていたら、それは対偶による証明に書き直せる。</p>
+
+<!-- ================================================================ -->
+<h2 id="existence"><span class="sec-no">6</span>存在と一意性の証明</h2>
+
+<p>
+  $\exists x\, P(x)$ を示すには、条件を満たす $x$ を 1 つ見せればよい、と前章で述べた。ところが、見せずに存在だけを示せることがある。</p>
+
+<div class="box ex" id="ex-irrational-power">
+  <p class="box-title"><span class="box-kind">例 3.12</span>無理数の無理数乗が有理数になる例</p>
+  <p><strong>主張。</strong>$a^b$ が有理数になるような無理数 $a$, $b$ が存在する。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>$c = \sqrt{2}^{\sqrt{2}}$ とおく。$c$ は有理数であるか、無理数であるかのどちらかである。</p>
+    <ul>
+      <li>$c$ が有理数の場合。$a = b = \sqrt{2}$ とすればよい。</li>
+      <li>
+        $c$ が無理数の場合。$a = c$, $b = \sqrt{2}$ とすると、$a^b = \left(\sqrt{2}^{\sqrt{2}}\right)^{\sqrt{2}} = \sqrt{2}^{\,2} = 2$ であり、有理数である。</li>
+    </ul>
+    <p>どちらの場合も、条件を満たす無理数 $a$, $b$ が存在する。<span class="qed">∎</span></p>
+  </div>
+  <p>
+    証明は正しいが、どちらの場合が起きているのかは何も教えてくれない。このような証明を<span class="term">非構成的</span>であるという。使っているのは排中律（例 1.9）で、ブラウワーが批判したのはまさにこの種の論法だった。なお、1934 年に証明されたゲルフォント＝シュナイダーの定理から、$\sqrt{2}^{\sqrt{2}}$ は無理数であることが分かっている。</p>
+</div>
+
+<p>
+  「ただ 1 つ存在する」（$\exists!$）を示すときは、2 つに分ける。まず存在を示し、次に「条件を満たすものが 2 つあれば、それらは等しい」ことを示す。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 3.13</span>一意性の証明</p>
+  <p><strong>主張。</strong>$a$, $b$ を実数とし、$a \ne 0$ とする。$ax = b$ を満たす実数 $x$ がただ 1 つ存在する。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>存在: $x = \frac{b}{a}$ とおくと、$a \cdot \frac{b}{a} = b$ である。一意性: $x$ と $x'$ がともに条件を満たすとすると、$ax = b = ax'$ だから $a(x - x') = 0$ である。$a \ne 0$ なので $x - x' = 0$、すなわち $x = x'$ である。<span class="qed">∎</span>
+    </p>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="choosing"><span class="sec-no">7</span>どの型を選ぶか</h2>
+
+<p>決まった手順はないが、示したい命題の形が手がかりになる。</p>
+
+<div class="scroll">
+<table class="plain">
+  <thead><tr><th>命題の特徴</th><th>最初に試す型</th><th>この章の例</th></tr></thead>
+  <tbody>
+    <tr><td>仮定が具体的な式で書ける</td><td>直接証明</td><td>定理 3.3、例 3.4</td></tr>
+    <tr><td>対象がいくつかの種類に分かれる</td><td>場合分け</td><td>例 3.5</td></tr>
+    <tr><td>仮定より、結論の否定のほうが具体的</td><td>対偶</td><td>定理 3.6、例 3.7</td></tr>
+    <tr><td>「〜でない」「〜は存在しない」「無限にある」</td><td>背理法</td><td>定理 3.9、定理 3.11</td></tr>
+    <tr><td>「〜が存在する」</td><td>例を作って見せる</td><td>例 3.13</td></tr>
+    <tr><td>「すべての自然数 $n$ について」</td><td>数学的帰納法も候補</td><td>次章</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>手が止まったときは、次の順に試すとよい。</p>
+<ol>
+  <li>仮定と結論に出てくる言葉の定義を、式で書き出す。</li>
+  <li>小さな具体例で確かめ、なぜ成り立つのかを観察する。</li>
+  <li>結論から逆にたどり、「何が言えれば十分か」を考える。</li>
+  <li>対偶と否定を書いてみて、もとの形より扱いやすいかを比べる。</li>
+</ol>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>結論から正しい式を導けば、証明になる</p>
+  <p>
+    正しくない。$1 = -1$ の両辺を 2 乗すると、正しい式 $1 = 1$ が得られる。しかし $1 = -1$ は偽である。結論 $Q$ から正しい式 $R$ を導くことは、$Q \Rightarrow R$ を示しただけで、$Q$ を示してはいない。例 3.4 の下書きが証明になったのは、式変形を<strong>逆にたどれる</strong>ことを確かめ、正しい式から結論へ向かって書き直したからである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>別々のものに同じ文字を使ってもよい</p>
+  <p>
+    正しくない。「偶数 $m$, $n$ を $m = 2k$, $n = 2k$ と書く」とすると、$m = n$ の場合しか扱っていないことになる。「$m$ に対してある整数が存在し、$n$ に対してもある整数が存在する」のであって、両者が同じ保証はない。$m = 2k$, $n = 2l$ と書き分ける。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>素数の積に 1 を足した数は素数である</p>
+  <p>
+    正しくない。最初の 6 つの素数では
+  </p>
+  $$2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 + 1 = 30031 = 59 \cdot 509$$
+  <p>
+    となり、素数ではない。定理 3.11 の証明が述べているのは、$N$ の素数の約数が一覧にないことだけである。実際、59 も 509 も一覧にない素数である。図 3.4 で確かめてみよう。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>矛盾が出たのだから、証明は完成している</p>
+  <p>
+    計算間違いからも矛盾は出る。背理法では、矛盾に着いた瞬間に目的を果たしたように見えるので、途中の誤りに気づきにくい。直接証明なら結論がおかしいことで気づける誤りも、背理法では「うまくいった」ように見えてしまう。矛盾が、置いた仮定から本当に出ているのかを、1 行ずつ確かめる必要がある。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<p>この章の演習は、答えより書き方が大切である。解答を見る前に、文章として最後まで書いてみてほしい。</p>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>奇数と奇数の和は偶数であることを、直接証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$m$, $n$ を奇数とする。整数 $k$, $l$ が存在して $m = 2k + 1$, $n = 2l + 1$ と書ける。このとき $m + n = 2(k + l + 1)$ であり、$k + l + 1$ は整数だから、$m + n$ は偶数である。<span class="qed">∎</span>
+      </p>
+      <p>$k$ と $l$ を書き分けることを忘れないように。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の命題を、対偶で証明する場合と、背理法で証明する場合について、それぞれ何を仮定し、何を目指すかを書け（証明はしなくてよい）。$x$, $y$ は実数、$n$ は整数とする。</p>
+  <ol type="a">
+    <li>$n^2$ が 3 の倍数ならば、$n$ は 3 の倍数である。</li>
+    <li>$x + y > 2$ ならば、$x > 1$ または $y > 1$ である。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 対偶: 「$n$ は 3 の倍数でない」を仮定し、「$n^2$ は 3 の倍数でない」を目指す。背理法: 「$n^2$ は 3 の倍数で、かつ $n$ は 3 の倍数でない」を仮定し、矛盾を目指す。</p>
+      <p>(b) 対偶: 「$x \le 1$ かつ $y \le 1$」を仮定し、「$x + y \le 2$」を目指す。背理法: 「$x + y > 2$ かつ $x \le 1$ かつ $y \le 1$」を仮定し、矛盾を目指す。</p>
+      <p>(b) は、対偶なら不等式を足すだけで終わる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の「証明」の誤りを指摘せよ。</p>
+  <p>
+    $a = b$ とする。両辺に $a$ を掛けて $a^2 = ab$。両辺から $b^2$ を引いて $a^2 - b^2 = ab - b^2$。因数分解して $(a + b)(a - b) = b(a - b)$。両辺を $a - b$ で割って $a + b = b$。$a = b = 1$ とすると、$2 = 1$ である。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        両辺を $a - b$ で割るところが誤り。$a = b$ と仮定しているので $a - b = 0$ であり、0 で割っている。$(a + b) \cdot 0 = b \cdot 0$ は正しい式だが、そこから $a + b = b$ は導けない。文字式で割るときは、それが 0 でないことを必ず確かめる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>整数 $n$ について、$3n + 2$ が奇数ならば $n$ は奇数であることを証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>対偶「$n$ が偶数ならば $3n + 2$ は偶数である」を示す。$n$ が偶数なら、整数 $k$ が存在して $n = 2k$ と書ける。$3n + 2 = 6k + 2 = 2(3k + 1)$ であり、$3k + 1$ は整数だから、$3n + 2$ は偶数である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$\sqrt{3}$ が無理数であることを証明せよ。まず、整数 $n$ について「$n^2$ が 3 の倍数ならば $n$ は 3 の倍数である」を示すこと。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">前半</span>対偶を示す。$n$ が 3 の倍数でないなら、$n = 3k + 1$ または $n = 3k + 2$ と書ける。</p>
+      <ul>
+        <li>$n = 3k + 1$ のとき、$n^2 = 3(3k^2 + 2k) + 1$。</li>
+        <li>$n = 3k + 2$ のとき、$n^2 = 3(3k^2 + 4k + 1) + 1$。</li>
+      </ul>
+      <p>どちらの場合も $n^2$ を 3 で割った余りは 1 であり、$n^2$ は 3 の倍数でない。<span class="qed">∎</span></p>
+      <p>
+        <span class="proof-head">後半</span>$\sqrt{3}$ が有理数であると仮定し、1 以外の正の公約数を持たない自然数 $p$, $q$ を使って $\sqrt{3} = \frac{p}{q}$ と書く。$p^2 = 3q^2$ だから $p^2$ は 3 の倍数であり、前半により $p$ も 3 の倍数である。$p = 3k$ とおくと $9k^2 = 3q^2$、つまり $q^2 = 3k^2$ となり、$q$ も 3 の倍数である。これは $p$ と $q$ が公約数 3 を持つことを意味し、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>
+        $\sqrt{4}$ に同じ議論を試すと、「$n^2$ が 4 の倍数ならば $n$ は 4 の倍数である」が成り立たず（$n = 2$ が反例）、うまくいかない。証明が、成り立つべきでない場合にきちんと失敗することを確かめるのは、よい検算になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>次の主張が正しければ証明し、誤りなら反例を挙げよ。</p>
+  <ol type="a">
+    <li>有理数と無理数の和は、無理数である。</li>
+    <li>無理数と無理数の和は、無理数である。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 正しい。<span class="proof-head">証明</span>$r$ を有理数、$x$ を無理数とし、$s = r + x$ が有理数であると仮定する。このとき $x = s - r$ である。有理数どうしの差は有理数だから、$x$ は有理数となり、$x$ が無理数であることに矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 誤り。$\sqrt{2}$ と $-\sqrt{2}$ はどちらも無理数だが、和は $0$ で有理数である。（$-\sqrt{2}$ が有理数なら、$\sqrt{2} = -(-\sqrt{2})$ も有理数になってしまう。）
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>4 で割って 3 余る整数は、2 つの整数の平方の和 $a^2 + b^2$ の形に書けないことを証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>整数 $a$, $b$ を任意に取る。例 3.5 により、$a^2$ と $b^2$ を 4 で割った余りは、それぞれ 0 か 1 である。したがって $a^2 + b^2$ を 4 で割った余りは、$0 + 0$, $0 + 1$, $1 + 0$, $1 + 1$ のいずれか、つまり 0, 1, 2 のどれかであり、3 になることはない。よって、4 で割って 3 余る整数が $a^2 + b^2$ に等しくなることはない。<span class="qed">∎</span>
+      </p>
+      <p>
+        では、4 で割って 1 余る素数はどうか。$5 = 1 + 4$, $13 = 4 + 9$, $17 = 1 + 16$ のように、すべて 2 つの平方の和で書ける。フェルマーが述べ、オイラーが証明した定理で、「群・環・体」で証明する。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$\log_2 3$ が無理数であることを証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$\log_2 3$ が有理数であると仮定する。$3 > 1$ より $\log_2 3 > 0$ だから、自然数 $p$, $q$ を使って $\log_2 3 = \frac{p}{q}$ と書ける。このとき $2^{p/q} = 3$、両辺を $q$ 乗して $2^p = 3^q$ となる。$p \ge 1$ だから左辺は偶数である。一方、右辺は奇数の積だから奇数である。これは矛盾である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>4 で割って 3 余る素数（$3, 7, 11, 19, \dots$）が無限に多く存在することを証明せよ。2 以上の自然数が素数の積で表せることは使ってよい。（ヒント: 有限個しかないと仮定して $N = 4p_1 p_2 \cdots p_r - 1$ を考える。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">準備</span>4 で割って 1 余る数どうしの積は、4 で割ると 1 余る。実際、$(4k + 1)(4l + 1) = 4(4kl + k + l) + 1$ である。</p>
+      <p>
+        <span class="proof-head">証明</span>4 で割って 3 余る素数が有限個しかないと仮定し、そのすべてを $p_1, \dots, p_r$ とする（3 があるので $r \ge 1$）。$N = 4p_1 p_2 \cdots p_r - 1$ とおくと、$N \ge 11$ であり、$N$ を 4 で割った余りは 3 である。</p>
+      <p>
+        $N$ を素数の積で表す。$N$ は奇数だから、現れる素数はすべて奇数で、4 で割った余りは 1 か 3 である。もしすべての余りが 1 なら、準備により $N$ の余りも 1 になってしまう。よって、余りが 3 の素数 $q$ が少なくとも 1 つ現れる。</p>
+      <p>
+        仮定により $q$ は $p_1, \dots, p_r$ のどれかだから、$q \mid 4p_1 p_2 \cdots p_r$ である。$q \mid N$ でもあるので、定理 3.3 により $q$ は差 $4p_1 p_2 \cdots p_r - N = 1$ の約数となり、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>
+        4 で割って 1 余る素数も無限にあるが、同じ方法では示せない（余りが 3 の数どうしの積は余りが 1 になるため）。一般に、$a$ と $m$ が 1 以外の正の公約数を持たないとき、$m$ で割って $a$ 余る素数は無限にある。1837 年にディリクレが、解析学を使って証明した。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>座標平面で、3 つの頂点の座標がすべて整数である正三角形は存在しないことを証明せよ。（ヒント: 面積を 2 通りに計算する。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>そのような正三角形があると仮定する。頂点の 1 つが原点に来るように平行移動しても、頂点の座標は整数のままである。残りの頂点を $(a, b)$, $(c, d)$ とする。面積 $S$ は
+      </p>
+      $$S = \frac{1}{2}|ad - bc|$$
+      <p>
+        だから有理数である。一方、1 辺の長さを $s$ とすると、$s^2 = a^2 + b^2$ は正の整数であり、正三角形の面積の公式から
+      </p>
+      $$S = \frac{\sqrt{3}}{4}s^2, \qquad\text{すなわち}\qquad \sqrt{3} = \frac{4S}{s^2}$$
+      <p>
+        である。右辺は有理数だから $\sqrt{3}$ は有理数となり、問 5 に矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>方眼紙の格子点を結んで正三角形が描けないのは、$\sqrt{3}$ が無理数だからである。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>直接証明は $P$ から $Q$ へ、対偶は $\lnot Q$ から $\lnot P$ へ、背理法は否定を仮定して矛盾へ向かう。</li>
+    <li>証明の基本は、仮定を定義で開き、計算し、結論の定義に閉じること。</li>
+    <li>下書きは結論から逆にたどってよいが、清書は仮定から結論へ向かって書く。</li>
+    <li>「〜でない」「無限にある」のように、否定したほうが具体的な手がかりを得られる命題には、背理法が向く。</li>
+    <li>一意性は、「2 つあれば等しい」ことを示す。</li>
+    <li>$\sqrt{2}$ は無理数であり、素数は無限に多く存在する。</li>
+  </ul>
+</div>
+
+<p>
+  この章では「最小のものを取る」という論法を 2 度使った。空でない自然数の集まりには必ず最小のものがある、という性質によっている。次章では、この性質の裏返しである数学的帰納法を扱う。「すべての自然数 $n$ について」という命題を証明する、もっとも強力な道具である。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="02-quantifiers.html">第 2 章 述語と量化子</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 4 章 数学的帰納法（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 3.1: √2 に等しい分数を探す ---- */
+(function () {
+  var MAX = 60, X0 = 54, DX = 10, MID = 125, SCALE = 1.25;
+  var svg = document.getElementById("frac-svg");
+  var slider = document.getElementById("frac-q");
+  var verdict = document.getElementById("frac-verdict");
+
+  function best(q) { return Math.round(q * Math.SQRT2); }
+  function diff(q) { var p = best(q); return p * p - 2 * q * q; }
+  function text(d) { return d < 0 ? "−" + (-d) : String(d); }
+
+  function update() {
+    var now = Number(slider.value), q, s = "";
+    s += '<line class="c1" x1="44" x2="654" y1="' + MID + '" y2="' + MID + '" stroke-width="1.5"/>';
+    [80, 40, 0, -40, -80].forEach(function (v) {
+      s += '<text x="36" y="' + (MID - v * SCALE + 4) + '" font-size="11" text-anchor="end">' + text(v) + "</text>";
+    });
+    for (q = 1; q <= MAX; q++) {
+      var x = X0 + (q - 1) * DX, y = MID - diff(q) * SCALE;
+      if (q === now) s += '<line class="c2" x1="' + x + '" x2="' + x + '" y1="' + MID + '" y2="' + y + '" stroke-width="2"/>';
+      s += '<circle cx="' + x + '" cy="' + y + '" r="' + (q === now ? 6 : 3) + '" class="' + (q === now ? "f2" : "f1") + '"/>';
+    }
+    svg.innerHTML = s;
+    var p = best(now), d = diff(now);
+    document.getElementById("frac-out").textContent = "= " + now;
+    verdict.textContent = "p/q = " + p + "/" + now + " ≒ " + (p / now).toFixed(6) + "。p² − 2q² = " + p * p + " − " + 2 * now * now + " = " + text(d) +
+      (Math.abs(d) === 1 ? "。惜しい。しかし 0 ではない。" : "。0 ではない。");
+  }
+  slider.addEventListener("input", update);
+  update();
+})();
+
+/* ---- 図 3.4: 新しい素数を作る ---- */
+(function () {
+  var PRIMES = [2, 3, 5, 7, 11, 13, 17, 19];
+  var box = document.getElementById("prime-list");
+  var verdict = document.getElementById("prime-verdict");
+  var on = { 2: true, 3: true, 5: true };
+
+  function smallest(n) {
+    for (var d = 2; d * d <= n; d++) if (n % d === 0) return d;
+    return n;
+  }
+  function update() {
+    var list = PRIMES.filter(function (p) { return on[p]; });
+    if (!list.length) {
+      verdict.className = "verdict";
+      verdict.textContent = "素数を 1 つ以上選ぼう。";
+      return;
+    }
+    var n = list.reduce(function (a, b) { return a * b; }, 1) + 1;
+    var q = smallest(n);
+    verdict.className = "verdict ok";
+    verdict.textContent = "N = " + list.join(" × ") + " + 1 = " + n + "。" +
+      (q === n ? "N 自身が素数である。" : "N = " + q + " × " + n / q + " で、N は素数ではないが、約数 " + q + " は素数である。") +
+      q + " は、選んだ一覧に入っていない。";
+  }
+  PRIMES.forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = p;
+    b.setAttribute("aria-pressed", String(!!on[p]));
+    b.addEventListener("click", function () {
+      on[p] = !on[p];
+      b.setAttribute("aria-pressed", String(on[p]));
+      update();
+    });
+    box.appendChild(b);
+  });
+  update();
+})();
+</script>
+</body>
+</html>
