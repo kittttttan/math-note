@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3章 収束の判定 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #walk input[type="range"],
+  #pairs input[type="range"] {
+    flex: 1;
+    min-width: 8rem;
+    accent-color: var(--accent);
+  }
+  #walk output,
+  #pairs output {
+    display: inline-block;
+    min-width: 3rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #walk-svg,
+  #pairs-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+  #walk-svg { max-width: 600px; }
+  #pairs-svg { max-width: 380px; }
+  #walk-svg .walk-A { stroke: var(--muted); }
+  #walk-svg .walk-B { stroke: var(--accent); }
+  #walk-svg .walk-C { stroke: var(--accent-2); }
+  #walk-svg .walk-label-A { fill: var(--muted); }
+  #walk-svg .walk-label-B { fill: var(--accent); }
+  #walk-svg .walk-label-C { fill: var(--accent-2); }
+  #walk-table { width: 100%; }
+  #walk-table th,
+  #walk-table td { white-space: nowrap; }
+  #walk-table td { font-variant-numeric: tabular-nums; }
+  #pairs-cells { fill: var(--accent); }
+  #pairs-square {
+    fill: none;
+    stroke: var(--accent-2);
+    stroke-width: 3;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">解析 I</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">解析 I 第 3 章</p>
+  <h1>収束の判定</h1>
+  <p class="subtitle">行き先を知らずに、行き着くことを見抜く</p>
+  <p class="lead">
+    単調収束定理は、増え続けるか減り続ける数列にしか使えない。この章では、数列の一部だけを取り出す「部分列」と、項どうしの近さを見る「コーシー列」を使って、どんな数列にも使える判定法を手に入れる。あわせて、実数の連続性のいくつもの言い換えが、1 つの輪につながることを確かめる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>部分列を使って、数列が発散することを簡潔に示せる</li>
+      <li>ボルツァーノ・ワイエルシュトラスの定理を、図を描いて証明できる</li>
+      <li>極限の値を知らない数列の収束を、コーシー列であることから示せる</li>
+      <li>収束しない有界な数列の振れ幅を、上極限と下極限で言い表せる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 歩幅が縮んでいけば、いつか落ち着くか</h2>
+
+<p>
+  数直線の 0 に立ち、1 歩ずつ歩く。$n$ 歩目の歩幅は $\frac{1}{n}$ とする。歩幅は限りなく 0 に近づいていく。ただし、右へ進むか左へ進むかは自由である。次の 3 人の歩き方を比べよう。</p>
+<ul>
+  <li><strong>A</strong>: いつも右へ進む。</li>
+  <li><strong>B</strong>: 右、左、右、左と、交互に進む。</li>
+  <li><strong>C</strong>: 右へ進み、1 以上の場所に着いたら左へ向きを変える。0 以下の場所に着いたら、また右へ向きを変える。</li>
+</ul>
+<p>3 人は、それぞれどこかに落ち着くだろうか。予想してから、図を動かしてみよう。</p>
+
+<div class="widget" id="walk">
+  <p class="widget-title"><span class="tag">図 3.1 操作できます</span>歩幅 $\frac{1}{n}$ の 3 通りの歩き方</p>
+  <p class="note">横軸は歩数、縦軸は現在地である。歩数を増やすと、横軸の目盛りも縮む。A はやがて図の上へ出ていく。</p>
+  <div class="row">
+    <label for="walk-n">歩数 = <output id="walk-out" for="walk-n"></output></label>
+    <input type="range" id="walk-n" min="0" max="6" step="1" value="1">
+  </div>
+  <svg id="walk-svg" viewBox="0 0 600 290" role="img" aria-label="3 通りの歩き方の現在地を、歩数に対して描いたグラフ"></svg>
+  <div class="scroll"><table id="walk-table">
+    <thead><tr><th>歩き方</th><th>現在地</th><th>向きを変えた回数</th></tr></thead>
+    <tbody>
+      <tr><th>A（いつも右）</th><td></td><td></td></tr>
+      <tr><th>B（交互）</th><td></td><td></td></tr>
+      <tr><th>C（0 と 1 で折り返す）</th><td></td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p class="verdict" id="walk-verdict" role="status"></p>
+</div>
+
+<p>
+  歩幅はまったく同じなのに、運命は 3 つに分かれる。A はどこまでも遠くへ行き、B は $0.69$ のあたりに落ち着くように見える。C は、狭い範囲から出ないのに、いつまでも往復をやめない。</p>
+<p>
+  つまり、「隣の項との差が 0 に近づく」だけでは収束を言えず、「有界である」を付け加えてもまだ足りない。しかも、B も C も単調ではないので、単調収束定理は使えない。<strong>B が落ち着き、C が落ち着かないことを、行き先の値を知らずに見分けるには、何を調べればよいのだろうか。</strong>
+</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 気づかれなかった証明</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1817 年</time>
+    プラハのボルツァーノが、中間値の定理を図に頼らずに証明する論文を出版する。そのなかで、項どうしが限りなく近づく数列は収束するという条件をはっきり述べた。しかし、論文はほとんど読まれなかった。</li>
+  <li>
+    <time>1821 年</time>
+    コーシーが『解析教程』で、同じ条件を級数の収束の判定に使う。この本は広く読まれ、条件にはコーシーの名がついた。</li>
+  <li>
+    <time>1860 年代以降</time>
+    ワイエルシュトラスが、ベルリン大学の講義で、有界な無限集合には点が集まる場所が必ずあることを示し、解析の基本の道具にする。</li>
+  <li>
+    <time>1872 年</time>
+    カントールが、有理数のコーシー列を使って実数を構成する。デデキントが切断による構成を出版したのと同じ年である。</li>
+  <li>
+    <time>1906 年</time>
+    フレシェが、距離の定まった一般の集合を考え、点列の収束を、数以外の対象にも広げる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>1 つの穴と、2 つの名前</p>
+  <p>
+    ボルツァーノは聖職者でもあり、プラハの大学で宗教学を教えていた。しかし、進歩的な考えが当局ににらまれ、1819 年に職を追われる。自由な出版も許されず、数学の仕事の多くは、死後まで原稿のまま残された。現在の定理の名前は、彼とワイエルシュトラスの 2 人にちなんでいる。</p>
+  <p>
+    ボルツァーノもコーシーも、「項どうしが近づけば収束する」ことの証明には穴があった。<strong>近づいていく先に、本当に数があるのか</strong>を説明できなかったのである。それには、実数とは何かを先に決めておく必要があった。カントールは話を逆転させ、収束するべき数列そのものを材料にして、実数を作った。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="subsequence"><span class="sec-no">3</span>部分列</h2>
+
+<p>C の歩みは収束しない。それでも、「右端で折り返した瞬間」だけを抜き出せば、その場所は 1 に近づいていく。数列の一部を抜き出すことに、名前をつけよう。</p>
+
+<div class="box def" id="def-subseq">
+  <p class="box-title"><span class="box-kind">定義 3.1</span>部分列</p>
+  <p>
+    数列 $(a_n)$ と、自然数の列 $n_1 \lt n_2 \lt n_3 \lt \cdots$ に対して、$a_{n_1}, a_{n_2}, a_{n_3}, \dots$ という数列 $(a_{n_k})$ を、$(a_n)$ の<span class="term">部分列</span>という。</p>
+</div>
+
+<p>
+  無限個の項を、<strong>もとの順番のまま</strong>抜き出したものである。並べ替えたり、同じ番号の項を 2 度使ったりしてはいけない。番号 $n_k$ は $k$ とともに少なくとも 1 ずつ増えるので、つねに $n_k \ge k$ である。</p>
+
+<div class="box ex" id="ex-subseq">
+  <p class="box-title"><span class="box-kind">例 3.2</span>抜き出し方で、行き先が変わる</p>
+  <p>
+    $a_n = (-1)^n\left(1 + \frac{1}{n}\right)$ は $-2,\ \frac{3}{2},\ -\frac{4}{3},\ \frac{5}{4},\ -\frac{6}{5},\ \dots$ と続く。偶数番目を抜き出すと、$a_{2k} = 1 + \frac{1}{2k} \to 1$ である。奇数番目を抜き出すと、$a_{2k-1} = -\left(1 + \frac{1}{2k-1}\right) \to -1$ である。</p>
+</div>
+
+<div class="box thm" id="thm-subseq">
+  <p class="box-title"><span class="box-kind">定理 3.3</span>収束する数列の部分列</p>
+  <p>$a_n \to \alpha$ ならば、$(a_n)$ のどの部分列も $\alpha$ に収束する。したがって、次のどちらかが成り立つ数列は発散する。</p>
+  <ul>
+    <li>(1) 異なる値に収束する 2 つの部分列がある。</li>
+    <li>(2) 発散する部分列がある。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 番号 $N$ から先の項がすべて極限の近くにあるなら、そこから抜き出した項も近くにある。</p>
+  <p>
+    <span class="proof-head">証明</span>$\varepsilon > 0$ を任意に取る。$n \ge N$ なら $|a_n - \alpha| \lt \varepsilon$ となる $N$ がある。$k \ge N$ のとき $n_k \ge k \ge N$ だから、$|a_{n_k} - \alpha| \lt \varepsilon$ である。よって $a_{n_k} \to \alpha$ である。後半は、前半の対偶と、極限の一意性（定理 2.4）から分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  例 3.2 の数列は、(1) により発散する。前の章の問 3 では、$(-1)^n$ が収束しないことを示すのに $\varepsilon$ を使って場合分けをした。いまは「偶数番目は 1 に、奇数番目は $-1$ に収束するから」の 1 行で済む。</p>
+<p>
+  この定理は、極限の計算にも役立つ。たとえば $\left(1 + \frac{1}{n^2}\right)^{n^2}$ は、$e_n = \left(1 + \frac{1}{n}\right)^n$ の部分列 $e_1, e_4, e_9, \dots$ だから、計算しなくても $e$ に収束すると分かる。</p>
+
+<!-- ================================================================ -->
+<h2 id="bw"><span class="sec-no">4</span>ボルツァーノ・ワイエルシュトラスの定理</h2>
+
+<p>
+  収束しない数列でも、うまく抜き出せば、収束する部分列が見つかることがある。いつでも見つかるだろうか。$1, 2, 3, \dots$ のように逃げていく数列では無理である。では、有界なら必ず見つかるだろうか。</p>
+<p>答えは「見つかる」である。鍵は、次の意外な事実にある。どれほどでたらめな数列でも、有界でなくても成り立つ。</p>
+
+<div class="box thm" id="thm-monosub">
+  <p class="box-title"><span class="box-kind">定理 3.4</span>単調な部分列の存在</p>
+  <p>どんな実数の数列も、単調な部分列を持つ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 項を山の高さと見て、右を眺める。右に自分より高い山がない場所を「見晴らし台」と呼ぶ。見晴らし台が無限にあるか、有限個しかないかで場合を分ける。</p>
+  <p>
+    <span class="proof-head">証明</span>$m > n$ であるすべての $m$ について $a_m \le a_n$ となるとき、番号 $n$ を見晴らし台と呼ぶことにする。</p>
+  <p>
+    <strong>見晴らし台が無限にある場合。</strong>それらを小さい順に $n_1 \lt n_2 \lt n_3 \lt \cdots$ とする。$n_k$ は見晴らし台で $n_{k+1} > n_k$ だから、$a_{n_{k+1}} \le a_{n_k}$ である。よって $(a_{n_k})$ は単調減少である。</p>
+  <p>
+    <strong>見晴らし台が有限個の場合。</strong>どの見晴らし台よりも大きい番号 $n_1$ を取る（見晴らし台が 1 つもなければ $n_1 = 1$ とする）。$n_1$ は見晴らし台でないから、$n_2 > n_1$ で $a_{n_2} > a_{n_1}$ となる $n_2$ がある。$n_2$ も見晴らし台でないから、$n_3 > n_2$ で $a_{n_3} > a_{n_2}$ となる $n_3$ がある。これを繰り返すと、単調増加な部分列が得られる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 232" width="600" role="img" aria-label="左は見晴らし台をたどって下る点の列、右は見晴らし台が尽きたあと登り続ける点の列"><text x="150" y="18" font-size="14.5" text-anchor="middle">見晴らし台が無限にある</text><polyline class="line-muted" fill="none" stroke-width="1.4" points="20,90 42,50 64,105 86,68 108,130 130,82 152,112 174,94 196,140 218,103 240,120"/><polyline class="c1" fill="none" stroke-width="2" stroke-dasharray="6 4" points="42,50 86,68 130,82 174,94 218,103"/><circle class="" cx="20" cy="90" r="3.5" style="fill:var(--muted)"/><circle class="f1" cx="42" cy="50" r="5.5"/><circle class="" cx="64" cy="105" r="3.5" style="fill:var(--muted)"/><circle class="f1" cx="86" cy="68" r="5.5"/><circle class="" cx="108" cy="130" r="3.5" style="fill:var(--muted)"/><circle class="f1" cx="130" cy="82" r="5.5"/><circle class="" cx="152" cy="112" r="3.5" style="fill:var(--muted)"/><circle class="f1" cx="174" cy="94" r="5.5"/><circle class="" cx="196" cy="140" r="3.5" style="fill:var(--muted)"/><circle class="f1" cx="218" cy="103" r="5.5"/><circle class="" cx="240" cy="120" r="3.5" style="fill:var(--muted)"/><line class="line-muted" x1="10" y1="200" x2="285" y2="200" stroke-width="1.2"/><text x="278" y="140" font-size="18" text-anchor="middle" class="muted">…</text><text x="148" y="224" font-size="13.5" text-anchor="middle" class="muted">たどると単調減少</text><text x="455" y="18" font-size="14.5" text-anchor="middle">見晴らし台が有限個しかない</text><polyline class="line-muted" fill="none" stroke-width="1.4" points="325,100 347,38 369,140 391,155 413,118 435,134 457,100 479,126 501,88 523,108 545,79"/><polyline class="c2" fill="none" stroke-width="2" stroke-dasharray="6 4" points="369,140 413,118 457,100 501,88 545,79"/><circle class="" cx="325" cy="100" r="3.5" style="fill:var(--muted)"/><circle class="" cx="347" cy="38" r="3.5" style="fill:var(--muted)"/><circle class="f2" cx="369" cy="140" r="5.5"/><circle class="" cx="391" cy="155" r="3.5" style="fill:var(--muted)"/><circle class="f2" cx="413" cy="118" r="5.5"/><circle class="" cx="435" cy="134" r="3.5" style="fill:var(--muted)"/><circle class="f2" cx="457" cy="100" r="5.5"/><circle class="" cx="479" cy="126" r="3.5" style="fill:var(--muted)"/><circle class="f2" cx="501" cy="88" r="5.5"/><circle class="" cx="523" cy="108" r="3.5" style="fill:var(--muted)"/><circle class="f2" cx="545" cy="79" r="5.5"/><line class="line-muted" x1="315" y1="200" x2="590" y2="200" stroke-width="1.2"/><text x="583" y="140" font-size="18" text-anchor="middle" class="muted">…</text><text x="453" y="224" font-size="13.5" text-anchor="middle" class="muted">次々に、より高い場所へ</text></svg></div>
+  <figcaption>
+    <b>図 3.2</b>定理 3.4 の 2 つの場合。左: 見晴らし台が無限にあれば、それをたどると下り坂になる。右: 見晴らし台が尽きれば、その先のどの場所からも、右にもっと高い場所が見えるので、登り続けられる。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-bw">
+  <p class="box-title"><span class="box-kind">定理 3.5</span>ボルツァーノ・ワイエルシュトラスの定理</p>
+  <p>有界な数列は、収束する部分列を持つ。さらに、すべての項が閉区間 $[c, d]$ に属するなら、その部分列の極限も $[c, d]$ に属する。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 単調な部分列を取り出し、単調収束定理を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>定理 3.4 により、単調な部分列 $(a_{n_k})$ がある。もとの数列が有界だから、部分列も有界である。単調収束定理（定理 2.13）により、$(a_{n_k})$ はある $\alpha$ に収束する。すべての $k$ について $c \le a_{n_k} \le d$ なら、定理 2.8 (1) により $c \le \alpha \le d$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-sin">
+  <p class="box-title"><span class="box-kind">例 3.6</span>存在だけが分かる</p>
+  <p>
+    $a_n = \sin n$（$n$ の単位はラジアン）の値は、$0.841,\ 0.909,\ 0.141,\ -0.756,\ -0.958,\ -0.279,\ \dots$ と、規則が見えないまま $-1$ と $1$ の間を動き回る。それでも、定理 3.5 により、収束する部分列が必ずある。どの番号を選べばよいかも、極限がいくつなのかも、定理は教えてくれない。</p>
+  <p>
+    値を求めずに存在だけを保証する。これがこの定理の使いどころである。第 5 章では、「閉区間上の連続関数には最大値がある」ことの証明で、中心の役割を果たす。</p>
+</div>
+
+<p>
+  「有界」と「閉区間」という条件は、どちらも外せない。有界でなければ、$a_n = n$ のように、どの部分列も無限大へ逃げる。閉区間でなければ、極限が区間の外にこぼれる。$\frac{1}{n+1}$ はすべて開区間 $(0, 1)$ に属するが、どの部分列も、区間に属さない 0 に収束する。</p>
+
+<!-- ================================================================ -->
+<h2 id="cauchy"><span class="sec-no">5</span>コーシー列</h2>
+
+<p>
+  第 1 節の問いに戻ろう。収束する数列では、先のほうの項はみな極限の近くに集まっている。だから、<strong>項どうしも互いに近い</strong>はずである。この性質には、極限の値が出てこない。</p>
+
+<div class="box def" id="def-cauchy">
+  <p class="box-title"><span class="box-kind">定義 3.7</span>コーシー列</p>
+  <p>数列 $(a_n)$ が<span class="term">コーシー列</span>であるとは、次が成り立つことをいう。</p>
+  <p><strong>どんな $\varepsilon > 0$ に対しても、ある自然数 $N$ が存在して、$m \ge N$ かつ $n \ge N$ であるすべての $m$, $n$ について $|a_m - a_n| \lt \varepsilon$ となる。</strong></p>
+</div>
+
+<p>
+  隣どうしだけでなく、$N$ から先の<strong>すべての組</strong>が近いことを求めている。この違いを目で見てみよう。横に $m$、縦に $n$ を並べたます目で、$|a_m - a_n| \lt \varepsilon$ となる組を塗る。</p>
+
+<div class="widget" id="pairs">
+  <p class="widget-title"><span class="tag">図 3.3 操作できます</span>どの組が $\varepsilon$ より近いか</p>
+  <p class="note">左下が $(1, 1)$、右上が $(60, 60)$ のます目である。対角線のまわりは、番号の近い組にあたる。数列と $\varepsilon$ を変えて、塗られた部分の形の違いを見よう。</p>
+  <div class="row">
+    <label for="pairs-seq">数列</label>
+    <select id="pairs-seq">
+      <option value="B">B の歩み（交互）</option>
+      <option value="A">A の歩み（いつも右）</option>
+      <option value="C">C の歩み（0 と 1 で折り返す）</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="pairs-e">ε = <output id="pairs-out" for="pairs-e"></output></label>
+    <input type="range" id="pairs-e" min="0" max="5" step="1" value="4">
+  </div>
+  <svg id="pairs-svg" viewBox="0 0 340 330" role="img" aria-label="番号の組 (m, n) のうち、項の差が ε より小さいものを塗ったます目"></svg>
+  <p class="verdict" id="pairs-verdict" role="status"></p>
+</div>
+
+<p>
+  コーシー列であるとは、どんな $\varepsilon$ に対しても、右上に向かって限りなく広がる<strong>正方形が、すきまなく塗りつぶされる</strong>ことである。隣どうしの差が 0 に近づくことは、対角線のすぐそばが塗られることしか意味しない。</p>
+
+<div class="box thm" id="thm-cauchybasic">
+  <p class="box-title"><span class="box-kind">定理 3.8</span>コーシー列の基本性質</p>
+  <ul>
+    <li>(1) 収束する数列は、コーシー列である。</li>
+    <li>(2) コーシー列は、有界である。</li>
+    <li>(3) コーシー列 $(a_n)$ のある部分列が $\alpha$ に収束するなら、$(a_n)$ 自身も $\alpha$ に収束する。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は、極限 $\alpha$ に寄り道する三角不等式。(2) は、収束する数列の有界性（定理 2.5）と同じ。(3) は、部分列の項に寄り道する。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $a_n \to \alpha$ とし、$\varepsilon > 0$ を任意に取る。$n \ge N$ なら $|a_n - \alpha| \lt \frac{\varepsilon}{2}$ となる $N$ がある。$m, n \ge N$ のとき
+  </p>
+  $$|a_m - a_n| \le |a_m - \alpha| + |\alpha - a_n| \lt \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon$$
+  <p>である。</p>
+  <p>
+    (2) 定義を $\varepsilon = 1$ として使うと、$m, n \ge N$ なら $|a_m - a_n| \lt 1$ となる $N$ がある。とくに、$n \ge N$ なら $|a_n| \lt |a_N| + 1$ である。$|a_1|, \dots, |a_N|$ と $|a_N| + 1$ の最大のものを $M$ とすれば、すべての $n$ について $|a_n| \le M$ である。</p>
+  <p>
+    (3) $\varepsilon > 0$ を任意に取る。$m, n \ge N$ なら $|a_m - a_n| \lt \frac{\varepsilon}{2}$ となる $N$ を取る。部分列 $(a_{n_k})$ は $\alpha$ に収束するので、$k \ge N$ かつ $|a_{n_k} - \alpha| \lt \frac{\varepsilon}{2}$ となる $k$ がある。この $k$ を 1 つ決めると、$n_k \ge k \ge N$ である。$n \ge N$ のとき
+  </p>
+  $$|a_n - \alpha| \le |a_n - a_{n_k}| + |a_{n_k} - \alpha| \lt \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon$$
+  <p>である。<span class="qed">∎</span></p>
+</div>
+
+<p>(1) の逆が、ボルツァーノとコーシーが証明しきれなかった部分である。いまの私たちには、道具がそろっている。</p>
+
+<div class="box thm" id="thm-complete">
+  <p class="box-title"><span class="box-kind">定理 3.9</span>コーシーの判定条件</p>
+  <p>実数の数列が収束することと、コーシー列であることは同値である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 行き先の候補を、ボルツァーノ・ワイエルシュトラスの定理で見つける。候補があれば、定理 3.8 (3) が使える。</p>
+  <p>
+    <span class="proof-head">証明</span>（⇒）定理 3.8 (1) である。（⇐）$(a_n)$ をコーシー列とする。定理 3.8 (2) により有界だから、定理 3.5 により、ある実数 $\alpha$ に収束する部分列がある。定理 3.8 (3) により、$a_n \to \alpha$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  コーシー列が必ず収束するという性質を、<span class="term">完備性</span>という。有理数の世界は完備でない。$1, 1.4, 1.41, 1.414, \dots$ は有理数からなるコーシー列だが、行き着く先の $\sqrt{2}$ は有理数ではない。</p>
+
+<div class="box ex" id="ex-walks">
+  <p class="box-title"><span class="box-kind">例 3.10</span>A と B の運命</p>
+  <p><strong>A について。</strong>$n$ 歩目の現在地は $H_n = 1 + \frac{1}{2} + \frac{1}{3} + \cdots + \frac{1}{n}$ である。$n$ 歩目から $2n$ 歩目までに進む距離は、どんなに大きな $n$ に対しても</p>
+  $$H_{2n} - H_n = \frac{1}{n+1} + \frac{1}{n+2} + \cdots + \frac{1}{2n} \ge n \cdot \frac{1}{2n} = \frac{1}{2}$$
+  <p>
+    である。どんな $N$ を選んでも、$m = 2N$, $n = N$ で差が $\frac{1}{2}$ 以上になるので、$(H_n)$ はコーシー列でなく、収束しない。単調増加で収束しないのだから、単調収束定理により上に有界でなく、$H_n \to \infty$ である。ただし、歩みはきわめて遅い。10 を超えるのは、ようやく $12367$ 歩目である。</p>
+  <p><strong>B について。</strong>$n$ 歩目の現在地を $b_n$ とする。$m > n$ のとき、$n + 1$ 歩目から先の動きをまとめると</p>
+  $$|b_m - b_n| = \frac{1}{n+1} - \frac{1}{n+2} + \frac{1}{n+3} - \cdots \pm \frac{1}{m}$$
+  <p>
+    である。右辺は、左から 2 項ずつ組にすると、どの組も正だから 0 以上である。また、最初の項だけを残して 2 項ずつ組にすると、どの組も引かれる形になるので $\frac{1}{n+1}$ 以下である。よって $|b_m - b_n| \le \frac{1}{n+1}$ であり、$N > \frac{1}{\varepsilon}$ とすれば、$m, n \ge N$ のとき $|b_m - b_n| \lt \varepsilon$ となる。$(b_n)$ はコーシー列だから、<strong>収束する</strong>。</p>
+</div>
+
+<p>
+  B の行き先を知らないまま、行き着くことを証明できた。その値 $0.693\cdots$ は、自然対数を使って $\log 2$ と表せる数である。これは、あとの章で証明する。C が収束しないことの証明は、問 8 に譲る。</p>
+
+<h3>歩幅が一定の割合で縮むとき</h3>
+
+<p>隣どうしの差が 0 に近づくだけでは足りないが、<strong>縮む速さ</strong>まで分かっていれば十分である。</p>
+
+<div class="box thm" id="thm-contract">
+  <p class="box-title"><span class="box-kind">定理 3.11</span>差が等比的に縮む数列</p>
+  <p>$0 \le r \lt 1$ である定数 $r$ があって、すべての $n$ について $|a_{n+2} - a_{n+1}| \le r\,|a_{n+1} - a_n|$ が成り立つとする。このとき $(a_n)$ は収束する。極限を $\alpha$ とすると、誤差は次の式で抑えられる。</p>
+  $$|\alpha - a_n| \le \frac{r^{n-1}}{1 - r}\,|a_2 - a_1|$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 遠く離れた 2 項の差を、隣どうしの差の和で抑える。等比数列の和は、いくら足しても一定の値を超えない。</p>
+  <p>
+    <span class="proof-head">証明</span>$d = |a_2 - a_1|$ とおく。仮定を繰り返し使うと、$|a_{k+1} - a_k| \le r^{k-1} d$ である。$m > n$ のとき、三角不等式と等比数列の和の公式により
+  </p>
+  $$|a_m - a_n| \le \sum_{k=n}^{m-1} |a_{k+1} - a_k| \le \sum_{k=n}^{m-1} r^{k-1} d \le \frac{r^{n-1}}{1 - r}\,d$$
+  <p>
+    である。例 2.9 により右辺は $n \to \infty$ で 0 に収束するので、$(a_n)$ はコーシー列であり、定理 3.9 により収束する。$n$ を止めて $m \to \infty$ とすると、$|a_m - a_n| \to |\alpha - a_n|$（前の章の問 4）だから、定理 2.8 (1) により誤差の式が得られる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-golden">
+  <p class="box-title"><span class="box-kind">例 3.12</span>黄金比へ</p>
+  <p>$a_1 = 1$, $a_{n+1} = 1 + \dfrac{1}{a_n}$ で決まる数列は、$1,\ 2,\ \dfrac{3}{2},\ \dfrac{5}{3},\ \dfrac{8}{5},\ \dfrac{13}{8},\ \dots$ と続く。フィボナッチ数列 $1, 1, 2, 3, 5, 8, 13, \dots$ の、隣どうしの比である。増えたり減ったりするので、単調収束定理は直接には使えない。</p>
+  <p><strong>主張。</strong>$a_n \to \dfrac{1 + \sqrt{5}}{2} = 1.618\cdots$ である。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>漸化式から、つねに $a_n \ge 1$ である。よって $a_n a_{n+1} = a_n + 1 \ge 2$ であり、</p>
+    $$|a_{n+2} - a_{n+1}| = \left|\frac{1}{a_{n+1}} - \frac{1}{a_n}\right| = \frac{|a_{n+1} - a_n|}{a_n a_{n+1}} \le \frac{1}{2}\,|a_{n+1} - a_n|$$
+    <p>
+      である。定理 3.11 により、$(a_n)$ はある $\alpha$ に収束し、$\alpha \ge 1$ である。漸化式の両辺の極限を取ると $\alpha = 1 + \frac{1}{\alpha}$、つまり $\alpha^2 - \alpha - 1 = 0$ である。$\alpha \ge 1$ だから、$\alpha = \frac{1 + \sqrt{5}}{2}$ である。<span class="qed">∎</span>
+    </p>
+  </div>
+  <p>
+    「差を一定の割合で縮める操作を繰り返すと、1 点に落ち着く」という考えは、このあと姿を変えて何度も現れる。微分方程式の解の存在の証明も、この考えを関数の世界で使うものである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="limsup"><span class="sec-no">6</span>上極限と下極限</h2>
+
+<p>
+  収束しない有界な数列にも、「最終的にどの範囲で振動するか」がある。例 3.2 の数列なら $-1$ から $1$ まで、C の歩みなら $0$ から $1$ までである。はじめのほうの項は、いくらはみ出していてもかまわない。そこで、はじめの項を順に捨てながら、残りの上限と下限を見る。</p>
+
+<div class="box def" id="def-limsup">
+  <p class="box-title"><span class="box-kind">定義 3.13</span>上極限と下極限</p>
+  <p>有界な数列 $(a_n)$ に対して、$n$ 番目から先の項の上限と下限を</p>
+  $$u_n = \sup\{a_k \mid k \ge n\}, \qquad l_n = \inf\{a_k \mid k \ge n\}$$
+  <p>
+    とおく。$n$ が増えると集合は小さくなるので、$(u_n)$ は単調減少、$(l_n)$ は単調増加で、どちらも有界である。したがって収束する。それぞれの極限を、$(a_n)$ の<span class="term">上極限</span>、<span class="term">下極限</span>といい、次のように書く。</p>
+  $$\limsup_{n \to \infty} a_n = \lim_{n \to \infty} u_n, \qquad \liminf_{n \to \infty} a_n = \lim_{n \to \infty} l_n$$
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 236" width="600" role="img" aria-label="振動する点の列を、上の階段と下の階段がはさみ、階段が破線に近づいていく図"><line class="line-muted" x1="52" y1="12" x2="52" y2="228" stroke-width="1.4"/><line class="line-muted" x1="52" y1="118" x2="562" y2="118" stroke-width="1.2"/><text x="574" y="123" font-size="15" text-anchor="middle" style="font-style:italic">n</text><line class="c1" x1="52" y1="79" x2="562" y2="79" stroke-width="1.3" stroke-dasharray="5 4"/><text x="46" y="84" font-size="13" text-anchor="end">上極限</text><line class="c2" x1="52" y1="157" x2="562" y2="157" stroke-width="1.3" stroke-dasharray="5 4"/><text x="46" y="162" font-size="13" text-anchor="end">下極限</text><path class="c1" fill="none" stroke-width="2.2" d="M62.5 34.8H83.5L83.5 34.8H104.5L104.5 34.8H125.5L125.5 64.1H146.5L146.5 64.1H167.5L167.5 64.1H188.5L188.5 68.4H209.5L209.5 68.4H230.5L230.5 68.4H251.5L251.5 68.4H272.5L272.5 68.4H293.5L293.5 68.4H314.5L314.5 68.4H335.5L335.5 68.4H356.5L356.5 68.4H377.5L377.5 68.4H398.5L398.5 68.4H419.5L419.5 68.4H440.5L440.5 68.4H461.5L461.5 68.4H482.5L482.5 72.2H503.5L503.5 72.2H524.5L524.5 72.2H545.5"/><path class="c2" fill="none" stroke-width="2.2" d="M62.5 209.8H83.5L83.5 180.9H104.5L104.5 180.9H125.5L125.5 180.9H146.5L146.5 178.7H167.5L167.5 178.7H188.5L188.5 178.7H209.5L209.5 175.5H230.5L230.5 175.5H251.5L251.5 175.5H272.5L272.5 169.2H293.5L293.5 169.2H314.5L314.5 169.2H335.5L335.5 164.7H356.5L356.5 164.7H377.5L377.5 164.7H398.5L398.5 164.7H419.5L419.5 164.7H440.5L440.5 164.7H461.5L461.5 164.7H482.5L482.5 164.7H503.5L503.5 164.7H524.5L524.5 164.7H545.5"/><circle cx="73" cy="209.8" r="4" style="fill:var(--text)"/><circle cx="94" cy="150.6" r="4" style="fill:var(--text)"/><circle cx="115" cy="34.8" r="4" style="fill:var(--text)"/><circle cx="136" cy="180.9" r="4" style="fill:var(--text)"/><circle cx="157" cy="117.7" r="4" style="fill:var(--text)"/><circle cx="178" cy="64.1" r="4" style="fill:var(--text)"/><circle cx="199" cy="178.7" r="4" style="fill:var(--text)"/><circle cx="220" cy="98.7" r="4" style="fill:var(--text)"/><circle cx="241" cy="83.6" r="4" style="fill:var(--text)"/><circle cx="262" cy="175.5" r="4" style="fill:var(--text)"/><circle cx="283" cy="84.5" r="4" style="fill:var(--text)"/><circle cx="304" cy="101.6" r="4" style="fill:var(--text)"/><circle cx="325" cy="169.2" r="4" style="fill:var(--text)"/><circle cx="346" cy="74.6" r="4" style="fill:var(--text)"/><circle cx="367" cy="118.7" r="4" style="fill:var(--text)"/><circle cx="388" cy="159.4" r="4" style="fill:var(--text)"/><circle cx="409" cy="69.1" r="4" style="fill:var(--text)"/><circle cx="430" cy="134.4" r="4" style="fill:var(--text)"/><circle cx="451" cy="146.8" r="4" style="fill:var(--text)"/><circle cx="472" cy="68.4" r="4" style="fill:var(--text)"/><circle cx="493" cy="147.7" r="4" style="fill:var(--text)"/><circle cx="514" cy="132.2" r="4" style="fill:var(--text)"/><circle cx="535" cy="72.2" r="4" style="fill:var(--text)"/><text x="157" y="54.0832" font-size="15" text-anchor="middle" style="font-style:italic">u<tspan font-size="11" dy="3">n</tspan></text><text x="157" y="198.671" font-size="15" text-anchor="middle" style="font-style:italic">l<tspan font-size="11" dy="3">n</tspan></text></svg></div>
+  <figcaption>
+    <b>図 3.4</b>上の階段が $u_n$、下の階段が $l_n$ である。はじめの大きな振れが捨てられるにつれて、階段は内側へ寄り、上極限と下極限（破線）に近づく。</figcaption>
+</figure>
+
+<p>
+  極限はないかもしれないが、<strong>上極限と下極限は、有界な数列なら必ず存在する</strong>。これが便利な点である。なお、上に有界でない数列の上極限は $\infty$、下に有界でない数列の下極限は $-\infty$ と書く約束にする。</p>
+
+<div class="box thm" id="thm-limsup">
+  <p class="box-title"><span class="box-kind">定理 3.14</span>上極限と下極限の性質</p>
+  <p>$(a_n)$ を有界な数列とし、上極限を $\beta$、下極限を $\gamma$ とする。</p>
+  <ul>
+    <li>(1) $\gamma \le \beta$ である。$(a_n)$ が収束することと、$\gamma = \beta$ であることは同値で、このとき極限はその共通の値である。</li>
+    <li>(2) $\beta$ に収束する部分列がある。また、収束するどの部分列の極限も $\beta$ 以下である。つまり、$\beta$ は部分列の極限のうち最大のものである。同様に、$\gamma$ は最小のものである。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: つねに $l_n \le a_n \le u_n$ だから、はさみうちの原理が使える。(2) では、上限のすぐ近くにある項を順に拾っていく。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $l_n \le a_n \le u_n$ だから、定理 2.8 (1) により $\gamma \le \beta$ である。$\gamma = \beta$ なら、はさみうちの原理により $a_n \to \beta$ である。逆に $a_n \to \alpha$ とし、$\varepsilon > 0$ を任意に取る。$k \ge N$ なら $\alpha - \varepsilon \lt a_k \lt \alpha + \varepsilon$ となる $N$ があるので、$n \ge N$ のとき $\alpha - \varepsilon \le l_n \le u_n \le \alpha + \varepsilon$ である。$n \to \infty$ とすると $\alpha - \varepsilon \le \gamma \le \beta \le \alpha + \varepsilon$ となる。$\varepsilon$ は任意だから、$\gamma = \beta = \alpha$ である。</p>
+  <p>
+    (2) 番号 $n_1 \lt n_2 \lt \cdots$ を次のように選ぶ。$n_1 = 1$ とする。$n_{k-1}$ まで選んだら、$p = n_{k-1} + 1$ とおく。$u_p$ は $p$ 番目から先の項の上限だから、定理 1.2 により、$n_k \ge p$ で $u_p - \frac{1}{k} \lt a_{n_k} \le u_p$ となるものがある。$k \to \infty$ のとき、$u_p$ は $(u_n)$ の部分列として $\beta$ に収束するので、はさみうちの原理により $a_{n_k} \to \beta$ である。</p>
+  <p>
+    また、部分列 $(a_{n_k})$ が $\alpha$ に収束するなら、$a_{n_k} \le u_{n_k}$ の両辺の極限を取って $\alpha \le \beta$ である。下極限については、$(-a_n)$ に今の結果を使えばよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) の前半は、ボルツァーノ・ワイエルシュトラスの定理の別証明にもなっている。上極限は、第 9 章でべき級数の収束する範囲を求めるときに、もう一度使う。</p>
+
+<!-- ================================================================ -->
+<h2 id="equivalence"><span class="sec-no">7</span>連続性の輪</h2>
+
+<p>
+  第 1 章から、「実数には穴がない」ことを、いくつもの形で言い表してきた。どれも、実数の四則と大小の性質（公理 1.4 の (1) と (2)）を認めたうえで、互いに導き合える。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 602 236" width="602" role="img" aria-label="上限の存在、単調収束定理、ボルツァーノ・ワイエルシュトラスの定理、コーシー列の収束、区間縮小法が、矢印で輪につながる図"><rect class="panel" x="8" y="20" width="150" height="58" rx="8"/><text x="83" y="45" font-size="14.5" text-anchor="middle">上限の存在</text><text x="83" y="65" font-size="13.5" text-anchor="middle">（公理 1.4 (3)）</text><rect class="panel" x="222" y="20" width="150" height="58" rx="8"/><text x="297" y="55" font-size="14.5" text-anchor="middle">単調収束定理</text><rect class="panel" x="436" y="20" width="158" height="58" rx="8"/><text x="515" y="45" font-size="14.5" text-anchor="middle">ボルツァーノ・</text><text x="515" y="65" font-size="13.5" text-anchor="middle">ワイエルシュトラス</text><rect class="panel" x="8" y="165" width="190" height="58" rx="8"/><text x="103" y="190" font-size="14.5" text-anchor="middle">区間縮小法</text><text x="103" y="210" font-size="13.5" text-anchor="middle">＋ アルキメデスの性質</text><rect class="panel" x="404" y="165" width="190" height="58" rx="8"/><text x="499" y="190" font-size="14.5" text-anchor="middle">コーシー列の収束</text><text x="499" y="210" font-size="13.5" text-anchor="middle">＋ アルキメデスの性質</text><line class="line" x1="160" y1="49" x2="211" y2="49" stroke-width="1.8"/><polygon points="220.0,49.0 211.0,53.5 211.0,44.5" style="fill:var(--text)"/><line class="line" x1="374" y1="49" x2="425" y2="49" stroke-width="1.8"/><polygon points="434.0,49.0 425.0,53.5 425.0,44.5" style="fill:var(--text)"/><line class="line" x1="515" y1="80" x2="515" y2="154" stroke-width="1.8"/><polygon points="515.0,163.0 510.5,154.0 519.5,154.0" style="fill:var(--text)"/><line class="line" x1="402" y1="194" x2="209" y2="194" stroke-width="1.8"/><polygon points="200.0,194.0 209.0,189.5 209.0,198.5" style="fill:var(--text)"/><line class="line" x1="83" y1="163" x2="83" y2="89" stroke-width="1.8"/><polygon points="83.0,80.0 87.5,89.0 78.5,89.0" style="fill:var(--text)"/><text x="190" y="38" font-size="12" text-anchor="middle" class="muted">定理 2.13</text><text x="404" y="38" font-size="12" text-anchor="middle" class="muted">3.4, 3.5</text><text x="506" y="118" font-size="13" text-anchor="end" class="muted">定理 3.8, 3.9</text><text x="506" y="136" font-size="13" text-anchor="end" class="muted">問 10 (a)</text><text x="301" y="184" font-size="13" text-anchor="middle" class="muted">問 10 (b)</text><text x="93" y="126" font-size="13" text-anchor="start" class="muted">第 1 章の問 10</text></svg></div>
+  <figcaption>
+    <b>図 3.5</b>連続性の言い換え。矢印は、根もとの性質から先の性質が導けることを表す。矢印をたどって 1 周できるので、すべてが同値である。</figcaption>
+</figure>
+
+<p>
+  輪になっているので、どれを出発点に選んでもよい。この教材では「上限の存在」を公理に選んだが、「単調収束定理」や「コーシー列の収束」から始める教科書もある。</p>
+<p>
+  ただし、区間縮小法とコーシー列の収束には、<strong>アルキメデスの性質を添える必要がある</strong>。この 2 つは「近づいていけば、そこに数がある」と言うだけで、「自然数がいくらでも大きくなる」ことまでは保証しないからである。</p>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">発展</span>コーシー列から実数を作る</p>
+  <p>
+    カントールの構成は、次のような考えによる。有理数だけの世界にいるとしよう。$1, 1.4, 1.41, \dots$ の行き先は、この世界にはない。そこで、<strong>行き先の代わりに、数列そのものを数とみなす</strong>。ただし、$2, 1.5, 1.4167, \dots$ のように、同じ行き先に向かう数列がたくさんあるので、差が 0 に収束する 2 つの数列は同じ数を表すものとする。これは同値関係であり、実数は同値類として得られる（「集合と写像」第 3 章）。</p>
+  <p>
+    デデキントの切断は大小関係を使うが、こちらは「近さ」しか使わない。そのため、大小のない世界にも広げられる。数列の代わりに関数の列を考え、行き先のない列に行き先を付け加えて完備にする方法は、現代の解析の基礎になっている。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>どの $p$ についても $a_{n+p} - a_n \to 0$ ならば、コーシー列である</p>
+  <p>
+    正しくない。$p$ を先に固定しているからである。A の歩みでは、$p$ を決めれば $H_{n+p} - H_n \le \frac{p}{n+1} \to 0$ だが、コーシー列ではない。コーシー列では、1 つの $N$ が、<strong>すべての $p$ に対して同時に</strong>通用しなければならない。例 3.10 で差が縮まらなかったのは、$p = n$ と、$n$ に合わせて $p$ を大きくしたからである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>収束する部分列があれば、もとの数列も収束する</p>
+  <p>
+    正しくない。例 3.2 の数列には、収束する部分列が 2 種類もある。$0, 1, 0, 2, 0, 3, \dots$ のように、有界でない数列が収束する部分列を持つこともある。部分列の極限がもとの数列の極限になるのは、<strong>コーシー列だと分かっているとき</strong>である（定理 3.8 (3)）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>有界な数列の部分列は、どれも収束する</p>
+  <p>
+    正しくない。ボルツァーノ・ワイエルシュトラスの定理が保証するのは、収束する部分列が<strong>少なくとも 1 つある</strong>ことだけである。$(-1)^n$ から、$n$ が 3 の倍数の項を抜き出すと $-1, 1, -1, 1, \dots$ となり、やはり発散する。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>上極限とは、数列の上限のことである</p>
+  <p>
+    正しくない。$a_n = \frac{1}{n}$ の上限は 1 だが、上極限は 0 である。上限は最初の項も含めた全体を見るが、上極限は、有限個の項をいくら取り替えても変わらない。遠い先の様子だけを表す値である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の数列は、$a_n = \frac{1}{n}$ の部分列か。部分列なら、番号 $n_k$ を $k$ の式で表せ。</p>
+  <ol type="a">
+    <li>$1, \dfrac{1}{4}, \dfrac{1}{9}, \dfrac{1}{16}, \dots$</li>
+    <li>$\dfrac{1}{2}, 1, \dfrac{1}{4}, \dfrac{1}{3}, \dfrac{1}{6}, \dfrac{1}{5}, \dots$</li>
+    <li>$1, 1, \dfrac{1}{2}, \dfrac{1}{2}, \dfrac{1}{3}, \dfrac{1}{3}, \dots$</li>
+    <li>$\dfrac{1}{2}, \dfrac{1}{4}, \dfrac{1}{8}, \dfrac{1}{16}, \dots$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) 部分列である。$n_k = k^2$。</li>
+        <li>(b) 部分列ではない。$2$ 番目の項のあとに $1$ 番目の項が来ており、順番が入れ替わっている。</li>
+        <li>(c) 部分列ではない。同じ番号の項を 2 度使っている。</li>
+        <li>(d) 部分列である。$n_k = 2^k$。</li>
+      </ul>
+      <p>4 つとも 0 に収束するが、定理 3.3 から直ちにそう言えるのは、(a) と (d) だけである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の数列は収束するか。収束するなら極限を求めよ。</p>
+  <ol type="a">
+    <li>$\left(1 + \dfrac{1}{2n}\right)^{2n}$</li>
+    <li>$\left(1 + \dfrac{1}{n+1}\right)^{n}$</li>
+    <li>$\dfrac{(-1)^n n}{n+1}$</li>
+    <li>$\left(1 + \dfrac{1}{2n}\right)^{n}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$e_n = \left(1 + \frac{1}{n}\right)^n$ とおく。</p>
+      <ul>
+        <li>(a) $e_{2n}$ だから、$(e_n)$ の部分列であり、$e$ に収束する。</li>
+        <li>(b) $\dfrac{e_{n+1}}{1 + \frac{1}{n+1}} \to \dfrac{e}{1} = e$ である。</li>
+        <li>(c) 偶数番目は 1 に、奇数番目は $-1$ に収束するので、発散する。</li>
+        <li>
+          (d) $\sqrt{e_{2n}}$ である。$|\sqrt{x} - \sqrt{y}| = \frac{|x - y|}{\sqrt{x} + \sqrt{y}}$ だから、$|\sqrt{e_{2n}} - \sqrt{e}| \le \frac{|e_{2n} - e|}{\sqrt{e}} \to 0$ であり、$\sqrt{e}$ に収束する。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>「$(a_n)$ はコーシー列でない」を、「すべての」と「ある」を使って書け。また、次を定義 3.7 から直接示せ。</p>
+  <ol type="a">
+    <li>$a_n = \dfrac{n}{n+1}$ はコーシー列である。</li>
+    <li>$a_n = (-1)^n$ はコーシー列でない。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>ある $\varepsilon > 0$ が存在して、どんな自然数 $N$ に対しても、$m \ge N$, $n \ge N$ かつ $|a_m - a_n| \ge \varepsilon$ となる $m$, $n$ が存在する。</p>
+      <p>
+        (a) $\varepsilon > 0$ を任意に取り、$N > \frac{1}{\varepsilon}$ とする。$a_n = 1 - \frac{1}{n+1}$ だから、$m \ge n \ge N$ のとき
+      </p>
+      $$|a_m - a_n| = \frac{1}{n+1} - \frac{1}{m+1} \lt \frac{1}{n+1} \lt \frac{1}{N} \lt \varepsilon$$
+      <p>である。$m \lt n$ のときも、$m$ と $n$ を入れ替えれば同じである。<span class="qed">∎</span></p>
+      <p>(b) $\varepsilon = 1$ とする。どんな $N$ に対しても、$m = N$, $n = N + 1$ とすれば $|a_m - a_n| = 2 \ge 1$ である。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>数列 $(a_n)$ について、次を示せ。</p>
+  <ol type="a">
+    <li>$(a_{2k})$ と $(a_{2k-1})$ が同じ値 $\alpha$ に収束するなら、$a_n \to \alpha$ である。</li>
+    <li>$(a_{2k})$, $(a_{2k-1})$, $(a_{3k})$ がすべて収束するなら、$(a_n)$ は収束する。（極限が等しいことは仮定していない。）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $\varepsilon > 0$ を任意に取る。$k \ge K_1$ なら $|a_{2k} - \alpha| \lt \varepsilon$、$k \ge K_2$ なら $|a_{2k-1} - \alpha| \lt \varepsilon$ となる $K_1$, $K_2$ がある。$N$ を $2K_1$ と $2K_2$ の小さくないほうとする。$n \ge N$ のとき、$n = 2k$ なら $k \ge K_1$、$n = 2k - 1$ なら $2k > 2K_2$ より $k \ge K_2$ だから、どちらの場合も $|a_n - \alpha| \lt \varepsilon$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 3 つの極限を順に $\alpha$, $\beta$, $\gamma$ とする。$(a_{6k})$ は $(a_{2k})$ と $(a_{3k})$ の両方の部分列だから、定理 3.3 と極限の一意性により $\alpha = \gamma$ である。$(a_{6k-3})$ は $(a_{2k-1})$ と $(a_{3k})$ の両方の部分列だから、$\beta = \gamma$ である。よって $\alpha = \beta$ であり、(a) により $(a_n)$ は収束する。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$a_1 = 1$, $a_{n+1} = \dfrac{1}{2 + a_n}$ で決まる数列について、次に答えよ。</p>
+  <ol type="a">
+    <li>収束することを示し、極限を求めよ。</li>
+    <li>誤差が確実に $\frac{1}{1000}$ より小さくなる $n$ を、定理 3.11 を使って 1 つ求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 漸化式から、つねに $a_n > 0$ である。よって</p>
+      $$|a_{n+2} - a_{n+1}| = \left|\frac{1}{2 + a_{n+1}} - \frac{1}{2 + a_n}\right| = \frac{|a_{n+1} - a_n|}{(2 + a_{n+1})(2 + a_n)} \le \frac{1}{4}\,|a_{n+1} - a_n|$$
+      <p>
+        であり、定理 3.11 により、ある $\alpha \ge 0$ に収束する。両辺の極限を取ると $\alpha(2 + \alpha) = 1$、つまり $(\alpha + 1)^2 = 2$ だから、$\alpha = \sqrt{2} - 1$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $a_2 = \frac{1}{3}$ だから $|a_2 - a_1| = \frac{2}{3}$ である。定理 3.11 により、誤差は $\frac{4}{3} \cdot \frac{2}{3} \cdot \frac{1}{4^{n-1}} = \frac{8}{9 \cdot 4^{n-1}}$ 以下である。$n = 6$ とすれば $\frac{8}{9 \cdot 1024} \lt \frac{1}{1000}$ となる。</p>
+      <p>実際に計算すると $a_6 = \frac{41}{99} = 0.41414\cdots$ であり、$\sqrt{2} - 1 = 0.41421\cdots$ との差は $0.0001$ より小さい。見積もりは安全側に働いている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>ボルツァーノ・ワイエルシュトラスの定理を、区間縮小法（定理 1.12）を使って証明せよ。（ヒント: すべての項を含む閉区間を半分に分けると、少なくとも一方は、無限に多くの番号 $n$ に対する $a_n$ を含む。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>すべての項が $I_1 = [c, d]$ に属するとする。$I_k$ が、$a_n \in I_k$ となる $n$ を無限に多く持つとき、$I_k$ を中点で 2 つの閉区間に分けると、少なくとも一方は同じ性質を持つ（両方とも有限個なら、合わせても有限個だからである）。それを $I_{k+1}$ とする。こうして、$I_1 \supset I_2 \supset \cdots$ で、$I_k$ の長さが $\frac{d - c}{2^{k-1}}$ である閉区間の列ができる。</p>
+      <p>
+        区間縮小法により、すべての $I_k$ に属する実数 $\alpha$ がある。次に、番号を選ぶ。$n_1 = 1$ とし、$n_{k-1}$ まで選んだら、$n_k > n_{k-1}$ かつ $a_{n_k} \in I_k$ となる $n_k$ を選ぶ。条件を満たす番号は無限にあるので、必ず選べる。$a_{n_k}$ と $\alpha$ はともに $I_k$ に属するから、</p>
+      $$|a_{n_k} - \alpha| \le \frac{d - c}{2^{k-1}} \to 0$$
+      <p>であり、$a_{n_k} \to \alpha$ である。<span class="qed">∎</span></p>
+      <p>この証明には大小の順序がほとんど現れない。平面の点の列なら、長方形を 4 つに分ければ、同じ証明が通用する。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$(a_n)$ を有界な数列とする。収束する部分列の極限が、どれも同じ値 $\alpha$ であるならば、$a_n \to \alpha$ であることを示せ。また、「有界」という条件を外すと成り立たないことを、例で示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$a_n \to \alpha$ でないと仮定する。ある $\varepsilon > 0$ が存在して、どんな $N$ に対しても、$|a_n - \alpha| \ge \varepsilon$ となる $n \ge N$ がある。これを繰り返し使うと、すべての $k$ について $|a_{n_k} - \alpha| \ge \varepsilon$ となる部分列 $(a_{n_k})$ が得られる。</p>
+      <p>
+        この部分列は有界だから、定理 3.5 により、さらにその部分列で収束するものがある。それは $(a_n)$ の部分列でもあるので、仮定により極限は $\alpha$ である。しかし、そのすべての項が $\alpha$ から $\varepsilon$ 以上離れているので、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>例: $0, 1, 0, 2, 0, 3, \dots$ では、収束する部分列の極限はどれも 0 だが、もとの数列は発散する。</p>
+      <p>定理 3.14 を使う方法もある。上極限と下極限は部分列の極限だから、仮定によりどちらも $\alpha$ に等しく、(1) により $a_n \to \alpha$ である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>第 1 節の C の歩みで、$n$ 歩目の現在地を $c_n$ とする。</p>
+  <ol type="a">
+    <li>C は、向きを無限に多くの回数変えることを示せ。</li>
+    <li>1 に収束する部分列と、0 に収束する部分列があることを示し、$(c_n)$ が発散することを導け。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 有限回しか変えないと仮定すると、ある $N$ 歩目から先は、ずっと同じ向きに進む。右へ進み続けるなら、$n > N$ のとき $c_n = c_N + (H_n - H_N)$ であり、例 3.10 により $H_n \to \infty$ だから、いつか 1 以上の場所に着く。そこで向きを変えるはずなので、矛盾する。左へ進み続ける場合も同様に、いつか 0 以下の場所に着いて矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 右から左へ向きを変えたときの番号を $n_1 \lt n_2 \lt \cdots$ とする。右と左の向きは交互に変わるので、(a) によりこれは無限にある。$n_k$ 歩目で初めて 1 以上になったのだから、その直前の場所は 1 より小さい。最後の一歩の幅は $\frac{1}{n_k}$ だから、</p>
+      $$1 \le c_{n_k} \lt 1 + \frac{1}{n_k}$$
+      <p>
+        であり、はさみうちの原理により $c_{n_k} \to 1$ である。左から右へ向きを変えたときの番号を抜き出せば、同様に、0 に収束する部分列が得られる。定理 3.3 により、$(c_n)$ は発散する。<span class="qed">∎</span>
+      </p>
+      <p>現在地がはみ出す幅は 0 に近づいていくので、上極限は 1、下極限は 0 である。図 3.1 の C の 2 回目からの折り返しは、4, 13, 37, 103, 283, 771 歩目に起こる。前の折り返しの何倍かを計算すると、$3.25,\ 2.84\cdots,\ 2.78\cdots,\ 2.74\cdots,\ 2.72\cdots$ である。この倍率が $e$ に近づくことは、対数を学んだあとで説明できる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>すべての項が 0 以上の数列 $(a_n)$ が、すべての $m$, $n$ について $a_{m+n} \le a_m + a_n$ を満たすとする。$L = \inf\left\{\frac{a_n}{n} \mid n \in \mathbb{N}\right\}$ とおくとき、$\dfrac{a_n}{n} \to L$ であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <strong>下書き。</strong>下限の定義から、$\frac{a_n}{n}$ が $L$ に近い番号 $m$ が 1 つはある。大きな $n$ を $m$ で割って $n = qm + r$ と書けば、$a_n$ は $a_m$ の $q$ 個分と、わずかな余りで抑えられる。</p>
+      <p>
+        <span class="proof-head">証明</span>$\varepsilon > 0$ を任意に取る。下限の性質により、$\frac{a_m}{m} \lt L + \varepsilon$ となる $m$ がある。この $m$ を 1 つ決め、$a_1, \dots, a_m$ の最大のものを $C$ とする。$n \ge m$ を $n = qm + r$（$q \ge 1$, $0 \le r \lt m$）と書く。仮定を繰り返し使うと、$a_n \le q\,a_m + C$ である（$r = 0$ なら $a_n \le q\,a_m$ で、$C \ge 0$ だからよい）。$qm \le n$ だから
+      </p>
+      $$L \le \frac{a_n}{n} \le \frac{qm}{n} \cdot \frac{a_m}{m} + \frac{C}{n} \le \frac{a_m}{m} + \frac{C}{n} \lt L + \varepsilon + \frac{C}{n}$$
+      <p>
+        である。$C$ は $n$ によらないので、$n$ が十分大きければ $\frac{C}{n} \lt \varepsilon$ であり、$L \le \frac{a_n}{n} \lt L + 2\varepsilon$ となる。$\varepsilon$ は任意だから、$\frac{a_n}{n} \to L$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        値を求めずに収束だけが分かる例である。たとえば、$n$ 個の荷物をまとめて送る費用が、2 つに分けて送る費用の合計を超えないなら、1 個あたりの費用は必ずある値に近づく。証明の最後が $\varepsilon$ でなく $2\varepsilon$ になったが、$\varepsilon$ は任意だから、初めから半分に取っておいたのと同じことである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>図 3.5 の輪を完成させよう。公理 1.4 の (1), (2) だけを認めたうえで、次を示せ。</p>
+  <ol type="a">
+    <li>「有界な数列は収束する部分列を持つ」を仮定して、アルキメデスの性質を導け。</li>
+    <li>「コーシー列は収束する」とアルキメデスの性質を仮定して、区間縮小法の原理（定理 1.12 (1)）を導け。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) すべての自然数 $n$ について $n \le x$ となる $x$ があると仮定する。数列 $a_n = n$ は有界だから、収束する部分列 $(a_{n_k})$ を持つ。定理 3.8 (1) により、それはコーシー列である（この証明に連続性は使っていない）。ところが、隣どうしの差は $n_{k+1} - n_k \ge 1$ だから、$\varepsilon = 1$ に対する $N$ が存在せず、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 閉区間の列 $[a_1, b_1] \supset [a_2, b_2] \supset \cdots$ を考える。$(a_n)$ は単調増加で、すべての $n$ について $a_n \le b_1$ である。まず、$(a_n)$ がコーシー列であることを背理法で示す。</p>
+      <p>
+        コーシー列でないとすると、ある $\varepsilon > 0$ が存在して、どんな $N$ に対しても、$n > m \ge N$ で $a_n - a_m \ge \varepsilon$ となる $m$, $n$ がある。単調増加だから $a_n \ge a_m + \varepsilon \ge a_N + \varepsilon$ である。つまり、どの項から出発しても、$\varepsilon$ 以上大きい項が先にある。1 番目から始めてこれを $k$ 回繰り返すと、$a_1 + k\varepsilon$ 以上の項が見つかる。アルキメデスの性質により $k > \frac{b_1 - a_1}{\varepsilon}$ となる $k$ があり、その項は $b_1$ を超えるので矛盾する。</p>
+      <p>
+        よって $(a_n)$ はコーシー列であり、仮定により、ある $c$ に収束する。$m \ge n$ なら $a_n \le a_m \le b_m \le b_n$ だから、$m \to \infty$ として $a_n \le c \le b_n$ である。$c$ はすべての区間に属する。<span class="qed">∎</span>
+      </p>
+      <p>残りの矢印は、定理 2.13（上限の存在から単調収束定理）、定理 3.4 と 3.5（単調収束定理からボルツァーノ・ワイエルシュトラスの定理）、定理 3.8 と 3.9（そこからコーシー列の収束）、第 1 章の問 10（区間縮小法とアルキメデスの性質から上限の存在）である。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>収束する数列の部分列は、すべて同じ極限に収束する。行き先の違う部分列が 2 つ見つかれば、もとの数列は発散する。</li>
+    <li>どんな数列も単調な部分列を持つ。そのため、有界な数列は、収束する部分列を持つ（ボルツァーノ・ワイエルシュトラスの定理）。</li>
+    <li>コーシー列とは、ある番号から先の<strong>すべての組</strong>が互いに近い数列である。実数では、コーシー列であることと収束することは同値である。</li>
+    <li>隣どうしの差が 0 に近づくだけでは収束しない。差が等比的に縮むなら収束し、誤差も見積もれる。</li>
+    <li>有界な数列には、必ず上極限と下極限がある。両者が一致することが、収束することである。</li>
+  </ul>
+</div>
+
+<p>
+  A と B の歩みは、実は無限個の数の足し算だった。$1 + \frac{1}{2} + \frac{1}{3} + \cdots$ は限りなく大きくなり、$1 - \frac{1}{2} + \frac{1}{3} - \cdots$ は 1 つの値に落ち着く。次章では、このような「級数」を正面から扱う。足す順番を変えると和が変わってしまうという、有限の足し算では考えられない現象にも出会う。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="02-sequences.html">第 2 章 数列の極限</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 4 章 級数（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* 図 3.1 と図 3.3 で使う 3 人の歩み。pos[n] は n 歩目の現在地、turn[n] はそれまでに向きを変えた回数 */
+var WALKS = (function () {
+  function make(next) {
+    var x = 0, dir = 1, turns = 0, pos = [0], turn = [0];
+    for (var n = 1; n <= 3000; n++) {
+      x += dir / n;
+      pos.push(x);
+      var d = next(x, dir);
+      if (d !== dir) { dir = d; turns++; }
+      turn.push(turns);
+    }
+    return { pos: pos, turn: turn };
+  }
+  return {
+    A: make(function (x, d) { return d; }),
+    B: make(function (x, d) { return -d; }),
+    C: make(function (x, d) { return d > 0 ? (x >= 1 ? -1 : 1) : (x <= 0 ? 1 : -1); })
+  };
+})();
+
+/* ---- 図 3.1: 歩幅 1/n の歩き方 ---- */
+(function () {
+  var NS = [4, 13, 37, 103, 283, 771, 2099];
+  var slider = document.getElementById("walk-n");
+  var out = document.getElementById("walk-out");
+  var svg = document.getElementById("walk-svg");
+  var rows = document.querySelectorAll("#walk-table tbody tr");
+  var verdict = document.getElementById("walk-verdict");
+  var X0 = 48, X1 = 560, TOP = 14, Y0 = 250, YMAX = 2.6, YMIN = -0.2;
+  function py(v) { return TOP + (YMAX - v) / (YMAX - YMIN) * (Y0 - TOP); }
+  function draw() {
+    var N = NS[Number(slider.value)], h = "";
+    function px(n) { return X0 + n / N * (X1 - X0); }
+    out.textContent = N;
+    [0, 1, 2].forEach(function (v) {
+      h += '<line class="line-muted" x1="' + X0 + '" x2="' + X1 + '" y1="' + py(v) + '" y2="' + py(v) + '" stroke-width="1"' + (v ? ' stroke-dasharray="4 4"' : "") + "/>";
+      h += '<text class="muted" x="' + (X0 - 10) + '" y="' + (py(v) + 5) + '" font-size="14" text-anchor="end">' + v + "</text>";
+    });
+    h += '<line class="line-muted" x1="' + X0 + '" x2="' + X0 + '" y1="' + TOP + '" y2="' + Y0 + '" stroke-width="1"/>';
+    h += '<text class="muted" x="' + X0 + '" y="' + (Y0 + 22) + '" font-size="14" text-anchor="middle">0</text>';
+    h += '<text class="muted" x="' + X1 + '" y="' + (Y0 + 22) + '" font-size="14" text-anchor="middle">' + N + " 歩</text>";
+    ["A", "B", "C"].forEach(function (k) {
+      var p = WALKS[k].pos, d = "", n, end = N;
+      for (n = 0; n <= N; n++) {
+        if (p[n] > YMAX) {
+          /* 図の上端で切る */
+          var t = (YMAX - p[n - 1]) / (p[n] - p[n - 1]);
+          d += "L" + px(n - 1 + t).toFixed(1) + " " + TOP;
+          end = n - 1 + t;
+          break;
+        }
+        d += (n ? "L" : "M") + px(n).toFixed(1) + " " + py(p[n]).toFixed(1);
+      }
+      h += '<path class="walk-' + k + '" d="' + d + '" fill="none" stroke-width="2" stroke-linejoin="round"/>';
+      var ly = end < N ? TOP + 14 : py(p[N]) + 5, lx = end < N ? px(end) + 12 : X1 + 12;
+      if (k !== "A" && Math.abs(p[N] - WALKS[k === "B" ? "C" : "B"].pos[N]) < 0.15) ly += p[N] >= WALKS[k === "B" ? "C" : "B"].pos[N] ? -8 : 8;
+      h += '<text class="walk-label-' + k + '" x="' + lx + '" y="' + ly + '" font-size="15" font-weight="700">' + k + "</text>";
+    });
+    svg.innerHTML = h;
+    ["A", "B", "C"].forEach(function (k, i) {
+      rows[i].cells[1].textContent = WALKS[k].pos[N].toFixed(4).replace("-", "−");
+      rows[i].cells[2].textContent = WALKS[k].turn[N];
+    });
+    verdict.textContent = N < 100
+      ? "まだ 3 人とも動き回っている。歩数を増やしてみよう。"
+      : "A は上へ伸び続け、B の線は 1 つの高さに落ち着いていく。C は、折り返しに必要な歩数が増えるだけで、0 と 1 の間の往復をやめない。";
+  }
+  slider.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 3.3: 組 (m, n) のます目 ---- */
+(function () {
+  var PCT = [50, 40, 30, 20, 10, 5], M = 60, S = 5, X0 = 28, Y0 = 306;
+  var select = document.getElementById("pairs-seq");
+  var slider = document.getElementById("pairs-e");
+  var out = document.getElementById("pairs-out");
+  var svg = document.getElementById("pairs-svg");
+  var verdict = document.getElementById("pairs-verdict");
+  function draw() {
+    var pct = PCT[Number(slider.value)], eps = pct / 100, k = select.value, p = WALKS[k].pos, d = "", h;
+    out.textContent = eps;
+    for (var n = 1; n <= M; n++) {
+      /* 横に続くます目は 1 つの長方形にまとめる */
+      for (var m = 1; m <= M; m++) {
+        var s = m;
+        while (m <= M && Math.abs(p[m] - p[n]) < eps - 1e-12) m++;
+        if (m > s) d += "M" + (X0 + (s - 1) * S) + " " + (Y0 - n * S) + "h" + (m - s) * S + "v" + S + "h" + (s - m) * S + "z";
+      }
+    }
+    h = '<rect class="panel" x="' + X0 + '" y="' + (Y0 - M * S) + '" width="' + M * S + '" height="' + M * S + '"/>';
+    h += '<path id="pairs-cells" d="' + d + '"/>';
+    var N = Math.floor(100 / pct);
+    if (k === "B") {
+      var side = (M - N + 1) * S;
+      h += '<rect id="pairs-square" x="' + (X0 + (N - 1) * S) + '" y="' + (Y0 - M * S) + '" width="' + side + '" height="' + side + '"/>';
+    }
+    h += '<text class="muted" x="' + (X0 + 3) + '" y="' + (Y0 + 18) + '" font-size="13" text-anchor="middle">1</text>';
+    h += '<text class="muted" x="' + (X0 + M * S - 3) + '" y="' + (Y0 + 18) + '" font-size="13" text-anchor="middle">60</text>';
+    h += '<text class="muted" x="' + (X0 - 7) + '" y="' + (Y0 - M * S + 11) + '" font-size="13" text-anchor="end">60</text>';
+    h += '<text x="' + (X0 + M * S / 2) + '" y="' + (Y0 + 19) + '" font-size="15" text-anchor="middle" font-style="italic">m</text>';
+    h += '<text x="' + (X0 - 9) + '" y="' + (Y0 - M * S / 2) + '" font-size="15" text-anchor="end" font-style="italic">n</text>';
+    svg.innerHTML = h;
+    verdict.textContent = k === "B"
+      ? "N = " + N + " から先の正方形（枠の中）は、すべて塗られている。ε を小さくすると N は大きくなるが、どの ε に対しても N が見つかる。B の歩みはコーシー列である。"
+      : k === "A"
+        ? "塗られた部分は右上へいくほど太くなるが、対角線から離れた組は、いつまでも塗られない。N をどこに選んでも、正方形にすきまが残る。A の歩みはコーシー列でない。"
+        : "塗られた部分のまわりに、大きなすきまが残る。1 の近くにいる番号と 0 の近くにいる番号の組は、どんなに先でも塗られない。C の歩みはコーシー列でない。";
+  }
+  select.addEventListener("change", draw);
+  slider.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
