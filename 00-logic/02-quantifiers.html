@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第2章 述語と量化子 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品: 食べられる料理の表、数列の図 */
+  #menu-table td {
+    padding: 0.25rem;
+  }
+  .widget #menu-table button {
+    width: 3.2rem;
+    height: 2.4rem;
+    padding: 0;
+    font-size: 1.1rem;
+  }
+  .widget #menu-table button[aria-pressed="true"] {
+    background: var(--def-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .widget #menu-table button[aria-pressed="false"] {
+    color: var(--muted);
+    border-color: var(--rule);
+  }
+  #seq label {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  #seq input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #seq output {
+    min-width: 4.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #seq svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  #seq .out {
+    fill: var(--warn);
+  }
+  #seq .before {
+    fill: var(--muted);
+    opacity: 0.55;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">論理と証明</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">論理と証明 第 2 章</p>
+  <h1>述語と量化子</h1>
+  <p class="subtitle">「すべての」と「ある」を正確に読む</p>
+  <p class="lead">
+    数学の定理のほとんどは、「すべての〜について」か「ある〜が存在して」の形をしている。この 2 つの言葉を記号にし、否定の作り方と、2 つを並べるときの順序の意味を調べる。章の終わりには、大学の解析学の入口にある「数列の収束の定義」が読めるようになる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>日本語の文を $\forall$ と $\exists$ を使った式に直し、逆に式を日本語で読める</li>
+      <li>量化子を含む文の否定が作れる</li>
+      <li>$\forall x\,\exists y$ と $\exists y\,\forall x$ の違いを、例を挙げて説明できる</li>
+      <li>「すべての」「ある」を含む命題を、どう証明し、どう反証するかが分かる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 全員に食べられる料理がある</h2>
+
+<p>
+  4 人で食事に行く。店を予約した幹事が、こう言った。</p>
+
+<p style="text-align:center"><strong>「大丈夫、全員に、食べられる料理があるよ。」</strong></p>
+
+<p>
+  この文は 2 通りに読める。</p>
+<ul>
+  <li><strong>読み方 A</strong>: どの人にも、その人が食べられる料理がある。料理は人ごとに違ってもよい。</li>
+  <li><strong>読み方 B</strong>: ある 1 つの料理があって、それを全員が食べられる。</li>
+</ul>
+<p>
+  1 人 1 品ずつ注文するなら A で足りる。大皿を 1 つだけ頼んで分けるなら、B でなければ困る。2 つの読み方がどう違うのか、表を操作して確かめてみよう。</p>
+
+<div class="widget" id="menu">
+  <p class="widget-title"><span class="tag">図 2.1 操作できます</span>誰が何を食べられるか</p>
+  <p>
+    マスを押すと、○（食べられる）と ×（食べられない）が切り替わる。<strong>A が真で B が偽</strong>になる表を作れるだろうか。逆に、<strong>B が真で A が偽</strong>になる表はどうか。</p>
+  <div class="scroll"><table id="menu-table"></table></div>
+  <div class="row">
+    <span class="note">例を表示:</span>
+    <button type="button" data-menu="1000 0100 0010 0001">好みがばらばら</button>
+    <button type="button" data-menu="1010 0010 0110 0011">共通の 1 品がある</button>
+    <button type="button" data-menu="1100 0110 0000 0011">食べられない人がいる</button>
+  </div>
+  <p class="verdict" id="menu-a" role="status"></p>
+  <p class="verdict" id="menu-b" role="status"></p>
+</div>
+
+<p>
+  A が真で B が偽の表はすぐに作れるが、B が真で A が偽の表はいくら試しても作れない。つまり A と B は別の主張であり、B のほうが強い。違いを生んでいるのは単語ではなく、「どの人にも」と「ある料理が」の<strong>順序</strong>である。</p>
+
+<p>
+  日常会話なら、どちらの意味かは状況から分かる。しかし数学では、この順序の曖昧さが、一流の数学者の定理をめぐって混乱を招いたことがある。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 「すべて」と「ある」が重なるとき</h2>
+
+<p>
+  「すべて」と「ある」が 1 つずつ現れる文は、アリストテレスの三段論法でも扱えた。難しいのは、それらが 1 つの文のなかで重なる場合である。その必要に迫られたのは、19 世紀に微分積分学の土台を固め直していた数学者たちだった。</p>
+
+<ol class="timeline">
+  <li>
+    <time>1821 年</time>
+    コーシーが『解析教程』で、連続関数を項とする級数が収束すれば、その和も連続関数になると述べる。</li>
+  <li>
+    <time>1826 年</time>
+    アーベルが、この定理には例外があると指摘する。三角関数を無限に足し合わせた級数で、各項は連続なのに、和が不連続になるものがあった。</li>
+  <li>
+    <time>1847 年ごろ〜</time>
+    ストークスとザイデルが、それぞれ独立に、例外が生じる仕組みを分析する。収束の速さが場所によって際限なく遅くなることが原因だった。この区別は、ワイエルシュトラスの講義を通じて「一様収束」の概念として定着した。</li>
+  <li>
+    <time>1879 年</time>
+    フレーゲが『概念記法』で、「すべて」を表す記号を導入し、何重にも重なった文を曖昧さなく書けるようにする。</li>
+  <li>
+    <time>1880 年代</time>
+    アメリカのパースとその弟子ミッチェルが、フレーゲとは独立に同様の記法に到達する。「量化子」（quantifier）という言葉もパースに由来する。</li>
+  <li>
+    <time>1897 年</time>
+    ペアノが、「存在する」を表す記号 $\exists$ を使い始める。</li>
+  <li>
+    <time>1935 年</time>
+    ゲンツェンが、$\exists$ にならって「すべての」を表す記号 $\forall$ を導入する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>コーシーの定理のどこが問題だったのか</p>
+  <p>
+    現在の言葉で言えば、「どの点 $x$ に対しても、十分大きな番号 $N$ がある」（各点収束）と、「ある番号 $N$ が、すべての点 $x$ に通用する」（一様収束）の違いである。食事の例の A と B と同じ形をしている。コーシーの定理は、B の意味の収束なら正しく、A の意味の収束では誤りになる。</p>
+  <p>
+    なお、コーシー自身が「収束」をどちらの意味で考えていたのかについては、歴史家のあいだに議論がある。当時の言葉づかいでは、どちらとも決められない。まさにそのことが、順序を明示できる記号の必要性を示している。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="quantifiers"><span class="sec-no">3</span>条件と量化子</h2>
+
+<p>
+  前章では、「$x > 3$」のように $x$ の値を決めるまで真偽が決まらない文を「条件」と呼んで脇に置いた。ここから正式に扱う。</p>
+
+<div class="box def" id="def-predicate">
+  <p class="box-title"><span class="box-kind">定義 2.1</span>条件（述語）</p>
+  <p>
+    文字 $x$ を含む文で、$x$ に具体的なものを代入するたびに命題になるものを、$x$ についての<span class="term">条件</span>
+    または<span class="term">述語</span>といい、$P(x)$, $Q(x)$ などと書く。$x$ に代入してよいもの全体を、$x$ の<span class="term">変域</span>という。2 つ以上の文字を含む条件は $R(x, y)$ のように書く。</p>
+</div>
+
+<p>
+  変域としてよく使う数の集まりには、決まった記号がある。自然数全体 $\mathbb{N}$、整数全体 $\mathbb{Z}$、有理数全体 $\mathbb{Q}$、実数全体 $\mathbb{R}$ である。この教材では、高校と同じく自然数を $1, 2, 3, \dots$ とする（0 を自然数に含める本も多いので、ほかの本を読むときは確認してほしい）。「$x$ は $A$ に属する」ことを $x \in A$ と書く。</p>
+
+<p>
+  条件 $P(x)$ を命題に変える方法は 2 つある。1 つは $x$ に値を代入すること。もう 1 つは、変域全体を見渡して「すべての $x$ で成り立つ」「成り立つ $x$ がある」と述べることである。</p>
+
+<div class="box def" id="def-quantifier">
+  <p class="box-title"><span class="box-kind">定義 2.2</span>全称量化子、存在量化子</p>
+  <p>$P(x)$ を条件とする。</p>
+  <ul>
+    <li>
+      $\forall x\, P(x)$（「すべての $x$ について $P(x)$」）は、変域のどの $x$ についても $P(x)$ が真であるとき真、そうでないとき偽となる命題である。$\forall$ を<span class="term">全称量化子</span>という。</li>
+    <li>
+      $\exists x\, P(x)$（「ある $x$ が存在して $P(x)$」）は、$P(x)$ が真になる $x$ が変域に少なくとも 1 つあるとき真、そうでないとき偽となる命題である。$\exists$ を<span class="term">存在量化子</span>という。</li>
+  </ul>
+</div>
+
+<p>
+  記号は、All の A と Exists の E をひっくり返したものと覚えればよい。$\exists$ は「少なくとも 1 つ」であり、2 つ以上あってもかまわない。前章の「または」が両方の場合を含んだのと同じ事情である。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 2.3</span>同じ条件、違う量化子、違う変域</p>
+  <div class="scroll">
+  <table class="plain">
+    <thead><tr><th>命題</th><th>真偽</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>$x$ の変域を $\mathbb{R}$ として $\forall x\,(x^2 \ge 0)$</td><td>真</td><td>実数の 2 乗は 0 以上</td></tr>
+      <tr><td>$x$ の変域を $\mathbb{R}$ として $\forall x\,(x^2 > 0)$</td><td>偽</td><td>$x = 0$ で成り立たない</td></tr>
+      <tr><td>$x$ の変域を $\mathbb{R}$ として $\exists x\,(x^2 = 2)$</td><td>真</td><td>$x = \sqrt{2}$ がある</td></tr>
+      <tr><td>$x$ の変域を $\mathbb{Q}$ として $\exists x\,(x^2 = 2)$</td><td>偽</td><td>$\sqrt{2}$ も $-\sqrt{2}$ も有理数でない</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    下の 2 つは式が同じなのに真偽が違う。変域を決めないかぎり、量化子を含む文の意味は決まらない。</p>
+</div>
+
+<h3>$\forall$ は長い「かつ」、$\exists$ は長い「または」</h3>
+
+<p>
+  変域が有限個、たとえば $1, 2, 3$ だけなら、量化子は前章の結合子で書き直せる。</p>
+$$
+\begin{aligned}
+\forall x\, P(x) &\;\equiv\; P(1) \land P(2) \land P(3),\\
+\exists x\, P(x) &\;\equiv\; P(1) \lor P(2) \lor P(3).
+\end{aligned}
+$$
+<p>
+  変域が無限個のときは、こう書き並べることはできない。真理値表も無限に長くなり、機械的な確認が使えなくなる。量化子は、この無限に長い「かつ」と「または」を有限の長さの記号で書く工夫だと言える。そして、無限個の確認を有限の長さの文章で済ませる方法が、証明である。</p>
+
+<h3>文字 $x$ は仮の名前</h3>
+
+<p>
+  $\forall x\,(x^2 \ge 0)$ は「実数の 2 乗は 0 以上」という 1 つの主張であり、特定の $x$ の話をしているのではない。したがって、文字を変えて $\forall t\,(t^2 \ge 0)$ と書いても同じ命題である。$\sum_{k=1}^{n} k$ の $k$ や $\int_0^1 x^2\,dx$ の $x$ を別の文字に変えても値が変わらないのと同じだ。このように量化子に結びついた文字を<span class="term">束縛変数</span>、結びついていない文字を<span class="term">自由変数</span>という。たとえば $\exists y\,(y > x)$ では $y$ が束縛変数、$x$ が自由変数であり、全体は $x$ についての条件になる。</p>
+
+<h3>変域を式のなかに書く</h3>
+
+<p>
+  変域は、量化子のすぐ後に書いてしまうのが便利である。「$A$ に属するすべての $x$ について」「$A$ に属するある $x$ が存在して」を次のように定める。</p>
+
+<div class="box def" id="def-bounded">
+  <p class="box-title"><span class="box-kind">定義 2.4</span>範囲つきの量化子</p>
+  $$
+  \begin{aligned}
+  \forall x \in A\; P(x) \quad&\text{とは}\quad \forall x\,\bigl(x \in A \Rightarrow P(x)\bigr) \text{ のこと},\\
+  \exists x \in A\; P(x) \quad&\text{とは}\quad \exists x\,\bigl(x \in A \land P(x)\bigr) \text{ のこと}.
+  \end{aligned}
+  $$
+  <p>$\forall \varepsilon > 0$ や $\exists n \ge N$ のような書き方も、同じ規則で読む。</p>
+</div>
+
+<p>
+  $\forall$ には「ならば」、$\exists$ には「かつ」が対応することに注意してほしい。「すべてのカラスは黒い」は「どんなものも、カラスであるならば黒い」であり、「黒いカラスがいる」は「カラスであって、かつ黒いものがある」である。</p>
+
+<p>
+  $A$ に属するものが 1 つもないときはどうなるだろうか。「$x \in A$」はつねに偽なので、「$x \in A \Rightarrow P(x)$」はどの $x$ でも真になる（前章の定義 1.5）。したがって $\forall x \in A\; P(x)$ は、$P$ が何であっても真である。所持している車が 0 台の人が「私の車はすべて赤い」と言っても、嘘にはならない。反例になる車がないからだ。</p>
+
+<h3>隠れた「すべての」</h3>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 2.5</span>書かれていない $\forall$ を補う</p>
+  <p>数学の文では、$\forall$ が省略されることが多い。</p>
+  <ul>
+    <li>「$x > 2$ ならば $x^2 > 4$」は、$\forall x \in \mathbb{R}\,(x > 2 \Rightarrow x^2 > 4)$ という意味。</li>
+    <li>「偶数の 2 乗は偶数である」は、$\forall n \in \mathbb{Z}\,(n \text{ は偶数} \Rightarrow n^2 \text{ は偶数})$ という意味。</li>
+    <li>「$(a + b)^2 = a^2 + 2ab + b^2$」は、公式として書かれているなら $\forall a \in \mathbb{R}\;\forall b \in \mathbb{R}$ が前につく。</li>
+  </ul>
+  <p>
+    一方、「$x^2 = 4$ を解け」の $x^2 = 4$ には $\forall$ は隠れていない。こちらは、成り立つ $x$ をすべて求めよ、という意味の条件である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="negation"><span class="sec-no">4</span>量化子の否定</h2>
+
+<p>
+  「クラスの全員が合格した」の否定は何だろうか。「全員が不合格だった」ではない。1 人でも不合格者がいれば「全員が合格した」は偽になるのだから、否定は「不合格の人が少なくとも 1 人いる」である。</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 560 270" width="560" role="img"
+       aria-label="5 人のうち合格者が 0 人から 5 人までの 6 通りを並べた図。全員合格は 5 人の場合だけ。その否定は 0 人から 4 人までの場合。全員不合格は 0 人の場合だけで、その否定である少なくとも 1 人合格は 1 人から 5 人までの場合。">
+    <g stroke-width="1.8"><circle class="c1" cx="60" cy="122" r="8" fill="none"/><circle class="c1" cx="60" cy="98" r="8" fill="none"/><circle class="c1" cx="60" cy="74" r="8" fill="none"/><circle class="c1" cx="60" cy="50" r="8" fill="none"/><circle class="c1" cx="60" cy="26" r="8" fill="none"/><circle class="c1" cx="148" cy="122" r="8" fill="var(--accent)"/><circle class="c1" cx="148" cy="98" r="8" fill="none"/><circle class="c1" cx="148" cy="74" r="8" fill="none"/><circle class="c1" cx="148" cy="50" r="8" fill="none"/><circle class="c1" cx="148" cy="26" r="8" fill="none"/><circle class="c1" cx="236" cy="122" r="8" fill="var(--accent)"/><circle class="c1" cx="236" cy="98" r="8" fill="var(--accent)"/><circle class="c1" cx="236" cy="74" r="8" fill="none"/><circle class="c1" cx="236" cy="50" r="8" fill="none"/><circle class="c1" cx="236" cy="26" r="8" fill="none"/><circle class="c1" cx="324" cy="122" r="8" fill="var(--accent)"/><circle class="c1" cx="324" cy="98" r="8" fill="var(--accent)"/><circle class="c1" cx="324" cy="74" r="8" fill="var(--accent)"/><circle class="c1" cx="324" cy="50" r="8" fill="none"/><circle class="c1" cx="324" cy="26" r="8" fill="none"/><circle class="c1" cx="412" cy="122" r="8" fill="var(--accent)"/><circle class="c1" cx="412" cy="98" r="8" fill="var(--accent)"/><circle class="c1" cx="412" cy="74" r="8" fill="var(--accent)"/><circle class="c1" cx="412" cy="50" r="8" fill="var(--accent)"/><circle class="c1" cx="412" cy="26" r="8" fill="none"/><circle class="c1" cx="500" cy="122" r="8" fill="var(--accent)"/><circle class="c1" cx="500" cy="98" r="8" fill="var(--accent)"/><circle class="c1" cx="500" cy="74" r="8" fill="var(--accent)"/><circle class="c1" cx="500" cy="50" r="8" fill="var(--accent)"/><circle class="c1" cx="500" cy="26" r="8" fill="var(--accent)"/></g>
+    <g font-size="12" text-anchor="middle">
+      <text x="60" y="150">0 人</text><text x="148" y="150">1 人</text><text x="236" y="150">2 人</text>
+      <text x="324" y="150">3 人</text><text x="412" y="150">4 人</text><text x="500" y="150">5 人</text>
+    </g>
+    <g stroke-width="6" stroke-linecap="round">
+      <line class="c1" x1="476" y1="176" x2="524" y2="176"/>
+      <line class="c2" x1="36" y1="176" x2="436" y2="176"/>
+      <line class="c2" x1="36" y1="228" x2="84" y2="228"/>
+      <line class="c1" x1="124" y1="228" x2="524" y2="228"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="236" y="200">「全員合格」の否定: 不合格の人がいる</text>
+      <text x="500" y="200">全員合格</text>
+      <text x="60" y="252">全員不合格</text>
+      <text x="324" y="252">「全員不合格」の否定: 合格の人がいる</text>
+    </g>
+  </svg>
+  <figcaption>
+    <b>図 2.2</b>5 人のうち合格者（塗った丸）が何人いるかで、起こりうる場合を 6 つに分けた。ある命題とその否定は、すべての場合を重なりなく 2 つに分ける。「全員合格」と「全員不合格」では、途中の 1〜4 人の場合がどちらにも入らないので、たがいの否定にはならない。</figcaption>
+</figure>
+
+<p>
+  条件を含む式についても、前章と同じく「論理同値」を考える。変域と条件をどのように選んでも 2 つの式の真偽が一致するとき、それらは論理同値であるといい、$\equiv$ で結ぶ。</p>
+
+<div class="box thm" id="thm-negation">
+  <p class="box-title"><span class="box-kind">定理 2.6</span>量化子の否定</p>
+  <p>条件 $P(x)$ について、次が成り立つ。</p>
+  $$
+  \begin{aligned}
+  \text{(1)}\quad & \lnot\,\forall x\, P(x) \;\equiv\; \exists x\, \lnot P(x),\\
+  \text{(2)}\quad & \lnot\,\exists x\, P(x) \;\equiv\; \forall x\, \lnot P(x).
+  \end{aligned}
+  $$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 変域は無限かもしれないので、真理値表は使えない。(1) は定義 2.2 に戻って示す。(2) は (1) を $\lnot P(x)$ に適用して導く。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $\lnot\,\forall x\, P(x)$ が真であるのは、$\forall x\, P(x)$ が偽のときである。定義 2.2 により、それは「変域のどの $x$ についても $P(x)$ が真」とはなっていないとき、つまり $P(x)$ が偽になる $x$ が変域に少なくとも 1 つあるときである。$P(x)$ が偽であることは $\lnot P(x)$ が真であることと同じだから、これは $\exists x\, \lnot P(x)$ が真であることにほかならない。</p>
+  <p>(2) $P(x)$ の代わりに $\lnot P(x)$ に対して (1) を使うと、</p>
+  $$\lnot\,\forall x\, \lnot P(x) \;\equiv\; \exists x\, \lnot\lnot P(x) \;\equiv\; \exists x\, P(x)$$
+  <p>
+    となる。最後は二重否定である。両端の否定を取り、左側でもう一度二重否定を使うと、$\forall x\, \lnot P(x) \equiv \lnot\,\exists x\, P(x)$ を得る。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $\forall$ が長い「かつ」、$\exists$ が長い「または」だったことを思い出すと、この定理はド・モルガンの法則（定理 1.10）の無限版である。否定を取ると「かつ」と「または」が入れ替わったように、$\forall$ と $\exists$ が入れ替わる。</p>
+
+<div class="box thm" id="thm-bounded-negation">
+  <p class="box-title"><span class="box-kind">定理 2.7</span>範囲つきの量化子と「ならば」の否定</p>
+  $$
+  \begin{aligned}
+  \text{(1)}\quad & \lnot\,\forall x \in A\; P(x) \;\equiv\; \exists x \in A\; \lnot P(x),\\
+  \text{(2)}\quad & \lnot\,\exists x \in A\; P(x) \;\equiv\; \forall x \in A\; \lnot P(x),\\
+  \text{(3)}\quad & \lnot\,\forall x\,\bigl(P(x) \Rightarrow Q(x)\bigr) \;\equiv\; \exists x\,\bigl(P(x) \land \lnot Q(x)\bigr).
+  \end{aligned}
+  $$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (3) を先に示す。(1) は (3) の特別な場合になる。(2) は定義 2.4 に戻って計算する。</p>
+  <p>
+    <span class="proof-head">証明</span>(3) 定理 2.6 (1) により、左辺は $\exists x\, \lnot\bigl(P(x) \Rightarrow Q(x)\bigr)$ と論理同値である。「ならば」の否定（定理 1.12 (2)）により、これは $\exists x\,\bigl(P(x) \land \lnot Q(x)\bigr)$ と論理同値である。</p>
+  <p>
+    (1) 左辺は、定義 2.4 により $\lnot\,\forall x\,\bigl(x \in A \Rightarrow P(x)\bigr)$ である。(3) を使うと $\exists x\,\bigl(x \in A \land \lnot P(x)\bigr)$ となり、これは右辺の定義そのものである。</p>
+  <p>(2) 次のように計算する。</p>
+  $$
+  \begin{aligned}
+  \lnot\,\exists x\,\bigl(x \in A \land P(x)\bigr)
+    &\equiv \forall x\, \lnot\bigl(x \in A \land P(x)\bigr) && \text{定理 2.6 (2)}\\
+    &\equiv \forall x\,\bigl(\lnot(x \in A) \lor \lnot P(x)\bigr) && \text{ド・モルガンの法則}\\
+    &\equiv \forall x\,\bigl(x \in A \Rightarrow \lnot P(x)\bigr) && \text{定理 1.12 (1)}
+  \end{aligned}
+  $$
+  <p>最後の式は右辺の定義である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  (1) と (2) では、範囲「$\in A$」の部分は否定されずにそのまま残る。「クラスの全員が合格した」の否定は、あくまで<strong>クラスのなかに</strong>不合格の人がいることであり、クラスの外の人は関係がない。(3) は、「$P$ ならば $Q$」という定理が誤りであることを示すには、$P$ を満たすのに $Q$ を満たさない例、つまり<span class="term">反例</span>を 1 つ挙げればよいことを述べている。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 2.8</span>否定を作り、真偽を決める</p>
+  <ul>
+    <li>
+      $\forall x \in \mathbb{R}\,(x^2 \ge x)$ の否定は $\exists x \in \mathbb{R}\,(x^2 \lt x)$。$x = \frac{1}{2}$ とすると $\frac{1}{4} \lt \frac{1}{2}$ だから、否定のほうが真であり、もとの命題は偽である。</li>
+    <li>
+      「素数はすべて奇数である」、つまり $\forall n \in \mathbb{N}\,(n \text{ は素数} \Rightarrow n \text{ は奇数})$ の否定は
+      $\exists n \in \mathbb{N}\,(n \text{ は素数} \land n \text{ は偶数})$。$n = 2$ があるので否定が真、もとの命題は偽である。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="order"><span class="sec-no">5</span>量化子の順序</h2>
+
+<p>
+  第 1 節の問いに戻る。人を $x$、料理を $y$ で表し、$R(x, y)$ を「$x$ は $y$ を食べられる」とすると、2 つの読み方は次のように書ける。</p>
+
+<div class="scroll">
+<table class="plain">
+  <thead><tr><th></th><th>式</th><th>読み方</th><th>$y$ の選び方</th></tr></thead>
+  <tbody>
+    <tr><td>A</td><td>$\forall x\, \exists y\, R(x, y)$</td><td>どの $x$ に対しても、ある $y$ が存在して $R(x, y)$</td><td>$x$ を見てから選ぶ。$x$ ごとに違ってよい</td></tr>
+    <tr><td>B</td><td>$\exists y\, \forall x\, R(x, y)$</td><td>ある $y$ が存在して、どの $x$ に対しても $R(x, y)$</td><td>先に 1 つ決める。すべての $x$ に通用させる</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  量化子は<strong>左から順に</strong>読む。後から出てくる文字は、先に出てきた文字に応じて選んでよい。日本語では曖昧だった文が、記号にすると順序だけで完全に区別できる。</p>
+
+<p>
+  これをゲームと考えると分かりやすい。$\forall$ の文字は相手が選び、$\exists$ の文字は自分が選ぶ。選ぶ順番は式の左から。最後に $R(x, y)$ が成り立っていれば自分の勝ちである。命題が真であることは、相手がどう選んでも自分が勝てることを意味する。A では相手の手を見てから動けるが、B では自分が先に手を明かさなければならない。B のほうが不利なのは当然である。</p>
+
+<div class="box thm" id="thm-order">
+  <p class="box-title"><span class="box-kind">定理 2.9</span>$\exists\forall$ は $\forall\exists$ より強い</p>
+  <p>条件 $R(x, y)$ について、次の命題はつねに真である。</p>
+  $$\exists y\, \forall x\, R(x, y) \;\Rightarrow\; \forall x\, \exists y\, R(x, y).$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 仮定が与えてくれる「全員に通用する $y$」を、どの $x$ に対しても使い回す。</p>
+  <p>
+    <span class="proof-head">証明</span>仮定 $\exists y\, \forall x\, R(x, y)$ が真であるとする（偽なら「ならば」の全体は真なので、示すことはない）。このとき、すべての $x$ に対して $R(x, y_0)$ が真になるような $y_0$ がある。結論を示すために、$x$ を任意に取る。$y$ として $y_0$ を選べば $R(x, y_0)$ は真だから、$\exists y\, R(x, y)$ は真である。$x$ は任意だったので、$\forall x\, \exists y\, R(x, y)$ が真である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-order">
+  <p class="box-title"><span class="box-kind">例 2.10</span>逆は成り立たない</p>
+  <p>変域を整数全体とし、$R(x, y)$ を $x \lt y$ とする。</p>
+  <ul>
+    <li>
+      $\forall x \in \mathbb{Z}\; \exists y \in \mathbb{Z}\,(x \lt y)$ は「どの整数にも、それより大きい整数がある」。$x$ に対して $y = x + 1$ を選べばよいので、真。</li>
+    <li>
+      $\exists y \in \mathbb{Z}\; \forall x \in \mathbb{Z}\,(x \lt y)$ は「すべての整数より大きい整数がある」。どんな $y$ を選んでも、$x = y$ に対して $x \lt y$ が成り立たないので、偽。</li>
+  </ul>
+  <p>
+    1 つ目で選んだ $y = x + 1$ が $x$ の式になっている点が重要である。$y$ が $x$ に依存しているので、「すべての $x$ に通用する 1 つの $y$」にはならない。</p>
+</div>
+
+<p>
+  平面の図で見ると、違いがはっきりする。$R(x, y)$ が成り立つ点 $(x, y)$ に色をつけよう。縦の直線は $x$ を 1 つ固定することに、横の直線は $y$ を 1 つ固定することに対応する。</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 560 250" width="560" role="img"
+       aria-label="2 つの平面図。左は y が x の 2 乗以上の領域で、縦の直線は必ず領域に入るが、横の直線は必ず領域からはみ出す。右は y が 2 割る 1 足す x の 2 乗以上の領域で、横の直線 y = 3 が領域に完全に含まれる。">
+    <rect class="panel" x="10" y="16" width="250" height="184" rx="4"/>
+    <rect class="panel" x="300" y="16" width="250" height="184" rx="4"/>
+    <path d="M69.3 16Q135 304 200.7 16Z" fill="var(--shade)"/>
+    <path d="M69.3 16Q135 304 200.7 16" class="c1" fill="none" stroke-width="2"/>
+    <path d="M300 156.7L305 156.5L310 156.2L315 155.8L320 155.5L325 155.0L330 154.6L335 154.0L340 153.4L345 152.6L350 151.7L355 150.7L360 149.5L365 148.0L370 146.2L375 144.1L380 141.5L385 138.4L390 134.6L395 130.0L400 124.6L405 118.5L410 112.0L415 106.0L420 101.6L425 100.0L430 101.6L435 106.0L440 112.0L445 118.5L450 124.6L455 130.0L460 134.6L465 138.4L470 141.5L475 144.1L480 146.2L485 148.0L490 149.5L495 150.7L500 151.7L505 152.6L510 153.4L515 154.0L520 154.6L525 155.0L530 155.5L535 155.8L540 156.2L545 156.5L550 156.7L550 16L300 16Z" fill="var(--shade)"/>
+    <path d="M300 156.7L305 156.5L310 156.2L315 155.8L320 155.5L325 155.0L330 154.6L335 154.0L340 153.4L345 152.6L350 151.7L355 150.7L360 149.5L365 148.0L370 146.2L375 144.1L380 141.5L385 138.4L390 134.6L395 130.0L400 124.6L405 118.5L410 112.0L415 106.0L420 101.6L425 100.0L430 101.6L435 106.0L440 112.0L445 118.5L450 124.6L455 130.0L460 134.6L465 138.4L470 141.5L475 144.1L480 146.2L485 148.0L490 149.5L495 150.7L500 151.7L505 152.6L510 153.4L515 154.0L520 154.6L525 155.0L530 155.5L535 155.8L540 156.2L545 156.5L550 156.7" class="c1" fill="none" stroke-width="2"/>
+    <g class="line-muted" stroke-width="1">
+      <line x1="10" y1="160" x2="260" y2="160"/><line x1="135" y1="16" x2="135" y2="200"/>
+      <line x1="300" y1="160" x2="550" y2="160"/><line x1="425" y1="16" x2="425" y2="200"/>
+    </g>
+    <g class="c2">
+      <line x1="165" y1="200" x2="165" y2="130" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <line x1="165" y1="130" x2="165" y2="16" stroke-width="4"/>
+      <line x1="10" y1="100" x2="92.6" y2="100" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <line x1="92.6" y1="100" x2="177.4" y2="100" stroke-width="4"/>
+      <line x1="177.4" y1="100" x2="260" y2="100" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <line x1="300" y1="70" x2="550" y2="70" stroke-width="4"/>
+    </g>
+    <g font-size="12">
+      <text x="250" y="175" text-anchor="middle">x</text><text x="125" y="30" text-anchor="middle">y</text>
+      <text x="540" y="175" text-anchor="middle">x</text><text x="415" y="30" text-anchor="middle">y</text>
+    </g>
+    <g font-size="14" text-anchor="middle">
+      <text x="135" y="222">R : y ≥ x²</text>
+      <text x="425" y="222">R : y ≥ 2 / (1 + x²)</text>
+    </g>
+    <g font-size="12.5" text-anchor="middle">
+      <text x="135" y="243">∀x∃y は真、∃y∀x は偽</text>
+      <text x="425" y="243">∀x∃y も ∃y∀x も真</text>
+    </g>
+  </svg>
+  <figcaption>
+    <b>図 2.3</b>$\forall x\, \exists y\, R(x, y)$ は「どの縦の直線も、色のついた領域のどこかを通る」こと、$\exists y\, \forall x\, R(x, y)$ は「ある横の直線が、端から端まで領域に含まれる」ことを表す。左の図では、横の直線をどれだけ上げても、十分遠くで放物線の外に出てしまう。右の図では $y = 3$ の直線がすべて領域に含まれる。</figcaption>
+</figure>
+
+<p>
+  なお、同じ種類の量化子が並ぶときは、順序を入れ替えてよい。$\forall x\, \forall y\, R(x, y)$ と $\forall y\, \forall x\, R(x, y)$ は、どちらも「すべての組 $(x, y)$ について」であり、$\exists x\, \exists y$ と $\exists y\, \exists x$ も、どちらも「ある組 $(x, y)$ が存在して」である。問題になるのは、$\forall$ と $\exists$ を入れ替えるときだけである。</p>
+
+<h3>重なった量化子の否定</h3>
+
+<p>
+  定理 2.6 を外側から順に使えば、いくつ重なっていても否定が作れる。</p>
+$$
+\begin{aligned}
+\lnot\,\forall x\, \exists y\, R(x, y)
+  &\equiv \exists x\, \lnot\,\exists y\, R(x, y)\\
+  &\equiv \exists x\, \forall y\, \lnot R(x, y).
+\end{aligned}
+$$
+<p>
+  <strong>量化子の順序は保ったまま、$\forall$ と $\exists$ をすべて入れ替え、最後に中身を否定する。</strong>考え込まなくても、この手順で必ず正しい否定が得られる。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 2.11</span>「上に有界」とその否定</p>
+  <p>
+    実数の集まり $A$ が<span class="term">上に有界</span>であるとは、$A$ に属するどの数も $M$ 以下になるような実数 $M$ があること、すなわち
+  </p>
+  $$\exists M \in \mathbb{R}\; \forall x \in A\,(x \le M)$$
+  <p>が成り立つことをいう。「上に有界でない」は、手順どおりに否定して</p>
+  $$\forall M \in \mathbb{R}\; \exists x \in A\,(x > M)$$
+  <p>
+    となる。「どんなに大きな $M$ を持ってきても、それを超える数が $A$ のなかにある」と読める。「いくらでも大きくなる」という感覚的な言い回しが、読み方が一通りの文になった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="limit"><span class="sec-no">6</span>応用: 数列の収束を読む</h2>
+
+<p>
+  高校では、数列の極限を「$n$ を限りなく大きくするとき、$a_n$ が一定の値 $\alpha$ に限りなく近づく」と説明した。「限りなく」とはどういう意味だろうか。量化子を使うと、次のように書ける。</p>
+
+<div class="box def" id="def-limit">
+  <p class="box-title"><span class="box-kind">定義 2.12</span>数列の収束</p>
+  <p>数列 $a_1, a_2, a_3, \dots$ が実数 $\alpha$ に<span class="term">収束する</span>とは、次が成り立つことをいう。</p>
+  $$\forall \varepsilon > 0\;\; \exists N \in \mathbb{N}\;\; \forall n \ge N\;\; \bigl(|a_n - \alpha| \lt \varepsilon\bigr).$$
+  <p>ここで $\varepsilon$ は実数、$n$ は自然数とする。</p>
+</div>
+
+<p>
+  量化子が 3 つ重なっている。左からゲームとして読もう。</p>
+<ol>
+  <li>相手が、許される誤差 $\varepsilon > 0$ を指定する。どんなに小さくてもよい。</li>
+  <li>自分は、その $\varepsilon$ を見てから番号 $N$ を答える。</li>
+  <li>相手が $N$ 以上の番号 $n$ を選ぶ。$a_n$ と $\alpha$ の差が $\varepsilon$ より小さければ、自分の勝ち。</li>
+</ol>
+<p>
+  「限りなく近づく」という動きを表す言葉が消え、「どんな誤差を指定されても、ある番号から先はすべてその誤差に収まる」という、動きのない文に置き換わっている。</p>
+
+<div class="widget" id="seq">
+  <p class="widget-title"><span class="tag">図 2.4 操作できます</span>誤差 ε に対して番号 N を答える</p>
+  <div class="row">
+    <button type="button" data-seq="conv" aria-pressed="true">$a_n = 1 + \frac{(-1)^n}{n}$</button>
+    <button type="button" data-seq="alt" aria-pressed="false">$b_n = (-1)^n$</button>
+  </div>
+  <p class="note">
+    どちらも目標の値は $\alpha = 1$ とする。帯は $\alpha$ から $\varepsilon$ 未満の範囲。まず相手になったつもりで $\varepsilon$ を決め、次に、$N$ 以降の点がすべて帯に入るように $N$ を動かそう。</p>
+  <svg id="seq-svg" viewBox="0 0 660 290" role="img" aria-label="数列の値を点で表したグラフ"></svg>
+  <div class="row">
+    <label>ε <input type="range" id="seq-eps" min="1" max="20" value="8"><output id="seq-eps-out"></output></label>
+    <label>N <input type="range" id="seq-n" min="1" max="30" value="1"><output id="seq-n-out"></output></label>
+  </div>
+  <p class="verdict" id="seq-verdict" role="status"></p>
+</div>
+
+<p>
+  $a_n = 1 + \frac{(-1)^n}{n}$ では、$\varepsilon$ を小さくすると必要な $N$ は大きくなるが、どの $\varepsilon$ に対しても答えられる。$b_n = (-1)^n$ では、$N$ をどれだけ大きくしても、奇数番目の点 $-1$ が帯の外に残る。</p>
+
+<div class="box ex" id="ex-limit">
+  <p class="box-title"><span class="box-kind">例 2.13</span>$a_n = 1 + \frac{(-1)^n}{n}$ は $1$ に収束する</p>
+  <div class="proof">
+    <p class="proof-plan">方針: $|a_n - 1| = \frac{1}{n}$ なので、$\frac{1}{n} \lt \varepsilon$ となるところから先を取ればよい。</p>
+    <p>
+      <span class="proof-head">証明</span>$\varepsilon > 0$ を任意に取る。$N$ として、$\frac{1}{\varepsilon}$ より大きい自然数を 1 つ選ぶ。$n \ge N$ である自然数 $n$ を任意に取ると、$n \ge N > \frac{1}{\varepsilon}$ だから $\frac{1}{n} \lt \varepsilon$ であり、</p>
+    $$|a_n - 1| = \left|\frac{(-1)^n}{n}\right| = \frac{1}{n} \lt \varepsilon$$
+    <p>となる。よって、$a_n$ は $1$ に収束する。<span class="qed">∎</span></p>
+  </div>
+  <p>
+    「$\frac{1}{\varepsilon}$ より大きい自然数がある」ことは、ここでは当然のこととして使った。解析 I では、これも実数の性質から証明する。</p>
+</div>
+
+<p>
+  もし量化子の順序を変えて $\exists N\; \forall \varepsilon > 0\; \forall n \ge N\,(|a_n - \alpha| \lt \varepsilon)$ とすると、意味はまったく変わってしまう。1 つの $N$ がすべての $\varepsilon$ に通用しなければならないので、$n \ge N$ では差が「どんな正の数よりも小さい」、つまり $a_n = \alpha$ でなければならない。これは「ある番号から先はずっと $\alpha$ に等しい」という、はるかに強い条件である。</p>
+
+<!-- ================================================================ -->
+<h2 id="proving"><span class="sec-no">7</span>量化子を含む命題の証明</h2>
+
+<p>
+  例 2.13 の証明は、定義の量化子を左から順にたどる形をしていた。$\forall$ が来たら「任意に取る」、$\exists$ が来たら「選んで見せる」。この対応はどんな証明でも変わらない。</p>
+
+<div class="scroll">
+<table class="plain">
+  <thead><tr><th>命題</th><th>真であることを示すには</th><th>偽であることを示すには</th></tr></thead>
+  <tbody>
+    <tr><td>$\forall x\, P(x)$</td><td>$x$ を任意に取り、特別な性質を仮定せずに $P(x)$ を示す</td><td>$P(x)$ が成り立たない $x$（反例）を 1 つ挙げる</td></tr>
+    <tr><td>$\exists x\, P(x)$</td><td>$P(x)$ を満たす $x$ を 1 つ挙げ、満たすことを確かめる</td><td>$x$ を任意に取り、$P(x)$ が成り立たないことを示す</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  右の列は、定理 2.6 で否定を作り、左の列の方法を当てはめたものである。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 2.14</span>$\forall$ の証明</p>
+  <p><strong>主張。</strong>$\forall n \in \mathbb{Z}\,(n^2 + n \text{ は偶数})$。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>整数 $n$ を任意に取る。$n^2 + n = n(n + 1)$ である。$n$ が偶数なら、この積は偶数である。$n$ が奇数なら $n + 1$ が偶数なので、やはり積は偶数である。いずれの場合も $n^2 + n$ は偶数である。<span class="qed">∎</span>
+    </p>
+  </div>
+  <p>
+    「任意に取る」とは、相手がどの整数を選んでも通用するように議論することである。「たとえば $n = 3$ とすると」と始めた議論は、$n = 3$ のことしか示していない。</p>
+</div>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 2.15</span>$\forall\exists$ の証明</p>
+  <p><strong>主張。</strong>$\forall x \in \mathbb{R}\; \exists y \in \mathbb{R}\,(y > x^2)$。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>実数 $x$ を任意に取る。$y = x^2 + 1$ とおくと、$y$ は実数であり、$y > x^2$ を満たす。<span class="qed">∎</span>
+    </p>
+  </div>
+  <p>
+    $y$ を選ぶとき、すでに登場した $x$ は使ってよい。一方、$\exists y\, \forall x$ の形の命題では、$y$ を選ぶ時点で $x$ はまだ登場していないので、使えない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>「すべて〜である」の否定は「すべて〜でない」である</p>
+  <p>
+    正しくない。否定は「〜でないものがある」である（定理 2.6）。「すべての整数は偶数である」と「すべての整数は偶数でない」は、どちらも偽である。命題とその否定が同時に偽になることはない。日本語の「すべての整数は偶数ではない」は、「全部が奇数」とも「全部が偶数というわけではない」とも読めるので、数学の文では避けたほうがよい。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>たくさんの例で確かめれば「すべて」と言ってよい</p>
+  <p>
+    正しくない。オイラーが 1772 年に取り上げた式 $n^2 + n + 41$ は、$n = 1, 2, 3, \dots, 39$ のどれを代入しても素数になる。しかし $n = 40$ では
+  </p>
+  $$40^2 + 40 + 41 = 40 \cdot 41 + 41 = 41^2$$
+  <p>
+    となり、素数ではない。39 回続けて成功しても、$\forall n \in \mathbb{N}$ を示したことにはならない。反対に、偽であることを示すには $n = 40$ の 1 例で足りる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>「ある $x$ が存在して」は、ただ 1 つ存在するという意味である</p>
+  <p>
+    正しくない。$\exists x \in \mathbb{R}\,(x^2 = 4)$ は、$x = 2$ と $x = -2$ の 2 つがあっても真である。ただ 1 つであることを言いたいときは「ただ 1 つ存在する」（一意に存在する）と明示し、$\exists!\, x\, P(x)$ と書く。これは「$P(x)$ を満たす $x$ が存在し、かつ、$P(x)$ と $P(x')$ がともに成り立つならば $x = x'$ である」という意味である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$\forall x\, \exists y$ が示せたら、その $y$ はすべての $x$ に使える</p>
+  <p>
+    正しくない。例 2.10 のとおり、$y$ は $x$ ごとに違うかもしれない。証明のなかで $\forall x\, \exists y$ から $y$ を取り出したときは、「この $y$ は $x$ に依存している」と意識しておく必要がある。依存を忘れないように $y_x$ と書くこともある。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の命題を日本語で読み、真偽を答えよ。理由も述べること。</p>
+  <ol type="a">
+    <li>$\exists x \in \mathbb{Z}\,(2x = 3)$</li>
+    <li>$\exists x \in \mathbb{R}\,(x^2 = x)$</li>
+    <li>$\forall x \in \mathbb{R}\,(x \lt x + 1)$</li>
+    <li>$\forall x \in \mathbb{R}\,(x > 0 \Rightarrow x \ge 1)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) 「2 倍すると 3 になる整数がある」。偽。整数の 2 倍は偶数であり、3 は奇数である。</li>
+        <li>(b) 「2 乗しても変わらない実数がある」。真。$x = 0$ が例になる（$x = 1$ でもよい）。</li>
+        <li>(c) 「どの実数も、それに 1 を足した数より小さい」。真。$0 \lt 1$ の両辺に $x$ を足せばよい。</li>
+        <li>(d) 「正の実数はすべて 1 以上である」。偽。$x = \frac{1}{2}$ が反例。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の文を、$\forall$, $\exists$ を使った式で表せ。</p>
+  <ol type="a">
+    <li>方程式 $x^2 + 1 = 0$ は実数解を持たない。</li>
+    <li>どの正の実数にも、2 乗するとその数になる実数がある。</li>
+    <li>最大の整数がある。</li>
+    <li>3 の倍数の 2 乗は 9 の倍数である。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) $\lnot\,\exists x \in \mathbb{R}\,(x^2 + 1 = 0)$。$\forall x \in \mathbb{R}\,(x^2 + 1 \ne 0)$ でもよい。</li>
+        <li>(b) $\forall a > 0\; \exists x \in \mathbb{R}\,(x^2 = a)$。ただし $a$ は実数。</li>
+        <li>(c) $\exists m \in \mathbb{Z}\; \forall n \in \mathbb{Z}\,(n \le m)$。偽の命題だが、式で表すことはできる。</li>
+        <li>(d) $\forall n \in \mathbb{Z}\,(n \text{ は 3 の倍数} \Rightarrow n^2 \text{ は 9 の倍数})$。隠れた「すべての」を補う。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の命題の否定を、$\lnot$ を使わない形で書け。また、もとの命題と否定のどちらが真かを答えよ。</p>
+  <ol type="a">
+    <li>$\forall x \in \mathbb{R}\,(x^2 > 0)$</li>
+    <li>$\exists n \in \mathbb{Z}\,(n^2 = 5)$</li>
+    <li>$\forall x \in \mathbb{R}\,(x^2 = 9 \Rightarrow x = 3)$</li>
+    <li>$\forall x \in \mathbb{R}\; \exists y \in \mathbb{R}\,(x + y = 0)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) $\exists x \in \mathbb{R}\,(x^2 \le 0)$。否定が真（$x = 0$）。</li>
+        <li>(b) $\forall n \in \mathbb{Z}\,(n^2 \ne 5)$。否定が真。$|n| \le 2$ なら $n^2 \le 4$、$|n| \ge 3$ なら $n^2 \ge 9$ だから、5 にはならない。</li>
+        <li>(c) $\exists x \in \mathbb{R}\,(x^2 = 9 \land x \ne 3)$。否定が真（$x = -3$）。</li>
+        <li>(d) $\exists x \in \mathbb{R}\; \forall y \in \mathbb{R}\,(x + y \ne 0)$。もとの命題が真（$y = -x$ を選べばよい）。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>変域を実数全体とする。次の命題の真偽を答え、証明せよ。</p>
+  <ol type="a">
+    <li>$\exists y\, \forall x\,(x + y = 0)$</li>
+    <li>$\exists y\, \forall x\,(xy = 0)$</li>
+    <li>$\forall x\, \exists y\,(xy = 1)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 偽。否定 $\forall y\, \exists x\,(x + y \ne 0)$ を示す。$y$ を任意に取り、$x = 1 - y$ とおくと、$x + y = 1 \ne 0$ である。問 3 (d) と比べると、順序だけで真偽が変わっている。</p>
+      <p>
+        (b) 真。$y = 0$ とおく。$x$ を任意に取ると $x \cdot 0 = 0$ である。</p>
+      <p>
+        (c) 偽。$x = 0$ が反例になる。どの $y$ に対しても $0 \cdot y = 0 \ne 1$ だからである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>量化子と「かつ」「または」の関係を調べよう。</p>
+  <ol type="a">
+    <li>$\forall x\,\bigl(P(x) \land Q(x)\bigr) \equiv \forall x\, P(x) \land \forall x\, Q(x)$ を示せ。</li>
+    <li>$\forall x\,\bigl(P(x) \lor Q(x)\bigr)$ と $\forall x\, P(x) \lor \forall x\, Q(x)$ は論理同値でないことを、例を挙げて示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 左辺が真であるとする。$x$ を任意に取ると $P(x)$ と $Q(x)$ はともに真である。とくに、どの $x$ でも $P(x)$ が真、どの $x$ でも $Q(x)$ が真だから、右辺は真である。逆に右辺が真であるとする。$x$ を任意に取ると、$\forall x\, P(x)$ から $P(x)$ が、$\forall x\, Q(x)$ から $Q(x)$ が真なので、$P(x) \land Q(x)$ は真である。よって左辺は真である。一方が真なら他方も真なので、2 つの真偽はつねに一致する。</p>
+      <p>
+        (b) 変域を整数全体とし、$P(x)$ を「$x$ は偶数」、$Q(x)$ を「$x$ は奇数」とする。どの整数も偶数か奇数なので、$\forall x\,\bigl(P(x) \lor Q(x)\bigr)$ は真である。しかし「すべての整数は偶数」も「すべての整数は奇数」も偽なので、$\forall x\, P(x) \lor \forall x\, Q(x)$ は偽である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$A$ を $0 \le x \lt 1$ を満たす実数 $x$ 全体とする。「$A$ には最大の数がある」を量化子で表し、その否定を証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>「$A$ には最大の数がある」は $\exists m \in A\; \forall x \in A\,(x \le m)$。否定は次のようになる。</p>
+      $$\forall m \in A\; \exists x \in A\,(x > m).$$
+      <p>
+        <span class="proof-head">証明</span>$m \in A$ を任意に取る。$x = \frac{m + 1}{2}$ とおく（$m$ と 1 の中点）。$m \lt 1$ だから $m \lt \frac{m + 1}{2} \lt 1$ であり、$m \ge 0$ だから $x \ge 0$ である。よって $x \in A$ であり、$x > m$ を満たす。<span class="qed">∎</span>
+      </p>
+      <p>
+        $A$ は上に有界（$M = 1$ とすればよい）なのに、最大の数を持たない。この「ぎりぎりの値 1」をどう捉えるかが、解析 I の最初の主題「実数の連続性」になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>「数列 $a_n$ は $\alpha$ に収束しない」を量化子で表せ。それを使って、$b_n = (-1)^n$ が $1$ に収束しないことを証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>定義 2.12 の量化子をすべて入れ替え、中身を否定する。</p>
+      $$\exists \varepsilon > 0\;\; \forall N \in \mathbb{N}\;\; \exists n \ge N\;\; \bigl(|a_n - \alpha| \ge \varepsilon\bigr).$$
+      <p>
+        <span class="proof-head">証明</span>$\varepsilon = 1$ とおく。$N \in \mathbb{N}$ を任意に取り、$n = 2N + 1$ とおく。$n \ge N$ であり、$n$ は奇数なので $b_n = -1$ である。したがって $|b_n - 1| = 2 \ge 1 = \varepsilon$ となる。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$b_n = (-1)^n$ は、どの実数 $\alpha$ にも収束しないことを証明せよ。（ヒント: 隣り合う 2 項の差はつねに 2 である。不等式 $|x + y| \le |x| + |y|$ を使ってよい。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>ある実数 $\alpha$ に収束すると仮定する。定義 2.12 で $\varepsilon = 1$ とすると、ある $N$ が存在して、$n \ge N$ ならば $|b_n - \alpha| \lt 1$ となる。とくに $n = N$ と $n = N + 1$ に対して成り立つので、</p>
+      $$2 = |b_N - b_{N+1}| \le |b_N - \alpha| + |\alpha - b_{N+1}| \lt 1 + 1 = 2$$
+      <p>
+        となり、$2 \lt 2$ という矛盾が生じる。よって、どの実数にも収束しない。<span class="qed">∎</span>
+      </p>
+      <p>仮定から矛盾を導くこの方法は「背理法」である。次章で詳しく扱う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>客が 1 人以上いる酒場について、次の命題がつねに真であることを示せ。「ある客がいて、その客が飲んでいるならば、客は全員飲んでいる。」</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$D(x)$ を「$x$ は飲んでいる」とする。示すのは $\exists x\,\bigl(D(x) \Rightarrow \forall y\, D(y)\bigr)$ である。場合に分ける。</p>
+      <ul>
+        <li>全員が飲んでいる場合。$\forall y\, D(y)$ が真なので、どの客を $x$ に選んでも「ならば」の結論が真であり、全体は真である。客は 1 人以上いるので、$x$ を選べる。</li>
+        <li>飲んでいない客がいる場合。その客を $x$ に選ぶ。$D(x)$ は偽だから、仮定が偽であり、「ならば」の全体は真である。</li>
+      </ul>
+      <p>
+        どちらの場合も、条件を満たす客がいる。<span class="qed">∎</span>
+      </p>
+      <p>
+        論理学者スマリヤンが紹介した「酒場のパラドックス」である。奇妙に聞こえるのは、「ならば」を原因と結果として読み、「1 人の客が飲み始めると全員が飲む」と受け取ってしまうからだ。実際には、$x$ は状況を見てから選んでよく、「ならば」は真偽の組み合わせしか述べていない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>第 2 節のコーシーの話を、簡単な例で確かめよう。$I$ を $0 \le x \lt 1$ を満たす実数 $x$ 全体とし、次の 2 つの命題を考える。</p>
+  $$
+  \begin{aligned}
+  \text{A:}\quad & \forall \varepsilon > 0\;\; \forall x \in I\;\; \exists N \in \mathbb{N}\;\; \forall n \ge N\;\; (x^n \lt \varepsilon)\\
+  \text{B:}\quad & \forall \varepsilon > 0\;\; \exists N \in \mathbb{N}\;\; \forall x \in I\;\; \forall n \ge N\;\; (x^n \lt \varepsilon)
+  \end{aligned}
+  $$
+  <p>A は真で B は偽であることを示せ。（$0 \le x \lt 1$ のとき $x^n$ が $0$ に収束することは使ってよい。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        違いは $\forall x \in I$ と $\exists N$ の順序である。A では $N$ を $x$ ごとに選べるが、B では 1 つの $N$ がすべての $x$ に通用しなければならない。</p>
+      <p>
+        <span class="proof-head">A の証明</span>$\varepsilon > 0$ と $x \in I$ を任意に取る。$x^n$ は $0$ に収束するので、定義 2.12 により、ある $N$ が存在して、$n \ge N$ ならば $|x^n - 0| \lt \varepsilon$ である。$x^n \ge 0$ だから、これは $x^n \lt \varepsilon$ を意味する。<span class="qed">∎</span>
+      </p>
+      <p>B の否定は次のとおり。</p>
+      $$\exists \varepsilon > 0\;\; \forall N \in \mathbb{N}\;\; \exists x \in I\;\; \exists n \ge N\;\; (x^n \ge \varepsilon).$$
+      <p>
+        <span class="proof-head">B の否定の証明</span>$\varepsilon = \frac{1}{2}$ とおく。$N$ を任意に取り、$x = \left(\frac{1}{2}\right)^{1/N}$、$n = N$ とおく。$0 \lt x \lt 1$ だから $x \in I$ であり、$x^n = \frac{1}{2} \ge \varepsilon$ となる。<span class="qed">∎</span>
+      </p>
+      <p>
+        $x$ が 1 に近いほど $x^n$ が小さくなるのは遅く、その遅さに際限がない。A を各点収束、B を一様収束という。解析 II で、この区別が「極限の関数が連続になるか」を左右することを見る。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>条件 $P(x)$ は、値を代入するか、量化子 $\forall$, $\exists$ をつけると命題になる。</li>
+    <li>$\exists$ は「少なくとも 1 つ」を意味する。$\forall x \in A$ には「ならば」、$\exists x \in A$ には「かつ」が隠れている。</li>
+    <li>否定は、順序を保ったまま $\forall$ と $\exists$ をすべて入れ替え、最後に中身を否定する。</li>
+    <li>$\exists y\, \forall x$ は $\forall x\, \exists y$ より強い。逆は成り立つとは限らない。</li>
+    <li>$\forall$ の証明では任意に取り、$\exists$ の証明では選んで見せる。$\forall$ の反証は反例 1 つで足りる。</li>
+    <li>数列の収束は $\forall \varepsilon > 0\; \exists N\; \forall n \ge N\,(|a_n - \alpha| \lt \varepsilon)$ と書ける。</li>
+  </ul>
+</div>
+
+<p>
+  これで、数学の文を正確に読むための道具がそろった。次章では書く側に回る。直接証明、対偶による証明、背理法という 3 つの型を整理し、$\sqrt{2}$ が無理数であることや、素数が無限にあることを証明する。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="01-propositions.html">第 1 章 命題と論理結合子</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 3 章 証明の型（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 2.1: 誰が何を食べられるか ---- */
+(function () {
+  var PEOPLE = ["青木", "井上", "上田", "江川"];
+  var DISHES = ["カレー", "寿司", "うどん", "ピザ"];
+  var ok = [];
+  var table = document.getElementById("menu-table");
+  var buttons = [];
+
+  var html = "<thead><tr><th></th>" + DISHES.map(function (d) { return "<th>" + d + "</th>"; }).join("") + "</tr></thead><tbody>";
+  PEOPLE.forEach(function (p) {
+    html += "<tr><th>" + p + "</th>" + DISHES.map(function () { return '<td><button type="button"></button></td>'; }).join("") + "</tr>";
+  });
+  table.innerHTML = html + "</tbody>";
+  buttons = Array.prototype.slice.call(table.querySelectorAll("button"));
+  buttons.forEach(function (b, k) {
+    b.addEventListener("click", function () {
+      var i = Math.floor(k / 4), j = k % 4;
+      ok[i][j] = !ok[i][j];
+      update();
+    });
+  });
+
+  function show(el, name, value, reason) {
+    el.className = "verdict " + (value ? "ok" : "ng");
+    el.textContent = name + "は" + (value ? "真" : "偽") + "。" + reason;
+  }
+
+  function update() {
+    buttons.forEach(function (b, k) {
+      var i = Math.floor(k / 4), j = k % 4;
+      b.textContent = ok[i][j] ? "○" : "×";
+      b.setAttribute("aria-pressed", String(ok[i][j]));
+      b.setAttribute("aria-label", PEOPLE[i] + "は" + DISHES[j] + "を" + (ok[i][j] ? "食べられる" : "食べられない"));
+    });
+    var hungry = PEOPLE.filter(function (p, i) { return ok[i].indexOf(true) < 0; });
+    var common = DISHES.filter(function (d, j) { return ok.every(function (row) { return row[j]; }); });
+    show(document.getElementById("menu-a"), "A（どの人にも、食べられる料理がある）", !hungry.length,
+      hungry.length
+        ? hungry.join("、") + "には食べられる料理がない。"
+        : PEOPLE.map(function (p, i) { return p + "は" + DISHES[ok[i].indexOf(true)]; }).join("、") + "を選べばよい。");
+    show(document.getElementById("menu-b"), "B（ある料理を、全員が食べられる）", !!common.length,
+      common.length
+        ? common.join("、") + "の列は、すべて ○ である。"
+        : "どの料理の列にも × がある。");
+  }
+
+  function load(text) {
+    ok = text.split(" ").map(function (row) { return row.split("").map(function (c) { return c === "1"; }); });
+    update();
+  }
+
+  document.querySelectorAll("#menu button[data-menu]").forEach(function (b) {
+    b.addEventListener("click", function () { load(b.getAttribute("data-menu")); });
+  });
+  load("1100 0110 0000 0011");
+})();
+
+/* ---- 図 2.4: ε と N ---- */
+(function () {
+  var COUNT = 30, X0 = 56, DX = 19.5, Y1 = 105, UNIT = 80; /* Y1 は値 1 の高さ */
+  var kind = "conv";
+  var svg = document.getElementById("seq-svg");
+  var eps = document.getElementById("seq-eps");
+  var num = document.getElementById("seq-n");
+  var verdict = document.getElementById("seq-verdict");
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("#seq button[data-seq]"));
+
+  function sign(n) { return n % 2 ? -1 : 1; }
+  function value(n) { return kind === "conv" ? 1 + sign(n) / n : sign(n); }
+  /* ε = k/20。丸め誤差を避けるため整数で判定する */
+  function inside(n, k) { return kind === "conv" ? n * k > 20 : n % 2 === 0; }
+  function px(n) { return X0 + (n - 1) * DX; }
+  function py(v) { return Y1 - (v - 1) * UNIT; }
+
+  function update() {
+    var k = Number(eps.value), N = Number(num.value), e = k / 20, n;
+    document.getElementById("seq-eps-out").textContent = "= " + e.toFixed(2);
+    document.getElementById("seq-n-out").textContent = "= " + N;
+
+    var right = px(COUNT) + 14;
+    var s = '<rect x="40" y="' + py(1 + e) + '" width="' + (right - 40) + '" height="' + 2 * e * UNIT + '" fill="var(--shade)"/>';
+    s += '<line class="c1" x1="40" x2="' + right + '" y1="' + py(1) + '" y2="' + py(1) + '" stroke-width="1.5"/>';
+    s += '<line class="line-muted" x1="40" x2="' + right + '" y1="' + py(0) + '" y2="' + py(0) + '" stroke-width="1"/>';
+    s += '<g font-size="12" text-anchor="end"><text x="34" y="' + (py(1) + 4) + '">1</text><text x="34" y="' + (py(0) + 4) + '">0</text><text x="34" y="' + (py(-1) + 4) + '">−1</text></g>';
+    s += '<line class="c2" x1="' + (px(N) - DX / 2) + '" x2="' + (px(N) - DX / 2) + '" y1="14" y2="276" stroke-width="1.5" stroke-dasharray="5 4"/>';
+    s += '<text x="' + (px(N) - DX / 2 + (N > 26 ? -5 : 5)) + '" y="284" font-size="12" text-anchor="' + (N > 26 ? "end" : "start") + '">N = ' + N + " から先</text>";
+    var bad = 0;
+    for (n = 1; n <= COUNT; n++) {
+      var good = inside(n, k);
+      if (n >= N && !good && !bad) bad = n;
+      s += '<circle cx="' + px(n) + '" cy="' + py(value(n)) + '" r="' + (n >= N && !good ? 5.5 : 4) + '" class="' + (n < N ? "before" : good ? "f1" : "out") + '"/>';
+    }
+    svg.innerHTML = s;
+
+    if (!bad && kind === "alt") bad = N + 1; /* N = 30 のとき、次の奇数番目は図の外 */
+    verdict.className = "verdict " + (bad ? "ng" : "ok");
+    if (!bad) {
+      verdict.textContent = "N = " + N + " 以降の点は、図の外も含めてすべて帯に入る。この ε には答えられた。ε を小さくすると、必要な N は大きくなる。";
+    } else if (kind === "conv") {
+      verdict.textContent = "n = " + bad + " の点が帯に入っていない。N をもっと大きくしよう。";
+    } else {
+      verdict.textContent = "n = " + bad + " の点が帯に入っていない。N をどこまで大きくしても、その先に奇数番目の点が必ずある。";
+    }
+    svg.setAttribute("aria-label", "ε = " + e.toFixed(2) + "、N = " + N + " のときの数列のグラフ。" + verdict.textContent);
+  }
+
+  tabs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      kind = b.getAttribute("data-seq");
+      tabs.forEach(function (o) {
+        o.setAttribute("aria-pressed", String(o === b));
+        o.classList.toggle("primary", o === b);
+      });
+      update();
+    });
+  });
+  eps.addEventListener("input", update);
+  num.addEventListener("input", update);
+  tabs[0].click();
+})();
+</script>
+</body>
+</html>
