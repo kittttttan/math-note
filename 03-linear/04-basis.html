@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第4章 基底と次元 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #grid .two,
+  #pick .two { gap: 0.4rem 1.6rem; }
+  #grid .two span,
+  #pick .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #grid input[type="range"],
+  #pick input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #grid output,
+  #pick output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #grid-svg,
+  #pick-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #pick .picks { gap: 0.4rem 1.2rem; }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">線形代数</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">線形代数 第 4 章</p>
+  <h1>基底と次元</h1>
+  <p class="subtitle">平面が「2 次元」であるとは、どういう意味か</p>
+  <p class="lead">
+    前の章で、矢印も、$f'' = -f$ の解も、2 つの数で表された。この「2」は、表し方をどう工夫しても変わらないのだろうか。この章では、むだのないベクトルの組「基底」を定義し、その個数がどの基底でも同じであることを証明する。それが「次元」である。次元が決まると、1 つの数を比べるだけで、空間についての多くの問いに答えられる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>ベクトルの組が線形独立かどうかを判定できる</li>
+      <li>基底を選び、ベクトルを座標で表せる</li>
+      <li>次元が基底の選び方によらないことを証明できる</li>
+      <li>行列の列空間と解空間の、基底と次元を求められる</li>
+      <li>次元の公式を使って、部分空間の交わり方を調べられる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 次元は、本当に決まっているのか</h2>
+
+<p>
+  平面の点は、2 つの数 $(x, y)$ で表せる。だが、横と縦の目盛りを使う必要はない。斜めの方眼を使っても、点は表せる。図 4.1 では、2 本の矢印 $\boldsymbol{b}_1$, $\boldsymbol{b}_2$ を目盛りにして、動かない点 $\mathrm{P} = (3, 2)$ を表している。</p>
+
+<div class="widget" id="grid">
+  <p class="widget-title"><span class="tag">図 4.1 操作できます</span>目盛りを取り替える</p>
+  <p class="note">青い矢印が $\boldsymbol{b}_1$、茶色の矢印が $\boldsymbol{b}_2$ である。濃い線は、この 2 本が作る方眼を表す。破線は、原点から P までの道順である。</p>
+  <div class="row two">
+    <span><label for="grid-a">b₁ の x = <output id="grid-a-out" for="grid-a"></output></label><input type="range" id="grid-a" min="-3" max="3" step="1" value="2"></span>
+    <span><label for="grid-b">b₁ の y = <output id="grid-b-out" for="grid-b"></output></label><input type="range" id="grid-b" min="-3" max="3" step="1" value="0"></span>
+  </div>
+  <div class="row two">
+    <span><label for="grid-c">b₂ の x = <output id="grid-c-out" for="grid-c"></output></label><input type="range" id="grid-c" min="-3" max="3" step="1" value="1"></span>
+    <span><label for="grid-d">b₂ の y = <output id="grid-d-out" for="grid-d"></output></label><input type="range" id="grid-d" min="-3" max="3" step="1" value="1"></span>
+  </div>
+  <svg id="grid-svg" viewBox="0 0 600 360" role="img" aria-label="2 本の矢印が作る方眼と、点 P までの道順"></svg>
+  <p class="verdict" id="grid-verdict" role="status"></p>
+</div>
+
+<p>
+  矢印を変えると、P を表す数の組は変わる。しかし、2 本の矢印が平行でないかぎり、必要な数はいつも 2 つである。<strong>1 つの数だけで、平面の点をすべて表す工夫はないのか。3 つの数が必要になる目盛りの取り方はないのか。</strong>「平面は 2 次元だから」と答えたくなるが、その「2 次元」の意味こそ、まだ決めていない。</p>
+<p>
+  この問いは、見かけより手ごわい。「集合と写像」第 4 章で見たように、直線 $\mathbb{R}$ と平面 $\mathbb{R}^2$ の濃度は等しい。つまり、平面の点に、実数を 1 つずつもれなく割り当てることはできてしまう。次元を守っているのは、点の個数ではない。足し算とスカラー倍である。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 揺らいだ「次元」</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1844 年・1862 年</time>
+    グラスマンが『広延論』の 2 つの版で、線形独立、基底、次元にあたる考えを述べ、和空間の次元の公式にも到達する。</li>
+  <li>
+    <time>1877 年</time>
+    カントールが、線分の点と正方形の点の間に 1 対 1 の対応があることを証明する。</li>
+  <li>
+    <time>1888 年</time>
+    ペアノが、線形独立なベクトルの最大個数として、次元を定める。</li>
+  <li>
+    <time>1905 年</time>
+    ハメルが、選択公理を使って、有理数をスカラーとする実数全体の基底を考える。</li>
+  <li>
+    <time>1910 年代</time>
+    シュタイニッツが、ベクトルを 1 つずつ取り替えて個数を比べる論法を示す。現在「取り替え定理」と呼ばれる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>「見えているが、信じられない」</p>
+  <p>
+    カントールは、線分と正方形の対応を見つけたとき、デデキントへの手紙に「見えているが、信じられない」と書いた。それまで次元とは、点を表すのに必要な数の個数だと思われていた。その理解では、線分と正方形の区別がなくなってしまう。</p>
+  <p>
+    デデキントは返事で、その対応は連続ではないはずだと指摘した。点をばらばらにする対応では、次元は保たれない。連続な対応なら次元が保たれることは、1911 年ごろにブラウワーが証明した。線形代数の答えは、それよりずっと易しい。<strong>足し算とスカラー倍を保つかぎり、次元は変わらない。</strong>その核心を、この章で証明する。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="independence"><span class="sec-no">3</span>線形独立: むだがないこと</h2>
+
+<p>ベクトルの組にむだがあるとは、なくしても張る空間が変わらないベクトルが混ざっていることである。これを、どのベクトルも特別扱いしない形で定義する。</p>
+
+<div class="box def" id="def-indep">
+  <p class="box-title"><span class="box-kind">定義 4.1</span>線形独立、線形従属</p>
+  <p>$V$ を体 $K$ 上のベクトル空間とする。$\boldsymbol{v}_1, \dots, \boldsymbol{v}_k \in V$ について、</p>
+  $$\begin{aligned} & c_1\boldsymbol{v}_1 + c_2\boldsymbol{v}_2 + \dots + c_k\boldsymbol{v}_k = \boldsymbol{0} \\ & \implies c_1 = c_2 = \dots = c_k = 0 \end{aligned}$$
+  <p>
+    が成り立つとき、$\boldsymbol{v}_1, \dots, \boldsymbol{v}_k$ は<span class="term">線形独立</span>（または一次独立）であるという。そうでないとき、つまり、すべてが 0 ではない $c_1, \dots, c_k$ で左辺を $\boldsymbol{0}$ にできるとき、<span class="term">線形従属</span>であるという。0 個のベクトルの組は、線形独立と約束する。</p>
+</div>
+
+<p>
+  係数をすべて 0 にすれば、左辺は必ず $\boldsymbol{0}$ になる。<strong>それ以外に $\boldsymbol{0}$ を作る方法がない</strong>というのが、線形独立の意味である。</p>
+
+<div class="box ex" id="ex-indep">
+  <p class="box-title"><span class="box-kind">例 4.2</span>線形独立かどうか</p>
+  <ul>
+    <li><strong>1 つのベクトル。</strong>$\boldsymbol{v}$ が線形独立であることは、$\boldsymbol{v} \ne \boldsymbol{0}$ と同値である（定理 3.6 (4)）。$\boldsymbol{0}$ を含む組は、必ず線形従属である。</li>
+    <li><strong>2 つのベクトル。</strong>線形従属であることは、一方が他方のスカラー倍であることと同値である。平面の矢印なら、平行であること（または $\boldsymbol{0}$ が混ざること）である。</li>
+    <li>
+      <strong>関数 $\cos$, $\sin$。</strong>線形独立である。$a\cos x + b\sin x$ がすべての $x$ で 0 なら、$x = 0$ として $a = 0$、$x = \frac{\pi}{2}$ として $b = 0$ となる。</li>
+    <li><strong>多項式 $1, x, x^2, \dots, x^n$。</strong>線形独立である。多項式が 0 であるとは、すべての係数が 0 であることだからである。</li>
+    <li><strong>関数 $1$, $\cos^2 x$, $\sin^2 x$。</strong>線形従属である。$1 - \cos^2 x - \sin^2 x = 0$ という関係がある。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-dep">
+  <p class="box-title"><span class="box-kind">定理 4.3</span>むだを捨てる、独立なものを足す</p>
+  <ul>
+    <li>(1) $\boldsymbol{v}_1, \dots, \boldsymbol{v}_k$ が線形従属であることは、そのうちのどれか 1 つが、残りのベクトルの線形結合であることと同値である。このとき、その 1 つを除いても、張る空間は変わらない。</li>
+    <li>(2) $\boldsymbol{v}_1, \dots, \boldsymbol{v}_k$ が線形独立で、$\boldsymbol{v} \notin \operatorname{span}\{\boldsymbol{v}_1, \dots, \boldsymbol{v}_k\}$ なら、$\boldsymbol{v}_1, \dots, \boldsymbol{v}_k, \boldsymbol{v}$ も線形独立である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 0 でない係数があれば、それで割って、そのベクトルについて解ける。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $\sum c_i\boldsymbol{v}_i = \boldsymbol{0}$ で $c_j \ne 0$ とすると、$\boldsymbol{v}_j = \sum_{i \ne j} \left(-\frac{c_i}{c_j}\right)\boldsymbol{v}_i$ である。逆に、$\boldsymbol{v}_j = \sum_{i \ne j} a_i\boldsymbol{v}_i$ なら、移項すると、$\boldsymbol{v}_j$ の係数が 1 で、値が $\boldsymbol{0}$ の線形結合ができる。よって線形従属である。このとき、線形結合に現れる $\boldsymbol{v}_j$ を右辺で置き換えれば、$\boldsymbol{v}_j$ を使わずに書けるので、張る空間は変わらない。</p>
+  <p>
+    (2) $c_1\boldsymbol{v}_1 + \dots + c_k\boldsymbol{v}_k + c\boldsymbol{v} = \boldsymbol{0}$ とする。$c \ne 0$ なら、$\boldsymbol{v}$ について解けて、$\boldsymbol{v} \in \operatorname{span}\{\boldsymbol{v}_1, \dots, \boldsymbol{v}_k\}$ となり、仮定に反する。よって $c = 0$ である。残りの式と $\boldsymbol{v}_1, \dots, \boldsymbol{v}_k$ の線形独立性により、$c_1 = \dots = c_k = 0$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>数を並べたベクトルについては、第 1 章の掃き出し法が、そのまま判定法になる。</p>
+
+<div class="box thm" id="thm-rankindep">
+  <p class="box-title"><span class="box-kind">定理 4.4</span>$K^m$ のベクトルの判定</p>
+  <p>$\boldsymbol{a}_1, \dots, \boldsymbol{a}_k \in K^m$ を列とする $m \times k$ 行列を $A$ とする。</p>
+  <ul>
+    <li>(1) $\boldsymbol{a}_1, \dots, \boldsymbol{a}_k$ が線形独立 $\iff$ $\operatorname{rank} A = k$</li>
+    <li>(2) $\boldsymbol{a}_1, \dots, \boldsymbol{a}_k$ が $K^m$ を張る $\iff$ $\operatorname{rank} A = m$</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $A\boldsymbol{x} = x_1\boldsymbol{a}_1 + \dots + x_k\boldsymbol{a}_k$ だから、線形独立であることは、$A\boldsymbol{x} = \boldsymbol{0}$ の解が $\boldsymbol{0}$ だけであることと同じである。定理 1.15 (2) により、これは $\operatorname{rank} A = k$ と同値である。</p>
+  <p>
+    (2) $K^m$ を張ることは、どんな $\boldsymbol{b}$ についても $A\boldsymbol{x} = \boldsymbol{b}$ に解があることと同じである。$\operatorname{rank} A = m$ なら、係数行列の側のどの行にも主成分があり、$\operatorname{rank}(A \mid \boldsymbol{b}) = m$ となるので、解がある。$\operatorname{rank} A \lt m$ なら、$A$ の簡約階段形 $R$ の最後の行は 0 だけなので、$R\boldsymbol{x} = \boldsymbol{e}_m$ には解がない。$A$ を $R$ にした行基本変形を逆にたどり、$\boldsymbol{e}_m$ を変形したものを $\boldsymbol{b}$ とすれば、$A\boldsymbol{x} = \boldsymbol{b}$ にも解がない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="basis"><span class="sec-no">4</span>基底と座標</h2>
+
+<div class="box def" id="def-basis">
+  <p class="box-title"><span class="box-kind">定義 4.5</span>基底</p>
+  <p>$V$ のベクトルの組 $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ が次の 2 つを満たすとき、$V$ の<span class="term">基底</span>であるという。</p>
+  <ul>
+    <li>(1) 線形独立である。</li>
+    <li>(2) $V$ を張る。つまり、$V = \operatorname{span}\{\boldsymbol{v}_1, \dots, \boldsymbol{v}_n\}$ である。</li>
+  </ul>
+</div>
+
+<p>(1) は「むだがない」こと、(2) は「足りている」ことである。多すぎず、少なすぎない組が基底である。</p>
+
+<div class="box thm" id="thm-coords">
+  <p class="box-title"><span class="box-kind">定理 4.6</span>基底と座標</p>
+  <p>$\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ が $V$ の基底であるための必要十分条件は、どの $\boldsymbol{v} \in V$ も、</p>
+  $$\boldsymbol{v} = x_1\boldsymbol{v}_1 + x_2\boldsymbol{v}_2 + \dots + x_n\boldsymbol{v}_n$$
+  <p>の形に、<strong>ただ 1 通り</strong>に書けることである。$(x_1, \dots, x_n) \in K^n$ を、この基底についての $\boldsymbol{v}$ の<span class="term">座標</span>という。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>基底なら、張ることから、少なくとも 1 通りには書ける。$\sum x_i\boldsymbol{v}_i = \sum y_i\boldsymbol{v}_i$ なら、$\sum (x_i - y_i)\boldsymbol{v}_i = \boldsymbol{0}$ なので、線形独立性により $x_i = y_i$ である。逆に、ただ 1 通りに書けるなら、$V$ を張っている。また、$\boldsymbol{0}$ の書き方は、係数がすべて 0 のものだけなので、線形独立である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>図 4.1 で 2 本の矢印が平行なとき、P は「表せない」か「何通りにも表せる」かのどちらかだった。基底とは、そのどちらも起こらない組である。</p>
+
+<div class="box ex" id="ex-basis">
+  <p class="box-title"><span class="box-kind">例 4.7</span>基底の例</p>
+  <ul>
+    <li><strong>$K^n$ の標準基底。</strong>$\boldsymbol{e}_1, \dots, \boldsymbol{e}_n$ は基底で、$\boldsymbol{x}$ の座標は $\boldsymbol{x}$ の成分そのものである。</li>
+    <li>
+      <strong>$\mathbb{R}^2$ の別の基底。</strong>$(2, 0)$, $(1, 1)$ も基底である。$(3, 2) = \frac{1}{2}(2, 0) + 2(1, 1)$ なので、点 $(3, 2)$ の座標は $\left(\frac{1}{2}, 2\right)$ になる。</li>
+    <li><strong>次数が $n$ 以下の多項式。</strong>$1, x, \dots, x^n$ は基底である。$1, x - 1, (x - 1)^2, \dots, (x - 1)^n$ も基底で、$x = 1$ のまわりで調べたいときに便利である。</li>
+    <li><strong>$f'' = -f$ の解。</strong>第 3 章の問 10 と例 4.2 により、$\cos$, $\sin$ は解空間の基底である。$f$ の座標は $(f(0), f'(0))$ である。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="dimension"><span class="sec-no">5</span>次元</h2>
+
+<p>同じ空間に、基底はいくつもある。では、個数の違う 2 つの基底はないのだろうか。答えの鍵は、第 1 章の定理 1.10「未知数が式より多い同次方程式には、非自明な解がある」にある。</p>
+
+<div class="box thm" id="thm-key">
+  <p class="box-title"><span class="box-kind">定理 4.8</span>張る組より多ければ、線形従属になる</p>
+  <p>$V$ が $n$ 個のベクトル $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ で張られるとする。$m \gt n$ なら、$V$ のどんな $m$ 個のベクトル $\boldsymbol{w}_1, \dots, \boldsymbol{w}_m$ も、線形従属である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $\boldsymbol{w}_j$ を $\boldsymbol{v}_i$ で表し、$\sum x_j\boldsymbol{w}_j = \boldsymbol{0}$ を、$x_j$ についての連立一次方程式に直す。式は $n$ 個、未知数は $m$ 個になる。</p>
+  <p><span class="proof-head">証明</span>各 $\boldsymbol{w}_j$ は $V$ の要素だから、$\boldsymbol{w}_j = \sum_{i=1}^{n} a_{ij}\boldsymbol{v}_i$ と書ける。すると、</p>
+  $$\sum_{j=1}^{m} x_j\boldsymbol{w}_j = \sum_{i=1}^{n}\left(\sum_{j=1}^{m} a_{ij}x_j\right)\boldsymbol{v}_i$$
+  <p>
+    である。右辺のかっこの中をすべて 0 とおくと、$n$ 個の式、$m$ 個の未知数 $x_1, \dots, x_m$ の同次連立一次方程式になる。$m \gt n$ なので、定理 1.10 により、すべてが 0 ではない解がある。その解について $\sum x_j\boldsymbol{w}_j = \boldsymbol{0}$ だから、線形従属である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-invariance">
+  <p class="box-title"><span class="box-kind">定理 4.9</span>基底の個数は一定である</p>
+  <p>$V$ が $n$ 個のベクトルからなる基底をもつなら、$V$ のどの基底も、ちょうど $n$ 個のベクトルからなる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>もう 1 つの基底が $m$ 個のベクトルからなるとする。$n$ 個のほうは $V$ を張り、$m$ 個のほうは線形独立なので、定理 4.8 により $m \le n$ である。役割を入れ替えると、$n \le m$ である。よって $m = n$ である。基底の定義を無限個の組に広げても（第 9 節）、$n$ 個より多くを選ぶと線形従属になるので、無限個の基底はない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box def" id="def-dim">
+  <p class="box-title"><span class="box-kind">定義 4.10</span>次元</p>
+  <p>
+    $V$ が $n$ 個のベクトルからなる基底をもつとき、$V$ の<span class="term">次元</span>は $n$ であるといい、$\dim V = n$ と書く。$\dim\{\boldsymbol{0}\} = 0$ である（基底は 0 個の組）。有限個のベクトルで張られるとき<span class="term">有限次元</span>、そうでないとき<span class="term">無限次元</span>であるという。</p>
+</div>
+
+<div class="box ex" id="ex-dim">
+  <p class="box-title"><span class="box-kind">例 4.11</span>いろいろな空間の次元</p>
+  <ul>
+    <li>$\dim K^n = n$ である。$m \times n$ 行列の全体の次元は $mn$ である。$(i, j)$ 成分だけが 1 の行列が、基底になる。</li>
+    <li>次数が $n$ 以下の多項式の全体の次元は、$n$ ではなく $n + 1$ である。定数項の分を忘れないこと。</li>
+    <li>$f'' = -f$ の解空間も、漸化式 $x_{n+2} = x_{n+1} + x_n$ を満たす数列の空間も、2 次元である。</li>
+    <li>$\mathbb{C}$ は、$\mathbb{C}$ 上では 1 次元だが、$\mathbb{R}$ 上では 2 次元で、$1$, $i$ が基底になる。次元は、スカラーに何を使うかで変わる。</li>
+    <li>多項式の全体 $K[x]$ は、無限次元である。$n$ 個のベクトルで張られるとすると、$n + 1$ 個の $1, x, \dots, x^n$ が線形従属になり、例 4.2 に反する。</li>
+  </ul>
+</div>
+
+<p>
+  これで、最初の問いに答えられる。$\dim \mathbb{R}^2 = 2$ なので、1 本の矢印で平面を張ることはできないし、3 本の矢印は必ずむだを含む。</p>
+
+<!-- ================================================================ -->
+<h2 id="making"><span class="sec-no">6</span>基底を作る</h2>
+
+<p>基底を作るには、多すぎる組から捨てていく方法と、少なすぎる組に足していく方法がある。</p>
+
+<div class="widget" id="pick">
+  <p class="widget-title"><span class="tag">図 4.2 操作できます</span>捨てるか、足すか</p>
+  <p class="note">$\mathbb{R}^3$ の 5 つのベクトルから、組を選ぶ。青い矢印が選んだもの、塗った部分がそれらの張る空間である。</p>
+  <div class="row picks">
+    <label><input type="checkbox" id="pick-a" checked> $\boldsymbol{a} = (2, 0, 0)$</label>
+    <label><input type="checkbox" id="pick-b" checked> $\boldsymbol{b} = (0, 2, 0)$</label>
+    <label><input type="checkbox" id="pick-c" checked> $\boldsymbol{c} = (2, 2, 0)$</label>
+    <label><input type="checkbox" id="pick-d"> $\boldsymbol{d} = (0, 0, 2)$</label>
+    <label><input type="checkbox" id="pick-e"> $\boldsymbol{e} = (-1, 0, 0)$</label>
+  </div>
+  <svg id="pick-svg" viewBox="0 0 600 340" role="img" aria-label="選んだベクトルと、それらが張る空間"></svg>
+  <p class="verdict" id="pick-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-extend">
+  <p class="box-title"><span class="box-kind">定理 4.12</span>基底の存在と延長</p>
+  <p>$V = \operatorname{span}\{\boldsymbol{v}_1, \dots, \boldsymbol{v}_n\}$ とする。</p>
+  <ul>
+    <li>(1) $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ からいくつかを捨てて、$V$ の基底にできる。とくに、有限次元のベクトル空間には基底がある。</li>
+    <li>(2) $\boldsymbol{w}_1, \dots, \boldsymbol{w}_k \in V$ が線形独立なら、これに $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ のいくつかを足して、$V$ の基底にできる。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 組が線形独立なら、すでに基底である。線形従属なら、定理 4.3 (1) により、張る空間を変えずに 1 つ捨てられる。これを繰り返すと、個数は有限なので、いつか線形独立になって止まる。</p>
+  <p>
+    (2) いまの組の張る空間に、$\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ がすべて入っているなら、その組は $V$ を張るので基底である。入っていない $\boldsymbol{v}_i$ があれば、それを足しても線形独立である（定理 4.3 (2)）。これを繰り返すと、$\boldsymbol{v}_i$ は $n$ 個しかないので、いつか止まる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 612 196" width="612" role="img" aria-label="原点、直線、平面、空間と、ベクトルを 1 つ足すごとに次元が上がる"><circle class="line" cx="72" cy="96" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="72" y="184" font-size="15" text-anchor="middle">0 次元</text><text x="150" y="102" font-size="20" text-anchor="middle">→</text><line class="line" x1="194.4" y1="121.2" x2="261.6" y2="70.8" stroke-width="7" opacity="0.3"/><line class="c2" x1="228" y1="96" x2="216.5" y2="104.625" stroke-width="3.2"/><path d="M208.5 110.6L213.5 100.6L219.5 108.6Z" class="f2"/><circle class="line" cx="228" cy="96" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="228" y="184" font-size="15" text-anchor="middle">1 次元</text><text x="306" y="102" font-size="20" text-anchor="middle">→</text><path class="line" stroke-width="1.2" opacity="1" style="fill:var(--shade)" d="M400.0 114.0L320.0 114.0L368.0 78.0L448.0 78.0Z"/><line class="c1" x1="384" y1="96" x2="372.5" y2="104.625" stroke-width="3.2"/><path d="M364.5 110.6L369.5 100.6L375.5 108.6Z" class="f1"/><line class="c2" x1="384" y1="96" x2="406.5" y2="96" stroke-width="3.2"/><path d="M416.5 96.0L406.5 101.0L406.5 91.0Z" class="f2"/><circle class="line" cx="384" cy="96" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="384" y="184" font-size="15" text-anchor="middle">2 次元</text><text x="462" y="102" font-size="20" text-anchor="middle">→</text><path class="line" stroke-width="1.2" opacity="0.75" style="fill:var(--shade)" d="M524.0 118.0L604.0 118.0L604.0 38.0L524.0 38.0Z"/><path class="line" stroke-width="1.2" opacity="0.75" style="fill:var(--shade)" d="M524.0 118.0L476.0 154.0L476.0 74.0L524.0 38.0Z"/><path class="line" stroke-width="1.2" opacity="0.75" style="fill:var(--shade)" d="M524.0 118.0L476.0 154.0L556.0 154.0L604.0 118.0Z"/><line class="c1" x1="540" y1="96" x2="528.5" y2="104.625" stroke-width="3.2"/><path d="M520.5 110.6L525.5 100.6L531.5 108.6Z" class="f1"/><line class="c1" x1="540" y1="96" x2="562.5" y2="96" stroke-width="3.2"/><path d="M572.5 96.0L562.5 101.0L562.5 91.0Z" class="f1"/><line class="c2" x1="540" y1="96" x2="540" y2="73.5" stroke-width="3.2"/><path d="M540.0 63.5L545.0 73.5L535.0 73.5Z" class="f2"/><circle class="line" cx="540" cy="96" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="540" y="184" font-size="15" text-anchor="middle">3 次元</text></svg></div>
+  <figcaption>
+    <b>図 4.3</b>いまの空間の外にあるベクトルを 1 つ足すたびに、次元が 1 つ上がる。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-count">
+  <p class="box-title"><span class="box-kind">定理 4.13</span>個数が合えば、片方だけ確かめればよい</p>
+  <p>$\dim V = n$ とする。$V$ の $n$ 個のベクトル $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ について、次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) 基底である。</li>
+    <li>(2) 線形独立である。</li>
+    <li>(3) $V$ を張る。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) から (2) と (3) が出るのは、定義による。(2) ⇒ (1): 定理 4.12 (2) により、ベクトルを足して基底にできる。基底は $n$ 個だから、足したのは 0 個である。(3) ⇒ (1): 定理 4.12 (1) により、いくつか捨てて基底にできる。基底は $n$ 個だから、捨てたのは 0 個である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-subdim">
+  <p class="box-title"><span class="box-kind">定理 4.14</span>部分空間の次元</p>
+  <p>$\dim V = n$ とし、$W$ を $V$ の部分空間とする。$W$ は有限次元で、$\dim W \le n$ である。$\dim W = n$ となるのは、$W = V$ のときだけである。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$W$ の中から、線形独立なベクトルを 1 つずつ選んでいく。いま選んである組が $W$ を張らなければ、張る空間の外にある $W$ のベクトルを足して、線形独立な組を大きくできる（定理 4.3 (2)）。定理 4.8 により、$V$ の線形独立な組は $n$ 個以下なので、いつか止まる。止まったときの組は $W$ の基底で、個数は $n$ 以下である。</p>
+  <p>$\dim W = n$ なら、$W$ の基底は $V$ の $n$ 個の線形独立なベクトルなので、定理 4.13 により $V$ の基底である。よって $W = V$ である。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex" id="ex-planes">
+  <p class="box-title"><span class="box-kind">例 4.15</span>平面と空間の部分空間をすべて挙げる</p>
+  <p>
+    第 3 章で予告した事実を証明しよう。$\mathbb{R}^2$ の部分空間の次元は、0, 1, 2 のどれかである。0 次元なら $\{\boldsymbol{0}\}$、2 次元なら平面全体である。1 次元なら、$\boldsymbol{0}$ でない 1 つのベクトルのスカラー倍の全体、つまり原点を通る直線である。同じように、$\mathbb{R}^3$ の部分空間は、<strong>原点、原点を通る直線、原点を通る平面、空間全体</strong>で尽きる。</p>
+</div>
+
+<p>
+  部分集合は無数にあり、形もさまざまである。ところが、部分空間は次元という 1 つの数で段階に分かれ、段階の間には何もない。「$W \subset V$ で次元が等しいなら $W = V$」という定理 4.14 の後半は、集合の等しさを、数の等しさで示す強力な道具である。</p>
+
+<!-- ================================================================ -->
+<h2 id="matrix"><span class="sec-no">7</span>行列から基底を読み取る</h2>
+
+<p>
+  $m \times n$ 行列 $A$ の列が張る $K^m$ の部分空間を、$A$ の<span class="term">列空間</span>という。$A\boldsymbol{x} = \boldsymbol{0}$ の解空間は、$K^n$ の部分空間だった（定理 3.9）。どちらの基底も、1 回の掃き出しで求められる。</p>
+
+<div class="box thm" id="thm-colnull">
+  <p class="box-title"><span class="box-kind">定理 4.16</span>列空間と解空間</p>
+  <p>$A$ を $m \times n$ 行列、$R$ をその簡約階段形、$r = \operatorname{rank} A$ とする。</p>
+  <ul>
+    <li>(1) $R$ の主成分がある列の番号を $j_1, \dots, j_r$ とすると、<strong>$A$ の</strong>第 $j_1, \dots, j_r$ 列は、$A$ の列空間の基底である。列空間の次元は $r$ である。</li>
+    <li>(2) $A\boldsymbol{x} = \boldsymbol{0}$ の解空間の次元は、$n - r$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 行基本変形で列は変わるが、列どうしの線形関係は変わらない。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 行基本変形で解は変わらないので、$A\boldsymbol{x} = \boldsymbol{0}$ と $R\boldsymbol{x} = \boldsymbol{0}$ は同値である。$A\boldsymbol{x}$ は $A$ の列の線形結合だから、これは、<strong>$A$ の列の間に成り立つ線形関係と、$R$ の列の間に成り立つ線形関係が、同じ係数で成り立つ</strong>ことを意味する。$R$ の第 $j_1, \dots, j_r$ 列は $\boldsymbol{e}_1, \dots, \boldsymbol{e}_r$ なので、線形独立である。また、$R$ の列は、どれも第 $r + 1$ 成分より下が 0 なので、$\boldsymbol{e}_1, \dots, \boldsymbol{e}_r$ の線形結合である。$A$ の対応する列についても同じことが言えるので、基底になる。</p>
+  <p>
+    (2) 自由変数は $n - r$ 個ある。$k$ 番目の自由変数だけを 1、ほかの自由変数を 0 とおいた解を $\boldsymbol{u}_k$ とする。自由変数の値を $t_1, \dots, t_{n-r}$ とした解は $\sum t_k\boldsymbol{u}_k$ なので、$\boldsymbol{u}_1, \dots, \boldsymbol{u}_{n-r}$ は解空間を張る。$\sum t_k\boldsymbol{u}_k = \boldsymbol{0}$ なら、自由変数の成分を見て $t_k = 0$ となるので、線形独立である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-colnull">
+  <p class="box-title"><span class="box-kind">例 4.17</span>1 回の掃き出しで、両方の基底を求める</p>
+  $$A = \begin{pmatrix} 1 & 2 & 1 & 3 \\ 2 & 4 & 3 & 8 \\ 1 & 2 & 2 & 5 \end{pmatrix} \to R = \begin{pmatrix} 1 & 2 & 0 & 1 \\ 0 & 0 & 1 & 2 \\ 0 & 0 & 0 & 0 \end{pmatrix}$$
+  <p>
+    主成分は第 1 列と第 3 列にある。列空間の基底は、$A$ の第 1 列 $(1, 2, 1)$ と第 3 列 $(1, 3, 2)$ である。$R$ を見ると、第 2 列は第 1 列の 2 倍、第 4 列は（第 1 列）+ 2（第 3 列）である。$A$ でも、たしかに $(3, 8, 5) = (1, 2, 1) + 2(1, 3, 2)$ となっている。</p>
+  <p>
+    自由変数は $x_2$, $x_4$ である。$(x_2, x_4) = (1, 0)$ と $(0, 1)$ から、解空間の基底 $(-2, 1, 0, 0)$, $(-1, 0, -2, 1)$ が得られる。次元は $4 - 2 = 2$ である。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 208" width="580" role="img" aria-label="行列 A と簡約階段形 R で、主成分のある第 1 列と第 3 列が強調されている"><rect class="f1" x="45" y="30" width="38" height="108" rx="6" opacity="0.22"/><text x="64" y="58" font-size="18" text-anchor="middle" style="font-weight:700">1</text><text x="64" y="92" font-size="18" text-anchor="middle" style="font-weight:700">2</text><text x="64" y="126" font-size="18" text-anchor="middle" style="font-weight:700">1</text><text x="112" y="58" font-size="18" text-anchor="middle">2</text><text x="112" y="92" font-size="18" text-anchor="middle">4</text><text x="112" y="126" font-size="18" text-anchor="middle">2</text><rect class="f1" x="141" y="30" width="38" height="108" rx="6" opacity="0.22"/><text x="160" y="58" font-size="18" text-anchor="middle" style="font-weight:700">1</text><text x="160" y="92" font-size="18" text-anchor="middle" style="font-weight:700">3</text><text x="160" y="126" font-size="18" text-anchor="middle" style="font-weight:700">2</text><text x="208" y="58" font-size="18" text-anchor="middle">3</text><text x="208" y="92" font-size="18" text-anchor="middle">8</text><text x="208" y="126" font-size="18" text-anchor="middle">5</text><path class="line" fill="none" stroke-width="1.8" d="M42 24Q28 84 42 144"/><path class="line" fill="none" stroke-width="1.8" d="M230 24Q244 84 230 144"/><text x="136" y="19" font-size="17" text-anchor="middle" style="font-style:italic">A</text><rect class="f1" x="345" y="30" width="38" height="108" rx="6" opacity="0.22"/><text x="364" y="58" font-size="18" text-anchor="middle" style="font-weight:700">1</text><text x="364" y="92" font-size="18" text-anchor="middle" style="font-weight:700">0</text><text x="364" y="126" font-size="18" text-anchor="middle" style="font-weight:700">0</text><text x="412" y="58" font-size="18" text-anchor="middle">2</text><text x="412" y="92" font-size="18" text-anchor="middle">0</text><text x="412" y="126" font-size="18" text-anchor="middle">0</text><rect class="f1" x="441" y="30" width="38" height="108" rx="6" opacity="0.22"/><text x="460" y="58" font-size="18" text-anchor="middle" style="font-weight:700">0</text><text x="460" y="92" font-size="18" text-anchor="middle" style="font-weight:700">1</text><text x="460" y="126" font-size="18" text-anchor="middle" style="font-weight:700">0</text><text x="508" y="58" font-size="18" text-anchor="middle">1</text><text x="508" y="92" font-size="18" text-anchor="middle">2</text><text x="508" y="126" font-size="18" text-anchor="middle">0</text><path class="line" fill="none" stroke-width="1.8" d="M342 24Q328 84 342 144"/><path class="line" fill="none" stroke-width="1.8" d="M530 24Q544 84 530 144"/><text x="436" y="19" font-size="17" text-anchor="middle" style="font-style:italic">R</text><text x="289" y="90" font-size="24" text-anchor="middle">→</text><text x="64" y="166" font-size="14" text-anchor="middle" style="font-weight:700">基底</text><text x="160" y="166" font-size="14" text-anchor="middle" style="font-weight:700">基底</text><text x="412" y="166" font-size="14" text-anchor="middle">自由</text><text x="508" y="166" font-size="14" text-anchor="middle">自由</text><text x="136" y="196" font-size="14" text-anchor="middle">青い列が、列空間の基底になる</text><text x="436" y="196" font-size="14" text-anchor="middle">自由変数 1 つごとに、解が 1 つできる</text></svg></div>
+  <figcaption>
+    <b>図 4.4</b>例 4.17 の列の役割。4 つの列のうち、青い 2 つが列空間の基底になり、残りの 2 つが解空間の基底を 1 つずつ生む。</figcaption>
+</figure>
+
+<p>
+  第 1 章で「自由に決められる未知数の個数」と呼んだ $n - r$ は、解空間の次元だった。また、第 1 章では、階数を簡約階段形の主成分の個数として定めた。いまや、<strong>階数は、列空間の次元</strong>という、変形の手順によらない意味をもつ。</p>
+
+<div class="box thm" id="thm-rowrank">
+  <p class="box-title"><span class="box-kind">定理 4.18</span>行で数えても、列で数えても同じ</p>
+  <p>$\operatorname{rank} A^{\mathsf{T}} = \operatorname{rank} A$ である。つまり、$A$ の行が張る空間と、列が張る空間は、次元が等しい。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>行基本変形の結果の行は、元の行の線形結合である。逆の変形もできるので、$A$ の行と $R$ の行は、同じ空間を張る。$R$ の $\boldsymbol{0}$ でない $r$ 個の行は、線形独立である。実際、その線形結合の第 $j_i$ 成分（主成分のある列）は、第 $i$ 行の係数そのものなので、線形結合が $\boldsymbol{0}$ なら係数はすべて 0 である。よって、$A$ の行が張る空間の次元は $r = \operatorname{rank} A$ である。</p>
+  <p>一方、$A$ の行は $A^{\mathsf{T}}$ の列だから、定理 4.16 (1) により、この次元は $\operatorname{rank} A^{\mathsf{T}}$ である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  行は $K^n$ の、列は $K^m$ のベクトルで、住んでいる場所さえ違う。それでも、独立なものの個数は必ず一致する。たとえば $100 \times 3$ 行列の 100 個の行のうち、線形独立に選べるのは 3 個までである。</p>
+
+<!-- ================================================================ -->
+<h2 id="formula"><span class="sec-no">8</span>和空間の次元</h2>
+
+<div class="box thm" id="thm-formula">
+  <p class="box-title"><span class="box-kind">定理 4.19</span>和空間の次元の公式</p>
+  <p>$W_1$, $W_2$ が $V$ の有限次元の部分空間なら、次が成り立つ。</p>
+  $$\dim(W_1 + W_2) = \dim W_1 + \dim W_2 - \dim(W_1 \cap W_2)$$
+  <p>とくに、和が直和であることは、$\dim(W_1 + W_2) = \dim W_1 + \dim W_2$ と同値である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 共通部分の基底から始めて、$W_1$ の基底と $W_2$ の基底に、それぞれ延長する。</p>
+  <p>
+    <span class="proof-head">証明</span>$W_1 \cap W_2$ の基底を $\boldsymbol{u}_1, \dots, \boldsymbol{u}_p$ とする。定理 4.12 (2) により、$\boldsymbol{v}_1, \dots, \boldsymbol{v}_q$ を足して $W_1$ の基底に、$\boldsymbol{w}_1, \dots, \boldsymbol{w}_s$ を足して $W_2$ の基底にできる。$\boldsymbol{u}_i$, $\boldsymbol{v}_j$, $\boldsymbol{w}_k$ を合わせた $p + q + s$ 個が $W_1 + W_2$ の基底であることを示せば、$p + q + s = (p + q) + (p + s) - p$ により、公式が得られる。</p>
+  <p>張ることは明らかである。線形独立であることを示すために、次のように仮定する。</p>
+  $$\sum a_i\boldsymbol{u}_i + \sum b_j\boldsymbol{v}_j + \sum c_k\boldsymbol{w}_k = \boldsymbol{0}$$
+  <p>
+    $\sum c_k\boldsymbol{w}_k = -\sum a_i\boldsymbol{u}_i - \sum b_j\boldsymbol{v}_j$ の左辺は $W_2$ に、右辺は $W_1$ に属するので、このベクトルは $W_1 \cap W_2$ に属し、$\sum d_i\boldsymbol{u}_i$ と書ける。$\sum c_k\boldsymbol{w}_k - \sum d_i\boldsymbol{u}_i = \boldsymbol{0}$ と、$W_2$ の基底の線形独立性により、$c_k$ はすべて 0 である。すると、$\sum a_i\boldsymbol{u}_i + \sum b_j\boldsymbol{v}_j = \boldsymbol{0}$ となり、$W_1$ の基底の線形独立性により、$a_i$ と $b_j$ もすべて 0 である。</p>
+  <p>後半は、定理 3.16 により、直和であることが $\dim(W_1 \cap W_2) = 0$ と同値だからである。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 540 330" width="540" role="img" aria-label="空間の中で直線を共有して交わる 2 つの平面"><path class="line" stroke-width="1.2" opacity="1" style="fill:var(--shade-2)" d="M193.2 222.6L346.8 107.4L346.8 209.8L193.2 325.0Z"/><path class="line" stroke-width="1.2" opacity="1" style="fill:var(--shade)" d="M193.2 222.6L346.8 107.4L206.0 107.4L52.4 222.6Z"/><path class="line" stroke-width="1.2" opacity="1" style="fill:var(--shade-2)" d="M193.2 222.6L346.8 107.4L346.8 5.0L193.2 120.2Z"/><path class="line" stroke-width="1.2" opacity="1" style="fill:var(--shade)" d="M193.2 222.6L346.8 107.4L487.6 107.4L334.0 222.6Z"/><line class="c2" x1="181.68" y1="231.24" x2="358.32" y2="98.76" stroke-width="4"/><circle class="line" cx="270" cy="165" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="370.8" y="172" font-size="19" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">W₁</text><text x="272" y="88.6" font-size="19" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">W₂</text><text x="366.32" y="96.76" font-size="18" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">W₁ ∩ W₂</text></svg></div>
+  <figcaption>
+    <b>図 4.5</b>$\mathbb{R}^3$ の、原点を通る異なる 2 つの平面。和は空間全体なので、共通部分の次元は $2 + 2 - 3 = 1$ である。必ず直線で交わる。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-cross">
+  <p class="box-title"><span class="box-kind">例 4.20</span>交わり方を、次元だけで決める</p>
+  <p>
+    $\mathbb{R}^3$ の異なる 2 つの平面 $W_1$, $W_2$ を考える。どちらも原点を通るとする。$W_1 + W_2$ は $W_1$ より大きいので、定理 4.14 により 3 次元である。公式により、$\dim(W_1 \cap W_2) = 1$ となる。<strong>空間の中で、2 つの平面が 1 点だけで交わることはない。</strong>
+  </p>
+  <p>
+    ところが、$\mathbb{R}^4$ では起こる。$(x, y, 0, 0)$ の全体と、$(0, 0, z, w)$ の全体は、どちらも 2 次元で、共通部分は原点だけである。目に見えない 4 次元のことを、足し算と引き算だけで確かめられた。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="infinite"><span class="sec-no">9</span>無限次元の空間にも、基底はあるか</h2>
+
+<p>
+  無限集合 $S \subset V$ については、$S$ のどの有限個の異なるベクトルも線形独立であるとき、$S$ は線形独立であるという。線形独立で $V$ を張る $S$ を、$V$ の基底という。たとえば、$\{1, x, x^2, \dots\}$ は $K[x]$ の基底である。では、数列の空間や、関数の空間ではどうだろうか。「集合と写像」第 5 章で予告したとおり、ツォルンの補題が答えを与える。</p>
+
+<div class="box thm" id="thm-zorn">
+  <p class="box-title"><span class="box-kind">定理 4.21</span>すべてのベクトル空間に基底がある</p>
+  <p>$V$ をベクトル空間、$S \subset V$ を線形独立な集合とする。$S$ を含む $V$ の基底が存在する。とくに（$S = \varnothing$ として）、どんなベクトル空間にも基底がある。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 線形独立な集合のうち、極大なものを取る。これ以上足せないなら、すべてを張っているはずである。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>手順 1。</strong>$S$ を含む線形独立な集合の全体を $\mathcal{X}$ とし、包含関係 $\subset$ を順序とする。$S \in \mathcal{X}$ なので、空でない。</p>
+  <p>
+    <strong>手順 2。</strong>$\mathcal{X}$ の空でない鎖 $\mathcal{C}$ に対して、和集合 $T = \bigcup \mathcal{C}$ をとる。$T$ から有限個のベクトルを選ぶと、それぞれが $\mathcal{C}$ のどれかの要素に入っている。$\mathcal{C}$ は鎖なので、そのうち最も大きいものに、すべてが入る。それは線形独立な集合だから、選んだ有限個は線形独立である。よって $T \in \mathcal{X}$ で、$T$ は $\mathcal{C}$ の上界である。空の鎖の上界には、$S$ をとればよい。</p>
+  <p>
+    <strong>手順 3。</strong>ツォルンの補題により、$\mathcal{X}$ に極大元 $B$ がある。$B$ が $V$ を張らないとすると、$\boldsymbol{v} \notin \operatorname{span} B$ がある。定理 4.3 (2) により、$B \cup \{\boldsymbol{v}\}$ も線形独立で、$B$ より大きい。これは $B$ が極大であることに反する。よって $B$ は $V$ を張り、基底である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  定理 4.12 (2) の「外にあるものを足していく」という手順を、有限回で終わらない場合にまで進めたものである。ただし、この証明は、基底を作って見せてはくれない。数列全体の空間の基底を、具体的に書き下した人はいない。この科目では、これ以降、主に有限次元の空間を扱う。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">10</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>どの 2 つも平行でなければ、線形独立である</p>
+  <p>
+    3 つ以上のベクトルでは、正しくない。$(1, 0)$, $(0, 1)$, $(1, 1)$ は、どの 2 つも線形独立だが、3 つ合わせると $(1, 0) + (0, 1) - (1, 1) = \boldsymbol{0}$ となり、線形従属である。線形独立は、2 つずつの関係ではなく、全体の性質である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>線形従属なら、どのベクトルも、残りの線形結合で書ける</p>
+  <p>
+    正しくない。定理 4.3 が言うのは、「どれか 1 つが書ける」ことである。$(1, 0)$, $(2, 0)$, $(0, 1)$ は線形従属だが、$(0, 1)$ は残りの 2 つでは書けない。捨ててよいのは、係数が 0 でない関係式に現れるベクトルだけである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>列空間の基底は、簡約階段形 $R$ の列である</p>
+  <p>
+    正しくない。例 4.17 の $R$ の主成分の列は $(1, 0, 0)$, $(0, 1, 0)$ で、第 3 成分が 0 である。$A$ の第 1 列 $(1, 2, 1)$ は、この 2 つでは作れない。行基本変形は、列空間を変えてしまう。変わらないのは、列どうしの関係と、次元である。使うのは、主成分の<strong>位置</strong>だけで、列は元の $A$ から取る。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>3 つの部分空間の和の次元も、集合の個数と同じ形の公式で求まる</p>
+  <p>
+    正しくない。集合の個数にならえば、「3 つの次元の和から、2 つずつの共通部分の次元を引き、3 つの共通部分の次元を足す」となる。平面の異なる 3 本の直線（原点を通る）では、これは $1 + 1 + 1 - 0 - 0 - 0 + 0 = 3$ だが、和の次元は 2 である。2 つの場合の公式の証明は、3 つには広がらない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">11</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$\mathbb{R}^3$ の次のベクトルの組は、線形独立か。線形従属なら、関係式を 1 つ挙げよ。</p>
+  <ol type="a">
+    <li>$(1, 2, 3)$, $(4, 5, 6)$, $(7, 8, 9)$</li>
+    <li>$(1, 1, 0)$, $(0, 1, 1)$, $(1, 0, 1)$</li>
+    <li>$(1, 0, 2)$, $(0, 3, 1)$, $(2, 1, 1)$, $(5, 5, 5)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 線形従属である。$(1, 2, 3) - 2(4, 5, 6) + (7, 8, 9) = \boldsymbol{0}$ となる。</p>
+      <p>
+        (b) 線形独立である。$a(1, 1, 0) + b(0, 1, 1) + c(1, 0, 1) = \boldsymbol{0}$ とすると、$a + c = 0$, $a + b = 0$, $b + c = 0$ である。はじめの 2 つから $b = c$ となり、$2b = 0$ から、すべて 0 である。ただし、体が $\mathbb{F}_2$ なら $2 = 0$ なので、3 つの和が $\boldsymbol{0}$ になり、線形従属である。</p>
+      <p>
+        (c) 計算しなくても、線形従属である。3 次元の空間の 4 つのベクトルだからである（定理 4.8）。関係式は、掃き出し法で求められる。</p>
+      $$\begin{pmatrix} 1 \\ 0 \\ 2 \end{pmatrix} + \begin{pmatrix} 0 \\ 3 \\ 1 \end{pmatrix} + 2\begin{pmatrix} 2 \\ 1 \\ 1 \end{pmatrix} - \begin{pmatrix} 5 \\ 5 \\ 5 \end{pmatrix} = \boldsymbol{0}$$
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$\mathbb{R}^4$ の中で、次の 2 つの式を満たす $(x, y, z, w)$ の全体を $W$ とする。$W$ の次元と、基底を 1 組求めよ。</p>
+  $$x + y + z + w = 0, \quad x - y + z - w = 0$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        2 つの式を足したものと引いたものから、$x + z = 0$, $y + w = 0$ となる。係数行列の階数は 2 なので、$\dim W = 4 - 2 = 2$ である。自由変数を $z$, $w$ とすると、基底として $(-1, 0, 1, 0)$, $(0, -1, 0, 1)$ がとれる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の座標を求めよ。</p>
+  <ol type="a">
+    <li>$\mathbb{R}^2$ の基底 $(1, 1)$, $(1, -1)$ についての、$(5, 1)$ の座標</li>
+    <li>次数が 2 以下の多項式の空間の基底 $1$, $x - 1$, $(x - 1)^2$ についての、$1 + x + x^2$ の座標</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $a + b = 5$, $a - b = 1$ を解いて、$(3, 2)$ である。</p>
+      <p>
+        (b) $x = (x - 1) + 1$ を代入すると、$1 + x + x^2 = 3 + 3(x - 1) + (x - 1)^2$ である。座標は $(3, 3, 1)$ となる。$f(x) = 1 + x + x^2$ について、$f(1) = 3$, $f'(1) = 3$, $\frac{f''(1)}{2} = 1$ であり、座標はテイラー展開の係数になっている。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$\mathbb{R}$ 上のベクトル空間で、$\boldsymbol{u}$, $\boldsymbol{v}$, $\boldsymbol{w}$ が線形独立であるとする。次の組は線形独立か。</p>
+  <ol type="a">
+    <li>$\boldsymbol{u} + \boldsymbol{v}$, $\boldsymbol{v} + \boldsymbol{w}$, $\boldsymbol{w} + \boldsymbol{u}$</li>
+    <li>$\boldsymbol{u} - \boldsymbol{v}$, $\boldsymbol{v} - \boldsymbol{w}$, $\boldsymbol{w} - \boldsymbol{u}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 線形独立である。</p>
+      <p>
+        <span class="proof-head">証明</span>$a(\boldsymbol{u} + \boldsymbol{v}) + b(\boldsymbol{v} + \boldsymbol{w}) + c(\boldsymbol{w} + \boldsymbol{u}) = \boldsymbol{0}$ とする。整理すると、$(a + c)\boldsymbol{u} + (a + b)\boldsymbol{v} + (b + c)\boldsymbol{w} = \boldsymbol{0}$ である。$\boldsymbol{u}$, $\boldsymbol{v}$, $\boldsymbol{w}$ は線形独立なので、係数はすべて 0 になる。問 1 (b) と同じ計算で、$a = b = c = 0$ である。<span class="qed">∎</span>
+      </p>
+      <p>(b) 線形従属である。3 つを足すと $\boldsymbol{0}$ になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>実数を成分とする $n \times n$ 行列のうち、対称行列の全体 $W_1$ と、交代行列の全体 $W_2$ の次元を求めよ。また、定理 4.19 を使って、すべての $n \times n$ 行列の空間が $W_1 \oplus W_2$ であることを確かめよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        対称行列は、対角線上の $n$ 個と、その右上の $\frac{n(n-1)}{2}$ 個の成分を自由に決められ、残りはそれで決まる。交代行列は、対角線上がすべて 0 で、右上の成分だけを自由に決められる。よって、</p>
+      $$\dim W_1 = \frac{n(n+1)}{2}, \quad \dim W_2 = \frac{n(n-1)}{2}$$
+      <p>
+        である。$W_1 \cap W_2 = \{O\}$ なので（第 3 章の問 5）、和は直和で、次元は $\frac{n(n+1)}{2} + \frac{n(n-1)}{2} = n^2$ である。これは全体の次元に等しいので、定理 4.14 により、和は全体に一致する。<span class="qed">∎</span>
+      </p>
+      <p>第 3 章では、どの行列も分けられることを式で示した。次元を使えば、その式を思いつかなくてもよい。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$a_0, a_1, \dots, a_n$ を異なる実数とし、$P$ を、次数が $n$ 以下の実数係数の多項式の全体とする。各 $i$ について、次のようにおく。</p>
+  $$L_i(x) = \prod_{j \ne i} \frac{x - a_j}{a_i - a_j}$$
+  <ol type="a">
+    <li>$L_0, L_1, \dots, L_n$ は $P$ の基底であることを示せ。</li>
+    <li>どんな実数 $b_0, \dots, b_n$ に対しても、$f(a_i) = b_i$（$i = 0, \dots, n$）となる $f \in P$ がただ 1 つあることを示せ。</li>
+    <li>3 点 $(0, 1)$, $(1, 0)$, $(2, 3)$ を通る、次数が 2 以下の多項式を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $L_i(a_i) = 1$ で、$k \ne i$ なら $L_i(a_k) = 0$ である。$\sum c_iL_i = 0$ とし、$x = a_k$ を代入すると $c_k = 0$ となるので、線形独立である。$\dim P = n + 1$ で、$L_i$ は $n + 1$ 個だから、定理 4.13 により基底である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $f = \sum c_iL_i$ と書くと、$f(a_k) = c_k$ である。よって、条件を満たすのは $f = \sum b_iL_i$ だけである。<span class="qed">∎</span>
+      </p>
+      <p>(c) $f = 1 \cdot L_0 + 0 \cdot L_1 + 3L_2$ である。計算すると、</p>
+      $$f(x) = \frac{(x - 1)(x - 2)}{2} + \frac{3x(x - 1)}{2} = 2x^2 - 3x + 1$$
+      <p>
+        となる。目的に合わせて基底を選ぶと、連立方程式を解かずに答えが書ける。これをラグランジュ補間という。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$V$ を $n$ 次元のベクトル空間、$W_1$, $W_2$ をその部分空間とする。</p>
+  <ol type="a">
+    <li>$\dim W_1 + \dim W_2 \gt n$ なら、$W_1 \cap W_2$ は $\boldsymbol{0}$ でないベクトルを含むことを示せ。</li>
+    <li>$\mathbb{R}^5$ の異なる 3 次元の部分空間 2 つの、共通部分の次元としてありうる値をすべて求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $W_1 + W_2 \subset V$ なので、定理 4.14 により $\dim(W_1 + W_2) \le n$ である。公式により、</p>
+      $$\dim(W_1 \cap W_2) \ge \dim W_1 + \dim W_2 - n \gt 0$$
+      <p>となる。<span class="qed">∎</span></p>
+      <p>
+        (b) 和の次元は、3 より大きく 5 以下なので、4 か 5 である。共通部分の次元は $6 - 4 = 2$ か $6 - 5 = 1$ である。どちらも起こる。$W_1 = \operatorname{span}\{\boldsymbol{e}_1, \boldsymbol{e}_2, \boldsymbol{e}_3\}$ に対して、$\operatorname{span}\{\boldsymbol{e}_2, \boldsymbol{e}_3, \boldsymbol{e}_4\}$ をとれば 2 次元、$\operatorname{span}\{\boldsymbol{e}_3, \boldsymbol{e}_4, \boldsymbol{e}_5\}$ をとれば 1 次元になる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>体 $\mathbb{F}_2$ の上で考える。</p>
+  <ol type="a">
+    <li>$\mathbb{F}_2$ 上の $n$ 次元のベクトル空間は、ちょうど $2^n$ 個の要素をもつことを示せ。</li>
+    <li>$\mathbb{F}_2^3$ の基底を、順序も区別して数えると、何組あるか。また、$3 \times 3$ の正則行列は何個あるか。</li>
+    <li>$\mathbb{F}_2^3$ の 2 次元の部分空間は何個あるか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 基底を 1 組選ぶと、ベクトルと座標 $(x_1, \dots, x_n) \in \mathbb{F}_2^n$ が 1 対 1 に対応する（定理 4.6）。座標は $2^n$ 通りある。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 1 つめは $\boldsymbol{0}$ 以外の $7$ 通り、2 つめは、1 つめの張る空間（2 個）の外の $6$ 通り、3 つめは、2 つの張る空間（4 個）の外の $4$ 通りある。よって $7 \times 6 \times 4 = 168$ 組である。正則行列は、定理 4.4 と定理 2.16 により、列が基底になる行列のことだから、やはり 168 個ある。</p>
+      <p>
+        (c) 線形独立な 2 つのベクトルの、順序のついた組は $7 \times 6 = 42$ 組ある。1 つの 2 次元部分空間の中には、そのような組が $3 \times 2 = 6$ 組ある。よって $42 \div 6 = 7$ 個である。</p>
+      <p>
+        (c) の 7 個は、1 次元の部分空間の個数 7 と一致する。1 次元の部分空間を「点」、2 次元の部分空間を「直線」とみると、7 つの点と 7 本の直線からなる「ファノ平面」という幾何学になる。また、(a) と同じ考えで、$\mathbb{F}_2$ を含む有限体の要素の個数は、必ず 2 の累乗であることが分かる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>次を示せ。</p>
+  <ol type="a">
+    <li>積 $AB$ が定まるとき、$\operatorname{rank}(AB) \le \operatorname{rank} A$ かつ $\operatorname{rank}(AB) \le \operatorname{rank} B$ である。</li>
+    <li>同じ大きさの行列 $A$, $B$ について、$\operatorname{rank}(A + B) \le \operatorname{rank} A + \operatorname{rank} B$ である。</li>
+    <li>$A$ が階数 1 の $m \times n$ 行列なら、$\boldsymbol{0}$ でない $\boldsymbol{u} \in K^m$, $\boldsymbol{v} \in K^n$ によって $A = \boldsymbol{u}\boldsymbol{v}^{\mathsf{T}}$ と書ける。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $AB$ の列は $A\boldsymbol{b}_j$ で、$A$ の列の線形結合である。よって、$AB$ の列空間は $A$ の列空間に含まれ、$\operatorname{rank}(AB) \le \operatorname{rank} A$ である。これと定理 4.18 により、</p>
+      $$\operatorname{rank}(AB) = \operatorname{rank}(B^{\mathsf{T}}A^{\mathsf{T}}) \le \operatorname{rank} B^{\mathsf{T}} = \operatorname{rank} B$$
+      <p>となる。<span class="qed">∎</span></p>
+      <p>
+        (b) $A$, $B$ の列空間を $W_1$, $W_2$ とする。$A + B$ の列は $\boldsymbol{a}_j + \boldsymbol{b}_j \in W_1 + W_2$ である。よって、$\operatorname{rank}(A + B) \le \dim(W_1 + W_2) \le \dim W_1 + \dim W_2$ となる。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) 列空間は 1 次元なので、基底 $\boldsymbol{u}$ がある。どの列も $\boldsymbol{a}_j = v_j\boldsymbol{u}$ と書ける。$\boldsymbol{v} = (v_1, \dots, v_n)$ とおくと、$\boldsymbol{u}\boldsymbol{v}^{\mathsf{T}}$ の第 $j$ 列は $v_j\boldsymbol{u}$ なので、$A = \boldsymbol{u}\boldsymbol{v}^{\mathsf{T}}$ である。$A \ne O$ だから $\boldsymbol{v} \ne \boldsymbol{0}$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) の行列は、$mn$ 個の成分をもつのに、$m + n$ 個の数だけで決まる。階数の小さい行列で近似して、画像やデータを短く表す方法は、この事実に基づいている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>実数の全体 $\mathbb{R}$ を、有理数 $\mathbb{Q}$ 上のベクトル空間とみる。</p>
+  <ol type="a">
+    <li>$p_1, \dots, p_n$ が異なる素数のとき、$\log p_1, \dots, \log p_n$ は $\mathbb{Q}$ 上で線形独立であることを示せ。</li>
+    <li>$\mathbb{R}$ は $\mathbb{Q}$ 上で無限次元であることを示せ。</li>
+    <li>すべての実数 $x$, $y$ で $f(x + y) = f(x) + f(y)$ を満たすが、$f(x) = cx$ の形ではない関数 $f : \mathbb{R} \to \mathbb{R}$ があることを、定理 4.21 を使って示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $\sum c_i\log p_i = 0$（$c_i \in \mathbb{Q}$）とする。分母を払って、$c_i$ はすべて整数としてよい。すると $\log(p_1^{c_1} \cdots p_n^{c_n}) = 0$ なので、$p_1^{c_1} \cdots p_n^{c_n} = 1$ である。負の指数の因子を右辺に移すと、どちらの辺も自然数で、共通の素因数をもたない。両辺が等しいので、素因数分解の一意性により、$c_i$ はすべて 0 である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $n$ 個の実数で張られるとする。素数は無限にあるので、$n + 1$ 個の素数をとれば、(a) により $n + 1$ 個の線形独立な実数ができる。これは定理 4.8 に反する。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) $\sqrt{2}$ は無理数なので、$1$, $\sqrt{2}$ は $\mathbb{Q}$ 上で線形独立である。定理 4.21 により、$\{1, \sqrt{2}\}$ を含む $\mathbb{R}$ の基底 $B$ がある。どの実数 $x$ も、$B$ の有限個の要素の線形結合として 1 通りに書ける。そのときの $1$ の係数を $f(x)$ とする。係数は和について足し算になるので、$f(x + y) = f(x) + f(y)$ である。$f(1) = 1$, $f(\sqrt{2}) = 0$ だから、$f(x) = cx$ の形ではない。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) の $f$ は、値がすべて有理数で、連続ではない。連続という条件をつければ、$f(x) = cx$ しかないことが示せる。1905 年のハメルの論文は、まさにこの方程式を調べたものである。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">12</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>線形独立とは、$\boldsymbol{0}$ を作る線形結合が、係数がすべて 0 のものしかないことである。</li>
+    <li>基底は、線形独立で全体を張る組である。基底を決めると、どのベクトルも座標でただ 1 通りに表せる。</li>
+    <li>基底の個数は、選び方によらない。それが次元である。証明の鍵は、「未知数が式より多い同次方程式には、非自明な解がある」ことだった。</li>
+    <li>$n$ 次元の空間の $n$ 個のベクトルは、線形独立か、張るかの、どちらか一方を確かめれば基底と分かる。</li>
+    <li>階数は、列空間の次元であり、行が張る空間の次元でもある。解空間の次元は $n - \operatorname{rank} A$ である。</li>
+    <li>$\dim(W_1 + W_2) = \dim W_1 + \dim W_2 - \dim(W_1 \cap W_2)$ が成り立つ。</li>
+  </ul>
+</div>
+
+<p>
+  座標を使えば、どんな $n$ 次元の空間のベクトルも、$n$ 個の数の組で表せる。では、すべての $n$ 次元の空間は、$K^n$ と「同じ」だと言ってよいのだろうか。次の章では、空間と空間をつなぐ線形写像を調べ、この「同じ」に正確な意味を与える。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="03-spaces.html">第 3 章 ベクトル空間</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 5 章 線形写像（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var LA = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  pair: function (p) { return "(" + LA.num(p[0]) + ", " + LA.num(p[1]) + ")"; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return '<circle class="f' + n + '" cx="' + x0 + '" cy="' + y0 + '" r="5"/>';
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  },
+  line: function (x1, y1, x2, y2, cls, w, extra) {
+    return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"' + (extra || "") + "/>";
+  }
+};
+
+/* ---- 図 4.1: 目盛りを取り替える ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var K = ["a", "b", "c", "d"], P = [3, 2], CX = 300, CY = 180, U = 36;
+  function px(x) { return CX + x * U; }
+  function py(y) { return CY - y * U; }
+  function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
+  /* n / d を約分して文字にする */
+  function frac(n, d) {
+    var g = gcd(n, d) || 1;
+    n /= g; d /= g;
+    if (d < 0) { n = -n; d = -d; }
+    return LA.num(n) + (d === 1 ? "" : "/" + d);
+  }
+  function draw() {
+    var m = K.map(function (k) { return Number($("grid-" + k).value); }), b1 = [m[0], m[1]], b2 = [m[2], m[3]], i, h = "";
+    var det = m[0] * m[3] - m[1] * m[2], n1 = P[0] * m[3] - P[1] * m[2], n2 = m[0] * P[1] - m[1] * P[0], t;
+    for (i = -8; i <= 8; i++) h += LA.line(px(i), 0, px(i), 360, "line-muted", i ? 0.25 : 0.8);
+    for (i = -5; i <= 5; i++) h += LA.line(0, py(i), 600, py(i), "line-muted", i ? 0.25 : 0.8);
+    function strip(o, v, w) { h += LA.line(px(o[0] - 40 * v[0]), py(o[1] - 40 * v[1]), px(o[0] + 40 * v[0]), py(o[1] + 40 * v[1]), "line", w, ' opacity="0.45"'); }
+    if (det) {
+      for (i = -26; i <= 26; i++) { strip([i * b2[0], i * b2[1]], b1, i ? 0.8 : 1.8); strip([i * b1[0], i * b1[1]], b2, i ? 0.8 : 1.8); }
+      t = [n1 / det * b1[0], n1 / det * b1[1]];
+      h += LA.line(CX, CY, px(t[0]), py(t[1]), "c1", 2.4, ' stroke-dasharray="7 5"') + LA.line(px(t[0]), py(t[1]), px(P[0]), py(P[1]), "c2", 2.4, ' stroke-dasharray="7 5"');
+    } else if (b1[0] || b1[1]) strip([0, 0], b1, 3);
+    else if (b2[0] || b2[1]) strip([0, 0], b2, 3);
+    h += LA.arrow(CX, CY, px(b1[0]), py(b1[1]), 1) + LA.arrow(CX, CY, px(b2[0]), py(b2[1]), 2);
+    h += '<circle style="fill:var(--text)" cx="' + px(P[0]) + '" cy="' + py(P[1]) + '" r="6"/><text x="' + (px(P[0]) + 11) + '" y="' + (py(P[1]) - 9) + '" font-size="18" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">P</text>';
+    $("grid-svg").innerHTML = h;
+    K.forEach(function (k, j) { $("grid-" + k + "-out").textContent = LA.num(m[j]); });
+    var zero = m.every(function (v) { return v === 0; });
+    $("grid-verdict").textContent = "b₁ = " + LA.pair(b1) + "、b₂ = " + LA.pair(b2) + "。" + (det
+      ? "この目盛りでの P の座標は (" + frac(n1, det) + ", " + frac(n2, det) + ") である。"
+      : zero ? "どちらも 0 なので、原点しか表せない。P は表せない。"
+      : "2 本では 1 本の直線しか張れない。" + (n1 === 0 && n2 === 0 ? "P はその直線の上にあり、表し方は無数にある。" : "P はその直線の外にあり、表せない。"));
+  }
+  K.forEach(function (k) { $("grid-" + k).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 4.2: 捨てるか、足すか ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var V = { a: [2, 0, 0], b: [0, 2, 0], c: [2, 2, 0], d: [0, 0, 2], e: [-1, 0, 0] }, N = Object.keys(V), CX = 300, CY = 170;
+  function pr(p) { return [CX + 47 * p[1] - 29 * p[0], CY - 47 * p[2] + 21 * p[0]]; }
+  function cross(p, q) { return [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; }
+  function unit(p) { var d = Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]); return p.map(function (x) { return x / d; }); }
+  function comb(s, p, t, q) { return p.map(function (x, i) { return s * x + t * q[i]; }); }
+  function poly(pts, o) { return '<path data-role="span" class="line" stroke-width="1" style="fill:var(--shade)" opacity="' + o + '" d="M' + pts.map(function (p) { return pr(p).map(function (x) { return x.toFixed(1); }).join(" "); }).join("L") + 'Z"/>'; }
+  /* 選んだベクトルから、線形独立なものを前から順に取り出す */
+  function basis(S) {
+    var B = [];
+    S.forEach(function (k) {
+      var v = V[k], n;
+      if (B.length === 0) B.push(v);
+      else if (B.length === 1) { if (cross(B[0], v).some(Boolean)) B.push(v); }
+      else if (B.length === 2) { n = cross(B[0], B[1]); if (n[0] * v[0] + n[1] * v[1] + n[2] * v[2]) B.push(v); }
+    });
+    return B;
+  }
+  function draw() {
+    var S = N.filter(function (k) { return $("pick-" + k).checked; }), B = basis(S), r = B.length, waste = S.length - r, h = "", p, q, i;
+    if (r === 3) {
+      var Q = 2.2, C = function (x, y, z) { return [x * Q, y * Q, z * Q]; };
+      h += poly([C(-1, -1, -1), C(-1, 1, -1), C(-1, 1, 1), C(-1, -1, 1)], 0.75) + poly([C(-1, -1, -1), C(1, -1, -1), C(1, -1, 1), C(-1, -1, 1)], 0.75) + poly([C(-1, -1, -1), C(1, -1, -1), C(1, 1, -1), C(-1, 1, -1)], 0.75);
+    } else if (r === 2) {
+      p = unit(B[0]); q = comb(1, B[1], -(p[0] * B[1][0] + p[1] * B[1][1] + p[2] * B[1][2]), p); q = unit(q); i = Math.max(2.2, 1.05 * Math.sqrt(B[0][0] * B[0][0] + B[0][1] * B[0][1] + B[0][2] * B[0][2]));
+      h += poly([comb(i, p, 2.2, q), comb(-i, p, 2.2, q), comb(-i, p, -2.2, q), comb(i, p, -2.2, q)], 1);
+    }
+    [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach(function (e, j) {
+      var a = pr(comb(3.4 - (j === 2 ? 0.9 : 0), e, 0, e)), b = pr(comb(-2.6, e, 0, e)), m = pr(comb(3.75 - (j === 2 ? 0.98 : 0), e, 0, e));
+      h += LA.line(b[0], b[1], a[0], a[1], "line-muted", 1.1) + '<text x="' + m[0] + '" y="' + (m[1] + 5) + '" font-size="15" font-style="italic" text-anchor="middle">' + "xyz"[j] + "</text>";
+    });
+    if (r === 1) { p = pr(comb(3, unit(B[0]), 0, B[0])); q = pr(comb(-3, unit(B[0]), 0, B[0])); h += LA.line(p[0], p[1], q[0], q[1], "line", 8, ' opacity="0.3" data-role="span"'); }
+    N.forEach(function (k) {
+      var t = pr(V[k]), on = S.indexOf(k) >= 0, dx = { a: -14, b: 12, c: 14, d: 14, e: 14 }[k], dy = { a: 4, b: -10, c: 14, d: 4, e: -4 }[k];
+      h += on ? LA.arrow(CX, CY, t[0], t[1], 1) : LA.line(CX, CY, t[0], t[1], "line-muted", 1.6, ' stroke-dasharray="4 4"');
+      h += '<text x="' + (t[0] + dx) + '" y="' + (t[1] + dy) + '" font-size="18" text-anchor="middle"' + (on ? "" : ' opacity="0.6"') + ' style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">' + k + "</text>";
+    });
+    h += '<circle style="fill:var(--text)" cx="' + CX + '" cy="' + CY + '" r="4.5"/>';
+    $("pick-svg").innerHTML = h;
+    function has(s) { return s.split("").every(function (k) { return S.indexOf(k) >= 0; }); }
+    var rel = has("ae") ? "a + 2e = 0" : has("abc") ? "a + b − c = 0" : has("bce") ? "b − c − 2e = 0" : "";
+    $("pick-verdict").textContent = (S.length ? "選んだ組は " + S.join(", ") + "。" : "何も選んでいない。") +
+      (waste ? rel + " なので、線形従属である。" : "線形独立である。") +
+      "張る空間は" + ["原点だけ（0 次元）", "直線（1 次元）", "平面（2 次元）", "空間全体（3 次元）"][r] + "。" +
+      (r === 3 ? (waste ? "うまく " + waste + " 個捨てれば、基底になる。" : "空間の基底である。") : waste ? waste + " 個のむだがあるのに、空間全体にも足りない。" : "あと " + (3 - r) + " 個足せば、空間の基底にできる。");
+  }
+  N.forEach(function (k) { $("pick-" + k).addEventListener("change", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
