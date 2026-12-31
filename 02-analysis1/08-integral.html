@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第8章 積分 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #sums input[type="range"],
+  #area input[type="range"] {
+    flex: 1;
+    min-width: 8rem;
+    accent-color: var(--accent);
+  }
+  #sums output,
+  #area output {
+    display: inline-block;
+    min-width: 2.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #sums-svg,
+  #area-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">解析 I</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">解析 I 第 8 章</p>
+  <h1>積分</h1>
+  <p class="subtitle">面積を定義し、微分の逆であることを証明する</p>
+  <p class="lead">
+    高校では、積分を「微分の逆」として習い、それで面積が求まると教わった。この章では順序を改める。まず面積を、微分とは無関係に定義する。次に、どんな関数の面積が定まるのかを調べる。そのうえで、面積を求めることが微分の逆の操作であることを、定理として証明する。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>定積分を、過剰和と不足和を使って定義できる</li>
+      <li>連続関数が積分できることを、一様連続性から証明できる</li>
+      <li>微分積分学の基本定理を証明し、どこで連続性が必要かを説明できる</li>
+      <li>置換積分と部分積分を、基本定理から導いて使える</li>
+      <li>広義積分の収束を判定し、級数の収束と結びつけられる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 曲がった図形の面積とは何か</h2>
+
+<p>
+  長方形の面積は、縦掛ける横である。三角形は長方形の半分で、多角形は三角形に分ければよい。では、放物線 $y = x^2$ と $x$ 軸、直線 $x = 1$ で囲まれた図形の面積は、いくらだろうか。</p>
+<p>
+  「$\frac{1}{3}$ である。積分すればよい」と答えたくなる。だが、その前に問わなければならない。<strong>そもそも、曲がった図形の面積とは何か。</strong>三角形に切り分けられない図形には、まだ面積の意味が決まっていない。</p>
+<p>手がかりは、長方形ではさむことである。</p>
+
+<div class="widget" id="sums">
+  <p class="widget-title"><span class="tag">図 8.1 操作できます</span>下からと上からはさむ</p>
+  <p class="note">区間 $[0, 1]$ を $n$ 等分する。青は、グラフの下に収まる長方形。茶色は、グラフを覆うために足りない分である。</p>
+  <div class="row">
+    <label for="sums-f">関数</label>
+    <select id="sums-f">
+      <option value="sq">x²</option>
+      <option value="sin">sin πx</option>
+      <option value="step">段差のある関数</option>
+      <option value="dir">有理数で 1、無理数で 0</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="sums-n">n = <output id="sums-out" for="sums-n"></output></label>
+    <input type="range" id="sums-n" min="1" max="100" step="1" value="8">
+  </div>
+  <svg id="sums-svg" viewBox="0 0 600 290" role="img" aria-label="グラフの下に収まる長方形と、グラフを覆う長方形"></svg>
+  <p class="verdict" id="sums-verdict" role="status"></p>
+</div>
+
+<p>
+  $x^2$ では、分け方を細かくすると、下からの和と上からの和の差がいくらでも小さくなる。間に残る数は 1 つしかない。それを面積と<strong>定義</strong>すればよい。ところが、最後の関数では、いくら細かく分けても差が 1 のまま縮まらない。この図形には、この方法では面積が定まらないのである。</p>
+<p>どんな関数なら、面積が定まるのか。そして、なぜ微分の逆で計算できるのか。この 2 つが、この章の問いである。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 面積を求めることから、定義することへ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>紀元前 3 世紀</time>
+    アルキメデスが、放物線と直線で囲まれた図形の面積を、内側に三角形を詰めていく方法で求める。</li>
+  <li>
+    <time>1635 年</time>
+    カヴァリエリが、図形を無数の線の集まりとみなして面積を比べる方法を発表する。</li>
+  <li>
+    <time>1660〜70 年代</time>
+    ニュートンとライプニッツが、面積を求めることと接線を引くことが逆の操作であることを、一般的な計算法として確立する。1675 年の手稿で、ライプニッツは記号 $\int$ を使い始める。</li>
+  <li>
+    <time>1823 年</time>
+    コーシーが、連続関数の定積分を、細長い長方形の和の極限として定義する。</li>
+  <li>
+    <time>1854 年</time>
+    リーマンが、連続とは限らない関数に積分の定義を広げ、積分できる条件を調べる。</li>
+  <li>
+    <time>1875 年</time>
+    ダルブーが、過剰和と不足和を使って、リーマンの積分を整理しなおす。この章の定義は、この流儀による。</li>
+  <li>
+    <time>1902 年</time>
+    ルベーグが、まったく新しい積分を発表する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>なぜ、微分の逆を定義にしなかったのか</p>
+  <p>
+    18 世紀には、積分とは微分の逆のことであり、面積はその応用だと考えられていた。関数といえば 1 つの式で表されるものだったので、それで困らなかったのである。</p>
+  <p>
+    事情を変えたのは、フーリエの熱の研究だった。フーリエは、任意の関数を三角関数の和で表そうとし、その係数を積分で表した。すると、式で書けない関数や、途中で飛ぶ関数も積分しなければならない。原始関数が見つからなくても、面積なら意味がありそうである。こうして、<strong>計算の方法とは切り離して、積分の意味を定める</strong>必要が生まれた。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="definition"><span class="sec-no">3</span>定積分の定義</h2>
+
+<p>この節から第 5 節まで、$a \lt b$ とし、$f$ は $[a, b]$ 上の<strong>有界な</strong>関数とする。連続とは限らない。</p>
+
+<div class="box def" id="def-sums">
+  <p class="box-title"><span class="box-kind">定義 8.1</span>分割、不足和、過剰和</p>
+  <p>
+    $a = x_0 \lt x_1 \lt \dots \lt x_n = b$ である点の組 $\Delta$ を、$[a, b]$ の<span class="term">分割</span>という。小区間 $[x_{k-1}, x_k]$ での $f$ の値の下限を $m_k$、上限を $M_k$ とし、</p>
+  $$\begin{aligned} s(f, \Delta) &= \sum_{k=1}^{n} m_k(x_k - x_{k-1}) \\ S(f, \Delta) &= \sum_{k=1}^{n} M_k(x_k - x_{k-1}) \end{aligned}$$
+  <p>とおく。$s(f, \Delta)$ を<span class="term">不足和</span>、$S(f, \Delta)$ を<span class="term">過剰和</span>という。</p>
+</div>
+
+<p>最小値や最大値ではなく、下限と上限を使う。連続でない関数では、最大値がないこともあるからである。有界なので、下限と上限は必ず存在する。</p>
+
+<div class="box thm" id="thm-refine">
+  <p class="box-title"><span class="box-kind">定理 8.2</span>分割を細かくすると</p>
+  <ul>
+    <li>(1) 分割 $\Delta$ に分点を付け加えたものを $\Delta'$ とすると、$s(f, \Delta) \le s(f, \Delta') \le S(f, \Delta') \le S(f, \Delta)$ である。</li>
+    <li>(2) どんな 2 つの分割 $\Delta_1$, $\Delta_2$ についても、$s(f, \Delta_1) \le S(f, \Delta_2)$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は、分点を 1 つ加えたときを調べる。(2) は、両方の分点を合わせた分割を仲立ちにする。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 中央の不等号は $m_k \le M_k$ から明らかである。分点を 1 つ加え、$[x_{k-1}, x_k]$ が 2 つに分かれたとする。狭くした区間では、下限は $m_k$ 以上、上限は $M_k$ 以下である。よって、不足和は減らず、過剰和は増えない。これを繰り返せばよい。</p>
+  <p>
+    (2) $\Delta_1$ と $\Delta_2$ の分点をすべて合わせた分割を $\Delta$ とする。(1) により、$s(f, \Delta_1) \le s(f, \Delta) \le S(f, \Delta) \le S(f, \Delta_2)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 570 232" width="570" role="img" aria-label="分点を増やすと、下からの長方形が大きくなり、上からの長方形が小さくなる図"><rect class="line-muted" x="25.0" y="130.2" width="112.5" height="64.8" stroke-width="1" style="fill:var(--shade)"/><rect class="line-muted" x="25.0" y="85.2" width="112.5" height="45.1" stroke-width="1" style="fill:var(--shade-2)"/><rect class="line-muted" x="137.5" y="85.2" width="112.5" height="109.8" stroke-width="1" style="fill:var(--shade)"/><rect class="line-muted" x="137.5" y="28.5" width="112.5" height="56.7" stroke-width="1" style="fill:var(--shade-2)"/><path class="line" fill="none" stroke-width="2.2" d="M25.0 130.2L27.8 127.8L30.6 125.4L33.4 123.1L36.2 120.9L39.1 118.8L41.9 116.9L44.7 115.0L47.5 113.2L50.3 111.4L53.1 109.8L55.9 108.3L58.8 106.8L61.6 105.4L64.4 104.1L67.2 102.8L70.0 101.6L72.8 100.5L75.6 99.4L78.4 98.4L81.2 97.4L84.1 96.5L86.9 95.7L89.7 94.9L92.5 94.1L95.3 93.4L98.1 92.7L100.9 92.0L103.8 91.4L106.6 90.8L109.4 90.2L112.2 89.6L115.0 89.1L117.8 88.6L120.6 88.1L123.4 87.6L126.2 87.1L129.1 86.6L131.9 86.1L134.7 85.6L137.5 85.2L140.3 84.7L143.1 84.2L145.9 83.6L148.8 83.1L151.6 82.5L154.4 82.0L157.2 81.4L160.0 80.7L162.8 80.1L165.6 79.4L168.4 78.7L171.2 77.9L174.1 77.1L176.9 76.2L179.7 75.3L182.5 74.4L185.3 73.4L188.1 72.3L190.9 71.2L193.8 70.0L196.6 68.7L199.4 67.4L202.2 66.0L205.0 64.5L207.8 63.0L210.6 61.4L213.4 59.7L216.2 57.9L219.1 56.0L221.9 54.0L224.7 51.9L227.5 49.7L230.3 47.5L233.1 45.1L235.9 42.6L238.8 40.0L241.6 37.3L244.4 34.5L247.2 31.6L250.0 28.5"/><line class="line" x1="17" y1="195" x2="258" y2="195" stroke-width="1.3"/><text x="137" y="222" font-size="15" text-anchor="middle">分割 Δ</text><rect class="line-muted" x="320.0" y="130.2" width="56.2" height="64.8" stroke-width="1" style="fill:var(--shade)"/><rect class="line-muted" x="320.0" y="97.4" width="56.2" height="32.8" stroke-width="1" style="fill:var(--shade-2)"/><rect class="line-muted" x="376.2" y="97.4" width="56.2" height="97.6" stroke-width="1" style="fill:var(--shade)"/><rect class="line-muted" x="376.2" y="85.2" width="56.2" height="12.3" stroke-width="1" style="fill:var(--shade-2)"/><rect class="line-muted" x="432.5" y="85.2" width="56.2" height="109.8" stroke-width="1" style="fill:var(--shade)"/><rect class="line-muted" x="432.5" y="70.0" width="56.2" height="15.2" stroke-width="1" style="fill:var(--shade-2)"/><rect class="line-muted" x="488.8" y="70.0" width="56.2" height="125.0" stroke-width="1" style="fill:var(--shade)"/><rect class="line-muted" x="488.8" y="28.5" width="56.2" height="41.5" stroke-width="1" style="fill:var(--shade-2)"/><path class="line" fill="none" stroke-width="2.2" d="M320.0 130.2L322.8 127.8L325.6 125.4L328.4 123.1L331.2 120.9L334.1 118.8L336.9 116.9L339.7 115.0L342.5 113.2L345.3 111.4L348.1 109.8L350.9 108.3L353.8 106.8L356.6 105.4L359.4 104.1L362.2 102.8L365.0 101.6L367.8 100.5L370.6 99.4L373.4 98.4L376.2 97.4L379.1 96.5L381.9 95.7L384.7 94.9L387.5 94.1L390.3 93.4L393.1 92.7L395.9 92.0L398.8 91.4L401.6 90.8L404.4 90.2L407.2 89.6L410.0 89.1L412.8 88.6L415.6 88.1L418.4 87.6L421.2 87.1L424.1 86.6L426.9 86.1L429.7 85.6L432.5 85.2L435.3 84.7L438.1 84.2L440.9 83.6L443.8 83.1L446.6 82.5L449.4 82.0L452.2 81.4L455.0 80.7L457.8 80.1L460.6 79.4L463.4 78.7L466.2 77.9L469.1 77.1L471.9 76.2L474.7 75.3L477.5 74.4L480.3 73.4L483.1 72.3L485.9 71.2L488.8 70.0L491.6 68.7L494.4 67.4L497.2 66.0L500.0 64.5L502.8 63.0L505.6 61.4L508.4 59.7L511.2 57.9L514.1 56.0L516.9 54.0L519.7 51.9L522.5 49.7L525.3 47.5L528.1 45.1L530.9 42.6L533.8 40.0L536.6 37.3L539.4 34.5L542.2 31.6L545.0 28.5"/><line class="line" x1="312" y1="195" x2="553" y2="195" stroke-width="1.3"/><text x="432" y="222" font-size="15" text-anchor="middle">分点を加えた分割 Δ′</text></svg></div>
+  <figcaption>
+    <b>図 8.2</b>分点を増やすと、下からの長方形（青）は大きくなり、上から覆うのに余分な部分（茶）は小さくなる。</figcaption>
+</figure>
+
+<p>(2) により、不足和の全体は上に有界で、過剰和の全体は下に有界である。第 1 章の上限と下限が、ここで使える。</p>
+
+<div class="box def" id="def-integral">
+  <p class="box-title"><span class="box-kind">定義 8.3</span>積分可能、定積分</p>
+  <p>
+    すべての分割についての不足和の上限を<span class="term">下積分</span>、過剰和の下限を<span class="term">上積分</span>という。両者が等しいとき、$f$ は $[a, b]$ 上で<span class="term">積分可能</span>であるといい、その値を $\displaystyle\int_a^b f(x)\,dx$ と書いて、<span class="term">定積分</span>という。</p>
+</div>
+
+<p>定理 8.2 (2) により、つねに下積分は上積分以下である。両者が一致するかどうかは、次のように確かめられる。</p>
+
+<div class="box thm" id="thm-criterion">
+  <p class="box-title"><span class="box-kind">定理 8.4</span>積分可能の判定</p>
+  <p>$f$ が $[a, b]$ 上で積分可能であるための必要十分条件は、どんな $\varepsilon > 0$ に対しても、$S(f, \Delta) - s(f, \Delta) \lt \varepsilon$ となる分割 $\Delta$ が存在することである。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>（⇐）下積分も上積分も、$s(f, \Delta)$ 以上 $S(f, \Delta)$ 以下である。よって、両者の差は $\varepsilon$ より小さい。$\varepsilon$ は任意だから、差は 0 である。</p>
+  <p>
+    （⇒）定積分の値を $J$ とする。上限と下限の性質（定理 1.2）により、$s(f, \Delta_1) > J - \frac{\varepsilon}{2}$, $S(f, \Delta_2) \lt J + \frac{\varepsilon}{2}$ となる分割がある。両方の分点を合わせた分割 $\Delta$ では、定理 8.2 (1) により $S(f, \Delta) - s(f, \Delta) \lt \varepsilon$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-def">
+  <p class="box-title"><span class="box-kind">例 8.5</span>積分できる関数、できない関数</p>
+  <p>
+    <strong>$\displaystyle\int_0^1 x^2\,dx = \frac{1}{3}$。</strong>$[0, 1]$ を $n$ 等分すると、$x^2$ は増加するので、各小区間の左端で最小、右端で最大になる。$\sum_{k=1}^{n} k^2 = \frac{n(n+1)(2n+1)}{6}$ を使うと、</p>
+  $$\begin{aligned} s &= \frac{1}{n^3}\sum_{k=1}^{n} (k-1)^2 = \frac{(n-1)(2n-1)}{6n^2} \\ S &= \frac{1}{n^3}\sum_{k=1}^{n} k^2 = \frac{(n+1)(2n+1)}{6n^2} \end{aligned}$$
+  <p>
+    である。$S - s = \frac{1}{n}$ はいくらでも小さくなるから、積分可能である。値はつねに $s$ と $S$ の間にあり、どちらも $\frac{1}{3}$ に収束するので、$\frac{1}{3}$ である。</p>
+  <p>
+    <strong>ディリクレの関数は、積分できない。</strong>有理数で 1、無理数で 0 を取る関数では、有理数も無理数も稠密なので、どの小区間でも下限は 0、上限は 1 である。よって、どんな分割でも不足和は 0、過剰和は $b - a$ である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="integrable"><span class="sec-no">4</span>どんな関数が積分できるか</h2>
+
+<div class="box thm" id="thm-contint">
+  <p class="box-title"><span class="box-kind">定理 8.6</span>連続関数は積分できる</p>
+  <p>$f$ が $[a, b]$ 上で連続ならば、$f$ は積分可能である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 一様連続性（定理 5.19）により、区間を細かく分ければ、どの小区間でも一斉に $M_k - m_k$ を小さくできる。</p>
+  <p>
+    <span class="proof-head">証明</span>$\varepsilon > 0$ を任意に取る。$f$ は一様連続だから、ある $\delta > 0$ があって、$|x - y| \lt \delta$ なら $|f(x) - f(y)| \lt \frac{\varepsilon}{b - a}$ である。どの小区間の幅も $\delta$ より小さい分割 $\Delta$ を取る。各小区間で、$f$ は最大値 $M_k$ と最小値 $m_k$ を実際に取る（定理 5.13）。その 2 点の距離は $\delta$ より小さいので、$M_k - m_k \lt \frac{\varepsilon}{b - a}$ である。よって、</p>
+  $$\begin{aligned} S(f, \Delta) - s(f, \Delta) &= \sum_{k=1}^{n} (M_k - m_k)(x_k - x_{k-1}) \\ &\lt \frac{\varepsilon}{b - a}\sum_{k=1}^{n} (x_k - x_{k-1}) = \varepsilon \end{aligned}$$
+  <p>となる。定理 8.4 により、$f$ は積分可能である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  連続性だけでは、$\delta$ が点ごとに変わってしまい、この議論は通らない。すべての小区間に共通の $\delta$ を与えてくれる、ハイネの定理が鍵である。</p>
+
+<div class="box thm" id="thm-monoint">
+  <p class="box-title"><span class="box-kind">定理 8.7</span>単調な関数は積分できる</p>
+  <p>$f$ が $[a, b]$ 上で単調（$x \lt y$ ならつねに $f(x) \le f(y)$、またはつねに $f(x) \ge f(y)$）ならば、$f$ は積分可能である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>増加の場合を示す。$n$ 等分すると、$m_k = f(x_{k-1})$, $M_k = f(x_k)$ だから、</p>
+  $$S - s = \frac{b - a}{n}\sum_{k=1}^{n} \bigl(f(x_k) - f(x_{k-1})\bigr) = \frac{b - a}{n}\bigl(f(b) - f(a)\bigr)$$
+  <p>である。$n$ を大きくすれば、いくらでも小さくなる。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 625 236" width="600" role="img" aria-label="過剰和と不足和の差を表す小さな長方形を、横にずらして 1 本に積み上げた図"><rect class="line-muted" x="40.0" y="181.3" width="55.0" height="8.5" stroke-width="1" style="fill:var(--shade-2)"/><rect class="line-muted" x="470.0" y="181.3" width="55.0" height="8.5" stroke-width="1" style="fill:var(--shade-2)"/><line class="line-muted" x1="95" y1="185.569" x2="462" y2="185.569" stroke-width="0.9" stroke-dasharray="3 5"/><rect class="line-muted" x="95.0" y="169.6" width="55.0" height="11.7" stroke-width="1" style="fill:var(--shade-2)"/><rect class="line-muted" x="470.0" y="169.6" width="55.0" height="11.7" stroke-width="1" style="fill:var(--shade-2)"/><line class="line-muted" x1="150" y1="175.471" x2="462" y2="175.471" stroke-width="0.9" stroke-dasharray="3 5"/><rect class="line-muted" x="150.0" y="151.3" width="55.0" height="18.3" stroke-width="1" style="fill:var(--shade-2)"/><rect class="line-muted" x="470.0" y="151.3" width="55.0" height="18.3" stroke-width="1" style="fill:var(--shade-2)"/><line class="line-muted" x1="205" y1="160.464" x2="462" y2="160.464" stroke-width="0.9" stroke-dasharray="3 5"/><rect class="line-muted" x="205.0" y="123.2" width="55.0" height="28.1" stroke-width="1" style="fill:var(--shade-2)"/><rect class="line-muted" x="470.0" y="123.2" width="55.0" height="28.1" stroke-width="1" style="fill:var(--shade-2)"/><line class="line-muted" x1="260" y1="137.277" x2="462" y2="137.277" stroke-width="0.9" stroke-dasharray="3 5"/><rect class="line-muted" x="260.0" y="82.0" width="55.0" height="41.2" stroke-width="1" style="fill:var(--shade-2)"/><rect class="line-muted" x="470.0" y="82.0" width="55.0" height="41.2" stroke-width="1" style="fill:var(--shade-2)"/><line class="line-muted" x1="315" y1="102.637" x2="462" y2="102.637" stroke-width="0.9" stroke-dasharray="3 5"/><rect class="line-muted" x="315.0" y="24.5" width="55.0" height="57.5" stroke-width="1" style="fill:var(--shade-2)"/><rect class="line-muted" x="470.0" y="24.5" width="55.0" height="57.5" stroke-width="1" style="fill:var(--shade-2)"/><line class="line-muted" x1="370" y1="53.2727" x2="462" y2="53.2727" stroke-width="0.9" stroke-dasharray="3 5"/><path class="line" fill="none" stroke-width="2.2" d="M40.0 189.8L44.1 189.2L48.2 188.6L52.4 188.0L56.5 187.4L60.6 186.8L64.8 186.2L68.9 185.6L73.0 184.9L77.1 184.3L81.2 183.6L85.4 183.0L89.5 182.3L93.6 181.6L97.8 180.9L101.9 180.1L106.0 179.4L110.1 178.6L114.2 177.8L118.4 176.9L122.5 176.1L126.6 175.2L130.8 174.3L134.9 173.3L139.0 172.4L143.1 171.4L147.2 170.3L151.4 169.2L155.5 168.1L159.6 167.0L163.8 165.8L167.9 164.5L172.0 163.3L176.1 161.9L180.2 160.6L184.4 159.2L188.5 157.7L192.6 156.2L196.8 154.6L200.9 153.0L205.0 151.3L209.1 149.6L213.2 147.8L217.4 146.0L221.5 144.1L225.6 142.1L229.7 140.1L233.9 138.0L238.0 135.9L242.1 133.6L246.2 131.4L250.4 129.0L254.5 126.6L258.6 124.1L262.8 121.5L266.9 118.9L271.0 116.1L275.1 113.3L279.2 110.5L283.4 107.5L287.5 104.5L291.6 101.4L295.8 98.2L299.9 94.9L304.0 91.5L308.1 88.0L312.2 84.5L316.4 80.8L320.5 77.1L324.6 73.2L328.8 69.3L332.9 65.3L337.0 61.2L341.1 57.0L345.2 52.6L349.4 48.2L353.5 43.7L357.6 39.0L361.8 34.3L365.9 29.5L370.0 24.5"/><line class="line" x1="30" y1="205" x2="560" y2="205" stroke-width="1.3"/><text x="40" y="226" font-size="16" text-anchor="middle" style="font-style:italic">a</text><text x="370" y="226" font-size="16" text-anchor="middle" style="font-style:italic">b</text><text x="497.5" y="226" font-size="14" text-anchor="middle">幅 (b − a)/n</text><text x="535" y="103.15" font-size="14" text-anchor="start">高さ</text><text x="535" y="123.15" font-size="14" text-anchor="start">f(b) − f(a)</text></svg></div>
+  <figcaption>
+    <b>図 8.3</b>単調な関数では、過剰和と不足和の差（左の茶色）を横にずらして積むと、1 本の細い長方形（右）に収まる。</figcaption>
+</figure>
+
+<p>単調な関数は、無限個の点で飛んでいてもかまわない。不連続な点があっても、積分できることは多い。</p>
+
+<h3>区分求積法</h3>
+
+<p>
+  高校で学んだ $\displaystyle\lim_{n \to \infty} \frac{1}{n}\sum_{k=1}^{n} f\left(\frac{k}{n}\right) = \int_0^1 f(x)\,dx$ も、いま証明できる。分割 $\Delta$ の各小区間から点 $t_k$ を 1 つずつ選んで作った和 $\sum f(t_k)(x_k - x_{k-1})$ を、<span class="term">リーマン和</span>という。</p>
+
+<div class="box thm" id="thm-riemann">
+  <p class="box-title"><span class="box-kind">定理 8.8</span>リーマン和の極限</p>
+  <p>
+    $f$ が $[a, b]$ 上で積分可能なら、どんな $\varepsilon > 0$ に対しても、ある $\delta > 0$ が存在して、小区間の幅がすべて $\delta$ より小さいどんな分割と、どんな $t_k$ の選び方についても、リーマン和と $\displaystyle\int_a^b f(x)\,dx$ の差は $\varepsilon$ より小さい。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 差の小さい分割 $\Delta_0$ を 1 つ用意し、任意の細かい分割にその分点を加える。加える点の数は決まっているので、影響はわずかである。</p>
+  <p>
+    <span class="proof-head">証明</span>定積分の値を $J$ とし、つねに $|f(x)| \le M$, $M > 0$ とする。$S(f, \Delta_0) \lt J + \frac{\varepsilon}{2}$, $s(f, \Delta_0) > J - \frac{\varepsilon}{2}$ となる分割 $\Delta_0$ を取り、その分点の個数を $N$ とする。$\delta = \frac{\varepsilon}{4MN}$ とおく。</p>
+  <p>
+    小区間の幅がすべて $\delta$ より小さい分割 $\Delta$ に、$\Delta_0$ の分点を加えたものを $\Delta'$ とする。分点を 1 つ加えると、過剰和は、1 つの小区間の上で高さ $2M$ 以下、幅 $\delta$ 未満の分しか減らない。よって、</p>
+  $$S(f, \Delta) \le S(f, \Delta') + 2MN\delta \le S(f, \Delta_0) + \frac{\varepsilon}{2} \lt J + \varepsilon$$
+  <p>
+    である。同じように $s(f, \Delta) > J - \varepsilon$ である。リーマン和は $s(f, \Delta)$ と $S(f, \Delta)$ の間にあるので、結論を得る。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="properties"><span class="sec-no">5</span>定積分の性質</h2>
+
+<div class="box thm" id="thm-properties">
+  <p class="box-title"><span class="box-kind">定理 8.9</span>定積分の性質</p>
+  <p>$f$, $g$ は $[a, b]$ 上で積分可能とする。</p>
+  <ul>
+    <li>(1) $a \lt c \lt b$ なら、$f$ は $[a, c]$ 上でも $[c, b]$ 上でも積分可能で、$\displaystyle\int_a^b f(x)\,dx = \int_a^c f(x)\,dx + \int_c^b f(x)\,dx$ である。逆に、両方で積分可能なら $[a, b]$ 上で積分可能である。</li>
+    <li>(2) $f + g$ と $\lambda f$（$\lambda$ は定数）も積分可能で、$$\begin{aligned} \int_a^b (f(x) + g(x))\,dx &= \int_a^b f(x)\,dx + \int_a^b g(x)\,dx \\ \int_a^b \lambda f(x)\,dx &= \lambda\int_a^b f(x)\,dx \end{aligned}$$
+    </li>
+    <li>(3) つねに $f(x) \le g(x)$ なら、$\displaystyle\int_a^b f(x)\,dx \le \int_a^b g(x)\,dx$ である。</li>
+    <li>(4) $|f|$ も積分可能で、$\displaystyle\left|\int_a^b f(x)\,dx\right| \le \int_a^b |f(x)|\,dx$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 「等しいはずの 2 つの数」が、どちらも幅の小さい同じ区間に入ることを示す。</p>
+  <p>
+    <span class="proof-head">証明</span>$\varepsilon > 0$ を任意に取る。</p>
+  <p>
+    (1) $S(f, \Delta) - s(f, \Delta) \lt \varepsilon$ となる $\Delta$ を取り、分点 $c$ を加えておく。$\Delta$ は $[a, c]$ の分割と $[c, b]$ の分割に分かれ、差 $S - s$ はそれぞれの差の和だから、どちらの差も $\varepsilon$ より小さい。よって、両方の区間で積分可能である。左辺の値も右辺の値も $s(f, \Delta)$ 以上 $S(f, \Delta)$ 以下だから、その差は $\varepsilon$ より小さい。$\varepsilon$ は任意なので、等しい。逆は、両方の分割をつなげばよい。</p>
+  <p>
+    (2) $f$ についても $g$ についても差が $\varepsilon$ より小さい分割 $\Delta$ を取る（それぞれの分割の分点を合わせればよい）。各小区間で、$f + g$ の上限は、$f$ の上限と $g$ の上限の和以下であり、下限は、下限の和以上である。よって、$S(f + g, \Delta)$ も $s(f + g, \Delta)$ も、$s(f, \Delta) + s(g, \Delta)$ 以上 $S(f, \Delta) + S(g, \Delta)$ 以下であり、この範囲の幅は $2\varepsilon$ より小さい。これから、積分可能であることと、等式が分かる。$\lambda f$ については、$\lambda \ge 0$ なら $S(\lambda f, \Delta) = \lambda S(f, \Delta)$、$\lambda \lt 0$ なら $S(\lambda f, \Delta) = \lambda s(f, \Delta)$ などから分かる。</p>
+  <p>(3) どの分割でも $S(f, \Delta) \le S(g, \Delta)$ である。両辺の下限を取ればよい。</p>
+  <p>
+    (4) $\bigl||f(x)| - |f(y)|\bigr| \le |f(x) - f(y)|$ だから、各小区間での $|f|$ の上限と下限の差は、$f$ の差以下である。よって $|f|$ も積分可能である。$-|f(x)| \le f(x) \le |f(x)|$ に (3) を使えば、不等式を得る。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $a > b$ のときは $\displaystyle\int_a^b f(x)\,dx = -\int_b^a f(x)\,dx$、$a = b$ のときは 0 と約束する。こうすると、(1) の等式は $a, b, c$ の大小によらず成り立つ。</p>
+
+<div class="box thm" id="thm-intmvt">
+  <p class="box-title"><span class="box-kind">定理 8.10</span>積分の平均値の定理</p>
+  <p>$f$ が $[a, b]$ 上で連続なら、$\displaystyle\int_a^b f(x)\,dx = f(c)(b - a)$ となる $c \in [a, b]$ が存在する。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f$ の最小値を $m$、最大値を $M$ とする。定理 8.9 (3) により $m(b - a) \le \int_a^b f(x)\,dx \le M(b - a)$ だから、$\frac{1}{b - a}\int_a^b f(x)\,dx$ は $m$ と $M$ の間の数である。定理 5.14 により、$f$ はこの値を取る。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="ftc"><span class="sec-no">6</span>微分積分学の基本定理</h2>
+
+<p>
+  ここまで、微分は一度も使っていない。面積を、面積として定義しただけである。右端を動かして、面積の増え方を観察しよう。</p>
+
+<div class="widget" id="area">
+  <p class="widget-title"><span class="tag">図 8.4 操作できます</span>面積を右端の関数とみる</p>
+  <p class="note">上は $f$ のグラフで、0 から $x$ までの面積に色を付けた（青は正、茶は負として数える）。下は、その面積 $F(x)$ のグラフである。</p>
+  <div class="row">
+    <label for="area-f">関数</label>
+    <select id="area-f">
+      <option value="wave">連続な関数</option>
+      <option value="step">段差のある関数</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="area-x">x = <output id="area-out" for="area-x"></output></label>
+    <input type="range" id="area-x" min="0" max="400" step="5" value="80">
+  </div>
+  <svg id="area-svg" viewBox="0 0 600 370" role="img" aria-label="上に関数のグラフと面積、下に面積の関数のグラフ"></svg>
+  <p class="verdict" id="area-verdict" role="status"></p>
+</div>
+
+<p>
+  $x$ をわずかに $h$ だけ増やすと、面積は、幅 $h$ でほぼ高さ $f(x)$ の細い帯の分だけ増える。だから、増える割合は $f(x)$ になるはずである。これが、次の定理の中身である。</p>
+
+<div class="box thm" id="thm-ftc1">
+  <p class="box-title"><span class="box-kind">定理 8.11</span>微分積分学の基本定理（積分を微分する）</p>
+  <p>$f$ は $[a, b]$ 上で積分可能とし、$F(x) = \displaystyle\int_a^x f(t)\,dt$ とおく。</p>
+  <ul>
+    <li>(1) $F$ は $[a, b]$ 上で連続である。</li>
+    <li>(2) $f$ が点 $c$ で連続なら、$F$ は $c$ で微分可能で、$F'(c) = f(c)$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) つねに $|f(t)| \le M$ とする。定理 8.9 により $|F(x) - F(y)| = \left|\int_y^x f(t)\,dt\right| \le M|x - y|$ だから、$F$ は連続である。</p>
+  <p>(2) $\varepsilon > 0$ を任意に取る。$f$ は $c$ で連続だから、$|t - c| \lt \delta$ なら $|f(t) - f(c)| \lt \varepsilon$ となる $\delta > 0$ がある。$0 \lt |x - c| \lt \delta$ のとき、$f(c) = \frac{1}{x - c}\int_c^x f(c)\,dt$ と書けるので、</p>
+  $$\begin{aligned} \left|\frac{F(x) - F(c)}{x - c} - f(c)\right| &= \left|\frac{1}{x - c}\int_c^x \bigl(f(t) - f(c)\bigr)\,dt\right| \\ &\le \frac{1}{|x - c|} \cdot \varepsilon|x - c| = \varepsilon \end{aligned}$$
+  <p>である。よって $F'(c) = f(c)$ である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  $F' = f$ となる関数 $F$ を、$f$ の<span class="term">原始関数</span>という。この定理から、<strong>連続関数は必ず原始関数を持つ</strong>ことが分かる。式で書けるかどうかとは関係なく、面積として存在するのである。</p>
+
+<div class="box thm" id="thm-ftc2">
+  <p class="box-title"><span class="box-kind">定理 8.12</span>微分積分学の基本定理（微分を積分する）</p>
+  <p>$F$ が $[a, b]$ 上で微分可能で、$F' = f$ が $[a, b]$ 上で積分可能ならば、次が成り立つ。</p>
+  $$\int_a^b f(x)\,dx = F(b) - F(a)$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $F(b) - F(a)$ を小区間ごとの変化の和に分け、それぞれに平均値の定理を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>任意の分割 $\Delta$ を取る。平均値の定理により、各 $k$ について $F(x_k) - F(x_{k-1}) = f(t_k)(x_k - x_{k-1})$ となる $t_k \in (x_{k-1}, x_k)$ がある。すべて足すと、左辺は隣どうしが打ち消し合って、</p>
+  $$F(b) - F(a) = \sum_{k=1}^{n} f(t_k)(x_k - x_{k-1})$$
+  <p>
+    となる。右辺は $s(f, \Delta)$ 以上 $S(f, \Delta)$ 以下である。つまり、$F(b) - F(a)$ は、どの不足和以上でも、どの過剰和以下でもある。$f$ は積分可能だから、そのような数は $\int_a^b f(x)\,dx$ だけである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  高校で使ってきた計算法が、これで正当化された。$F(b) - F(a)$ を $\bigl[F(x)\bigr]_a^b$ と書く。平均値の定理が、ここでも 1 点の情報（$F'$）と区間の情報（$F(b) - F(a)$）をつないでいる。</p>
+
+<div class="box ex" id="ex-ftc">
+  <p class="box-title"><span class="box-kind">例 8.13</span>基本定理を使う</p>
+  <p>
+    <strong>累乗。</strong>有理数 $r > 0$ について、$\left(\frac{x^{r+1}}{r+1}\right)' = x^r$ だから、$\displaystyle\int_0^1 x^r\,dx = \frac{1}{r + 1}$ である。例 8.5 の苦労が、1 行で済む。</p>
+  <p>
+    <strong>原始関数を面積で作る。</strong>$x > 0$ に対して $L(x) = \displaystyle\int_1^x \frac{dt}{t}$ とおくと、定理 8.11 により $L'(x) = \frac{1}{x}$, $L(1) = 0$ である。これは自然対数 $\log x$ と同じ性質である。第 9 章では、この $L$ が指数関数の逆関数であることを示す。</p>
+  <p>
+    <strong>式で書けない原始関数。</strong>$\displaystyle\int_0^x e^{-t^2}\,dt$ は、$e^{-x^2}$ の原始関数である。しかし、これを四則演算、累乗根、指数関数、対数関数、三角関数の組み合わせで書くことはできないと証明されている。それでも関数としては立派に存在し、統計学で毎日のように使われている。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="techniques"><span class="sec-no">7</span>部分積分と置換積分</h2>
+
+<p>微分の公式を 1 つ証明するたびに、基本定理が積分の公式を 1 つ返してくれる。$f'$ が存在して連続であるとき、$f$ は<span class="term">連続微分可能</span>であるという。</p>
+
+<div class="box thm" id="thm-parts">
+  <p class="box-title"><span class="box-kind">定理 8.14</span>部分積分</p>
+  <p>$f$, $g$ が $[a, b]$ 上で連続微分可能ならば、次が成り立つ。</p>
+  $$\int_a^b f(x)g'(x)\,dx = \bigl[f(x)g(x)\bigr]_a^b - \int_a^b f'(x)g(x)\,dx$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>積の微分により $(fg)' = f'g + fg'$ であり、右辺は連続だから積分可能である。定理 8.12 により $\bigl[f(x)g(x)\bigr]_a^b = \int_a^b f'(x)g(x)\,dx + \int_a^b f(x)g'(x)\,dx$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-subst">
+  <p class="box-title"><span class="box-kind">定理 8.15</span>置換積分</p>
+  <p>$\varphi$ が $[\alpha, \beta]$ 上で連続微分可能で、$f$ が、$\varphi$ の値をすべて含む区間で連続ならば、次が成り立つ。</p>
+  $$\int_\alpha^\beta f(\varphi(t))\varphi'(t)\,dt = \int_{\varphi(\alpha)}^{\varphi(\beta)} f(x)\,dx$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f$ は連続だから、原始関数 $F$ を持つ（定理 8.11）。合成関数の微分により $(F \circ \varphi)'(t) = f(\varphi(t))\varphi'(t)$ であり、これは連続である。定理 8.12 を 2 回使うと、左辺も右辺も $F(\varphi(\beta)) - F(\varphi(\alpha))$ に等しい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>$\varphi$ が単調である必要はない。途中で行き過ぎて戻ってきても、その分は打ち消し合うからである。</p>
+
+<div class="box ex" id="ex-tech">
+  <p class="box-title"><span class="box-kind">例 8.16</span>公式を使う</p>
+  <p>
+    <strong>円の面積。</strong>$x = \sin t$（$0 \le t \le \frac{\pi}{2}$）とおくと、$\sqrt{1 - x^2} = \cos t$ だから、次のようになる。</p>
+  $$\int_0^1 \sqrt{1 - x^2}\,dx = \int_0^{\frac{\pi}{2}} \cos^2 t\,dt = \int_0^{\frac{\pi}{2}} \frac{1 + \cos 2t}{2}\,dt = \frac{\pi}{4}$$
+  <p>
+    <strong>対数の法則。</strong>$x, y > 0$ とする。例 8.13 の $L$ について、$L(xy) - L(x) = \int_x^{xy} \frac{dt}{t}$ である。$t = xu$ とおくと、これは $\int_1^y \frac{x\,du}{xu} = L(y)$ に等しい。よって
+  </p>
+  $$L(xy) = L(x) + L(y)$$
+  <p>である。対数の最も大切な性質が、面積の伸び縮みから出てくる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="improper"><span class="sec-no">8</span>広義積分</h2>
+
+<p>ここまでは、有界な閉区間と有界な関数だけを扱ってきた。無限に長い区間や、限りなく大きくなる関数には、極限を使う。</p>
+
+<div class="box def" id="def-improper">
+  <p class="box-title"><span class="box-kind">定義 8.17</span>広義積分</p>
+  <ul>
+    <li>$f$ が $[a, \infty)$ 上で連続なとき、$\displaystyle\int_a^\infty f(x)\,dx = \lim_{R \to \infty} \int_a^R f(x)\,dx$ と定める。</li>
+    <li>$f$ が $(a, b]$ 上で連続なとき、$\displaystyle\int_a^b f(x)\,dx = \lim_{r \to a+0} \int_r^b f(x)\,dx$ と定める。</li>
+  </ul>
+  <p>極限が（有限の値として）存在するとき、広義積分は<span class="term">収束する</span>といい、存在しないとき<span class="term">発散する</span>という。</p>
+</div>
+
+<p>$[a, b)$ や $(-\infty, b]$ についても、同じように定める。両端に問題があるときや、途中に問題の点があるときは、区間を分けて、<strong>それぞれが</strong>収束するときに限って、和を値とする。</p>
+
+<div class="box ex" id="ex-power">
+  <p class="box-title"><span class="box-kind">例 8.18</span>$\frac{1}{x^p}$ の広義積分</p>
+  <p>$p$ を正の有理数とする。$p \ne 1$ なら、$\frac{1}{x^p}$ の原始関数は $\frac{x^{1-p}}{1-p}$ である。</p>
+  <ul>
+    <li>$\displaystyle\int_1^\infty \frac{dx}{x^p}$ は、$p > 1$ のとき $\dfrac{1}{p - 1}$ に収束し、$p \le 1$ のとき発散する。</li>
+    <li>$\displaystyle\int_0^1 \frac{dx}{x^p}$ は、$p \lt 1$ のとき $\dfrac{1}{1 - p}$ に収束し、$p \ge 1$ のとき発散する。</li>
+  </ul>
+  <p>
+    $p = 1$ のときは、例 8.13 の $L$ を使う。$L(2^n) = nL(2) \to \infty$, $L(2^{-n}) = -nL(2) \to -\infty$ なので、どちらも発散する。$p = 1$ が、ちょうど境目である。</p>
+</div>
+
+<div class="box thm" id="thm-impcomp">
+  <p class="box-title"><span class="box-kind">定理 8.19</span>広義積分の比較</p>
+  <p>$f$, $g$ が $[a, \infty)$ 上で連続で、つねに $|f(x)| \le g(x)$ とする。$\displaystyle\int_a^\infty g(x)\,dx$ が収束すれば、$\displaystyle\int_a^\infty f(x)\,dx$ も収束する。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$F(x) = \int_a^x f(t)\,dt$, $G(x) = \int_a^x g(t)\,dt$ とおく。$G$ は増加し、極限を $\gamma$ とすると $G(x) \le \gamma$ である。$x \lt y$ のとき、</p>
+  $$\begin{aligned} |F(y) - F(x)| &= \left|\int_x^y f(t)\,dt\right| \le \int_x^y g(t)\,dt \\ &= G(y) - G(x) \le \gamma - G(x) \end{aligned}$$
+  <p>
+    である。右辺は $x \to \infty$ のとき 0 に収束するから、数列 $(F(n))$ はコーシー列で、ある $\alpha$ に収束する（定理 3.9）。上の式で $y = n \to \infty$ とすると $|\alpha - F(x)| \le \gamma - G(x)$ となり、$x \to \infty$ のとき $F(x) \to \alpha$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  たとえば、$x \ge 1$ では $e^{-x^2} \le e^{-x}$ で、$\int_1^\infty e^{-x}\,dx = e^{-1}$ だから、$\int_0^\infty e^{-x^2}\,dx$ は収束する。その値が $\frac{\sqrt{\pi}}{2}$ であることは、2 変数の積分を使って「解析 II」で示す。</p>
+
+<h3>級数と積分</h3>
+
+<div class="box thm" id="thm-inttest">
+  <p class="box-title"><span class="box-kind">定理 8.20</span>積分判定法</p>
+  <p>$f$ が $[1, \infty)$ 上で連続で、0 以上の値を取り、減少する（$x \lt y$ なら $f(x) \ge f(y)$）とする。このとき、級数 $\displaystyle\sum_{n=1}^{\infty} f(n)$ と広義積分 $\displaystyle\int_1^\infty f(x)\,dx$ は、ともに収束するか、ともに発散する。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$k \le x \le k + 1$ では $f(k + 1) \le f(x) \le f(k)$ だから、$f(k + 1) \le \int_k^{k+1} f(x)\,dx \le f(k)$ である。$k = 1, \dots, n$ について足すと、</p>
+  $$\sum_{k=2}^{n+1} f(k) \le \int_1^{n+1} f(x)\,dx \le \sum_{k=1}^{n} f(k)$$
+  <p>
+    となる。$f \ge 0$ だから、部分和も積分も、$n$ とともに増加する。よって、収束することは有界であることと同じである。上の不等式から、一方が有界なら他方も有界である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 570 230" width="570" role="img" aria-label="1/x のグラフと、それを覆う長方形、その下に収まる長方形"><rect class="line-muted" x="43.0" y="25.0" width="45.0" height="150.0" stroke-width="1" style="fill:var(--shade-2)"/><text x="65.5" y="168" font-size="13" text-anchor="middle">1</text><rect class="line-muted" x="88.0" y="100.0" width="45.0" height="75.0" stroke-width="1" style="fill:var(--shade-2)"/><text x="110.5" y="168" font-size="13" text-anchor="middle">1/2</text><rect class="line-muted" x="133.0" y="125.0" width="45.0" height="50.0" stroke-width="1" style="fill:var(--shade-2)"/><text x="155.5" y="168" font-size="13" text-anchor="middle">1/3</text><rect class="line-muted" x="178.0" y="137.5" width="45.0" height="37.5" stroke-width="1" style="fill:var(--shade-2)"/><text x="200.5" y="168" font-size="13" text-anchor="middle">1/4</text><path class="line" fill="none" stroke-width="2.2" d="M40.8 17.1L43.0 25.0L45.2 32.1L47.5 38.6L49.8 44.6L52.0 50.0L54.2 55.0L56.5 59.6L58.8 63.9L61.0 67.9L63.2 71.6L65.5 75.0L67.8 78.2L70.0 81.2L72.2 84.1L74.5 86.8L76.8 89.3L79.0 91.7L81.2 93.9L83.5 96.1L85.8 98.1L88.0 100.0L90.2 101.8L92.5 103.6L94.8 105.2L97.0 106.8L99.2 108.3L101.5 109.8L103.8 111.2L106.0 112.5L108.2 113.8L110.5 115.0L112.7 116.2L115.0 117.3L117.3 118.4L119.5 119.4L121.8 120.5L124.0 121.4L126.2 122.4L128.5 123.3L130.8 124.2L133.0 125.0L135.2 125.8L137.5 126.6L139.8 127.4L142.0 128.1L144.2 128.8L146.5 129.5L148.8 130.2L151.0 130.9L153.2 131.5L155.5 132.1L157.8 132.7L160.0 133.3L162.2 133.9L164.5 134.5L166.8 135.0L169.0 135.5L171.3 136.0L173.5 136.5L175.8 137.0L178.0 137.5L180.2 138.0L182.5 138.4L184.8 138.9L187.0 139.3L189.2 139.7L191.5 140.1L193.8 140.5L196.0 140.9L198.2 141.3L200.5 141.7L202.8 142.0L205.0 142.4L207.3 142.7L209.5 143.1L211.8 143.4L214.0 143.8L216.3 144.1L218.5 144.4L220.8 144.7L223.0 145.0L225.3 145.3L227.5 145.6L229.8 145.9L232.0 146.2L234.3 146.4L236.5 146.7L238.8 147.0L241.0 147.2"/><line class="line" x1="20" y1="175" x2="255" y2="175" stroke-width="1.3"/><text x="43" y="194" font-size="13" text-anchor="middle" class="muted">1</text><text x="88" y="194" font-size="13" text-anchor="middle" class="muted">2</text><text x="133" y="194" font-size="13" text-anchor="middle" class="muted">3</text><text x="178" y="194" font-size="13" text-anchor="middle" class="muted">4</text><text x="223" y="194" font-size="13" text-anchor="middle" class="muted">5</text><text x="137" y="220" font-size="15" text-anchor="middle">曲線を覆う</text><rect class="line-muted" x="338.0" y="100.0" width="45.0" height="75.0" stroke-width="1" style="fill:var(--shade)"/><text x="360.5" y="168" font-size="13" text-anchor="middle">1/2</text><rect class="line-muted" x="383.0" y="125.0" width="45.0" height="50.0" stroke-width="1" style="fill:var(--shade)"/><text x="405.5" y="168" font-size="13" text-anchor="middle">1/3</text><rect class="line-muted" x="428.0" y="137.5" width="45.0" height="37.5" stroke-width="1" style="fill:var(--shade)"/><text x="450.5" y="168" font-size="13" text-anchor="middle">1/4</text><rect class="line-muted" x="473.0" y="145.0" width="45.0" height="30.0" stroke-width="1" style="fill:var(--shade)"/><text x="495.5" y="168" font-size="13" text-anchor="middle">1/5</text><path class="line" fill="none" stroke-width="2.2" d="M335.8 17.1L338.0 25.0L340.2 32.1L342.5 38.6L344.8 44.6L347.0 50.0L349.2 55.0L351.5 59.6L353.8 63.9L356.0 67.9L358.2 71.6L360.5 75.0L362.8 78.2L365.0 81.2L367.2 84.1L369.5 86.8L371.8 89.3L374.0 91.7L376.2 93.9L378.5 96.1L380.8 98.1L383.0 100.0L385.2 101.8L387.5 103.6L389.8 105.2L392.0 106.8L394.2 108.3L396.5 109.8L398.8 111.2L401.0 112.5L403.2 113.8L405.5 115.0L407.8 116.2L410.0 117.3L412.2 118.4L414.5 119.4L416.8 120.5L419.0 121.4L421.2 122.4L423.5 123.3L425.8 124.2L428.0 125.0L430.2 125.8L432.5 126.6L434.8 127.4L437.0 128.1L439.2 128.8L441.5 129.5L443.8 130.2L446.0 130.9L448.2 131.5L450.5 132.1L452.8 132.7L455.0 133.3L457.2 133.9L459.5 134.5L461.8 135.0L464.0 135.5L466.2 136.0L468.5 136.5L470.8 137.0L473.0 137.5L475.2 138.0L477.5 138.4L479.8 138.9L482.0 139.3L484.2 139.7L486.5 140.1L488.8 140.5L491.0 140.9L493.2 141.3L495.5 141.7L497.8 142.0L500.0 142.4L502.2 142.7L504.5 143.1L506.8 143.4L509.0 143.8L511.2 144.1L513.5 144.4L515.8 144.7L518.0 145.0L520.2 145.3L522.5 145.6L524.8 145.9L527.0 146.2L529.2 146.4L531.5 146.7L533.8 147.0L536.0 147.2"/><line class="line" x1="315" y1="175" x2="550" y2="175" stroke-width="1.3"/><text x="338" y="194" font-size="13" text-anchor="middle" class="muted">1</text><text x="383" y="194" font-size="13" text-anchor="middle" class="muted">2</text><text x="428" y="194" font-size="13" text-anchor="middle" class="muted">3</text><text x="473" y="194" font-size="13" text-anchor="middle" class="muted">4</text><text x="518" y="194" font-size="13" text-anchor="middle" class="muted">5</text><text x="432" y="220" font-size="15" text-anchor="middle">曲線の下に収まる</text></svg></div>
+  <figcaption>
+    <b>図 8.5</b>$y = \frac{1}{x}$ の下の面積と、調和級数。左の長方形（和 $1 + \frac{1}{2} + \frac{1}{3} + \cdots$）は曲線を覆い、右の長方形（和 $\frac{1}{2} + \frac{1}{3} + \cdots$）は曲線の下に収まる。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-harmonic">
+  <p class="box-title"><span class="box-kind">例 8.21</span>調和級数はどれくらい遅く発散するか</p>
+  <p>
+    例 8.18 と合わせると、$\sum \frac{1}{n^p}$ が $p > 1$ のときだけ収束することが、もう一度分かる（例 4.8）。今度は、和の大きさまで見積もれる。$f(x) = \frac{1}{x}$ とすると、</p>
+  $$L(n + 1) \le 1 + \frac{1}{2} + \dots + \frac{1}{n} \le 1 + L(n)$$
+  <p>
+    である。$L$ は自然対数で、$\log 1000000 = 13.8\cdots$ だから、100 万項まで足しても、和は 13.8 と 14.9 の間にすぎない。それでも、いつかはどんな数も超える。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">9</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>原始関数を式で書けなければ、積分できない</p>
+  <p>
+    正しくない。積分可能かどうかは、過剰和と不足和の差だけで決まる。連続関数はすべて積分可能で、原始関数も存在する。式で書けるのは、むしろ幸運な場合である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>不連続な点がある関数は、積分できない</p>
+  <p>
+    正しくない。段差のある関数は積分できる。無限個の点で不連続でも、単調なら積分できる。問 8 の関数は、すべての有理数で不連続なのに、積分できる。不連続な点が「多すぎる」と積分できなくなるのだが、その正確な意味はルベーグ積分で明らかになる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$\displaystyle\int_{-1}^{1} \frac{dx}{x^2} = \left[-\frac{1}{x}\right]_{-1}^{1} = -2$ である</p>
+  <p>
+    正しくない。正の関数の積分が負になるはずがない。$x = 0$ で関数が定義されず、その近くで有界でもないので、基本定理は使えない。0 で分けて考えると、$\int_0^1 \frac{dx}{x^2}$ は発散する（例 8.18）。計算の前に、区間の途中に問題の点がないかを確かめよう。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$\displaystyle\int_0^\infty f(x)\,dx$ が収束すれば、$f(x) \to 0$ である</p>
+  <p>
+    正しくない。級数なら正しい（定理 4.3）が、積分では違う。各自然数 $n$ のところに、高さ 1、底辺の幅 $\frac{1}{2^n}$ の三角形の山を置き、ほかでは 0 とする。面積の合計は $\sum \frac{1}{2^{n+1}} = \frac{1}{2}$ で収束するが、$f(n) = 1$ なので $f(x) \to 0$ ではない。山の高さを $n$ にしても、まだ収束する。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">10</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>基本定理を使わず、定義 8.3 に従って次を求めよ。必要なら $\displaystyle\sum_{k=1}^{n} k^3 = \frac{n^2(n+1)^2}{4}$ を使ってよい。</p>
+  <ol type="a">
+    <li>$\displaystyle\int_0^1 x\,dx$</li>
+    <li>$\displaystyle\int_0^1 x^3\,dx$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>どちらも増加する関数なので、$n$ 等分した分割では、左端で最小、右端で最大になる。</p>
+      <ul>
+        <li>(a) $S = \frac{1}{n^2}\sum_{k=1}^{n} k = \frac{n+1}{2n}$, $S - s = \frac{1}{n}$ である。差がいくらでも小さくなるので積分可能で、$S \to \frac{1}{2}$ だから、値は $\frac{1}{2}$ である。</li>
+        <li>(b) $S = \frac{1}{n^4}\sum_{k=1}^{n} k^3 = \frac{(n+1)^2}{4n^2}$, $S - s = \frac{1}{n}$ である。同じようにして、値は $\frac{1}{4}$ である。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次を求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\int_0^1 x\sqrt{1 + x^2}\,dx$</li>
+    <li>$\displaystyle\int_0^1 xe^x\,dx$</li>
+    <li>$\displaystyle\frac{d}{dx}\int_0^{x^2} \sqrt{1 + t^3}\,dt$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) $u = 1 + x^2$ とおくと、$\displaystyle\frac{1}{2}\int_1^2 \sqrt{u}\,du = \frac{1}{2}\left[\frac{2}{3}u^{\frac{3}{2}}\right]_1^2 = \frac{2\sqrt{2} - 1}{3}$ である。</li>
+        <li>(b) 部分積分により、$\displaystyle\bigl[xe^x\bigr]_0^1 - \int_0^1 e^x\,dx = e - (e - 1) = 1$ である。</li>
+        <li>(c) $F(y) = \int_0^y \sqrt{1 + t^3}\,dt$ とおくと、$F'(y) = \sqrt{1 + y^3}$ である。合成関数の微分により、$F'(x^2) \cdot 2x = 2x\sqrt{1 + x^6}$ である。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>定積分を使って、次の極限を求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\lim_{n \to \infty} \frac{\sqrt{1} + \sqrt{2} + \dots + \sqrt{n}}{n\sqrt{n}}$</li>
+    <li>$\displaystyle\lim_{n \to \infty} \left(\frac{1}{n+1} + \frac{1}{n+2} + \dots + \frac{1}{2n}\right)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) $\displaystyle\frac{1}{n}\sum_{k=1}^{n} \sqrt{\frac{k}{n}}$ と書ける。$\sqrt{x}$ は連続だから、定理 8.8 により $\displaystyle\int_0^1 \sqrt{x}\,dx = \frac{2}{3}$ に収束する。</li>
+        <li>(b) $\displaystyle\frac{1}{n}\sum_{k=1}^{n} \frac{1}{1 + \frac{k}{n}}$ と書ける。よって $\displaystyle\int_0^1 \frac{dx}{1 + x} = \log 2$ に収束する。</li>
+      </ul>
+      <p>(b) の和は、$1 - \frac{1}{2} + \frac{1}{3} - \dots - \frac{1}{2n}$ に等しい。前章の例 7.8 の $\log 2$ が、別の道から現れた。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$f$ が $[a, b]$ 上で連続で、つねに $f(x) \ge 0$ とする。$\displaystyle\int_a^b f(x)\,dx = 0$ ならば、つねに $f(x) = 0$ であることを示せ。また、連続性を仮定しないと成り立たないことを、例で示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>対偶を示す。ある $c$ で $f(c) > 0$ とする。連続性により、$c$ を含むある小区間 $[p, q]$（$p \lt q$）で $f(x) \ge \frac{f(c)}{2}$ となる。$f \ge 0$ だから、$\int_a^b f(x)\,dx \ge \int_p^q f(x)\,dx \ge \frac{f(c)}{2}(q - p) > 0$ である。<span class="qed">∎</span>
+      </p>
+      <p>例: $[0, 1]$ 上で、$x = 0$ では 1、ほかでは 0 とする。不足和は 0、過剰和は最初の小区間の幅だから、積分は 0 である。しかし、$f$ はつねに 0 ではない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>次の広義積分は収束するか。</p>
+  <ol type="a">
+    <li>$\displaystyle\int_1^\infty \frac{x}{x^3 + 1}\,dx$</li>
+    <li>$\displaystyle\int_1^\infty \frac{dx}{x + \sqrt{x}}$</li>
+    <li>$\displaystyle\int_0^1 \frac{\cos x}{\sqrt{x}}\,dx$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) 収束する。$0 \lt \frac{x}{x^3 + 1} \lt \frac{1}{x^2}$ で、$\int_1^\infty \frac{dx}{x^2}$ は収束する。</li>
+        <li>(b) 発散する。$x \ge 1$ では $\sqrt{x} \le x$ だから、$\frac{1}{x + \sqrt{x}} \ge \frac{1}{2x}$ である。もし収束すれば、定理 8.19 により $\int_1^\infty \frac{dx}{2x}$ も収束してしまう。</li>
+        <li>(c) 収束する。$x = u^2$ とおくと、$\int_r^1 \frac{\cos x}{\sqrt{x}}\,dx = \int_{\sqrt{r}}^1 2\cos u^2\,du$ であり、$r \to +0$ のとき $\int_0^1 2\cos u^2\,du$ に収束する（定理 8.11 (1)）。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$f$, $g$ が $[a, b]$ 上で連続なとき、次の不等式（シュワルツの不等式）を示せ。</p>
+  $$\left(\int_a^b f(x)g(x)\,dx\right)^2 \le \int_a^b f(x)^2\,dx \int_a^b g(x)^2\,dx$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$A = \int_a^b f(x)^2\,dx$, $B = \int_a^b f(x)g(x)\,dx$, $C = \int_a^b g(x)^2\,dx$ とおく。どんな実数 $t$ についても、$(tf(x) + g(x))^2 \ge 0$ だから、</p>
+      $$0 \le \int_a^b (tf(x) + g(x))^2\,dx = At^2 + 2Bt + C$$
+      <p>
+        である。$A > 0$ なら、$t = -\frac{B}{A}$ を代入して $C - \frac{B^2}{A} \ge 0$、つまり $B^2 \le AC$ を得る。$A = 0$ なら、問 4 により $f$ はつねに 0 だから、$B = 0$ で、両辺とも 0 である。<span class="qed">∎</span>
+      </p>
+      <p>関数を矢印（ベクトル）、$\int fg$ を内積とみれば、「内積の絶対値は長さの積以下」という不等式である。関数を幾何学的に扱う考え方は、「関数解析」で本格的に展開される。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$f$ は $I$ 上で $n + 1$ 回微分可能で、$f^{(n+1)}$ は連続とする。$a, x \in I$ のとき、次の等式を示せ。（テイラーの定理の、積分による剰余項である。）</p>
+  $$f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x - a)^k + \frac{1}{n!}\int_a^x (x - t)^n f^{(n+1)}(t)\,dt$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$n$ についての帰納法による。$n = 0$ のときは $f(x) = f(a) + \int_a^x f'(t)\,dt$ で、基本定理である。$n - 1$ のとき成り立つとする。部分積分により、</p>
+      $$\begin{aligned} \frac{1}{(n-1)!}\int_a^x (x - t)^{n-1}f^{(n)}(t)\,dt &= \left[-\frac{(x - t)^n}{n!}f^{(n)}(t)\right]_{t=a}^{t=x} + \frac{1}{n!}\int_a^x (x - t)^n f^{(n+1)}(t)\,dt \\ &= \frac{f^{(n)}(a)}{n!}(x - a)^n + \frac{1}{n!}\int_a^x (x - t)^n f^{(n+1)}(t)\,dt \end{aligned}$$
+      <p>である。これを $n - 1$ のときの等式に代入すれば、$n$ のときの等式になる。<span class="qed">∎</span></p>
+      <p>定理 7.4 と違い、位置の分からない $c$ が現れない。そのかわり、$f^{(n+1)}$ の連続性を仮定している。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$[0, 1]$ 上の関数 $t$ を、$x$ が無理数なら $t(x) = 0$、$x$ が有理数で既約分数 $\frac{p}{q}$（$q$ は自然数）と書けるなら $t(x) = \frac{1}{q}$ と定める（$t(0) = t(1) = 1$）。$t$ は積分可能で、$\displaystyle\int_0^1 t(x)\,dx = 0$ であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>無理数は稠密なので、どの分割でも不足和は 0 である。よって、どんな $\varepsilon > 0$ に対しても、過剰和が $\varepsilon$ より小さい分割があることを示せばよい（定理 8.4）。</p>
+      <p>
+        $t(x) \ge \frac{\varepsilon}{2}$ となる $x$ は、分母が $\frac{2}{\varepsilon}$ 以下の既約分数だけなので、有限個である。その個数を $N$ とする。$[0, 1]$ を $n$ 等分すると、これらの点を含む小区間は $2N$ 個以下である（分点に当たると 2 つの小区間に属する）。その上では $M_k \le 1$、ほかの小区間では $M_k \le \frac{\varepsilon}{2}$ だから、</p>
+      $$S \le 2N \cdot \frac{1}{n} + \frac{\varepsilon}{2}$$
+      <p>である。$n > \frac{4N}{\varepsilon}$ とすれば、$S \lt \varepsilon$ となる。<span class="qed">∎</span></p>
+      <p>
+        第 5 章の問 9 で予告した事実である。この関数は、すべての有理数で不連続だが、大きく飛ぶ点は有限個しかない。ディリクレの関数との違いは、そこにある。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>次を示せ。</p>
+  <ol type="a">
+    <li>$\displaystyle\int_1^\infty \frac{\sin x}{x}\,dx$ は収束する。</li>
+    <li>$\displaystyle\int_1^\infty \left|\frac{\sin x}{x}\right|\,dx$ は発散する。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 部分積分により、</p>
+      $$\int_1^R \frac{\sin x}{x}\,dx = \left[-\frac{\cos x}{x}\right]_1^R - \int_1^R \frac{\cos x}{x^2}\,dx$$
+      <p>
+        である。第 1 項は $R \to \infty$ のとき $\cos 1$ に収束する。第 2 項は、$\left|\frac{\cos x}{x^2}\right| \le \frac{1}{x^2}$ だから、定理 8.19 により収束する。<span class="qed">∎</span>
+      </p>
+      <p>(b) 自然数 $k$ について、$[k\pi, (k+1)\pi]$ では $\frac{1}{x} \ge \frac{1}{(k+1)\pi}$ だから、</p>
+      $$\int_{k\pi}^{(k+1)\pi} \left|\frac{\sin x}{x}\right|\,dx \ge \frac{1}{(k+1)\pi}\int_{k\pi}^{(k+1)\pi} |\sin x|\,dx = \frac{2}{(k+1)\pi}$$
+      <p>である。$k = 1, \dots, n$ について足すと、右辺は調和級数の定数倍なので、いくらでも大きくなる。<span class="qed">∎</span></p>
+      <p>第 4 章で学んだ、条件収束する級数と同じ現象である。正の部分と負の部分が打ち消し合うことで、かろうじて収束している。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p>
+    <span class="ex-no">問 10</span>$\pi$ が無理数であることを、背理法で示す。$\pi = \frac{a}{b}$（$a$, $b$ は自然数）と仮定し、自然数 $n$ に対して $f(x) = \dfrac{x^n(a - bx)^n}{n!}$ とおく。</p>
+  <ol type="a">
+    <li>すべての $k \ge 0$ について、$f^{(k)}(0)$ と $f^{(k)}(\pi)$ は整数であることを示せ。</li>
+    <li>$G = f - f'' + f^{(4)} - \dots + (-1)^n f^{(2n)}$ とおく。$G'(x)\sin x - G(x)\cos x$ を微分し、$\displaystyle\int_0^\pi f(x)\sin x\,dx$ が整数であることを示せ。</li>
+    <li>$n$ を大きくして、矛盾を導け。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 展開すると $f(x) = \frac{1}{n!}\sum_{j=n}^{2n} c_j x^j$ で、$c_j$ は整数である。$f^{(k)}(0)$ は、$n \le k \le 2n$ なら $\frac{k!}{n!}c_k$ で整数、ほかの $k$ では 0 である。また、$a = b\pi$ より $f(\pi - x) = f(x)$ である。両辺を $k$ 回微分して $x = 0$ とすると、$f^{(k)}(\pi) = (-1)^k f^{(k)}(0)$ となり、これも整数である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $f$ は $2n$ 次の多項式なので $f^{(2n+2)} = 0$ であり、$G'' + G = f$ となる。よって、$(G'(x)\sin x - G(x)\cos x)' = (G''(x) + G(x))\sin x = f(x)\sin x$ である。基本定理により、</p>
+      $$\int_0^\pi f(x)\sin x\,dx = \bigl[G'(x)\sin x - G(x)\cos x\bigr]_0^\pi = G(\pi) + G(0)$$
+      <p>であり、(a) によりこれは整数である。<span class="qed">∎</span></p>
+      <p>
+        (c) $0 \lt x \lt \pi$ では、$0 \lt x(a - bx) \lt \pi a$, $0 \lt \sin x \le 1$ だから、$0 \lt f(x)\sin x \lt \frac{(\pi a)^n}{n!}$ である。問 4 により、積分は正である。よって、</p>
+      $$0 \lt \int_0^\pi f(x)\sin x\,dx \le \pi \cdot \frac{(\pi a)^n}{n!}$$
+      <p>となる。右辺は $n \to \infty$ のとき 0 に収束するので、$n$ が大きければ 1 より小さい。0 と 1 の間に整数はないから、矛盾である。<span class="qed">∎</span></p>
+      <p>1947 年にニーベンが発表した証明である。$e$ の無理数性（第 2 章）と同じく、「0 と 1 の間に整数はない」ことが決め手になっている。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">11</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>定積分は、不足和と過剰和ではさまれるただ 1 つの数である。差がいくらでも小さくできるとき、積分可能であるという。</li>
+    <li>連続関数は積分できる。鍵は一様連続性である。単調な関数も積分できる。</li>
+    <li>$f$ が連続な点では、$\int_a^x f(t)\,dt$ の微分係数は $f(x)$ である。よって、連続関数は必ず原始関数を持つ。</li>
+    <li>$F' = f$ が積分可能なら、$\int_a^b f(x)\,dx = F(b) - F(a)$ である。部分積分と置換積分は、ここから出る。</li>
+    <li>無限に長い区間や有界でない関数の積分は、極限で定める。減少する関数では、級数と積分の収束が一致する。</li>
+  </ul>
+</div>
+
+<p>
+  これで、極限、微分、積分の道具がそろった。最後の章では、べき級数を項ごとに微分、積分できることを証明し、これまで例のなかで借りてきた $e^x$, $\log x$, $\sin x$, $\cos x$ を、いよいよ正式に定義する。円周率 $\pi$ の定義も、そこで与える。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="07-taylor.html">第 7 章 テイラーの定理</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 9 章 べき級数と初等関数（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 8.1: 不足和と過剰和 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var X0 = 50, X1 = 570, Y0 = 262, Y1 = 16, P = Math.SQRT1_2;
+  /* lh は小区間 [p, q] での下限と上限 */
+  var F = {
+    sq: { f: function (x) { return x * x; }, lh: function (p, q) { return [p * p, q * q]; }, v: 1 / 3, name: "1/3 = 0.3333…" },
+    sin: { f: function (x) { return Math.sin(Math.PI * x); }, v: 2 / Math.PI, name: "2/π = 0.6366…",
+      lh: function (p, q) { var a = Math.sin(Math.PI * p), b = Math.sin(Math.PI * q); return [Math.max(0, Math.min(a, b)), p <= 0.5 && q >= 0.5 ? 1 : Math.max(a, b)]; } },
+    step: { f: function (x) { return x < P ? 0.35 : 0.85; }, lh: function (p, q) { return [p < P ? 0.35 : 0.85, q < P ? 0.35 : 0.85]; } },
+    dir: { lh: function () { return [0, 1]; } }
+  };
+  function px(x) { return X0 + x * (X1 - X0); }
+  function py(y) { return Y0 - y * (Y0 - Y1) / 1.05; }
+  function draw() {
+    var k = $("sums-f").value, o = F[k], n = Number($("sums-n").value), h = "", s = 0, S = 0, i, r, w = px(1 / n) - px(0);
+    for (i = 0; i < n; i++) {
+      r = o.lh(i / n, (i + 1) / n);
+      s += r[0] / n;
+      S += r[1] / n;
+      var x = px(i / n).toFixed(2), e = n > 60 ? 0.3 : 0.8;
+      h += '<rect class="line-muted" x="' + x + '" y="' + py(r[0]).toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + (Y0 - py(r[0])).toFixed(2) + '" stroke-width="' + e + '" style="fill:var(--shade)"/>';
+      h += '<rect class="line-muted" x="' + x + '" y="' + py(r[1]).toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + (py(r[0]) - py(r[1])).toFixed(2) + '" stroke-width="' + e + '" style="fill:var(--shade-2)"/>';
+    }
+    h += '<line class="line" x1="' + (X0 - 10) + '" x2="' + (X1 + 15) + '" y1="' + Y0 + '" y2="' + Y0 + '" stroke-width="1.3"/>';
+    [0, 1].forEach(function (v) {
+      h += '<text class="muted" x="' + px(v) + '" y="' + (Y0 + 20) + '" font-size="14" text-anchor="middle">' + v + "</text>";
+      if (v) h += '<text class="muted" x="' + (X0 - 12) + '" y="' + (py(v) + 5) + '" font-size="14" text-anchor="end">1</text>';
+    });
+    if (o.f) {
+      var d = "";
+      for (i = 0; i <= 400; i++) d += (i === 0 || (k === "step" && (i - 1) / 400 < P && i / 400 >= P) ? "M" : "L") + px(i / 400).toFixed(1) + " " + py(o.f(i / 400)).toFixed(1);
+      h += '<path class="line" fill="none" stroke-width="2.4" d="' + d + '"/>';
+    } else [0, 1].forEach(function (v) {
+      h += '<line class="line" x1="' + X0 + '" x2="' + X1 + '" y1="' + py(v) + '" y2="' + py(v) + '" stroke-width="3" stroke-dasharray="2 3"/>';
+    });
+    $("sums-svg").innerHTML = h;
+    $("sums-out").textContent = n;
+    $("sums-verdict").textContent = "下からの和は " + s.toFixed(4) + "、上からの和は " + S.toFixed(4) + "、差は " + (S - s).toFixed(4) + "。" +
+      (k === "dir" ? "どの小区間にも有理数と無理数があるので、差は決して縮まらない。" : k === "step" ? "差が残るのは、段差をまたぐ 1 つの小区間だけである。" : "間にある値は " + o.name + " である。");
+  }
+  $("sums-f").addEventListener("change", draw);
+  $("sums-n").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 8.4: 面積の関数 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var X0 = 40, X1 = 575;
+  var G = {
+    wave: { f: function (t) { return 1.2 * Math.cos(1.3 * t) + 0.3; }, F: function (t) { return 1.2 / 1.3 * Math.sin(1.3 * t) + 0.3 * t; } },
+    step: { f: function (t) { return t < 2 ? 1 : -0.5; }, F: function (t) { return t < 2 ? t : 3 - 0.5 * t; } }
+  };
+  function px(t) { return X0 + t / 4 * (X1 - X0); }
+  function yf(v) { return 95 - v * 50; }
+  function yF(v) { return 300 - v * 47; }
+  function num(v) { return (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace("-", "−"); }
+  function draw() {
+    var k = $("area-f").value, o = G[k], x = Number($("area-x").value) / 100, step = k === "step", h = "", i, t;
+    /* 0 から x までを、符号ごとに塗り分ける */
+    function region(sign) {
+      var d = "M" + px(0) + " " + yf(0);
+      for (i = 0; i <= 400; i++) {
+        t = x * i / 400;
+        var v = step && t >= 2 && x * (i - 1) / 400 < 2 ? null : o.f(t);
+        if (v === null) { d += "L" + px(2) + " " + yf(Math.max(0, sign)) + "L" + px(2) + " " + yf(sign > 0 ? 0 : -0.5); v = o.f(t); }
+        d += "L" + px(t).toFixed(1) + " " + yf(sign > 0 ? Math.max(0, v) : Math.min(0, v)).toFixed(1);
+      }
+      return d + "L" + px(x).toFixed(1) + " " + yf(0) + "Z";
+    }
+    h += '<path d="' + region(1) + '" style="fill:var(--shade)"/><path d="' + region(-1) + '" style="fill:var(--shade-2)"/>';
+    [[yf(0), 12, 160], [yF(0), 188, 358]].forEach(function (a) {
+      h += '<line class="line-muted" x1="' + X0 + '" x2="' + X1 + '" y1="' + a[0] + '" y2="' + a[0] + '" stroke-width="1.2"/>';
+      h += '<line class="line-muted" x1="' + X0 + '" x2="' + X0 + '" y1="' + a[1] + '" y2="' + a[2] + '" stroke-width="1.2"/>';
+    });
+    function path(g, y, brk) {
+      var d = "";
+      for (i = 0; i <= 400; i++) d += (i === 0 || (brk && i === 200) ? "M" : "L") + px(i / 100).toFixed(1) + " " + y(g(i / 100)).toFixed(1);
+      return '<path class="line" fill="none" stroke-width="2.2" d="' + d + '"/>';
+    }
+    h += path(o.f, yf, step) + path(o.F, yF, false);
+    h += '<text x="' + (X0 - 10) + '" y="24" font-size="16" font-style="italic" text-anchor="end">f</text><text x="' + (X0 - 10) + '" y="200" font-size="16" font-style="italic" text-anchor="end">F</text>';
+    h += '<line class="line-muted" x1="' + px(x) + '" x2="' + px(x) + '" y1="12" y2="358" stroke-width="1.1" stroke-dasharray="4 4"/>';
+    var corner = step && x === 2;
+    function tan(m, a, b) {
+      return '<line class="c1" x1="' + px(x + a) + '" x2="' + px(x + b) + '" y1="' + yF(o.F(x) + m * a) + '" y2="' + yF(o.F(x) + m * b) + '" stroke-width="2.6"/>';
+    }
+    h += corner ? tan(1, -0.45, 0) + tan(-0.5, 0, 0.45) : tan(o.f(x), -Math.min(0.45, x), Math.min(0.45, 4 - x));
+    h += '<circle class="f1" cx="' + px(x) + '" cy="' + yf(o.f(x)) + '" r="5"/><circle class="f1" cx="' + px(x) + '" cy="' + yF(o.F(x)) + '" r="5"/>';
+    $("area-svg").innerHTML = h;
+    $("area-out").textContent = x.toFixed(2);
+    var A = o.F(x), v = o.f(x);
+    $("area-verdict").textContent = corner
+      ? "F(2.00) = 2.00。F の傾きは、左側で 1、右側で −0.5 である。f が連続でない点なので、F は微分可能でない。"
+      : "F(" + x.toFixed(2) + ") = " + num(A) + "。上のグラフの高さ f(x) = " + num(v) + " が、下のグラフの傾きになっている。" +
+        (num(v) === "0.00" ? "この近くで、F は極値を取る。" : v > 0 ? "f が正なので、F は増えている。" : "f が負なので、F は減っている。");
+  }
+  $("area-f").addEventListener("change", draw);
+  $("area-x").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
