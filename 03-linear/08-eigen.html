@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第8章 固有値と対角化 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #spin .two,
+  #walk .two { gap: 0.4rem 1.6rem; }
+  #spin .two span,
+  #walk .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #spin input[type="range"],
+  #walk input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #spin output,
+  #walk output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #spin-svg,
+  #walk-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">線形代数</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">線形代数 第 8 章</p>
+  <h1>固有値と対角化</h1>
+  <p class="subtitle">変換が、ただの伸び縮みに見える方向を探す</p>
+  <p class="lead">
+    どんなに複雑な線形変換でも、ある特別な方向に限れば、ベクトルを何倍かするだけのことが多い。その方向を基底に選べば、行列は対角行列になり、100 回の繰り返しも一瞬で計算できる。この章では、特別な方向の見つけ方と、いつ十分な数だけ見つかるのかを調べる。フィボナッチ数列、人口の移動、微分方程式が、同じ方法で解ける。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>固有値と固有ベクトルの意味を、図と式の両方で説明できる</li>
+      <li>固有多項式から固有値を求め、固有空間を計算できる</li>
+      <li>行列が対角化できるかどうかを判定できる</li>
+      <li>対角化を使って、行列の $n$ 乗、漸化式、微分方程式を解ける</li>
+      <li>ケイリー・ハミルトンの定理を証明し、計算に使える</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 向きの変わらないベクトルはあるか</h2>
+
+<p>
+  線形変換は、たいていのベクトルの向きを変える。だが、第 6 章の図 6.1 では、$\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ の変換を、基底 $(1, 1)$, $(1, -1)$ で見ると、対角行列になった。この 2 つは、写しても元の直線の上にとどまる、特別なベクトルだったのである。</p>
+<p>
+  あのときは、都合のよい基底を手探りで見つけた。<strong>そのようなベクトルは、いつもあるのだろうか。あるなら、どうすれば計算で見つかるのだろうか。</strong>まずは、図 8.1 で探してみよう。</p>
+
+<div class="widget" id="spin">
+  <p class="widget-title"><span class="tag">図 8.1 操作できます</span>向きの変わらないベクトルを探す</p>
+  <p class="note">青の矢印 $\boldsymbol{v}$ は長さ 1 で、円の上を動く。茶色の矢印は、その行き先 $A\boldsymbol{v}$ である。2 本の矢印が同じ直線に乗る角度を探してほしい。</p>
+  <div class="row">
+    <label for="spin-f">変換</label>
+    <select id="spin-f">
+      <option value="2,1,1,2">引き伸ばし &#40;2x + y, x + 2y&#41;</option>
+      <option value="0,1,1,0">折り返し &#40;y, x&#41;</option>
+      <option value="3,1,0,2">斜めの引き伸ばし &#40;3x + y, 2y&#41;</option>
+      <option value="1,0,0,0">射影 &#40;x, 0&#41;</option>
+      <option value="1,1,0,1">せん断 &#40;x + y, y&#41;</option>
+      <option value="0,-1,1,0">90° 回転 &#40;−y, x&#41;</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="spin-a">角度 = <output id="spin-a-out" for="spin-a"></output></label><input type="range" id="spin-a" min="0" max="355" step="5" value="15"></span>
+  </div>
+  <svg id="spin-svg" viewBox="0 0 600 320" role="img" aria-label="左に単位ベクトルとその行き先、右に成分と角の大きさ"></svg>
+  <p class="verdict" id="spin-verdict" role="status"></p>
+</div>
+
+<p>
+  「引き伸ばし」では、直角に交わる 2 本の直線が見つかる。「斜めの引き伸ばし」では、2 本の直線は直角に交わらない。「せん断」では 1 本しかなく、「90° 回転」では 1 本もない。個数がこれほど違う理由を、この章で明らかにする。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 弦、惑星、量子</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1740 年代</time>
+    ダランベールが、おもりのついた弦の振動を、連立した微分方程式として調べる。単純な振動の重ね合わせに分ける考えが育っていく。</li>
+  <li>
+    <time>1750 年代</time>
+    オイラーが、剛体の回転を研究し、どんな物体にも、直交する 3 本の特別な回転軸があることに気づく。</li>
+  <li>
+    <time>1829 年</time>
+    コーシーが、対称な係数をもつ場合に、いまの言葉でいう固有値がすべて実数であることを証明する。</li>
+  <li>
+    <time>1858 年</time>
+    ケイリーが、行列は自分自身の固有方程式を満たすと述べる。一般の大きさでの証明は、1878 年にフロベニウスが与えた。</li>
+  <li>
+    <time>1904 年</time>
+    ヒルベルトが、積分方程式の研究で、ドイツ語の eigen（固有の）を使った用語を広める。英語の eigenvalue もここから来ている。</li>
+  <li>
+    <time>1998 年</time>
+    ブリンとペイジが、ウェブページの重要度を、巨大な行列の固有ベクトルとして定める方法を発表する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>太陽系は壊れないのか</p>
+  <p>
+    惑星は、太陽に引かれるだけでなく、互いにも引き合う。小さなずれが何万年も積もれば、軌道は大きく崩れるかもしれない。18 世紀の後半、ラグランジュとラプラスは、軌道のゆっくりした変化を、連立した線形の微分方程式で近似した。</p>
+  <p>
+    解がいつまでも小さな振動にとどまるか、際限なく大きくなるかは、ある多項式の根で決まる。その方程式は「永年方程式」と呼ばれた。長い年月をかけた変化を決める方程式、という意味である。それが、いまの固有方程式である。<strong>長い時間のあとに何が起こるかは、固有値が知っている。</strong>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="eigen"><span class="sec-no">3</span>固有値と固有ベクトル</h2>
+
+<div class="box def" id="def-eigen">
+  <p class="box-title"><span class="box-kind">定義 8.1</span>固有値と固有ベクトル</p>
+  <p>
+    $V$ を $K$ 上のベクトル空間、$f$ を $V$ の線形変換とする。$\lambda \in K$ に対して、</p>
+  $$f(\boldsymbol{v}) = \lambda\boldsymbol{v}, \quad \boldsymbol{v} \ne \boldsymbol{0}$$
+  <p>
+    となる $\boldsymbol{v}$ があるとき、$\lambda$ を $f$ の<span class="term">固有値</span>、$\boldsymbol{v}$ を固有値 $\lambda$ の<span class="term">固有ベクトル</span>という。$V_\lambda = \operatorname{Ker}(f - \lambda I)$ を<span class="term">固有空間</span>という（$I$ は恒等写像）。$n \times n$ 行列 $A$ については、$K^n$ の変換 $\boldsymbol{x} \mapsto A\boldsymbol{x}$ の固有値などを、$A$ の固有値などという。</p>
+</div>
+
+<p>
+  $\boldsymbol{v} = \boldsymbol{0}$ を除くのは、$f(\boldsymbol{0}) = \lambda\boldsymbol{0}$ がすべての $\lambda$ で成り立ち、何の情報ももたないからである。一方、$\lambda = 0$ は許す。このとき、固有空間は核そのものである。固有空間 $V_\lambda$ は、固有値 $\lambda$ の固有ベクトルの全体に $\boldsymbol{0}$ を加えたもので、部分空間であり、しかも $f$ の不変部分空間である。</p>
+
+<div class="box ex" id="ex-eigen">
+  <p class="box-title"><span class="box-kind">例 8.2</span>計算せずに分かる固有値</p>
+  <ul>
+    <li><strong>直線についての対称移動</strong>: 直線の方向は動かないので固有値 1、それに垂直な方向は逆向きになるので固有値 $-1$ である。</li>
+    <li><strong>射影</strong>（恒等写像と零写像を除く）: 像の上では何も動かないので固有値 1、核の上では $\boldsymbol{0}$ になるので固有値 0 である。</li>
+    <li><strong>空間の回転</strong>: 回転軸の方向は固有値 1 の固有ベクトルである。</li>
+    <li><strong>微分</strong>: 何回でも微分できる関数の空間では、$(e^{cx})' = ce^{cx}$ なので、どの実数 $c$ も固有値で、$e^{cx}$ がその固有ベクトルである。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 440 248" width="440" role="img" aria-label="16 本の単位ベクトルと、その行き先"><path class="line-muted" fill="none" stroke-width="1.2" d="M102.0 124.0L101.9 121.2L101.6 118.4L101.0 115.6L100.2 112.9L99.3 110.2L98.1 107.7L96.7 105.2L95.1 102.8L93.4 100.6L91.5 98.5L89.4 96.6L87.2 94.9L84.8 93.3L82.3 91.9L79.8 90.7L77.1 89.8L74.4 89.0L71.6 88.4L68.8 88.1L66.0 88.0L63.2 88.1L60.4 88.4L57.6 89.0L54.9 89.8L52.2 90.7L49.7 91.9L47.2 93.3L44.8 94.9L42.6 96.6L40.5 98.5L38.6 100.6L36.9 102.8L35.3 105.2L33.9 107.7L32.7 110.2L31.8 112.9L31.0 115.6L30.4 118.4L30.1 121.2L30.0 124.0L30.1 126.8L30.4 129.6L31.0 132.4L31.8 135.1L32.7 137.8L33.9 140.3L35.3 142.8L36.9 145.2L38.6 147.4L40.5 149.5L42.6 151.4L44.8 153.1L47.2 154.7L49.7 156.1L52.2 157.3L54.9 158.2L57.6 159.0L60.4 159.6L63.2 159.9L66.0 160.0L68.8 159.9L71.6 159.6L74.4 159.0L77.1 158.2L79.8 157.3L82.3 156.1L84.8 154.7L87.2 153.1L89.4 151.4L91.5 149.5L93.4 147.4L95.1 145.2L96.7 142.8L98.1 140.3L99.3 137.8L100.2 135.1L101.0 132.4L101.6 129.6L101.9 126.8Z"/><line class="line-muted" x1="66" y1="124" x2="92" y2="124" stroke-width="1.3"/><path d="M102.0 124.0L92.0 129.0L92.0 119.0Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="66" y1="124" x2="90.0209" y2="114.05" stroke-width="1.3"/><path d="M99.3 110.2L91.9 118.7L88.1 109.4Z" style="fill:var(--text);opacity:.55"/><line class="c1" x1="66" y1="124" x2="84.3848" y2="105.615" stroke-width="3.2"/><path d="M91.5 98.5L87.9 109.2L80.8 102.1Z" class="f1"/><line class="line-muted" x1="66" y1="124" x2="75.9498" y2="99.9791" stroke-width="1.3"/><path d="M79.8 90.7L80.6 101.9L71.3 98.1Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="66" y1="124" x2="66" y2="98" stroke-width="1.3"/><path d="M66.0 88.0L71.0 98.0L61.0 98.0Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="66" y1="124" x2="56.0502" y2="99.9791" stroke-width="1.3"/><path d="M52.2 90.7L60.7 98.1L51.4 101.9Z" style="fill:var(--text);opacity:.55"/><line class="c2" x1="66" y1="124" x2="47.6152" y2="105.615" stroke-width="3.2"/><path d="M40.5 98.5L51.2 102.1L44.1 109.2Z" class="f2"/><line class="line-muted" x1="66" y1="124" x2="41.9791" y2="114.05" stroke-width="1.3"/><path d="M32.7 110.2L43.9 109.4L40.1 118.7Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="66" y1="124" x2="40" y2="124" stroke-width="1.3"/><path d="M30.0 124.0L40.0 119.0L40.0 129.0Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="66" y1="124" x2="41.9791" y2="133.95" stroke-width="1.3"/><path d="M32.7 137.8L40.1 129.3L43.9 138.6Z" style="fill:var(--text);opacity:.55"/><line class="c1" x1="66" y1="124" x2="47.6152" y2="142.385" stroke-width="3.2"/><path d="M40.5 149.5L44.1 138.8L51.2 145.9Z" class="f1"/><line class="line-muted" x1="66" y1="124" x2="56.0502" y2="148.021" stroke-width="1.3"/><path d="M52.2 157.3L51.4 146.1L60.7 149.9Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="66" y1="124" x2="66" y2="150" stroke-width="1.3"/><path d="M66.0 160.0L61.0 150.0L71.0 150.0Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="66" y1="124" x2="75.9498" y2="148.021" stroke-width="1.3"/><path d="M79.8 157.3L71.3 149.9L80.6 146.1Z" style="fill:var(--text);opacity:.55"/><line class="c2" x1="66" y1="124" x2="84.3848" y2="142.385" stroke-width="3.2"/><path d="M91.5 149.5L80.8 145.9L87.9 138.8Z" class="f2"/><line class="line-muted" x1="66" y1="124" x2="90.0209" y2="133.95" stroke-width="1.3"/><path d="M99.3 137.8L88.1 138.6L91.9 129.3Z" style="fill:var(--text);opacity:.55"/><circle class="line" cx="66" cy="124" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><line class="c1" x1="242" y1="212" x2="418" y2="36" stroke-width="1.4" stroke-dasharray="6 5"/><line class="c2" x1="278" y1="72" x2="382" y2="176" stroke-width="1.4" stroke-dasharray="6 5"/><path class="line-muted" fill="none" stroke-width="1.2" d="M402.0 88.0L404.6 82.5L406.7 77.2L408.4 72.2L409.6 67.5L410.3 63.2L410.5 59.2L410.2 55.7L409.4 52.6L408.1 49.9L406.4 47.6L404.1 45.9L401.4 44.6L398.3 43.8L394.8 43.5L390.8 43.7L386.5 44.4L381.8 45.6L376.8 47.3L371.5 49.4L366.0 52.0L360.2 55.0L354.3 58.5L348.2 62.4L342.0 66.6L335.7 71.3L329.4 76.2L323.1 81.4L316.8 86.9L310.6 92.6L304.5 98.5L298.6 104.6L292.9 110.8L287.4 117.1L282.2 123.4L277.3 129.7L272.6 136.0L268.4 142.2L264.5 148.3L261.0 154.2L258.0 160.0L255.4 165.5L253.3 170.8L251.6 175.8L250.4 180.5L249.7 184.8L249.5 188.8L249.8 192.3L250.6 195.4L251.9 198.1L253.6 200.4L255.9 202.1L258.6 203.4L261.7 204.2L265.2 204.5L269.2 204.3L273.5 203.6L278.2 202.4L283.2 200.7L288.5 198.6L294.0 196.0L299.8 193.0L305.7 189.5L311.8 185.6L318.0 181.4L324.3 176.7L330.6 171.8L336.9 166.6L343.2 161.1L349.4 155.4L355.5 149.5L361.4 143.4L367.1 137.2L372.6 130.9L377.8 124.6L382.7 118.3L387.4 112.0L391.6 105.8L395.5 99.7L399.0 93.8Z"/><line class="line-muted" x1="330" y1="124" x2="393.056" y2="92.4721" stroke-width="1.3"/><path d="M402.0 88.0L395.3 96.9L390.8 88.0Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="330" y1="124" x2="402.324" y2="69.2246" stroke-width="1.3"/><path d="M410.3 63.2L405.3 73.2L399.3 65.2Z" style="fill:var(--text);opacity:.55"/><line class="c1" x1="330" y1="124" x2="399.296" y2="54.7035" stroke-width="3.2"/><path d="M406.4 47.6L402.8 58.2L395.8 51.2Z" class="f1"/><line class="line-muted" x1="330" y1="124" x2="384.775" y2="51.6758" stroke-width="1.3"/><path d="M390.8 43.7L388.8 54.7L380.8 48.7Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="330" y1="124" x2="361.528" y2="60.9443" stroke-width="1.3"/><path d="M366.0 52.0L366.0 63.2L357.1 58.7Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="330" y1="124" x2="334.631" y2="81.1993" stroke-width="1.3"/><path d="M335.7 71.3L339.6 81.7L329.7 80.7Z" style="fill:var(--text);opacity:.55"/><line class="c2" x1="330" y1="124" x2="311.615" y2="105.615" stroke-width="3.2"/><path d="M304.5 98.5L315.2 102.1L308.1 109.2Z" class="f2"/><line class="line-muted" x1="330" y1="124" x2="287.199" y2="128.631" stroke-width="1.3"/><path d="M277.3 129.7L286.7 123.7L287.7 133.6Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="330" y1="124" x2="266.944" y2="155.528" stroke-width="1.3"/><path d="M258.0 160.0L264.7 151.1L269.2 160.0Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="330" y1="124" x2="257.676" y2="178.775" stroke-width="1.3"/><path d="M249.7 184.8L254.7 174.8L260.7 182.8Z" style="fill:var(--text);opacity:.55"/><line class="c1" x1="330" y1="124" x2="260.704" y2="193.296" stroke-width="3.2"/><path d="M253.6 200.4L257.2 189.8L264.2 196.8Z" class="f1"/><line class="line-muted" x1="330" y1="124" x2="275.225" y2="196.324" stroke-width="1.3"/><path d="M269.2 204.3L271.2 193.3L279.2 199.3Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="330" y1="124" x2="298.472" y2="187.056" stroke-width="1.3"/><path d="M294.0 196.0L294.0 184.8L302.9 189.3Z" style="fill:var(--text);opacity:.55"/><line class="line-muted" x1="330" y1="124" x2="325.369" y2="166.801" stroke-width="1.3"/><path d="M324.3 176.7L320.4 166.3L330.3 167.3Z" style="fill:var(--text);opacity:.55"/><line class="c2" x1="330" y1="124" x2="348.385" y2="142.385" stroke-width="3.2"/><path d="M355.5 149.5L344.8 145.9L351.9 138.8Z" class="f2"/><line class="line-muted" x1="330" y1="124" x2="372.801" y2="119.369" stroke-width="1.3"/><path d="M382.7 118.3L373.3 124.3L372.3 114.4Z" style="fill:var(--text);opacity:.55"/><circle class="line" cx="330" cy="124" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><line class="line" x1="140" y1="124" x2="180" y2="124" stroke-width="2.4"/><path d="M190.0 124.0L180.0 129.0L180.0 119.0Z" style="fill:var(--text)"/></svg></div>
+  <figcaption>
+    <b>図 8.2</b>$\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ による変換。左の 16 本のうち、向きが変わらないのは、青（3 倍）と茶色（1 倍）の直線の上のものだけである。残りは、青の直線のほうへ引き寄せられる。</figcaption>
+</figure>
+
+<p>
+  固有値を計算で求めよう。$A\boldsymbol{v} = \lambda\boldsymbol{v}$ は $(\lambda I - A)\boldsymbol{v} = \boldsymbol{0}$ と書ける。$\boldsymbol{0}$ でない解があるのは、$\lambda I - A$ が正則でないとき、つまり、行列式が 0 のときである。ベクトルを知らなくても、数 $\lambda$ だけの方程式になる。</p>
+
+<div class="box def" id="def-charpoly">
+  <p class="box-title"><span class="box-kind">定義 8.3</span>固有多項式</p>
+  <p>
+    $n \times n$ 行列 $A$ について、$\varphi_A(t) = \det(tI - A)$ を $A$ の<span class="term">固有多項式</span>といい、$\varphi_A(t) = 0$ を<span class="term">固有方程式</span>という。</p>
+</div>
+
+<div class="box thm" id="thm-charpoly">
+  <p class="box-title"><span class="box-kind">定理 8.4</span>固有多項式の性質</p>
+  <ul>
+    <li>(1) $\lambda \in K$ が $A$ の固有値であることは、$\varphi_A(\lambda) = 0$ と同値である。とくに、固有値は $n$ 個以下である。</li>
+    <li>(2) $A$ と $B$ が相似なら、$\varphi_A = \varphi_B$ である。だから、有限次元の空間の線形変換 $f$ の固有多項式を、表現行列で定めてよい。</li>
+    <li>(3) $\varphi_A$ は、次の形の $n$ 次の多項式である。</li>
+  </ul>
+  $$\varphi_A(t) = t^n - (\operatorname{tr} A)t^{n-1} + \dots + (-1)^n\det A$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(3) 定理 7.7 の公式で展開する。成分に $t$ が現れるのは、対角線の上だけである。恒等置換の項は $(t - a_{11})\cdots(t - a_{nn})$ で、$t^n$ の係数は 1、$t^{n-1}$ の係数は $-(a_{11} + \dots + a_{nn})$ である。それ以外の置換は、少なくとも 2 つの番号を動かすので、その項は $t$ について $n - 2$ 次以下である。定数項は、$\varphi_A(0) = \det(-A) = (-1)^n\det A$ である。</p>
+  <p>
+    (1) 定理 7.10 と定理 2.16 により、$\det(\lambda I - A) = 0$ は、$(\lambda I - A)\boldsymbol{v} = \boldsymbol{0}$ に $\boldsymbol{0}$ でない解があることと同値である。$n$ 次の多項式の根は $n$ 個以下である。</p>
+  <p>
+    (2) $B = P^{-1}AP$ なら、$tI - B = P^{-1}(tI - A)P$ である。行列式の積の定理は、成分が多項式の行列でも同じ計算で成り立つので、$\varphi_B(t) = \det(P^{-1})\varphi_A(t)\det P = \varphi_A(t)$ となる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  基底によらない量として、第 6 章でトレースを、第 7 章で行列式を見つけた。<strong>2 つとも、固有多項式の係数だったのである。</strong>
+</p>
+
+<div class="box ex" id="ex-compute">
+  <p class="box-title"><span class="box-kind">例 8.5</span>固有値と固有ベクトルを計算する</p>
+  <p>$A = \begin{pmatrix} 4 & -2 \\ 1 & 1 \end{pmatrix}$ とする。まず、固有値を求める。</p>
+  $$\begin{aligned} \varphi_A(t) &= \begin{vmatrix} t - 4 & 2 \\ -1 & t - 1 \end{vmatrix} = (t - 4)(t - 1) + 2 \\ &= t^2 - 5t + 6 = (t - 2)(t - 3) \end{aligned}$$
+  <p>固有値は 2 と 3 である。次に、それぞれの固有空間を、連立一次方程式として解く。</p>
+  <ul>
+    <li>$\lambda = 2$: $4x - 2y = 2x$, $x + y = 2y$ から $x = y$ となる。固有ベクトルは $(1, 1)$ のスカラー倍である。</li>
+    <li>$\lambda = 3$: $4x - 2y = 3x$, $x + y = 3y$ から $x = 2y$ となる。固有ベクトルは $(2, 1)$ のスカラー倍である。</li>
+  </ul>
+  <p>
+    検算には、和と積を使う。$2 + 3 = 5 = \operatorname{tr} A$、$2 \cdot 3 = 6 = \det A$ である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="complex"><span class="sec-no">4</span>複素数の世界へ</h2>
+
+<p>
+  90° 回転の固有多項式は $t^2 + 1$ で、実数の根がない。回転では、どの向きも変わるからである。しかし、複素数まで広げれば、$\pm i$ という根がある。ここで、必要なことを復習しておく。</p>
+<p>
+  $z = a + bi$（$a$, $b$ は実数、$i^2 = -1$）に対し、$\bar{z} = a - bi$ を共役、$|z| = \sqrt{a^2 + b^2}$ を絶対値という。$z\bar{z} = |z|^2$, $\overline{zw} = \bar{z}\,\bar{w}$, $|zw| = |z||w|$ が成り立つ。$z \ne 0$ は $z = r(\cos\theta + i\sin\theta)$（$r = |z|$）と書け、加法定理により $z^n = r^n(\cos n\theta + i\sin n\theta)$ となる。複素数の全体 $\mathbb{C}$ は体なので、これまでの定理は $K = \mathbb{C}$ でもそのまま使える。</p>
+<p>
+  $\mathbb{C}$ がとくに便利なのは、次の<strong>代数学の基本定理</strong>が成り立つからである。1 次以上の複素数係数の多項式は、必ず複素数の根をもつ。よって、1 次式の積に分解できる。証明は「複素解析」で行い、ここでは認めて使う。</p>
+
+<div class="box ex" id="ex-rotation">
+  <p class="box-title"><span class="box-kind">例 8.6</span>回転の固有値</p>
+  <p>
+    角 $\theta$ の回転 $R = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$ の固有多項式は $t^2 - 2t\cos\theta + 1$ で、根は $\cos\theta \pm i\sin\theta$ である。実際に、</p>
+  $$R\begin{pmatrix} 1 \\ -i \end{pmatrix} = \begin{pmatrix} \cos\theta + i\sin\theta \\ \sin\theta - i\cos\theta \end{pmatrix} = (\cos\theta + i\sin\theta)\begin{pmatrix} 1 \\ -i \end{pmatrix}$$
+  <p>
+    となる。絶対値 1 は「長さが変わらない」ことを、偏角 $\theta$ は「$\theta$ だけ回る」ことを表す。<strong>実数の行列に現れる複素数の固有値は、回転のしるしである。</strong>
+  </p>
+</div>
+
+<div class="box thm" id="thm-exist">
+  <p class="box-title"><span class="box-kind">定理 8.7</span>複素数なら、固有値は必ずある</p>
+  <p>$V$ を $\mathbb{C}$ 上の有限次元のベクトル空間とし、$V \ne \{\boldsymbol{0}\}$ とする。$V$ のどんな線形変換も、固有値と固有ベクトルをもつ。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>固有多項式は 1 次以上なので、代数学の基本定理により根をもつ。定理 8.4 (1) により、それは固有値である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-sumproduct">
+  <p class="box-title"><span class="box-kind">定理 8.8</span>固有値の和と積</p>
+  <p>$\varphi_A(t) = (t - \lambda_1)\cdots(t - \lambda_n)$ と分解できるとき、次が成り立つ。</p>
+  $$\operatorname{tr} A = \lambda_1 + \dots + \lambda_n, \quad \det A = \lambda_1\cdots\lambda_n$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>右辺を展開して、定理 8.4 (3) と係数を比べる。$t^{n-1}$ の係数から和の式が、定数項から $(-1)^n\lambda_1\cdots\lambda_n = (-1)^n\det A$ が得られる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="diagonalization"><span class="sec-no">5</span>対角化</h2>
+
+<div class="box def" id="def-diagonalizable">
+  <p class="box-title"><span class="box-kind">定義 8.9</span>対角化可能</p>
+  <p>
+    $n \times n$ 行列 $A$ に対して、$P^{-1}AP$ が対角行列になる正則行列 $P$（成分は $K$ の数）があるとき、$A$ は $K$ の上で<span class="term">対角化可能</span>であるという。有限次元の空間 $V$ の線形変換 $f$ は、ある基底での表現行列が対角行列になるとき、対角化可能であるという。</p>
+</div>
+
+<div class="box thm" id="thm-diag">
+  <p class="box-title"><span class="box-kind">定理 8.10</span>対角化とは、固有ベクトルの基底を選ぶこと</p>
+  <p>
+    $n \times n$ 行列 $A$ が対角化可能であるための必要十分条件は、$A$ の固有ベクトルだけからなる $K^n$ の基底 $\boldsymbol{p}_1, \dots, \boldsymbol{p}_n$ があることである。このとき、$P = (\boldsymbol{p}_1 \cdots \boldsymbol{p}_n)$ とすると、$P^{-1}AP$ は、対応する固有値を順に並べた対角行列になる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$D$ を対角成分が $\lambda_1, \dots, \lambda_n$ の対角行列とする。$P$ が正則なら、$P^{-1}AP = D$ は $AP = PD$ と同値である。第 $j$ 列を比べると、これは $A\boldsymbol{p}_j = \lambda_j\boldsymbol{p}_j$ がすべての $j$ で成り立つことと同値である。$P$ が正則であることは、$\boldsymbol{p}_1, \dots, \boldsymbol{p}_n$ が基底であることと同値である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>では、固有ベクトルは十分な数だけあるだろうか。次の定理が、判定の柱になる。</p>
+
+<div class="box thm" id="thm-independent">
+  <p class="box-title"><span class="box-kind">定理 8.11</span>違う固有値の固有ベクトルは、線形独立である</p>
+  <p>
+    $\lambda_1, \dots, \lambda_k$ を $f$ の互いに異なる固有値、$\boldsymbol{v}_i$ を $\lambda_i$ の固有ベクトルとする。$\boldsymbol{v}_1, \dots, \boldsymbol{v}_k$ は線形独立である。とくに、$n$ 次元の空間の線形変換が、互いに異なる $n$ 個の固有値をもてば、対角化可能である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$k$ についての帰納法を使う。$k = 1$ なら、$\boldsymbol{v}_1 \ne \boldsymbol{0}$ なので成り立つ。$k \ge 2$ とし、$c_1\boldsymbol{v}_1 + \dots + c_k\boldsymbol{v}_k = \boldsymbol{0}$ とする。両辺を $f$ で写した式から、両辺を $\lambda_k$ 倍した式を引くと、$\boldsymbol{v}_k$ の項が消える。</p>
+  $$c_1(\lambda_1 - \lambda_k)\boldsymbol{v}_1 + \dots + c_{k-1}(\lambda_{k-1} - \lambda_k)\boldsymbol{v}_{k-1} = \boldsymbol{0}$$
+  <p>
+    帰納法の仮定により、係数はすべて 0 である。$\lambda_i - \lambda_k \ne 0$ なので、$c_1 = \dots = c_{k-1} = 0$ となる。残った $c_k\boldsymbol{v}_k = \boldsymbol{0}$ から、$c_k = 0$ である。後半は、$n$ 個の線形独立なベクトルが基底になる（定理 4.13）ことから分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  この証明は、$V$ の次元が無限でも通用する。微分に当てはめると、$c_1, \dots, c_n$ が互いに異なるとき $e^{c_1x}, \dots, e^{c_nx}$ が線形独立であること（第 7 章の問 9）が、ただちに分かる。</p>
+<p>
+  固有値が重なるときは、固有空間の次元を数える必要がある。固有多項式が $(t - \lambda)^m$ でちょうど割り切れるとき、$m$ を固有値 $\lambda$ の<span class="term">重複度</span>という。</p>
+
+<div class="box thm" id="thm-multiplicity">
+  <p class="box-title"><span class="box-kind">定理 8.12</span>固有空間の次元は、重複度を超えない</p>
+  <p>$\lambda$ が $f$ の重複度 $m$ の固有値なら、$1 \le \dim V_\lambda \le m$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>固有ベクトルがあるので、$d = \dim V_\lambda \ge 1$ である。$V_\lambda$ の基底に続けて $V$ の基底を作ると、定理 6.17 により、表現行列は $\begin{pmatrix} \lambda I_d & * \\ O & B \end{pmatrix}$ の形になる。定理 7.11 (3) により、固有多項式は $(t - \lambda)^d\varphi_B(t)$ である。よって、$(t - \lambda)^d$ で割り切れるので、$d \le m$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-criterion">
+  <p class="box-title"><span class="box-kind">定理 8.13</span>対角化可能の判定</p>
+  <p>$V$ を $K$ 上の $n$ 次元のベクトル空間とする。$V$ の線形変換 $f$ が対角化可能であることは、次の 2 つがともに成り立つことと同値である。</p>
+  <ul>
+    <li>(a) 固有多項式が、$K$ の数を係数とする 1 次式の積に分解できる。</li>
+    <li>(b) どの固有値についても、固有空間の次元が重複度に等しい。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>対角化可能なら、表現行列を対角行列にとれるので、固有多項式は対角成分 $\lambda$ による $t - \lambda$ の積であり、(a) が成り立つ。また、対角線に $\lambda$ が $m$ 個並んでいれば、それに対応する $m$ 個の基底ベクトルは $V_\lambda$ に属する。よって $\dim V_\lambda \ge m$ であり、定理 8.12 と合わせて (b) が成り立つ。</p>
+  <p>
+    逆に、(a) と (b) が成り立つとする。互いに異なる固有値を $\lambda_1, \dots, \lambda_k$、重複度を $m_1, \dots, m_k$ とする。(a) により $m_1 + \dots + m_k = n$ である。各 $V_{\lambda_i}$ の基底をとり、すべて並べると、(b) により $n$ 個のベクトルになる。これが線形独立であることを示せばよい。</p>
+  <p>
+    これらの線形結合が $\boldsymbol{0}$ になったとする。固有値ごとにまとめると、$\boldsymbol{u}_1 + \dots + \boldsymbol{u}_k = \boldsymbol{0}$（$\boldsymbol{u}_i \in V_{\lambda_i}$）となる。$\boldsymbol{0}$ でない $\boldsymbol{u}_i$ があれば、違う固有値の固有ベクトルが線形従属になり、定理 8.11 に反する。よって、すべての $\boldsymbol{u}_i$ は $\boldsymbol{0}$ で、基底の線形独立性から、係数はすべて 0 である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-threebythree">
+  <p class="box-title"><span class="box-kind">例 8.14</span>固有値が重なる 2 つの行列</p>
+  $$A = \begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{pmatrix}, \quad B = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 4 \end{pmatrix}$$
+  <p>
+    固有多項式は、どちらも $(t - 1)^2(t - 4)$ である（$A$ については、第 7 章の問 5 を使う）。違いは、重複度 2 の固有値 1 に現れる。</p>
+  <p>
+    $A$ では、$(I - A)\boldsymbol{v} = \boldsymbol{0}$ は $x + y + z = 0$ という 1 つの式で、固有空間は 2 次元である。$\lambda = 4$ の固有ベクトルは $(1, 1, 1)$ である。よって、対角化できる。</p>
+  $$P = \begin{pmatrix} 1 & 1 & 1 \\ -1 & 0 & 1 \\ 0 & -1 & 1 \end{pmatrix}, \quad P^{-1}AP = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 4 \end{pmatrix}$$
+  <p>
+    $B$ では、$(I - B)\boldsymbol{v} = \boldsymbol{0}$ から $y = 0$, $z = 0$ となり、固有空間は 1 次元しかない。よって、複素数まで広げても対角化できない。固有ベクトルが足りないときの標準の形は、第 10 章で調べる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="applications"><span class="sec-no">6</span>対角化を使う</h2>
+
+<p>
+  $P^{-1}AP = D$ なら $A^n = PD^nP^{-1}$ である。対角行列の $n$ 乗は、対角成分を $n$ 乗するだけでよい。同じことを、ベクトルで言い換えることもできる。$\boldsymbol{x} = c_1\boldsymbol{p}_1 + \dots + c_n\boldsymbol{p}_n$ と固有ベクトルに分ければ、次のようになる。</p>
+$$A^k\boldsymbol{x} = c_1\lambda_1^k\boldsymbol{p}_1 + \dots + c_n\lambda_n^k\boldsymbol{p}_n$$
+
+<div class="box ex" id="ex-fibonacci">
+  <p class="box-title"><span class="box-kind">例 8.15</span>フィボナッチ数列</p>
+  <p>
+    $F_0 = 0$, $F_1 = 1$, $F_{n+1} = F_n + F_{n-1}$ とする。第 2 章の問 6 のように、隣り合う 2 項を並べると、</p>
+  $$\begin{pmatrix} F_{n+1} \\ F_n \end{pmatrix} = A^n\begin{pmatrix} 1 \\ 0 \end{pmatrix}, \quad A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$$
+  <p>
+    となる。固有多項式は $t^2 - t - 1$ で、固有値は $\alpha = \frac{1 + \sqrt{5}}{2}$ と $\beta = \frac{1 - \sqrt{5}}{2}$、固有ベクトルは $(\alpha, 1)$ と $(\beta, 1)$ である。$\alpha - \beta = \sqrt{5}$ なので、</p>
+  $$\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \frac{1}{\sqrt{5}}\begin{pmatrix} \alpha \\ 1 \end{pmatrix} - \frac{1}{\sqrt{5}}\begin{pmatrix} \beta \\ 1 \end{pmatrix}$$
+  <p>と分けられる。$A^n$ を掛けて第 2 成分を見ると、一般項が得られる。</p>
+  $$F_n = \frac{1}{\sqrt{5}}(\alpha^n - \beta^n)$$
+  <p>
+    $|\beta| \lt 1$ なので、$F_n$ は $\frac{\alpha^n}{\sqrt{5}}$ に最も近い整数である。また、隣り合う項の比は、黄金比 $\alpha$ に近づく。整数だけの数列に $\sqrt{5}$ が現れたのは、<strong>見やすい目盛りが、無理数の方向を向いていた</strong>からである。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 460 290" width="460" role="img" aria-label="フィボナッチ数列の隣り合う項を座標とする点が、固有ベクトルの直線に近づく"><rect class="panel" x="10" y="10" width="440" height="270" stroke-width="1"/><line class="line-muted" x1="10" y1="236" x2="450" y2="236" stroke-width="0.9"/><line class="line-muted" x1="110" y1="10" x2="110" y2="280" stroke-width="0.9"/><line class="c1" x1="450" y1="25.8684" x2="38.8065" y2="280" stroke-width="2.2"/><line class="c2" x1="10" y1="74.1966" x2="137.193" y2="280" stroke-width="2.2"/><path class="line" fill="none" stroke-width="1.3" d="M148.0 236.0L148.0 198.0L186.0 198.0L224.0 160.0L300.0 122.0L414.0 46.0" stroke-dasharray="6 5"/><circle class="line" cx="148" cy="236" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="148" cy="198" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="186" cy="198" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="224" cy="160" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="300" cy="122" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="414" cy="46" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="158" y="258" font-size="14" text-anchor="start" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">(1, 0)</text><text x="138" y="190" font-size="14" text-anchor="end" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">(1, 1)</text><text x="196" y="218" font-size="14" text-anchor="start" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">(2, 1)</text><text x="216" y="148" font-size="14" text-anchor="end" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">(3, 2)</text><text x="310" y="142" font-size="14" text-anchor="start" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">(5, 3)</text><text x="404" y="34" font-size="14" text-anchor="end" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">(8, 5)</text></svg></div>
+  <figcaption>
+    <b>図 8.3</b>点 $(F_{n+1}, F_n)$ の動き。固有値 $\alpha$ の直線（青）の両側を交互に飛びながら、直線に近づく。茶色は、固有値 $\beta$ の直線である。</figcaption>
+</figure>
+
+<div class="widget" id="walk">
+  <p class="widget-title"><span class="tag">図 8.4 操作できます</span>繰り返すと、どこへ行くか</p>
+  <p class="note">固有ベクトルを $\boldsymbol{p}_1 = (2, 1)$（青の直線）と $\boldsymbol{p}_2 = (-1, 1)$（茶色の直線）に固定し、固有値を変える。$\boldsymbol{x}_0 = (0, 3) = \boldsymbol{p}_1 + 2\boldsymbol{p}_2$ から出発し、$A$ を $k$ 回掛ける。</p>
+  <div class="row two">
+    <span><label for="walk-a">λ₁ = <output id="walk-a-out" for="walk-a"></output></label><input type="range" id="walk-a" min="-1.2" max="1.2" step="0.1" value="1.1"></span>
+    <span><label for="walk-b">λ₂ = <output id="walk-b-out" for="walk-b"></output></label><input type="range" id="walk-b" min="-1.2" max="1.2" step="0.1" value="0.6"></span>
+  </div>
+  <div class="row two">
+    <span><label for="walk-k">k = <output id="walk-k-out" for="walk-k"></output></label><input type="range" id="walk-k" min="0" max="12" step="1" value="6"></span>
+  </div>
+  <svg id="walk-svg" viewBox="0 0 600 320" role="img" aria-label="左に点の動き、右に行列と現在の位置"></svg>
+  <p class="verdict" id="walk-verdict" role="status"></p>
+</div>
+
+<p>
+  行列 $A$ の成分をいくら眺めても、将来の動きは読めない。固有値を見れば、すぐに分かる。<strong>絶対値の最も大きな固有値が、長い時間のあとの動きを決める。</strong>
+</p>
+
+<div class="box ex" id="ex-markov">
+  <p class="box-title"><span class="box-kind">例 8.16</span>人口の移動</p>
+  <p>
+    毎年、都市の人口の 10% が郊外へ、郊外の人口の 20% が都市へ移るとする。都市と郊外の割合を $(x, y)$ とすると、1 年後の割合は、次の $A$ を掛けたものである。</p>
+  $$A = \begin{pmatrix} 0.9 & 0.2 \\ 0.1 & 0.8 \end{pmatrix}$$
+  <p>
+    固有値は 1 と 0.7、固有ベクトルは $(2, 1)$ と $(1, -1)$ である。全員が都市にいる $(1, 0) = \frac{1}{3}(2, 1) + \frac{1}{3}(1, -1)$ から始めると、$n$ 年後は
+  </p>
+  $$\frac{1}{3}\begin{pmatrix} 2 \\ 1 \end{pmatrix} + \frac{0.7^n}{3}\begin{pmatrix} 1 \\ -1 \end{pmatrix}$$
+  <p>
+    で、$\left(\frac{2}{3}, \frac{1}{3}\right)$ に近づく。初めの割合が違っても、割合の和が 1 なら、行き着く先は同じである。固有値 1 の固有ベクトルが落ち着く先を、もう 1 つの固有値 0.7 が、近づく速さを表す。検索エンジンがページの重要度を決めた方法も、リンクをたどって移動する人の割合について、同じ計算をするものである。</p>
+</div>
+
+<div class="box ex" id="ex-ode">
+  <p class="box-title"><span class="box-kind">例 8.17</span>連立した微分方程式</p>
+  <p>実数 $t$ の関数 $x(t)$, $y(t)$ が、次の式を満たすとする。</p>
+  $$x' = 4x - 2y, \quad y' = x + y$$
+  <p>
+    $\boldsymbol{x} = (x, y)$ とすると、例 8.5 の $A$ を使って $\boldsymbol{x}' = A\boldsymbol{x}$ と書ける。$\boldsymbol{x} = u(1, 1) + v(2, 1)$ と固有ベクトルに分けると、絡み合っていた 2 つの式が、$u' = 2u$, $v' = 3v$ に分かれる。</p>
+  <p>
+    $u' = \lambda u$ の解は $u = ce^{\lambda t}$ だけである。$(ue^{-\lambda t})' = u'e^{-\lambda t} - \lambda ue^{-\lambda t} = 0$ となり、$ue^{-\lambda t}$ は定数だからである。よって、解の全体は次のとおりである。</p>
+  $$\begin{pmatrix} x \\ y \end{pmatrix} = c_1e^{2t}\begin{pmatrix} 1 \\ 1 \end{pmatrix} + c_2e^{3t}\begin{pmatrix} 2 \\ 1 \end{pmatrix}$$
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 620 226" width="620" role="img" aria-label="固有値の違いによる、解の曲線の 3 つの形"><svg x="10" y="10" width="184" height="184" overflow="hidden"><rect class="panel" x="0.5" y="0.5" width="183" height="183" stroke-width="1"/><line class="c1" x1="-103.161" y1="287.161" x2="287.161" y2="-103.161" stroke-width="2.2"/><line class="c2" x1="287.161" y1="287.161" x2="-103.161" y2="-103.161" stroke-width="2.2"/><path class="line-muted" fill="none" stroke-width="1.5" d="M69.6 -25.0L73.7 -16.5L77.4 -8.6L80.6 -1.3L83.5 5.4L86.0 11.5L88.2 17.2L90.1 22.4L91.8 27.3L93.3 31.7L94.5 35.9L95.6 39.7L96.5 43.2L97.3 46.5L97.9 49.5L98.5 52.3L98.9 54.9L99.3 57.3L99.5 59.5L99.7 61.6L99.9 63.5L100.0 65.3L100.0 66.9L100.0 68.5L100.0 69.9L99.9 71.3L99.8 72.5L99.7 73.7L99.6 74.8L99.5 75.8L99.3 76.8L99.1 77.6L99.0 78.5L98.8 79.2L98.6 80.0L98.4 80.7L98.2 81.3L98.0 81.9L97.9 82.5L97.7 83.0L97.5 83.5L97.3 83.9L97.1 84.4L96.9 84.8L96.7 85.2L96.6 85.5L96.4 85.9L96.2 86.2L96.1 86.5L95.9 86.8L95.8 87.1L95.6 87.3L95.5 87.6L95.3 87.8L95.2 88.0L95.1 88.2L94.9 88.4L94.8 88.6L94.7 88.8L94.6 88.9L94.5 89.1L94.4 89.2L94.3 89.4L94.2 89.5L94.1 89.6L94.0 89.7L93.9 89.9L93.8 90.0L93.7 90.1L93.7 90.2L93.6 90.2L93.5 90.3L93.4 90.4L93.4 90.5L93.3 90.6L93.3 90.6L93.2 90.7L93.1 90.8L93.1 90.8L93.0 90.9L93.0 90.9L93.0 91.0L92.9 91.0L92.9 91.1L92.8 91.1"/><path d="M99.0 54.4L92.5 45.5L101.3 43.6Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M209.0 114.4L200.5 110.3L192.6 106.6L185.3 103.4L178.6 100.5L172.5 98.0L166.8 95.8L161.6 93.9L156.7 92.2L152.3 90.7L148.1 89.5L144.3 88.4L140.8 87.5L137.5 86.7L134.5 86.1L131.7 85.5L129.1 85.1L126.7 84.7L124.5 84.5L122.4 84.3L120.5 84.1L118.7 84.0L117.1 84.0L115.5 84.0L114.1 84.0L112.7 84.1L111.5 84.2L110.3 84.3L109.2 84.4L108.2 84.5L107.2 84.7L106.4 84.9L105.5 85.0L104.8 85.2L104.0 85.4L103.3 85.6L102.7 85.8L102.1 86.0L101.5 86.1L101.0 86.3L100.5 86.5L100.1 86.7L99.6 86.9L99.2 87.1L98.8 87.3L98.5 87.4L98.1 87.6L97.8 87.8L97.5 87.9L97.2 88.1L96.9 88.2L96.7 88.4L96.4 88.5L96.2 88.7L96.0 88.8L95.8 88.9L95.6 89.1L95.4 89.2L95.2 89.3L95.1 89.4L94.9 89.5L94.8 89.6L94.6 89.7L94.5 89.8L94.4 89.9L94.3 90.0L94.1 90.1L94.0 90.2L93.9 90.3L93.8 90.3L93.8 90.4L93.7 90.5L93.6 90.6L93.5 90.6L93.4 90.7L93.4 90.7L93.3 90.8L93.2 90.9L93.2 90.9L93.1 91.0L93.1 91.0L93.0 91.0L93.0 91.1L92.9 91.1L92.9 91.2"/><path d="M129.6 85.0L140.4 82.7L138.5 91.5Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M-25.0 69.6L-16.5 73.7L-8.6 77.4L-1.3 80.6L5.4 83.5L11.5 86.0L17.2 88.2L22.4 90.1L27.3 91.8L31.7 93.3L35.9 94.5L39.7 95.6L43.2 96.5L46.5 97.3L49.5 97.9L52.3 98.5L54.9 98.9L57.3 99.3L59.5 99.5L61.6 99.7L63.5 99.9L65.3 100.0L66.9 100.0L68.5 100.0L69.9 100.0L71.3 99.9L72.5 99.8L73.7 99.7L74.8 99.6L75.8 99.5L76.8 99.3L77.6 99.1L78.5 99.0L79.2 98.8L80.0 98.6L80.7 98.4L81.3 98.2L81.9 98.0L82.5 97.9L83.0 97.7L83.5 97.5L83.9 97.3L84.4 97.1L84.8 96.9L85.2 96.7L85.5 96.6L85.9 96.4L86.2 96.2L86.5 96.1L86.8 95.9L87.1 95.8L87.3 95.6L87.6 95.5L87.8 95.3L88.0 95.2L88.2 95.1L88.4 94.9L88.6 94.8L88.8 94.7L88.9 94.6L89.1 94.5L89.2 94.4L89.4 94.3L89.5 94.2L89.6 94.1L89.7 94.0L89.9 93.9L90.0 93.8L90.1 93.7L90.2 93.7L90.2 93.6L90.3 93.5L90.4 93.4L90.5 93.4L90.6 93.3L90.6 93.3L90.7 93.2L90.8 93.1L90.8 93.1L90.9 93.0L90.9 93.0L91.0 93.0L91.0 92.9L91.1 92.9L91.1 92.8"/><path d="M54.4 99.0L43.6 101.3L45.5 92.5Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M114.4 209.0L110.3 200.5L106.6 192.6L103.4 185.3L100.5 178.6L98.0 172.5L95.8 166.8L93.9 161.6L92.2 156.7L90.7 152.3L89.5 148.1L88.4 144.3L87.5 140.8L86.7 137.5L86.1 134.5L85.5 131.7L85.1 129.1L84.7 126.7L84.5 124.5L84.3 122.4L84.1 120.5L84.0 118.7L84.0 117.1L84.0 115.5L84.0 114.1L84.1 112.7L84.2 111.5L84.3 110.3L84.4 109.2L84.5 108.2L84.7 107.2L84.9 106.4L85.0 105.5L85.2 104.8L85.4 104.0L85.6 103.3L85.8 102.7L86.0 102.1L86.1 101.5L86.3 101.0L86.5 100.5L86.7 100.1L86.9 99.6L87.1 99.2L87.3 98.8L87.4 98.5L87.6 98.1L87.8 97.8L87.9 97.5L88.1 97.2L88.2 96.9L88.4 96.7L88.5 96.4L88.7 96.2L88.8 96.0L88.9 95.8L89.1 95.6L89.2 95.4L89.3 95.2L89.4 95.1L89.5 94.9L89.6 94.8L89.7 94.6L89.8 94.5L89.9 94.4L90.0 94.3L90.1 94.1L90.2 94.0L90.3 93.9L90.3 93.8L90.4 93.8L90.5 93.7L90.6 93.6L90.6 93.5L90.7 93.4L90.7 93.4L90.8 93.3L90.9 93.2L90.9 93.2L91.0 93.1L91.0 93.1L91.0 93.0L91.1 93.0L91.1 92.9L91.2 92.9"/><path d="M85.0 129.6L91.5 138.5L82.7 140.4Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M18.3 -24.2L26.0 -14.6L32.9 -5.8L39.2 2.3L44.8 9.6L49.9 16.4L54.5 22.5L58.6 28.1L62.3 33.3L65.7 38.0L68.7 42.3L71.4 46.2L73.8 49.8L76.0 53.1L78.0 56.2L79.8 59.0L81.3 61.5L82.7 63.8L84.0 66.0L85.1 68.0L86.1 69.8L87.0 71.4L87.8 73.0L88.6 74.4L89.2 75.7L89.7 76.8L90.2 77.9L90.7 78.9L91.0 79.9L91.4 80.7L91.7 81.5L91.9 82.3L92.2 82.9L92.3 83.5L92.5 84.1L92.6 84.7L92.8 85.1L92.9 85.6L92.9 86.0L93.0 86.4L93.1 86.8L93.1 87.1L93.1 87.4L93.2 87.7L93.2 88.0L93.2 88.2L93.2 88.5L93.2 88.7L93.2 88.9L93.2 89.1L93.2 89.2L93.1 89.4L93.1 89.6L93.1 89.7L93.1 89.8L93.0 90.0L93.0 90.1L93.0 90.2L93.0 90.3L92.9 90.4L92.9 90.5L92.9 90.6L92.8 90.6L92.8 90.7L92.8 90.8L92.8 90.9L92.7 90.9L92.7 91.0L92.7 91.0L92.7 91.1L92.6 91.1L92.6 91.2L92.6 91.2L92.6 91.3L92.5 91.3L92.5 91.3L92.5 91.4L92.5 91.4L92.5 91.4L92.4 91.5L92.4 91.5L92.4 91.5L92.4 91.5L92.4 91.6L92.4 91.6L92.3 91.6L92.3 91.6"/><path d="M76.6 54.0L67.3 48.2L74.8 43.2Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M208.2 165.7L198.6 158.0L189.8 151.1L181.7 144.8L174.4 139.2L167.6 134.1L161.5 129.5L155.9 125.4L150.7 121.7L146.0 118.3L141.7 115.3L137.8 112.6L134.2 110.2L130.9 108.0L127.8 106.0L125.0 104.2L122.5 102.7L120.2 101.3L118.0 100.0L116.0 98.9L114.2 97.9L112.6 97.0L111.0 96.2L109.6 95.4L108.3 94.8L107.2 94.3L106.1 93.8L105.1 93.3L104.1 93.0L103.3 92.6L102.5 92.3L101.7 92.1L101.1 91.8L100.5 91.7L99.9 91.5L99.3 91.4L98.9 91.2L98.4 91.1L98.0 91.1L97.6 91.0L97.2 90.9L96.9 90.9L96.6 90.9L96.3 90.8L96.0 90.8L95.8 90.8L95.5 90.8L95.3 90.8L95.1 90.8L94.9 90.8L94.8 90.8L94.6 90.9L94.4 90.9L94.3 90.9L94.2 90.9L94.0 91.0L93.9 91.0L93.8 91.0L93.7 91.0L93.6 91.1L93.5 91.1L93.4 91.1L93.4 91.2L93.3 91.2L93.2 91.2L93.1 91.2L93.1 91.3L93.0 91.3L93.0 91.3L92.9 91.3L92.9 91.4L92.8 91.4L92.8 91.4L92.7 91.4L92.7 91.5L92.7 91.5L92.6 91.5L92.6 91.5L92.6 91.5L92.5 91.6L92.5 91.6L92.5 91.6L92.5 91.6L92.4 91.6L92.4 91.6L92.4 91.7L92.4 91.7"/><path d="M130.0 107.4L140.8 109.2L135.8 116.7Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M-24.2 18.3L-14.6 26.0L-5.8 32.9L2.3 39.2L9.6 44.8L16.4 49.9L22.5 54.5L28.1 58.6L33.3 62.3L38.0 65.7L42.3 68.7L46.2 71.4L49.8 73.8L53.1 76.0L56.2 78.0L59.0 79.8L61.5 81.3L63.8 82.7L66.0 84.0L68.0 85.1L69.8 86.1L71.4 87.0L73.0 87.8L74.4 88.6L75.7 89.2L76.8 89.7L77.9 90.2L78.9 90.7L79.9 91.0L80.7 91.4L81.5 91.7L82.3 91.9L82.9 92.2L83.5 92.3L84.1 92.5L84.7 92.6L85.1 92.8L85.6 92.9L86.0 92.9L86.4 93.0L86.8 93.1L87.1 93.1L87.4 93.1L87.7 93.2L88.0 93.2L88.2 93.2L88.5 93.2L88.7 93.2L88.9 93.2L89.1 93.2L89.2 93.2L89.4 93.1L89.6 93.1L89.7 93.1L89.8 93.1L90.0 93.0L90.1 93.0L90.2 93.0L90.3 93.0L90.4 92.9L90.5 92.9L90.6 92.9L90.6 92.8L90.7 92.8L90.8 92.8L90.9 92.8L90.9 92.7L91.0 92.7L91.0 92.7L91.1 92.7L91.1 92.6L91.2 92.6L91.2 92.6L91.3 92.6L91.3 92.5L91.3 92.5L91.4 92.5L91.4 92.5L91.4 92.5L91.5 92.4L91.5 92.4L91.5 92.4L91.5 92.4L91.6 92.4L91.6 92.4L91.6 92.3L91.6 92.3"/><path d="M54.0 76.6L43.2 74.8L48.2 67.3Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M165.7 208.2L158.0 198.6L151.1 189.8L144.8 181.7L139.2 174.4L134.1 167.6L129.5 161.5L125.4 155.9L121.7 150.7L118.3 146.0L115.3 141.7L112.6 137.8L110.2 134.2L108.0 130.9L106.0 127.8L104.2 125.0L102.7 122.5L101.3 120.2L100.0 118.0L98.9 116.0L97.9 114.2L97.0 112.6L96.2 111.0L95.4 109.6L94.8 108.3L94.3 107.2L93.8 106.1L93.3 105.1L93.0 104.1L92.6 103.3L92.3 102.5L92.1 101.7L91.8 101.1L91.7 100.5L91.5 99.9L91.4 99.3L91.2 98.9L91.1 98.4L91.1 98.0L91.0 97.6L90.9 97.2L90.9 96.9L90.9 96.6L90.8 96.3L90.8 96.0L90.8 95.8L90.8 95.5L90.8 95.3L90.8 95.1L90.8 94.9L90.8 94.8L90.9 94.6L90.9 94.4L90.9 94.3L90.9 94.2L91.0 94.0L91.0 93.9L91.0 93.8L91.0 93.7L91.1 93.6L91.1 93.5L91.1 93.4L91.2 93.4L91.2 93.3L91.2 93.2L91.2 93.1L91.3 93.1L91.3 93.0L91.3 93.0L91.3 92.9L91.4 92.9L91.4 92.8L91.4 92.8L91.4 92.7L91.5 92.7L91.5 92.7L91.5 92.6L91.5 92.6L91.5 92.6L91.6 92.5L91.6 92.5L91.6 92.5L91.6 92.5L91.6 92.4L91.6 92.4L91.7 92.4L91.7 92.4"/><path d="M107.4 130.0L116.7 135.8L109.2 140.8Z" style="fill:var(--text)"/><circle class="line" cx="92" cy="92" r="4.5" stroke-width="1.8" style="fill:var(--text)"/></svg><text x="102" y="218" font-size="14" text-anchor="middle">固有値 −1 と −2</text><svg x="218" y="10" width="184" height="184" overflow="hidden"><rect class="panel" x="0.5" y="0.5" width="183" height="183" stroke-width="1"/><line class="c1" x1="-103.161" y1="287.161" x2="287.161" y2="-103.161" stroke-width="2.2"/><line class="c2" x1="287.161" y1="287.161" x2="-103.161" y2="-103.161" stroke-width="2.2"/><path class="line-muted" fill="none" stroke-width="1.5" d="M-20.2 -25.2L-15.1 -20.4L-10.2 -15.7L-5.5 -11.3L-1.0 -7.0L3.3 -3.0L7.4 0.8L11.4 4.5L15.2 8.0L18.8 11.3L22.4 14.5L25.7 17.5L29.0 20.4L32.1 23.1L35.1 25.7L38.0 28.2L40.8 30.5L43.4 32.8L46.0 34.9L48.5 36.8L50.9 38.7L53.3 40.5L55.5 42.2L57.7 43.7L59.8 45.2L61.9 46.6L63.8 47.9L65.8 49.1L67.7 50.2L69.5 51.3L71.3 52.2L73.0 53.1L74.7 53.9L76.4 54.7L78.1 55.3L79.7 55.9L81.3 56.4L82.8 56.8L84.4 57.2L85.9 57.5L87.5 57.8L89.0 57.9L90.5 58.0L92.0 58.1L93.5 58.0L95.0 57.9L96.5 57.8L98.1 57.5L99.6 57.2L101.2 56.8L102.7 56.4L104.3 55.9L105.9 55.3L107.6 54.7L109.3 53.9L111.0 53.1L112.7 52.2L114.5 51.3L116.3 50.2L118.2 49.1L120.2 47.9L122.1 46.6L124.2 45.2L126.3 43.7L128.5 42.2L130.7 40.5L133.1 38.7L135.5 36.8L138.0 34.9L140.6 32.8L143.2 30.5L146.0 28.2L148.9 25.7L151.9 23.1L155.0 20.4L158.3 17.5L161.6 14.5L165.2 11.3L168.8 8.0L172.6 4.5L176.6 0.8L180.7 -3.0L185.0 -7.0L189.5 -11.3L194.2 -15.7L199.1 -20.4L204.2 -25.2"/><path d="M97.0 58.2L86.9 62.4L87.1 53.4Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M-9.3 -27.6L-4.1 -23.2L1.0 -19.1L5.8 -15.1L10.5 -11.4L15.0 -7.9L19.4 -4.6L23.6 -1.4L27.7 1.5L31.6 4.3L35.5 6.9L39.2 9.3L42.8 11.6L46.4 13.7L49.8 15.6L53.2 17.4L56.4 19.1L59.6 20.6L62.8 22.0L65.9 23.2L68.9 24.3L71.9 25.3L74.8 26.1L77.7 26.8L80.6 27.4L83.5 27.8L86.3 28.1L89.2 28.3L92.0 28.4L94.8 28.3L97.7 28.1L100.5 27.8L103.4 27.4L106.3 26.8L109.2 26.1L112.1 25.3L115.1 24.3L118.1 23.2L121.2 22.0L124.4 20.6L127.6 19.1L130.8 17.4L134.2 15.6L137.6 13.7L141.2 11.6L144.8 9.3L148.5 6.9L152.4 4.3L156.3 1.5L160.4 -1.4L164.6 -4.6L169.0 -7.9L173.5 -11.4L178.2 -15.1L183.0 -19.1L188.1 -23.2L193.3 -27.6"/><path d="M97.0 28.5L86.9 32.7L87.1 23.8Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M209.2 204.2L204.4 199.1L199.7 194.2L195.3 189.5L191.0 185.0L187.0 180.7L183.2 176.6L179.5 172.6L176.0 168.8L172.7 165.2L169.5 161.6L166.5 158.3L163.6 155.0L160.9 151.9L158.3 148.9L155.8 146.0L153.5 143.2L151.2 140.6L149.1 138.0L147.2 135.5L145.3 133.1L143.5 130.7L141.8 128.5L140.3 126.3L138.8 124.2L137.4 122.1L136.1 120.2L134.9 118.2L133.8 116.3L132.7 114.5L131.8 112.7L130.9 111.0L130.1 109.3L129.3 107.6L128.7 105.9L128.1 104.3L127.6 102.7L127.2 101.2L126.8 99.6L126.5 98.1L126.2 96.5L126.1 95.0L126.0 93.5L125.9 92.0L126.0 90.5L126.1 89.0L126.2 87.5L126.5 85.9L126.8 84.4L127.2 82.8L127.6 81.3L128.1 79.7L128.7 78.1L129.3 76.4L130.1 74.7L130.9 73.0L131.8 71.3L132.7 69.5L133.8 67.7L134.9 65.8L136.1 63.8L137.4 61.9L138.8 59.8L140.3 57.7L141.8 55.5L143.5 53.3L145.3 50.9L147.2 48.5L149.1 46.0L151.2 43.4L153.5 40.8L155.8 38.0L158.3 35.1L160.9 32.1L163.6 29.0L166.5 25.7L169.5 22.4L172.7 18.8L176.0 15.2L179.5 11.4L183.2 7.4L187.0 3.3L191.0 -1.0L195.3 -5.5L199.7 -10.2L204.4 -15.1L209.2 -20.2"/><path d="M125.8 87.0L130.6 96.9L121.6 97.1Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M211.6 193.3L207.2 188.1L203.1 183.0L199.1 178.2L195.4 173.5L191.9 169.0L188.6 164.6L185.4 160.4L182.5 156.3L179.7 152.4L177.1 148.5L174.7 144.8L172.4 141.2L170.3 137.6L168.4 134.2L166.6 130.8L164.9 127.6L163.4 124.4L162.0 121.2L160.8 118.1L159.7 115.1L158.7 112.1L157.9 109.2L157.2 106.3L156.6 103.4L156.2 100.5L155.9 97.7L155.7 94.8L155.6 92.0L155.7 89.2L155.9 86.3L156.2 83.5L156.6 80.6L157.2 77.7L157.9 74.8L158.7 71.9L159.7 68.9L160.8 65.9L162.0 62.8L163.4 59.6L164.9 56.4L166.6 53.2L168.4 49.8L170.3 46.4L172.4 42.8L174.7 39.2L177.1 35.5L179.7 31.6L182.5 27.7L185.4 23.6L188.6 19.4L191.9 15.0L195.4 10.5L199.1 5.8L203.1 1.0L207.2 -4.1L211.6 -9.3"/><path d="M155.5 87.0L160.2 96.9L151.3 97.1Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M-25.2 -20.2L-20.4 -15.1L-15.7 -10.2L-11.3 -5.5L-7.0 -1.0L-3.0 3.3L0.8 7.4L4.5 11.4L8.0 15.2L11.3 18.8L14.5 22.4L17.5 25.7L20.4 29.0L23.1 32.1L25.7 35.1L28.2 38.0L30.5 40.8L32.8 43.4L34.9 46.0L36.8 48.5L38.7 50.9L40.5 53.3L42.2 55.5L43.7 57.7L45.2 59.8L46.6 61.9L47.9 63.8L49.1 65.8L50.2 67.7L51.3 69.5L52.2 71.3L53.1 73.0L53.9 74.7L54.7 76.4L55.3 78.1L55.9 79.7L56.4 81.3L56.8 82.8L57.2 84.4L57.5 85.9L57.8 87.5L57.9 89.0L58.0 90.5L58.1 92.0L58.0 93.5L57.9 95.0L57.8 96.5L57.5 98.1L57.2 99.6L56.8 101.2L56.4 102.7L55.9 104.3L55.3 105.9L54.7 107.6L53.9 109.3L53.1 111.0L52.2 112.7L51.3 114.5L50.2 116.3L49.1 118.2L47.9 120.2L46.6 122.1L45.2 124.2L43.7 126.3L42.2 128.5L40.5 130.7L38.7 133.1L36.8 135.5L34.9 138.0L32.8 140.6L30.5 143.2L28.2 146.0L25.7 148.9L23.1 151.9L20.4 155.0L17.5 158.3L14.5 161.6L11.3 165.2L8.0 168.8L4.5 172.6L0.8 176.6L-3.0 180.7L-7.0 185.0L-11.3 189.5L-15.7 194.2L-20.4 199.1L-25.2 204.2"/><path d="M58.2 97.0L53.4 87.1L62.4 86.9Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M-27.6 -9.3L-23.2 -4.1L-19.1 1.0L-15.1 5.8L-11.4 10.5L-7.9 15.0L-4.6 19.4L-1.4 23.6L1.5 27.7L4.3 31.6L6.9 35.5L9.3 39.2L11.6 42.8L13.7 46.4L15.6 49.8L17.4 53.2L19.1 56.4L20.6 59.6L22.0 62.8L23.2 65.9L24.3 68.9L25.3 71.9L26.1 74.8L26.8 77.7L27.4 80.6L27.8 83.5L28.1 86.3L28.3 89.2L28.4 92.0L28.3 94.8L28.1 97.7L27.8 100.5L27.4 103.4L26.8 106.3L26.1 109.2L25.3 112.1L24.3 115.1L23.2 118.1L22.0 121.2L20.6 124.4L19.1 127.6L17.4 130.8L15.6 134.2L13.7 137.6L11.6 141.2L9.3 144.8L6.9 148.5L4.3 152.4L1.5 156.3L-1.4 160.4L-4.6 164.6L-7.9 169.0L-11.4 173.5L-15.1 178.2L-19.1 183.0L-23.2 188.1L-27.6 193.3"/><path d="M28.5 97.0L23.8 87.1L32.7 86.9Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M204.2 209.2L199.1 204.4L194.2 199.7L189.5 195.3L185.0 191.0L180.7 187.0L176.6 183.2L172.6 179.5L168.8 176.0L165.2 172.7L161.6 169.5L158.3 166.5L155.0 163.6L151.9 160.9L148.9 158.3L146.0 155.8L143.2 153.5L140.6 151.2L138.0 149.1L135.5 147.2L133.1 145.3L130.7 143.5L128.5 141.8L126.3 140.3L124.2 138.8L122.1 137.4L120.2 136.1L118.2 134.9L116.3 133.8L114.5 132.7L112.7 131.8L111.0 130.9L109.3 130.1L107.6 129.3L105.9 128.7L104.3 128.1L102.7 127.6L101.2 127.2L99.6 126.8L98.1 126.5L96.5 126.2L95.0 126.1L93.5 126.0L92.0 125.9L90.5 126.0L89.0 126.1L87.5 126.2L85.9 126.5L84.4 126.8L82.8 127.2L81.3 127.6L79.7 128.1L78.1 128.7L76.4 129.3L74.7 130.1L73.0 130.9L71.3 131.8L69.5 132.7L67.7 133.8L65.8 134.9L63.8 136.1L61.9 137.4L59.8 138.8L57.7 140.3L55.5 141.8L53.3 143.5L50.9 145.3L48.5 147.2L46.0 149.1L43.4 151.2L40.8 153.5L38.0 155.8L35.1 158.3L32.1 160.9L29.0 163.6L25.7 166.5L22.4 169.5L18.8 172.7L15.2 176.0L11.4 179.5L7.4 183.2L3.3 187.0L-1.0 191.0L-5.5 195.3L-10.2 199.7L-15.1 204.4L-20.2 209.2"/><path d="M87.0 125.8L97.1 121.6L96.9 130.6Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M193.3 211.6L188.1 207.2L183.0 203.1L178.2 199.1L173.5 195.4L169.0 191.9L164.6 188.6L160.4 185.4L156.3 182.5L152.4 179.7L148.5 177.1L144.8 174.7L141.2 172.4L137.6 170.3L134.2 168.4L130.8 166.6L127.6 164.9L124.4 163.4L121.2 162.0L118.1 160.8L115.1 159.7L112.1 158.7L109.2 157.9L106.3 157.2L103.4 156.6L100.5 156.2L97.7 155.9L94.8 155.7L92.0 155.6L89.2 155.7L86.3 155.9L83.5 156.2L80.6 156.6L77.7 157.2L74.8 157.9L71.9 158.7L68.9 159.7L65.9 160.8L62.8 162.0L59.6 163.4L56.4 164.9L53.2 166.6L49.8 168.4L46.4 170.3L42.8 172.4L39.2 174.7L35.5 177.1L31.6 179.7L27.7 182.5L23.6 185.4L19.4 188.6L15.0 191.9L10.5 195.4L5.8 199.1L1.0 203.1L-4.1 207.2L-9.3 211.6"/><path d="M87.0 155.5L97.1 151.3L96.9 160.2Z" style="fill:var(--text)"/><circle class="line" cx="92" cy="92" r="4.5" stroke-width="1.8" style="fill:var(--text)"/></svg><text x="310" y="218" font-size="14" text-anchor="middle">固有値 1 と −1</text><svg x="426" y="10" width="184" height="184" overflow="hidden"><rect class="panel" x="0.5" y="0.5" width="183" height="183" stroke-width="1"/><path class="line-muted" fill="none" stroke-width="1.5" d="M182.0 92.0L178.2 78.5L172.5 66.1L165.2 55.1L156.6 45.7L146.9 37.9L136.4 32.0L125.5 27.9L114.5 25.5L103.6 25.0L93.0 26.1L83.1 28.7L73.9 32.7L65.8 38.0L58.8 44.2L53.0 51.2L48.5 58.8L45.4 66.7L43.6 74.8L43.0 82.8L43.7 90.5L45.5 97.8L48.4 104.6L52.1 110.6L56.6 115.8L61.7 120.1L67.2 123.5L73.0 125.9L78.8 127.3L84.7 127.8L90.4 127.4L95.8 126.1L100.7 124.1L105.2 121.4L109.0 118.2L112.2 114.5L114.8 110.5L116.6 106.3L117.7 102.0L118.1 97.7L117.9 93.6L117.0 89.6L115.6 86.0L113.7 82.7L111.4 79.8L108.7 77.4L105.8 75.5L102.8 74.1L99.6 73.3L96.5 72.9L93.4 73.1L90.5 73.6L87.8 74.6L85.4 76.0L83.3 77.7L81.5 79.6L80.1 81.7L79.0 83.9L78.4 86.2L78.1 88.5L78.1 90.7L78.5 92.9L79.2 94.8L80.2 96.6L81.4 98.2L82.8 99.5L84.3 100.6L85.9 101.4L87.6 101.9L89.3 102.2L90.9 102.1L92.5 101.9L93.9 101.4L95.3 100.7L96.4 99.8L97.4 98.8L98.2 97.7L98.8 96.6L99.2 95.3L99.4 94.1L99.4 92.9L99.2 91.8L98.9 90.7L98.4 89.7L97.8 88.8L97.1 88.1L96.3 87.5L95.4 87.1L94.5 86.8L93.6 86.6L92.7 86.6"/><path d="M46.7 102.7L40.0 94.1L48.7 91.9Z" style="fill:var(--text)"/><path class="line-muted" fill="none" stroke-width="1.5" d="M2.0 92.0L5.8 105.5L11.5 117.9L18.8 128.9L27.4 138.3L37.1 146.1L47.6 152.0L58.5 156.1L69.5 158.5L80.4 159.0L91.0 157.9L100.9 155.3L110.1 151.3L118.2 146.0L125.2 139.8L131.0 132.8L135.5 125.2L138.6 117.3L140.4 109.2L141.0 101.2L140.3 93.5L138.5 86.2L135.6 79.4L131.9 73.4L127.4 68.2L122.3 63.9L116.8 60.5L111.0 58.1L105.2 56.7L99.3 56.2L93.6 56.6L88.2 57.9L83.3 59.9L78.8 62.6L75.0 65.8L71.8 69.5L69.2 73.5L67.4 77.7L66.3 82.0L65.9 86.3L66.1 90.4L67.0 94.4L68.4 98.0L70.3 101.3L72.6 104.2L75.3 106.6L78.2 108.5L81.2 109.9L84.4 110.7L87.5 111.1L90.6 110.9L93.5 110.4L96.2 109.4L98.6 108.0L100.7 106.3L102.5 104.4L103.9 102.3L105.0 100.1L105.6 97.8L105.9 95.5L105.9 93.3L105.5 91.1L104.8 89.2L103.8 87.4L102.6 85.8L101.2 84.5L99.7 83.4L98.1 82.6L96.4 82.1L94.7 81.8L93.1 81.9L91.5 82.1L90.1 82.6L88.7 83.3L87.6 84.2L86.6 85.2L85.8 86.3L85.2 87.4L84.8 88.7L84.6 89.9L84.6 91.1L84.8 92.2L85.1 93.3L85.6 94.3L86.2 95.2L86.9 95.9L87.7 96.5L88.6 96.9L89.5 97.2L90.4 97.4L91.3 97.4"/><path d="M137.3 81.3L144.0 89.9L135.3 92.1Z" style="fill:var(--text)"/><circle class="line" cx="92" cy="92" r="4.5" stroke-width="1.8" style="fill:var(--text)"/></svg><text x="518" y="218" font-size="14" text-anchor="middle">固有値 −0.2 ± i</text></svg></div>
+  <figcaption>
+    <b>図 8.5</b>$\boldsymbol{x}' = A\boldsymbol{x}$ の解が描く曲線。固有値がどちらも負なら原点に吸い込まれ、符号が違えば原点をかすめて遠ざかる。複素数の固有値は渦を作る。実部が負なら、渦は原点へ向かう。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="cayley"><span class="sec-no">7</span>三角化とケイリー・ハミルトンの定理</h2>
+
+<p>
+  対角化はできないことがある。しかし、複素数の範囲なら、対角線より下をすべて 0 にすることは必ずできる。</p>
+
+<div class="box thm" id="thm-triangular">
+  <p class="box-title"><span class="box-kind">定理 8.18</span>三角化</p>
+  <p>
+    $n \times n$ の複素数の行列 $A$ に対して、$P^{-1}AP$ が上三角行列になる正則行列 $P$ がある。その対角成分は、$A$ の固有値を重複度の数だけ並べたものである。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$n$ についての帰納法を使う。$n = 1$ なら明らかである。$n \ge 2$ とする。定理 8.7 により、固有値 $\lambda_1$ と固有ベクトル $\boldsymbol{p}_1$ がある。$\boldsymbol{p}_1$ に続けて $\mathbb{C}^n$ の基底を作り、並べた行列を $P_1$ とすると、</p>
+  $$P_1^{-1}AP_1 = \begin{pmatrix} \lambda_1 & * \\ \boldsymbol{0} & B \end{pmatrix}$$
+  <p>
+    となる。$B$ は $(n - 1) \times (n - 1)$ 行列なので、帰納法の仮定により、$Q^{-1}BQ$ が上三角行列になる $Q$ がある。$P = P_1\begin{pmatrix} 1 & \boldsymbol{0} \\ \boldsymbol{0} & Q \end{pmatrix}$ とすると、</p>
+  $$P^{-1}AP = \begin{pmatrix} \lambda_1 & * \\ \boldsymbol{0} & Q^{-1}BQ \end{pmatrix}$$
+  <p>
+    は上三角行列である。対角成分を $\lambda_1, \dots, \lambda_n$ とすると、固有多項式は $(t - \lambda_1)\cdots(t - \lambda_n)$ なので、後半も成り立つ。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  多項式 $g(t) = c_kt^k + \dots + c_1t + c_0$ と正方行列 $A$ に対して、$g(A) = c_kA^k + \dots + c_1A + c_0I$ と定める。定数項には $I$ を掛ける。$g(A)$ と $h(A)$ は、いつも交換できる。</p>
+
+<div class="box thm" id="thm-cayley">
+  <p class="box-title"><span class="box-kind">定理 8.19</span>ケイリー・ハミルトンの定理</p>
+  <p>$A$ を、複素数を成分とする正方行列とする。$A$ の固有多項式を $\varphi_A$ とすると、$\varphi_A(A) = O$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 三角化しておけば、因子を 1 つ掛けるごとに、行き先の次元が 1 つずつ減る。</p>
+  <p>
+    <span class="proof-head">証明</span>$g(P^{-1}AP) = P^{-1}g(A)P$ であり、固有多項式は相似で変わらない。だから、定理 8.18 により、$A$ は上三角行列で、対角成分は $\lambda_1, \dots, \lambda_n$ であるとしてよい。$W_k$ を、$\boldsymbol{e}_1, \dots, \boldsymbol{e}_k$ が張る部分空間とし、$W_0 = \{\boldsymbol{0}\}$ とする。</p>
+  <p>
+    $A$ の第 $k$ 列は、$\lambda_k\boldsymbol{e}_k$ と $W_{k-1}$ のベクトルの和である。よって、$(A - \lambda_kI)\boldsymbol{e}_k \in W_{k-1}$ となる。$j \lt k$ なら $(A - \lambda_kI)\boldsymbol{e}_j \in W_j \subset W_{k-1}$ である。だから、$A - \lambda_kI$ は $W_k$ を $W_{k-1}$ の中に写す。</p>
+  <p>
+    $\varphi_A(A) = (A - \lambda_1I)\cdots(A - \lambda_nI)$ を、右の因子から順に $\mathbb{C}^n = W_n$ に施すと、行き先は $W_{n-1}, W_{n-2}, \dots$ と縮み、最後は $W_0 = \{\boldsymbol{0}\}$ になる。よって、$\varphi_A(A) = O$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  実数や有理数の行列は、複素数の行列でもあるので、この定理が使える。実は、どんな体でも成り立つ。</p>
+
+<div class="box ex" id="ex-cayley">
+  <p class="box-title"><span class="box-kind">例 8.20</span>対角化せずに $A^n$ を求める</p>
+  <p>
+    $2 \times 2$ 行列では、$A^2 - (a + d)A + (ad - bc)I = O$ である。例 8.5 の $A$ なら $A^2 = 5A - 6I$ なので、$A$ の何乗も、$A$ と $I$ だけで書ける。係数を求めるには、$t^n$ を $\varphi_A(t) = (t - 2)(t - 3)$ で割った余りを $pt + q$ とおく。$t = 2, 3$ を代入すると、</p>
+  $$2p + q = 2^n, \quad 3p + q = 3^n$$
+  <p>となる。これを解いて、割り算の式に $A$ を代入すると、商の項は消える。</p>
+  $$A^n = (3^n - 2^n)A + (3 \cdot 2^n - 2 \cdot 3^n)I$$
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>0 は固有値にならない</p>
+  <p>
+    正しくない。固有<strong>ベクトル</strong>は $\boldsymbol{0}$ であってはいけないが、固有<strong>値</strong>は 0 でもよい。0 が固有値であることは、核が $\{\boldsymbol{0}\}$ でないこと、つまり、正則でないことと同値である。たとえば、図 8.1 の射影は、固有値 0 と 1 をもつ。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>固有値が重なれば、対角化できない</p>
+  <p>
+    正しくない。単位行列の固有値は 1 だけだが、初めから対角行列である。例 8.14 の $A$ も、固有値 1 が重なっているが、対角化できる。固有値がすべて異なることは、対角化可能であるための<strong>十分条件</strong>で、必要条件ではない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$A + B$ の固有値は、$A$ の固有値と $B$ の固有値の和である</p>
+  <p>
+    正しくない。$A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, $B = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$ の固有値は、どちらも 0 だけである。ところが、$A + B$ は折り返しで、固有値は 1 と $-1$ である。$A$ と $B$ では、固有ベクトルの向きが違うからである。積についても、同じことが言える。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>ケイリー・ハミルトンの定理は、$\det(tI - A)$ に $t = A$ を代入すれば明らかである</p>
+  <p>
+    正しくない。「$\det(AI - A) = \det O = 0$」という計算の結果は<strong>数</strong>の 0 だが、定理の主張は<strong>行列</strong>の等式 $\varphi_A(A) = O$ である。$tI$ の $t$ は行列の成分であり、そこに行列 $A$ を入れることはできない。先に行列式を展開して多項式を作り、そのあとで $A$ を代入する。順序が違えば、別の計算である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の行列の固有値と固有ベクトルを、複素数の範囲で求めよ。</p>
+  $$\text{(a)}\ \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix} \qquad \text{(b)}\ \begin{pmatrix} 5 & 0 \\ 0 & 5 \end{pmatrix} \qquad \text{(c)}\ \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $\varphi(t) = (t - 1)^2 - 4 = (t - 3)(t + 1)$ である。固有値 3 の固有ベクトルは $(1, 1)$、固有値 $-1$ の固有ベクトルは $(1, -1)$ の、0 でないスカラー倍である。</p>
+      <p>(b) 固有値は 5 だけで、$\boldsymbol{0}$ でないすべてのベクトルが固有ベクトルである。</p>
+      <p>
+        (c) $\varphi(t) = t^2 + 1$ なので、固有値は $\pm i$ である。$(x, y) \mapsto (y, -x)$ だから、固有値 $i$ なら $y = ix$ で $(1, i)$、固有値 $-i$ なら $(1, -i)$ の、0 でないスカラー倍である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$\boldsymbol{v}$ は、行列 $A$ の固有値 2 の固有ベクトルであるとする。次の行列について、$\boldsymbol{v}$ が固有ベクトルであることを示し、その固有値を求めよ。(c) では、$A$ は正則とする。</p>
+  <ol type="a">
+    <li>$A^3$</li>
+    <li>$A + 3I$</li>
+    <li>$A^{-1}$</li>
+    <li>$g(A)$（$g$ は多項式）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $A^3\boldsymbol{v} = 2A^2\boldsymbol{v} = 4A\boldsymbol{v} = 8\boldsymbol{v}$ なので 8 である。(b) $A\boldsymbol{v} + 3\boldsymbol{v} = 5\boldsymbol{v}$ なので 5 である。(c) $A\boldsymbol{v} = 2\boldsymbol{v}$ の両辺に $\frac{1}{2}A^{-1}$ を掛けると $\frac{1}{2}\boldsymbol{v} = A^{-1}\boldsymbol{v}$ となるので、$\frac{1}{2}$ である。(d) $A^k\boldsymbol{v} = 2^k\boldsymbol{v}$ を足し合わせて、$g(A)\boldsymbol{v} = g(2)\boldsymbol{v}$ なので、$g(2)$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の行列は対角化可能か。</p>
+  $$\text{(a)}\ \begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix} \qquad \text{(b)}\ \begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix} \qquad \text{(c)}\ \begin{pmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{pmatrix}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) できない。固有値は重複度 2 の 2 だけで、固有空間は $y = 0$ の 1 次元である。(b) できる。固有値 2 と 3 が異なる。</p>
+      <p>
+        (c) できる。階数が 1 なので、固有値 0 の固有空間（核）は 2 次元である。また、$(1, 1, 1)$ は固有値 3 の固有ベクトルである。合わせて 3 個の線形独立な固有ベクトルがある。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ について、$A^n$ を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        問 1 (a) により、固有値は 3 と $-1$ である。例 8.20 の方法を使う。$t^n$ を $(t - 3)(t + 1)$ で割った余りを $pt + q$ とすると、$3p + q = 3^n$, $-p + q = (-1)^n$ なので、$p = \frac{3^n - (-1)^n}{4}$, $q = \frac{3^n + 3(-1)^n}{4}$ である。$A^n = pA + qI$ だから、</p>
+      $$A^n = \frac{1}{2}\begin{pmatrix} 3^n + (-1)^n & 3^n - (-1)^n \\ 3^n - (-1)^n & 3^n + (-1)^n \end{pmatrix}$$
+      <p>である。$n = 1$ とすると、たしかに $A$ になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>次の漸化式を満たす数列の一般項を求めよ。</p>
+  <ol type="a">
+    <li>$a_{n+2} = 5a_{n+1} - 6a_n$, $a_0 = 1$, $a_1 = 4$</li>
+    <li>$a_{n+2} = 4a_{n+1} - 4a_n$, $a_0 = 1$, $a_1 = 4$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        数列を 1 つずらす変換を $S$ とする。漸化式を満たす数列の全体 $V$ は、初めの 2 項で決まる 2 次元の空間で、$S$ の不変部分空間である。$S$ の固有ベクトルは、等比数列である。</p>
+      <p>
+        (a) $V$ の上では $S^2 = 5S - 6I$ なので、公比 $r$ は $r^2 = 5r - 6$ を満たし、$r = 2, 3$ である。$a_n = p \cdot 2^n + q \cdot 3^n$ とおくと、$p + q = 1$, $2p + 3q = 4$ から $p = -1$, $q = 2$ となる。よって、$a_n = 2 \cdot 3^n - 2^n$ である。</p>
+      <p>
+        (b) $r^2 = 4r - 4$ の根は 2 だけなので、固有ベクトルは $2^n$ のスカラー倍しかなく、$S$ は対角化できない。もう 1 つの解として $n2^n$ がある。実際、$4(n + 1)2^{n+1} - 4n2^n = (n + 2)2^{n+2}$ である。$a_n = (p + qn)2^n$ とおくと、$p = 1$, $2(p + q) = 4$ から $q = 1$ となる。よって、$a_n = (n + 1)2^n$ である。</p>
+      <p>重なった固有値から $n2^n$ が現れる理由は、第 10 章で分かる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$V$ を $\mathbb{C}$ 上の有限次元のベクトル空間、$f$ を $V$ の線形変換とする。</p>
+  <ol type="a">
+    <li>$f^2 = I$ なら、$f$ は対角化可能であることを示せ。</li>
+    <li>ある $k$ で $f^k = O$ となり、しかも $f$ が対角化可能なら、$f = O$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) どの $\boldsymbol{v}$ も、次のように分けられる。</p>
+      $$\boldsymbol{v} = \tfrac{1}{2}(\boldsymbol{v} + f(\boldsymbol{v})) + \tfrac{1}{2}(\boldsymbol{v} - f(\boldsymbol{v}))$$
+      <p>
+        $f(\boldsymbol{v} \pm f(\boldsymbol{v})) = f(\boldsymbol{v}) \pm \boldsymbol{v}$ なので、右辺の 1 つめは $V_1$ に、2 つめは $V_{-1}$ に属する。よって、$V_1$ と $V_{-1}$ の基底を合わせると $V$ を張る。定理 8.11 により、これらは線形独立なので、$V$ の基底である。</p>
+      <p>
+        (b) $f(\boldsymbol{v}) = \lambda\boldsymbol{v}$, $\boldsymbol{v} \ne \boldsymbol{0}$ なら、$\boldsymbol{0} = f^k(\boldsymbol{v}) = \lambda^k\boldsymbol{v}$ なので、$\lambda = 0$ である。固有値が 0 だけの対角行列は $O$ である。<span class="qed">∎</span>
+      </p>
+      <p>(a) は、行列の転置（$f(X) = X^{\mathsf{T}}$）や、関数の裏返し（$x \mapsto -x$）にも当てはまる。対称と交代、偶と奇への分解は、固有空間への分解だったのである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$A$, $B$ を $n \times n$ 行列とする。$AB$ と $BA$ の固有値の集合は、等しいことを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$\lambda \ne 0$ を $AB$ の固有値とし、$AB\boldsymbol{v} = \lambda\boldsymbol{v}$, $\boldsymbol{v} \ne \boldsymbol{0}$ とする。$B\boldsymbol{v} = \boldsymbol{0}$ なら $\lambda\boldsymbol{v} = \boldsymbol{0}$ となり矛盾するので、$\boldsymbol{w} = B\boldsymbol{v} \ne \boldsymbol{0}$ である。$BA\boldsymbol{w} = B(AB\boldsymbol{v}) = \lambda\boldsymbol{w}$ なので、$\lambda$ は $BA$ の固有値である。</p>
+      <p>
+        0 が $AB$ の固有値であることは、$\det(AB) = 0$ と同値である。$\det(AB) = \det A\det B = \det(BA)$ なので、$BA$ についても同じである。$A$ と $B$ の役割を入れ替えれば、逆の包含も分かる。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$V$ を $n$ 次元のベクトル空間とし、線形変換 $f$, $g$ が $f \circ g = g \circ f$ を満たすとする。</p>
+  <ol type="a">
+    <li>$f$ の固有空間は、$g$ の不変部分空間であることを示せ。</li>
+    <li>$f$ が互いに異なる $n$ 個の固有値をもつなら、$f$ と $g$ を同時に対角行列で表す基底があることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f(\boldsymbol{v}) = \lambda\boldsymbol{v}$ なら、$f(g(\boldsymbol{v})) = g(f(\boldsymbol{v})) = \lambda g(\boldsymbol{v})$ である。よって、$g(\boldsymbol{v}) \in V_\lambda$ である。</p>
+      <p>
+        (b) $f$ の固有ベクトルの基底 $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ をとる。固有空間はどれも 1 次元なので、(a) により $g(\boldsymbol{v}_i)$ は $\boldsymbol{v}_i$ のスカラー倍である。つまり、$\boldsymbol{v}_i$ は $g$ の固有ベクトルでもある。<span class="qed">∎</span>
+      </p>
+      <p>量子力学では、交換できる変換は「同時に測定できる量」に対応する。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p>
+    <span class="ex-no">問 9</span>$\mathbb{C}^3$ の変換 $S(x, y, z) = (z, x, y)$ を考える。$\omega = \frac{-1 + \sqrt{3}i}{2}$ とすると、$\omega^3 = 1$, $1 + \omega + \omega^2 = 0$ である。</p>
+  <ol type="a">
+    <li>$S$ の固有値と固有ベクトルを求めよ。</li>
+    <li>次の行列 $C$ を $S$ の多項式で表し、固有値を求めよ。</li>
+    <li>$a^3 + b^3 + c^3 - 3abc$ を 1 次式の積に分解せよ。</li>
+  </ol>
+  $$C = \begin{pmatrix} a & c & b \\ b & a & c \\ c & b & a \end{pmatrix}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $S^3 = I$ なので、固有値は $\lambda^3 = 1$ を満たす。$\lambda = 1, \omega, \omega^2$ のそれぞれについて、$\boldsymbol{v} = (1, \lambda^2, \lambda)$ とすると、$S\boldsymbol{v} = (\lambda, 1, \lambda^2) = \lambda(1, \lambda^2, \lambda)$ となる。3 つの固有値は異なるので、固有ベクトルは、これらの 0 でないスカラー倍に限る。</p>
+      <p>
+        (b) $S$ の行列の第 1 列は $S\boldsymbol{e}_1 = \boldsymbol{e}_2$ で、$S^2\boldsymbol{e}_1 = \boldsymbol{e}_3$ である。残りの列も同じように調べると、$C = aI + bS + cS^2$ である。(a) の $\boldsymbol{v}$ は $C$ の固有ベクトルでもある。固有値は、$\lambda = 1, \omega, \omega^2$ に対する $a + b\lambda + c\lambda^2$ である。</p>
+      <p>(c) サラスの方法で $\det C = a^3 + b^3 + c^3 - 3abc$ である。定理 8.8 により、これは固有値の積に等しい。</p>
+      $$(a + b + c)(a + b\omega + c\omega^2)(a + b\omega^2 + c\omega)$$
+      <p>「ずらす」変換を対角化する基底は、信号を波に分ける離散フーリエ変換の基底である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>$A = (a_{ij})$ を $n \times n$ の複素数の行列とする。</p>
+  <ol type="a">
+    <li>$\lambda$ が $A$ の固有値なら、ある $i$ について次の不等式が成り立つことを示せ。</li>
+    <li>すべての $i$ で $|a_{ii}| \gt \sum_{j \ne i} |a_{ij}|$ なら、$A$ は正則であることを示せ。</li>
+  </ol>
+  $$|\lambda - a_{ii}| \le \sum_{j \ne i} |a_{ij}|$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 固有ベクトル $\boldsymbol{v} = (v_1, \dots, v_n)$ の成分のうち、絶対値が最大のものを $v_i$ とする。$\boldsymbol{v} \ne \boldsymbol{0}$ なので $v_i \ne 0$ である。$A\boldsymbol{v} = \lambda\boldsymbol{v}$ の第 $i$ 成分から、$(\lambda - a_{ii})v_i = \sum_{j \ne i} a_{ij}v_j$ である。両辺の絶対値をとり、三角不等式を使うと、</p>
+      $$|\lambda - a_{ii}||v_i| \le \sum_{j \ne i} |a_{ij}||v_j| \le |v_i|\sum_{j \ne i} |a_{ij}|$$
+      <p>となる。$|v_i|$ で割ればよい。</p>
+      <p>
+        (b) 正則でなければ、0 が固有値である。(a) により、ある $i$ で $|a_{ii}| \le \sum_{j \ne i} |a_{ij}|$ となり、仮定に反する。<span class="qed">∎</span>
+      </p>
+      <p>
+        (a) は、ゲルシュゴリンの定理と呼ばれる。固有方程式を解かなくても、複素数の平面の、対角成分を中心とする円板の中に、固有値の居場所をしぼり込める。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>$f(\boldsymbol{v}) = \lambda\boldsymbol{v}$ となる $\boldsymbol{v} \ne \boldsymbol{0}$ が固有ベクトル、$\lambda$ が固有値である。固有値は、$\det(tI - A) = 0$ の根である。</li>
+    <li>固有値の和はトレース、積は行列式である。</li>
+    <li>対角化できることは、固有ベクトルの基底があることと同値である。固有値がすべて異なれば、必ず対角化できる。</li>
+    <li>重なる固有値があるときは、固有空間の次元が重複度に等しいかどうかを調べる。</li>
+    <li>行列を繰り返し掛けたときの動きは、固有値で決まる。複素数の固有値は、回転を表す。</li>
+    <li>行列は、自分自身の固有多項式の根である（ケイリー・ハミルトン）。</li>
+  </ul>
+</div>
+
+<p>
+  図 8.1 では、「引き伸ばし」「折り返し」「射影」の 3 つだけで、固有ベクトルの 2 本の直線が直角に交わっていた。この 3 つの行列に共通するのは、対称行列だということである。それは偶然ではない。次の章では、内積を導入して長さと角度を測れるようにし、対称行列はいつも直交する基底で対角化できることを証明する。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="07-determinant.html">第 7 章 行列式</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 9 章 内積と対称行列（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var LA = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  pair: function (p) { return "(" + LA.num(p[0]) + ", " + LA.num(p[1]) + ")"; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return '<circle class="f' + n + '" cx="' + x0 + '" cy="' + y0 + '" r="5"/>';
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  },
+  line: function (x1, y1, x2, y2, cls, w, extra) {
+    return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"' + (extra || "") + "/>";
+  }
+};
+
+/* ---- 図 8.1: 向きの変わらないベクトル ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var C = 150, U = 40;
+  function px(x) { return C + x * U; }
+  function py(y) { return C - y * U; }
+  function text(y, t, size, extra) { return '<text x="450" y="' + y + '" font-size="' + size + '" text-anchor="middle"' + (extra || "") + ">" + t + "</text>"; }
+  function draw() {
+    var A = $("spin-f").value.split(",").map(Number), deg = Number($("spin-a").value), th = deg * Math.PI / 180;
+    var v = [Math.cos(th), Math.sin(th)], g, h, i, d = "", msg;
+    function f(p) { return [A[0] * p[0] + A[1] * p[1], A[2] * p[0] + A[3] * p[1]]; }
+    var w = f(v), len = Math.sqrt(w[0] * w[0] + w[1] * w[1]), cross = v[0] * w[1] - v[1] * w[0], dot = v[0] * w[0] + v[1] * w[1];
+    var same = Math.abs(cross) < 1e-9;
+    g = '<rect class="panel" x="0.5" y="0.5" width="299" height="299" stroke-width="1"/>';
+    for (i = -3; i <= 3; i++) g += LA.line(px(i), 0, px(i), 300, "line-muted", i ? 0.3 : 0.9) + LA.line(0, py(i), 300, py(i), "line-muted", i ? 0.3 : 0.9);
+    for (i = 0; i <= 72; i++) { var q = f([Math.cos(i * Math.PI / 36), Math.sin(i * Math.PI / 36)]); d += (i ? "L" : "M") + px(q[0]).toFixed(1) + " " + py(q[1]).toFixed(1); }
+    g += '<path class="line-muted" fill="none" stroke-width="1.4" stroke-dasharray="4 4" d="' + d + '"/><circle class="line-muted" fill="none" stroke-width="1.4" cx="' + C + '" cy="' + C + '" r="' + U + '"/>';
+    if (same) g += LA.line(px(-6 * v[0]), py(-6 * v[1]), px(6 * v[0]), py(6 * v[1]), "line", 1.6);
+    g += LA.arrow(C, C, px(w[0]), py(w[1]), 2) + LA.arrow(C, C, px(v[0]), py(v[1]), 1).replace('stroke-width="3.2"', 'stroke-width="5"');
+    h = '<svg x="10" y="10" width="300" height="300" overflow="hidden">' + g + "</svg>";
+    h += text(80, "v = " + LA.pair(v), 17, ' class="f1" style="font-weight:700"') + text(114, "Av = " + LA.pair(w), 17, ' class="f2" style="font-weight:700"');
+    if (same) {
+      h += text(190, "Av = " + LA.num(dot) + " v", 26, ' style="font-weight:700"');
+      msg = "同じ直線に乗った。この v は固有ベクトルで、固有値は " + LA.num(dot) + " である。" + (Math.abs(dot) < 1e-9 ? "0 に写るベクトルも、固有ベクトルである。" : dot < 0 ? "向きは逆だが、同じ直線の上にある。" : "");
+    } else {
+      var ang = Math.acos(Math.max(-1, Math.min(1, dot / len))) * 180 / Math.PI;
+      h += text(176, "v と Av のなす角", 16) + text(216, LA.num(Math.round(ang * 10) / 10) + "°", 28, ' style="font-weight:700"');
+      msg = "向きが変わっている。Av は v のスカラー倍ではないので、この v は固有ベクトルではない。";
+    }
+    $("spin-svg").innerHTML = h;
+    $("spin-a-out").textContent = deg + "°";
+    $("spin-verdict").textContent = msg;
+  }
+  $("spin-f").addEventListener("change", draw);
+  $("spin-a").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 8.4: 行列を繰り返し掛ける ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var C = 150, U = 24, P1 = [2, 1], P2 = [-1, 1];
+  function px(x) { return C + x * U; }
+  function py(y) { return C - y * U; }
+  function text(x, y, t, size, extra) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="middle"' + (extra || "") + ">" + t + "</text>"; }
+  function story(a, b) {
+    var p = Math.abs(a), q = Math.abs(b), m = Math.max(p, q), s;
+    if (m === 0) return "A は零行列なので、1 回で原点に移る。";
+    if (m < 1) s = "固有値の絶対値がどちらも 1 より小さいので、原点に近づく。";
+    else if (m > 1) s = "絶対値が 1 より大きい固有値があるので、いつかは際限なく遠ざかる。";
+    else if (p === q) s = "固有値の絶対値がどちらも 1 なので、遠ざかりも、原点に近づきもしない。";
+    else s = (p === 1 ? a : b) > 0 ? "固有値 1 の成分だけが残り、直線の上の 1 点に近づく。" : "固有値 −1 の成分だけが残り、直線の上の 2 点の間を行き来するようになる。";
+    if (p === q) return s + (a === b ? "2 つの固有値が等しいので、点はいつも 1 本の直線の上にある。" : "2 つの固有値は符号だけが違うので、2 本の直線の上を交互に移る。");
+    return s + "向きは、絶対値の大きい λ" + (p > q ? "₁ の青" : "₂ の茶色") + "の直線に近づく。";
+  }
+  function draw() {
+    var a = Math.round(Number($("walk-a").value) * 10) / 10 || 0, b = Math.round(Number($("walk-b").value) * 10) / 10 || 0, k = Number($("walk-k").value), g, h, i, pts = [], x;
+    for (i = 0; i <= k; i++) pts.push([Math.pow(a, i) * P1[0] + 2 * Math.pow(b, i) * P2[0], Math.pow(a, i) * P1[1] + 2 * Math.pow(b, i) * P2[1]]);
+    x = pts[k];
+    g = '<rect class="panel" x="0.5" y="0.5" width="299" height="299" stroke-width="1"/>';
+    for (i = -6; i <= 6; i++) g += LA.line(px(i), 0, px(i), 300, "line-muted", i ? 0.25 : 0.8) + LA.line(0, py(i), 300, py(i), "line-muted", i ? 0.25 : 0.8);
+    g += LA.line(px(-8), py(-4), px(8), py(4), "c1", 2) + LA.line(px(-8), py(8), px(8), py(-8), "c2", 2);
+    g += '<path class="line" fill="none" stroke-width="1.2" opacity="0.6" d="M' + pts.map(function (p) { return px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1); }).join("L") + '"/>';
+    pts.forEach(function (p, j) { g += '<circle data-p="' + j + '" cx="' + px(p[0]).toFixed(2) + '" cy="' + py(p[1]).toFixed(2) + '" r="' + (j === k ? 6.5 : 3.5) + '" style="fill:var(--text)"/>'; });
+    h = '<svg x="10" y="10" width="300" height="300" overflow="hidden">' + g + "</svg>";
+    var M = [(2 * a + b) / 3, (2 * a - 2 * b) / 3, (a - b) / 3, (a + 2 * b) / 3];
+    h += text(376, 101, "A =", 19) + text(440, 82, LA.num(M[0]), 19) + text(510, 82, LA.num(M[1]), 19) + text(440, 118, LA.num(M[2]), 19) + text(510, 118, LA.num(M[3]), 19);
+    h += '<path class="line" fill="none" stroke-width="1.8" d="M412 58Q398 94 412 130M538 58Q552 94 538 130"/>';
+    h += text(460, 190, "k = " + k + " のとき", 16) + text(460, 224, LA.pair(x), 22, ' style="font-weight:700"');
+    if (Math.abs(px(x[0]) - C) > C || Math.abs(py(x[1]) - C) > C) h += text(460, 256, "図の外に出ている", 14);
+    $("walk-svg").innerHTML = h;
+    $("walk-a-out").textContent = LA.num(a);
+    $("walk-b-out").textContent = LA.num(b);
+    $("walk-k-out").textContent = k;
+    $("walk-verdict").textContent = story(a, b);
+  }
+  ["walk-a", "walk-b", "walk-k"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
