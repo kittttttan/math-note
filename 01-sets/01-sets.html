@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1章 集合と演算 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品: 目録の表 */
+  #cat-table th,
+  #cat-table td {
+    padding: 0.25rem 0.35rem;
+  }
+  .widget #cat-table button {
+    width: 2.7rem;
+    height: 2.2rem;
+    padding: 0;
+    border-color: var(--rule);
+    color: var(--muted);
+  }
+  .widget #cat-table button[aria-pressed="true"] {
+    background: var(--def-bg);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .widget #cat-table button.diag {
+    border: 2px solid var(--accent-2);
+  }
+  #cat-table tr.wanted th,
+  #cat-table tr.wanted td {
+    border-top: 2px solid var(--muted);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">集合と写像</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">集合と写像 第 1 章</p>
+  <h1>集合と演算</h1>
+  <p class="subtitle">「集まり」を数学の対象にする</p>
+  <p class="lead">
+    現代の数学は、数も関数も図形も、すべて集合の言葉で書く。この章では、集合を作り、比べ、組み合わせる方法を学ぶ。「論理と証明」で学んだ「かつ」「または」「すべての」「ある」が、そのまま集合の演算になる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>集合を、条件で定める記法で書き、$\in$ と $\subset$ を区別できる</li>
+      <li>2 つの集合が等しいことを、要素を取って証明できる</li>
+      <li>べき集合、直積、無限個の集合の和と共通部分を扱える</li>
+      <li>「どんな集まりも集合である」と考えると何が起きるかを説明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 自分を載せない目録</h2>
+
+<p>
+  ある図書館には、蔵書の目録が何冊もある。目録も本なので、目録に目録を載せてもよい。自分自身を載せている目録もあれば、載せていない目録もある。館長が、新しい目録を 1 冊作るように命じた。</p>
+<p style="text-align:center"><strong>「自分自身を載せていない目録を、すべて、それだけを載せた目録を作れ。」</strong></p>
+
+<div class="widget" id="catalog">
+  <p class="widget-title"><span class="tag">図 1.1 操作できます</span>館長の目録は、すでにあるか</p>
+  <p class="note">
+    いま目録が 5 冊ある。各行は 1 冊の目録で、○ はその列の目録を載せていることを表す（押すと切り替わる）。太い枠のマスは「自分自身を載せているか」。いちばん下の行が、館長の望む内容である。上の 5 行のどれかを、いちばん下の行と同じにできるだろうか。</p>
+  <div class="scroll"><table id="cat-table"></table></div>
+  <p class="verdict" id="cat-verdict" role="status"></p>
+</div>
+
+<p>
+  どう書き換えても、既存の目録は館長の望む内容と一致しない。では、6 冊目として新しく作ればよいのだろうか。完成した目録も、館内の目録の 1 冊である。その目録に、<strong>その目録自身</strong>を載せるべきかを考えてみよう。</p>
+<ul>
+  <li>載せるなら、それは自分自身を載せている目録になる。載せてよいのは自分自身を載せていない目録だけなので、載せてはいけない。</li>
+  <li>載せないなら、それは自分自身を載せていない目録になる。そういう目録はすべて載せるのだから、載せなければならない。</li>
+</ul>
+<p>
+  どちらにしても命令に反する。館長の命令は、言葉としては意味が通るのに、実行できない。「〜であるものをすべて集めたもの」という言い回しは、無条件に使ってよいものではないらしい。この問題には、第 7 節で決着をつける。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 楽園と、その亀裂</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1870 年代</time>
+    カントールが、三角関数の級数を調べるなかで、例外となる点の「集まり」そのものを研究し始める。1874 年には、実数全体が自然数全体より真に「多い」ことを証明した。集合論の始まりとされる（第 4 章で扱う）。</li>
+  <li>
+    <time>1888 年</time>
+    デデキントが『数とは何か、何であるべきか』で、自然数を集合と写像の言葉で組み立てる。</li>
+  <li>
+    <time>1889 年</time>
+    ペアノが、「属する」を表す記号として、ギリシャ文字のイプシロンを使う。現在の $\in$ の元である。</li>
+  <li>
+    <time>1901〜1902 年</time>
+    ラッセルが、集合を自由に作ると矛盾が生じることに気づき、1902 年にフレーゲへ手紙で知らせる。フレーゲは、算術を論理だけから組み立てる大著の第 2 巻を印刷しているところだった。彼は巻末に、「学問的な著作家にとって、仕事が完成した後に土台の 1 つが揺らぐことほど望ましくないことはない」という趣旨の付記を加えた。</li>
+  <li>
+    <time>1908 年</time>
+    ツェルメロが、集合の作り方を公理で制限する体系を発表する。その後フレンケルとスコーレムによる改良を経て、現在の標準である ZFC 公理系になった。</li>
+  <li>
+    <time>1925 年</time>
+    ヒルベルトが講演で、「カントールが我々のために創った楽園から、誰も我々を追放することはできない」と述べ、集合論を擁護する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>なぜ、集合が共通の言葉になったのか</p>
+  <p>
+    19 世紀の終わりまでに、数学の対象は数や図形を超えて広がっていた。関数の集まり、変換の集まり、数の分類など、ものの「集まり」を 1 つの対象として扱う場面が、どの分野にも現れた。集合の言葉は、それらを同じ文法で書くことを可能にした。解析、代数、幾何という別々の分野が互いの成果を使い合えるのは、このためである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="sets"><span class="sec-no">3</span>集合と要素</h2>
+
+<div class="box def" id="def-set">
+  <p class="box-title"><span class="box-kind">定義 1.1</span>集合、要素</p>
+  <p>
+    ものの集まりで、どんなものについても、それに属するか属さないかがはっきり決まっているものを<span class="term">集合</span>という。集合 $A$ に属する 1 つ 1 つのものを、$A$ の<span class="term">要素</span>（元）という。$x$ が $A$ の要素であることを $x \in A$、要素でないことを $x \notin A$ と書く。</p>
+</div>
+
+<p>
+  「大きな数の集まり」は、どこからが大きいのかが決まっていないので集合ではない。「100 より大きい整数の集まり」は集合である。この定義は「集まり」という日常の言葉に頼っており、厳密には定義になりきっていない。どこに危険があるかは、第 7 節で述べる。それまでは、この素朴な理解で進めてよい。</p>
+
+<p>集合の書き表し方は 2 つある。</p>
+<ul>
+  <li><strong>要素を並べる</strong>: $\{1, 2, 3\}$、$\{2, 4, 6, \dots\}$</li>
+  <li>
+    <strong>条件で定める</strong>: $\{x \in A \mid P(x)\}$。「$A$ の要素 $x$ のうち、条件 $P(x)$ を満たすもの全体」と読む。たとえば $\{x \in \mathbb{R} \mid x^2 \lt 2\}$。</li>
+</ul>
+<p>
+  $\{n^2 \mid n \in \mathbb{Z}\}$ のように、縦棒の左に式を書くこともある。「$n$ が整数全体を動くときの $n^2$ の全体」、正式には $\{x \in \mathbb{Z} \mid \exists n \in \mathbb{Z}\,(x = n^2)\}$ のことである。</p>
+
+<h3>部分集合と、等しいこと</h3>
+
+<div class="box def" id="def-subset">
+  <p class="box-title"><span class="box-kind">定義 1.2</span>部分集合、集合の相等</p>
+  <p>$A$, $B$ を集合とする。</p>
+  <ul>
+    <li>
+      $A$ の要素がすべて $B$ の要素であるとき、すなわち $\forall x\,(x \in A \Rightarrow x \in B)$ のとき、$A$ は $B$ の<span class="term">部分集合</span>であるといい、$A \subset B$ と書く。</li>
+    <li>
+      $A \subset B$ かつ $B \subset A$ のとき、すなわち $\forall x\,(x \in A \Leftrightarrow x \in B)$ のとき、$A$ と $B$ は<span class="term">等しい</span>といい、$A = B$ と書く。</li>
+  </ul>
+</div>
+
+<p>
+  この教材では、$A \subset B$ は $A = B$ の場合を含む。等しくないことを強調するときは $A \subsetneq B$ と書き、$A$ は $B$ の<span class="term">真部分集合</span>であるという。本によっては、等しい場合を含む記号に $\subseteq$ を使い、$\subset$ を真部分集合の意味で使うので注意してほしい。</p>
+
+<p>
+  相等の定義は、集合を決めるのは<strong>何が属するか</strong>だけだと宣言している。並べる順序も、同じものを何度書くかも、どんな条件で定めたかも関係がない。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 1.3</span>見かけが違っても等しい集合</p>
+  <ul>
+    <li>$\{1, 2, 3\} = \{3, 1, 2\} = \{1, 1, 2, 3\}$。</li>
+    <li>$\{x \in \mathbb{R} \mid x^2 - 3x + 2 = 0\} = \{1, 2\}$。方程式を解くとは、条件で定めた集合を、要素を並べた形に書き直すことである。</li>
+    <li>$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$。どの $\subset$ も等しくない場合である。</li>
+  </ul>
+</div>
+
+<p>
+  定義 1.2 は、証明の書き方も教えてくれる。<strong>$A = B$ を示すには、$A \subset B$ と $B \subset A$ を別々に示す。</strong>
+  $A \subset B$ を示すには、「$x \in A$ を任意に取る」から始めて、$x \in B$ に到達すればよい。</p>
+
+<div class="box ex" id="ex-equality">
+  <p class="box-title"><span class="box-kind">例 1.4</span>集合の相等の証明</p>
+  <p><strong>主張。</strong>$A = \{2m + 3n \mid m, n \in \mathbb{Z}\}$ とすると、$A = \mathbb{Z}$ である。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>（$A \subset \mathbb{Z}$）$x \in A$ を任意に取ると、整数 $m$, $n$ により $x = 2m + 3n$ と書ける。これは整数だから $x \in \mathbb{Z}$ である。</p>
+    <p>
+      （$\mathbb{Z} \subset A$）$x \in \mathbb{Z}$ を任意に取る。$x = 2 \cdot (-x) + 3 \cdot x$ であり、$-x$ と $x$ は整数だから $x \in A$ である。<span class="qed">∎</span>
+    </p>
+  </div>
+</div>
+
+<h3>空集合</h3>
+
+<div class="box def" id="def-empty">
+  <p class="box-title"><span class="box-kind">定義 1.5</span>空集合</p>
+  <p>要素を 1 つも持たない集合を<span class="term">空集合</span>といい、$\varnothing$ と書く。</p>
+</div>
+
+<div class="box thm" id="thm-empty">
+  <p class="box-title"><span class="box-kind">定理 1.6</span>空集合の性質</p>
+  <p>(1) どんな集合 $A$ についても、$\varnothing \subset A$ である。(2) 空集合はただ 1 つしかない。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は「仮定が偽なら、ならばの全体は真」を使う。(2) は (1) から出る。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 示すべきことは $\forall x\,(x \in \varnothing \Rightarrow x \in A)$ である。どの $x$ についても $x \in \varnothing$ は偽だから、「ならば」の全体は真である。</p>
+  <p>
+    (2) $\varnothing$ と $\varnothing'$ がともに要素を持たない集合だとする。(1) により $\varnothing \subset \varnothing'$ かつ $\varnothing' \subset \varnothing$ だから、$\varnothing = \varnothing'$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="operations"><span class="sec-no">4</span>和集合、共通部分、差集合</h2>
+
+<div class="box def" id="def-operations">
+  <p class="box-title"><span class="box-kind">定義 1.7</span>集合の演算</p>
+  <p>$A$, $B$ を集合とする。</p>
+  <ul>
+    <li><span class="term">和集合</span>: $A \cup B = \{x \mid x \in A \text{ または } x \in B\}$</li>
+    <li><span class="term">共通部分</span>: $A \cap B = \{x \mid x \in A \text{ かつ } x \in B\}$</li>
+    <li><span class="term">差集合</span>: $A \setminus B = \{x \mid x \in A \text{ かつ } x \notin B\}$</li>
+  </ul>
+  <p>
+    $A \cap B = \varnothing$ のとき、$A$ と $B$ は<span class="term">互いに素</span>であるという。考えている対象がすべて 1 つの集合 $X$ の要素であるとき、$X \setminus A$ を $A$ の<span class="term">補集合</span>といい、$A^c$ と書く。</p>
+</div>
+
+<p>
+  定義のなかに「または」「かつ」「でない」がそのまま現れている。集合の関係は、「$x$ が属する」という命題の関係に翻訳できる。</p>
+
+<div class="scroll">
+<table class="plain">
+  <thead><tr><th>集合の言葉</th><th>論理の言葉</th></tr></thead>
+  <tbody>
+    <tr><td>$x \in A \cup B$</td><td>$x \in A \;\lor\; x \in B$</td></tr>
+    <tr><td>$x \in A \cap B$</td><td>$x \in A \;\land\; x \in B$</td></tr>
+    <tr><td>$x \in A^c$</td><td>$\lnot(x \in A)$</td></tr>
+    <tr><td>$A \subset B$</td><td>$\forall x\,(x \in A \Rightarrow x \in B)$</td></tr>
+    <tr><td>$A = B$</td><td>$\forall x\,(x \in A \Leftrightarrow x \in B)$</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box thm" id="thm-laws">
+  <p class="box-title"><span class="box-kind">定理 1.8</span>分配法則とド・モルガンの法則</p>
+  <p>$A$, $B$, $C$ を集合 $X$ の部分集合とすると、次が成り立つ。</p>
+  $$
+  \begin{aligned}
+  \text{(1)}\quad & A \cap (B \cup C) = (A \cap B) \cup (A \cap C)\\
+  \text{(2)}\quad & A \cup (B \cap C) = (A \cup B) \cap (A \cup C)\\
+  \text{(3)}\quad & (A \cup B)^c = A^c \cap B^c\\
+  \text{(4)}\quad & (A \cap B)^c = A^c \cup B^c
+  \end{aligned}
+  $$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は要素を取って両方の包含を示す。(3) は論理のド・モルガンの法則に翻訳する。残りも同じ方法でできる。</p>
+  <p>
+    <span class="proof-head">証明</span>(1)（$\subset$）$x \in A \cap (B \cup C)$ とする。$x \in A$ であり、かつ $x \in B$ または $x \in C$ である。$x \in B$ なら $x \in A \cap B$、$x \in C$ なら $x \in A \cap C$ だから、いずれにしても $x$ は右辺に属する。</p>
+  <p>
+    （$\supset$）$x \in (A \cap B) \cup (A \cap C)$ とする。$x \in A \cap B$ なら、$x \in A$ かつ $x \in B$ なので、$x \in A \cap (B \cup C)$ である。$x \in A \cap C$ の場合も同様である。</p>
+  <p>
+    (2)（$\subset$）$x \in A \cup (B \cap C)$ とする。$x \in A$ なら、$x$ は $A \cup B$ にも $A \cup C$ にも属する。$x \in B \cap C$ なら、$x \in B$ より $x \in A \cup B$、$x \in C$ より $x \in A \cup C$ である。（$\supset$）$x \in (A \cup B) \cap (A \cup C)$ とする。$x \in A$ なら、$x$ は左辺に属する。$x \notin A$ なら、$x \in A \cup B$ より $x \in B$、$x \in A \cup C$ より $x \in C$ だから、$x \in B \cap C$ であり、やはり左辺に属する。</p>
+  <p>(3) $x \in X$ について、次の同値が成り立つ。</p>
+  $$
+  \begin{aligned}
+  x \in (A \cup B)^c
+    &\Leftrightarrow \lnot(x \in A \lor x \in B)\\
+    &\Leftrightarrow \lnot(x \in A) \land \lnot(x \in B) && \text{論理のド・モルガンの法則}\\
+    &\Leftrightarrow x \in A^c \cap B^c
+  \end{aligned}
+  $$
+  <p>(4) (3) と同じ計算で、「または」と「かつ」を入れ替えればよい。<span class="qed">∎</span></p>
+</div>
+
+<div class="widget venn" id="venn3">
+  <p class="widget-title"><span class="tag">図 1.2 操作できます</span>3 つの集合のベン図で確かめる</p>
+  <div class="row">
+    <span class="note">例を表示:</span>
+    <button type="button" data-preset="0,1">分配法則 (1)</button>
+    <button type="button" data-preset="2,3">分配法則 (2)</button>
+    <button type="button" data-preset="4,2">かっこの位置を変える</button>
+    <button type="button" data-preset="5,6">差集合の順序</button>
+  </div>
+  <div class="venn-pair">
+    <div class="venn-panel"></div>
+    <div class="venn-panel"></div>
+  </div>
+  <p class="verdict" id="venn3-verdict" role="status"></p>
+</div>
+
+<p>
+  3 つの円は全体を 8 つの領域に分ける。これは「$x \in A$」「$x \in B$」「$x \in C$」の真偽の組み合わせ $2^3 = 8$ 通り、つまり真理値表の 8 行に対応する。したがって、ベン図で 8 つの領域すべてを確かめることは、真理値表を書くことと同じであり、3 つの集合の等式については正しい証明になる。</p>
+
+<!-- ================================================================ -->
+<h2 id="power-product"><span class="sec-no">5</span>べき集合と直積</h2>
+
+<p>ここまでの演算は、もとの集合の要素を選び直すだけだった。次の 2 つは、新しい種類の要素を作り出す。</p>
+
+<h3>べき集合</h3>
+
+<div class="box def" id="def-power">
+  <p class="box-title"><span class="box-kind">定義 1.9</span>べき集合</p>
+  <p>集合 $A$ の部分集合全体の集合を、$A$ の<span class="term">べき集合</span>といい、$\mathcal{P}(A)$ と書く。</p>
+  $$\mathcal{P}(A) = \{S \mid S \subset A\}$$
+</div>
+
+<p>
+  べき集合の要素は、それ自体が集合である。たとえば $A = \{1, 2\}$ なら、$\mathcal{P}(A) = \{\varnothing, \{1\}, \{2\}, \{1, 2\}\}$。$\varnothing$ と $A$ 自身を忘れないこと。</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 420 290" width="420" role="img"
+       aria-label="集合 a, b, c の 8 つの部分集合を、要素の数ごとに 4 段に並べ、要素を 1 つ加える関係を線で結んだ図。立方体の形になる。">
+    <g class="line-muted" stroke-width="1.3">
+      <line x1="210" y1="256" x2="90" y2="184"/><line x1="210" y1="256" x2="210" y2="184"/><line x1="210" y1="256" x2="330" y2="184"/>
+      <line x1="90" y1="184" x2="90" y2="106"/><line x1="90" y1="184" x2="210" y2="106"/>
+      <line x1="210" y1="184" x2="90" y2="106"/><line x1="210" y1="184" x2="330" y2="106"/>
+      <line x1="330" y1="184" x2="210" y2="106"/><line x1="330" y1="184" x2="330" y2="106"/>
+      <line x1="90" y1="106" x2="210" y2="34"/><line x1="210" y1="106" x2="210" y2="34"/><line x1="330" y1="106" x2="210" y2="34"/>
+    </g>
+    <g class="c1" stroke-width="1.8" fill="var(--surface)">
+      <rect x="182" y="242" width="56" height="28" rx="8"/>
+      <rect x="58" y="170" width="64" height="28" rx="8"/><rect x="178" y="170" width="64" height="28" rx="8"/><rect x="298" y="170" width="64" height="28" rx="8"/>
+      <rect x="50" y="92" width="80" height="28" rx="8"/><rect x="170" y="92" width="80" height="28" rx="8"/><rect x="290" y="92" width="80" height="28" rx="8"/>
+      <rect x="160" y="20" width="100" height="28" rx="8"/>
+    </g>
+    <g font-size="14" text-anchor="middle">
+      <text x="210" y="261">∅</text>
+      <text x="90" y="189">{a}</text><text x="210" y="189">{b}</text><text x="330" y="189">{c}</text>
+      <text x="90" y="111">{a, b}</text><text x="210" y="111">{a, c}</text><text x="330" y="111">{b, c}</text>
+      <text x="210" y="39">{a, b, c}</text>
+    </g>
+  </svg>
+  <figcaption>
+    <b>図 1.3</b>$\{a, b, c\}$ のべき集合。線は、下の集合に要素を 1 つ加えると上の集合になることを表す。段ごとの個数は 1, 3, 3, 1 で、二項係数 ${}_3\mathrm{C}_r$ に一致する。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-power">
+  <p class="box-title"><span class="box-kind">定理 1.10</span>べき集合の要素の数</p>
+  <p>$n$ 個の要素からなる集合のべき集合は、$2^n$ 個の要素からなる（$n \ge 0$）。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $n$ についての帰納法。1 つの要素に注目し、部分集合を、それを含むものと含まないものに分ける。</p>
+  <p>
+    <span class="proof-head">証明</span>$n = 0$ のとき、$A = \varnothing$ の部分集合は $\varnothing$ だけなので、$\mathcal{P}(A)$ の要素は $1 = 2^0$ 個である。</p>
+  <p>
+    $n = k$ のとき成り立つと仮定し、$A$ が $k + 1$ 個の要素からなるとする。$A$ の要素を 1 つ選んで $a$ とし、$A' = A \setminus \{a\}$ とおく。$A$ の部分集合のうち、$a$ を含まないものは $A'$ の部分集合にほかならず、帰納法の仮定により $2^k$ 個ある。$a$ を含むものは、$A'$ の部分集合に $a$ を加えたものとして、それぞれただ 1 通りに得られるので、やはり $2^k$ 個ある。合わせて $2^k + 2^k = 2^{k+1}$ 個である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<h3>直積</h3>
+
+<p>
+  平面上の点は、2 つの実数の組 $(x, y)$ で表せる。$(1, 2)$ と $(2, 1)$ は違う点なので、順序に意味がある。集合 $\{1, 2\}$ と $\{2, 1\}$ は等しいから、組と集合は別のものである。</p>
+
+<div class="box def" id="def-product">
+  <p class="box-title"><span class="box-kind">定義 1.11</span>順序対、直積</p>
+  <p>
+    2 つのものを順序をつけて並べた $(a, b)$ を<span class="term">順序対</span>という。順序対の相等は次で定める。</p>
+  $$(a, b) = (c, d) \;\Leftrightarrow\; a = c \text{ かつ } b = d$$
+  <p>集合 $A$, $B$ に対して、$A$ の要素と $B$ の要素の順序対全体の集合を、$A$ と $B$ の<span class="term">直積</span>といい、$A \times B$ と書く。</p>
+  $$A \times B = \{(a, b) \mid a \in A \text{ かつ } b \in B\}$$
+</div>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 1.12</span>直積の例</p>
+  <ul>
+    <li>$\{1, 2, 3\} \times \{x, y\}$ は 6 個の要素を持つ。一般に、$m$ 個の要素からなる集合と $n$ 個の要素からなる集合の直積は、$mn$ 個の要素からなる。</li>
+    <li>$\mathbb{R} \times \mathbb{R}$ は座標平面である。$\mathbb{R}^2$ と書く。同様に $\mathbb{R}^3$, $\mathbb{R}^n$ も考えられ、線形代数の舞台になる。</li>
+    <li>$A \times \varnothing = \varnothing$。2 番目に置くものがないので、組を 1 つも作れない。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <svg viewBox="0 0 520 210" width="520" role="img"
+       aria-label="左は 3 個の要素と 2 個の要素の直積で、6 個の格子点。右は区間 1 から 3 と区間 1 から 2 の直積で、座標平面の長方形。">
+    <g class="line-muted" stroke-width="1" stroke-dasharray="3 4">
+      <line x1="70" y1="60" x2="230" y2="60"/><line x1="70" y1="115" x2="230" y2="115"/>
+      <line x1="95" y1="40" x2="95" y2="150"/><line x1="150" y1="40" x2="150" y2="150"/><line x1="205" y1="40" x2="205" y2="150"/>
+    </g>
+    <g class="line" stroke-width="1.4"><path d="M70 30V150H235"/><path d="M300 30V150H500"/></g>
+    <g>
+      <circle class="f1" cx="95" cy="60" r="6"/><circle class="f1" cx="150" cy="60" r="6"/><circle class="f1" cx="205" cy="60" r="6"/>
+      <circle class="f1" cx="95" cy="115" r="6"/><circle class="f1" cx="150" cy="115" r="6"/><circle class="f1" cx="205" cy="115" r="6"/>
+    </g>
+    <rect class="c1" x="350" y="50" width="100" height="50" style="fill:var(--shade)" stroke-width="2"/>
+    <g class="line-muted" stroke-width="1" stroke-dasharray="3 4"><path d="M350 100V150M450 100V150M300 50H350M300 100H350"/></g>
+    <g class="c2" stroke-width="5"><line x1="350" y1="150" x2="450" y2="150"/><line x1="300" y1="50" x2="300" y2="100"/></g>
+    <g font-size="13" text-anchor="middle">
+      <text x="95" y="169">1</text><text x="150" y="169">2</text><text x="205" y="169">3</text>
+      <text x="56" y="64">y</text><text x="56" y="119">x</text>
+      <text x="350" y="169">1</text><text x="450" y="169">3</text><text x="286" y="54">2</text><text x="286" y="104">1</text>
+      <text x="150" y="198">{1, 2, 3} × {x, y}</text><text x="400" y="198">[1, 3] × [1, 2]</text>
+    </g>
+  </svg>
+  <figcaption>
+    <b>図 1.4</b>直積は「長方形」を作る演算である。右の図の $[1, 3]$ などの区間の記号は、次の節で定める。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="families"><span class="sec-no">6</span>無限個の集合の和と共通部分</h2>
+
+<p>
+  3 つ、4 つの集合の和集合は、演算を繰り返せば作れる。では、集合が $A_1, A_2, A_3, \dots$ と無限にあるときはどうするか。「または」を無限につなげたものが $\exists$、「かつ」を無限につなげたものが $\forall$ だったことを思い出そう。</p>
+
+<div class="box def" id="def-family">
+  <p class="box-title"><span class="box-kind">定義 1.13</span>集合族の和集合と共通部分</p>
+  <p>
+    集合 $\Lambda$ の各要素 $\lambda$ に対して集合 $A_\lambda$ が 1 つずつ定まっているとき、それらをまとめて<span class="term">集合族</span>といい、$\Lambda$ をその<span class="term">添字集合</span>という。$\Lambda \ne \varnothing$ のとき、次のように定める。</p>
+  $$
+  \begin{aligned}
+  \bigcup_{\lambda \in \Lambda} A_\lambda &= \{x \mid \exists \lambda \in \Lambda\,(x \in A_\lambda)\}\\
+  \bigcap_{\lambda \in \Lambda} A_\lambda &= \{x \mid \forall \lambda \in \Lambda\,(x \in A_\lambda)\}
+  \end{aligned}
+  $$
+  <p>$\Lambda = \mathbb{N}$ のときは $\displaystyle\bigcup_{n=1}^{\infty} A_n$, $\displaystyle\bigcap_{n=1}^{\infty} A_n$ とも書く。</p>
+</div>
+
+<p>例を見るために、実数の区間の記号を決めておく。$a \lt b$ とする。</p>
+$$
+\begin{aligned}
+[a, b] &= \{x \in \mathbb{R} \mid a \le x \le b\}, & (a, b) &= \{x \in \mathbb{R} \mid a \lt x \lt b\},\\
+[a, b) &= \{x \in \mathbb{R} \mid a \le x \lt b\}, & (a, b] &= \{x \in \mathbb{R} \mid a \lt x \le b\}.
+\end{aligned}
+$$
+<p>
+  $(a, b)$ は順序対と同じ記号になってしまうが、どちらを指すかは文脈で分かる。</p>
+
+<div class="box ex" id="ex-families">
+  <p class="box-title"><span class="box-kind">例 1.14</span>縮んでいく区間</p>
+  <p><strong>主張。</strong>(1) $\displaystyle\bigcap_{n=1}^{\infty} \left(0, \tfrac{1}{n}\right) = \varnothing$。(2) $\displaystyle\bigcap_{n=1}^{\infty} \left[0, \tfrac{1}{n}\right) = \{0\}$。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>(1) 共通部分に属する $x$ があると仮定する。$x \in (0, 1)$ だから $x > 0$ である。$\frac{1}{x}$ より大きい自然数 $n$ を選ぶと $\frac{1}{n} \lt x$ だから、$x \notin \left(0, \frac{1}{n}\right)$ となり、矛盾する。</p>
+    <p>
+      (2) すべての $n$ について $0 \in \left[0, \frac{1}{n}\right)$ だから、$0$ は共通部分に属する。$x$ が共通部分に属し、$x \ne 0$ であるとすると、$x > 0$ であり、(1) と同じ矛盾が生じる。よって属するのは $0$ だけである。<span class="qed">∎</span>
+    </p>
+  </div>
+  <p>
+    (1) では、どの区間も空でなく、しかも有限個の共通部分も空でないのに、無限個の共通部分は空になる。有限の場合の感覚は、無限の場合にはそのまま通用しない。</p>
+</div>
+
+<figure class="fig">
+  <svg viewBox="0 0 520 210" width="520" role="img"
+       aria-label="0 から 1 の開区間、0 から 2 分の 1、0 から 3 分の 1 と、右端が 0 に近づいていく開区間を縦に並べた図。">
+    <line class="line-muted" x1="100" y1="16" x2="100" y2="186" stroke-width="1" stroke-dasharray="3 4"/>
+    <line class="c1" x1="105" y1="26" x2="475.0" y2="26" stroke-width="5"/><circle class="c1" cx="100.0" cy="26" r="5" fill="var(--bg)" stroke-width="2"/><circle class="c1" cx="480.0" cy="26" r="5" fill="var(--bg)" stroke-width="2"/><text x="78" y="31" font-size="13" text-anchor="end">n = 1</text><line class="c1" x1="105" y1="53" x2="285.0" y2="53" stroke-width="5"/><circle class="c1" cx="100.0" cy="53" r="5" fill="var(--bg)" stroke-width="2"/><circle class="c1" cx="290.0" cy="53" r="5" fill="var(--bg)" stroke-width="2"/><text x="78" y="58" font-size="13" text-anchor="end">n = 2</text><line class="c1" x1="105" y1="80" x2="221.7" y2="80" stroke-width="5"/><circle class="c1" cx="100.0" cy="80" r="5" fill="var(--bg)" stroke-width="2"/><circle class="c1" cx="226.7" cy="80" r="5" fill="var(--bg)" stroke-width="2"/><text x="78" y="85" font-size="13" text-anchor="end">n = 3</text><line class="c1" x1="105" y1="107" x2="190.0" y2="107" stroke-width="5"/><circle class="c1" cx="100.0" cy="107" r="5" fill="var(--bg)" stroke-width="2"/><circle class="c1" cx="195.0" cy="107" r="5" fill="var(--bg)" stroke-width="2"/><text x="78" y="112" font-size="13" text-anchor="end">n = 4</text><line class="c1" x1="105" y1="134" x2="158.3" y2="134" stroke-width="5"/><circle class="c1" cx="100.0" cy="134" r="5" fill="var(--bg)" stroke-width="2"/><circle class="c1" cx="163.3" cy="134" r="5" fill="var(--bg)" stroke-width="2"/><text x="78" y="139" font-size="13" text-anchor="end">n = 6</text><line class="c1" x1="105" y1="161" x2="133.0" y2="161" stroke-width="5"/><circle class="c1" cx="100.0" cy="161" r="5" fill="var(--bg)" stroke-width="2"/><circle class="c1" cx="138.0" cy="161" r="5" fill="var(--bg)" stroke-width="2"/><text x="78" y="166" font-size="13" text-anchor="end">n = 10</text>
+    <text x="100" y="204" font-size="13" text-anchor="middle">0</text>
+    <text x="480" y="204" font-size="13" text-anchor="middle">1</text>
+  </svg>
+  <figcaption>
+    <b>図 1.5</b>開区間 $\left(0, \frac{1}{n}\right)$。どの正の数 $x$ も、いつかは右端に追い越される。0 は最初からどの区間にも入っていない。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-demorgan-family">
+  <p class="box-title"><span class="box-kind">定理 1.15</span>集合族のド・モルガンの法則</p>
+  <p>$A_\lambda$（$\lambda \in \Lambda$）が集合 $X$ の部分集合であるとき、次が成り立つ。</p>
+  $$\Bigl(\bigcup_{\lambda \in \Lambda} A_\lambda\Bigr)^c = \bigcap_{\lambda \in \Lambda} A_\lambda^c, \qquad \Bigl(\bigcap_{\lambda \in \Lambda} A_\lambda\Bigr)^c = \bigcup_{\lambda \in \Lambda} A_\lambda^c.$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 量化子の否定に翻訳する。</p>
+  <p><span class="proof-head">証明</span>$x \in X$ について、1 つ目の等式は次の同値から従う。</p>
+  $$
+  \begin{aligned}
+  x \in \Bigl(\bigcup_{\lambda \in \Lambda} A_\lambda\Bigr)^c
+    &\Leftrightarrow \lnot\, \exists \lambda \in \Lambda\,(x \in A_\lambda)\\
+    &\Leftrightarrow \forall \lambda \in \Lambda\,(x \notin A_\lambda)\\
+    &\Leftrightarrow x \in \bigcap_{\lambda \in \Lambda} A_\lambda^c
+  \end{aligned}
+  $$
+  <p>2 つ目の等式も、$\forall$ と $\exists$ を入れ替えて同じように示せる。<span class="qed">∎</span></p>
+</div>
+
+<p>この定理は、「位相空間」で開集合と閉集合を行き来するときに、繰り返し使うことになる。</p>
+
+<!-- ================================================================ -->
+<h2 id="russell"><span class="sec-no">7</span>ラッセルのパラドックス</h2>
+
+<p>
+  第 1 節の目録を集合に、「載せている」を「要素である」に置き換えると、図書館の話は数学の問題になる。条件を満たすものをすべて集めれば、いつでも集合になるのだろうか。</p>
+
+<div class="box thm" id="thm-russell">
+  <p class="box-title"><span class="box-kind">定理 1.16</span>ラッセルのパラドックス</p>
+  <p>「自分自身を要素としない集合をすべて、それだけを要素とする集合」は存在しない。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 存在すると仮定し、それが自分自身の要素であるかを問う。</p>
+  <p>
+    <span class="proof-head">証明</span>そのような集合 $R$ があると仮定する。すべての集合 $x$ について
+  </p>
+  $$x \in R \;\Leftrightarrow\; x \notin x$$
+  <p>
+    が成り立つ。$R$ 自身も集合だから、$x$ に $R$ を代入すると $R \in R \Leftrightarrow R \notin R$ となる。ある命題とその否定が同値になることはないので、矛盾である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  証明は 3 行で終わる。避けるには、集合の作り方のほうを制限するしかない。ツェルメロの解決は、<strong>条件だけで集合を作ることを禁じ、条件を使うのは、すでにある集合から要素を選び出すときに限る</strong>というものだった。</p>
+
+<ul>
+  <li>$\{x \in A \mid P(x)\}$ は、$A$ が集合ならつねに集合である。</li>
+  <li>$\{x \mid P(x)\}$ は、集合になるとは限らない。</li>
+</ul>
+
+<p>この規則のもとで同じ議論をすると、矛盾の代わりに、役に立つ定理が得られる。</p>
+
+<div class="box thm" id="thm-no-universe">
+  <p class="box-title"><span class="box-kind">定理 1.17</span>すべてを含む集合はない</p>
+  <p>どんな集合 $A$ に対しても、$A$ に属さない集合がある。とくに、すべての集合を要素とする集合は存在しない。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $A$ のなかだけでラッセルの集合を作る。</p>
+  <p>
+    <span class="proof-head">証明</span>$R_A = \{x \in A \mid x \text{ は集合で } x \notin x\}$ とおく。これは $A$ から選び出したものなので、集合である。$R_A \in A$ であると仮定する。このとき、$R_A$ の定義により $R_A \in R_A \Leftrightarrow R_A \notin R_A$ となり、矛盾する。よって $R_A \notin A$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  図 1.1 が示していたのは、まさにこれである。5 冊の目録のどれとも一致しない「館長の目録」が、必ず作れてしまう。太い枠のマス（対角線）を反転させるこの仕掛けは<strong>対角線論法</strong>と呼ばれ、第 4 章で、実数が自然数より多いことの証明にも使う。</p>
+
+<p>
+  それでは、これまで使ってきた $A \cup B$ や $\mathcal{P}(A)$ は大丈夫なのだろうか。$\{x \mid \dots\}$ の形で書いたので心配になるが、これらが集合になることは、公理として個別に認められている。この教材で現れる集合は、すべて $\mathbb{N}$ や $\mathbb{R}$ から、和集合、べき集合、直積、条件による選び出しを使って作れるものである。その範囲では、パラドックスを心配せずに進んでよい。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>$\in$ と $\subset$ は、どちらも「含まれる」なので同じである</p>
+  <p>
+    正しくない。$A = \{1, 2\}$ とすると、$1 \in A$ であり、$\{1\} \subset A$ である。$\{1\} \in A$ は誤りで、$1$ は集合として扱っていないので $1 \subset A$ とも書かない。要素を箱の中身と考えると、$\{1\}$ は「$1$ が入った箱」であり、$1$ そのものではない。べき集合ではこの区別が効いてくる。$S \subset A$ と $S \in \mathcal{P}(A)$ は同じことを述べている。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$\varnothing$ と $\{\varnothing\}$ は同じである</p>
+  <p>
+    正しくない。$\varnothing$ は空の箱、$\{\varnothing\}$ は「空の箱が 1 つ入った箱」である。後者は要素を 1 つ持つので、空ではない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$A \cup B = A \cup C$ ならば $B = C$ である</p>
+  <p>
+    正しくない。$A = \{1, 2\}$, $B = \{1\}$, $C = \{2\}$ とすると、$A \cup B = A \cup C = \{1, 2\}$ だが、$B \ne C$ である。数の足し算のように、両辺から $A$ を取り除くことはできない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$(A \cup B) \cap C$ と $A \cup (B \cap C)$ は同じである</p>
+  <p>
+    正しくない。$A = \{1\}$, $B = C = \varnothing$ とすると、左は $\varnothing$、右は $\{1\}$ になる。$\cup$ と $\cap$ が混ざるときは、かっこを省略してはいけない。図 1.2 の「かっこの位置を変える」で、食い違う領域を確かめられる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$A = \{1, \{2\}, \{1, 2\}\}$ とする。次の真偽を答えよ。</p>
+  <ol type="a">
+    <li>$2 \in A$</li>
+    <li>$\{2\} \in A$</li>
+    <li>$\{1\} \subset A$</li>
+    <li>$\{2\} \subset A$</li>
+    <li>$\varnothing \subset A$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$A$ の要素は、$1$ と $\{2\}$ と $\{1, 2\}$ の 3 つである。</p>
+      <ul>
+        <li>(a) 偽。$2$ そのものは要素ではない。</li>
+        <li>(b) 真。</li>
+        <li>(c) 真。$\{1\}$ の要素は $1$ だけで、$1 \in A$ だからである。</li>
+        <li>(d) 偽。$\{2\}$ の要素 $2$ は $A$ に属さない。</li>
+        <li>(e) 真。定理 1.6 (1)。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>12 の正の約数全体を $A$、18 の正の約数全体を $B$ とする。$A \cap B$, $A \cup B$, $A \setminus B$ を、要素を並べて書け。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$A = \{1, 2, 3, 4, 6, 12\}$, $B = \{1, 2, 3, 6, 9, 18\}$ だから、</p>
+      $$A \cap B = \{1, 2, 3, 6\}, \quad A \cup B = \{1, 2, 3, 4, 6, 9, 12, 18\}, \quad A \setminus B = \{4, 12\}.$$
+      <p>$A \cap B$ は、12 と 18 の最大公約数 6 の約数全体になっている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$\mathcal{P}(\varnothing)$ と $\mathcal{P}(\mathcal{P}(\varnothing))$ を、要素を並べて書け。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$\varnothing$ の部分集合は $\varnothing$ だけだから、$\mathcal{P}(\varnothing) = \{\varnothing\}$。要素は $2^0 = 1$ 個である。</p>
+      <p>$\{\varnothing\}$ の部分集合は $\varnothing$ と $\{\varnothing\}$ だから、$\mathcal{P}(\mathcal{P}(\varnothing)) = \{\varnothing, \{\varnothing\}\}$。要素は $2^1 = 2$ 個である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>集合 $A$, $B$ について、次の 3 つが同値であることを証明せよ。(1) $A \subset B$、(2) $A \cap B = A$、(3) $A \cup B = B$。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(1) ⇒ (2) ⇒ (3) ⇒ (1) の順に示せば、どの 2 つも互いに導ける。</p>
+      <p>
+        (1) ⇒ (2): $A \cap B \subset A$ はつねに成り立つ。$x \in A$ とすると、(1) により $x \in B$ だから $x \in A \cap B$ である。よって $A \subset A \cap B$ であり、$A \cap B = A$ となる。</p>
+      <p>
+        (2) ⇒ (3): $B \subset A \cup B$ はつねに成り立つ。$x \in A \cup B$ とする。$x \in B$ ならそれでよい。$x \in A$ なら、(2) により $x \in A \cap B$ だから $x \in B$ である。よって $A \cup B \subset B$ となる。</p>
+      <p>
+        (3) ⇒ (1): $x \in A$ とすると $x \in A \cup B = B$ である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>集合 $A$, $B$, $C$ について、$A \setminus (B \setminus C) = (A \setminus B) \cup (A \cap C)$ を証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$x \in A$ であるとき、次の同値が成り立つ。</p>
+      $$
+      \begin{aligned}
+      x \notin B \setminus C
+        &\Leftrightarrow \lnot(x \in B \land x \notin C)\\
+        &\Leftrightarrow x \notin B \lor x \in C
+      \end{aligned}
+      $$
+      <p>
+        したがって、$x$ が左辺に属することは、「$x \in A$ であり、かつ $x \notin B$ または $x \in C$」と同値である。分配法則により、これは「$x \in A$ かつ $x \notin B$、または、$x \in A$ かつ $x \in C$」、つまり $x$ が右辺に属することと同値である。<span class="qed">∎</span>
+      </p>
+      <p>「除きすぎたものを戻す」と読める。$(A \setminus B) \setminus C$ とは違うことを、図 1.2 の「差集合の順序」で確かめてみよう。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>集合 $A$, $B$ について、次を示せ。</p>
+  <ol type="a">
+    <li>$\mathcal{P}(A \cap B) = \mathcal{P}(A) \cap \mathcal{P}(B)$</li>
+    <li>$\mathcal{P}(A) \cup \mathcal{P}(B) \subset \mathcal{P}(A \cup B)$ だが、等しいとは限らない。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $S \subset A \cap B$ であることは、$S$ のすべての要素が $A$ にも $B$ にも属すること、つまり「$S \subset A$ かつ $S \subset B$」と同値である。これは $S \in \mathcal{P}(A) \cap \mathcal{P}(B)$ と同じことである。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $S \in \mathcal{P}(A) \cup \mathcal{P}(B)$ とする。$S \subset A$ または $S \subset B$ であり、どちらの場合も $S \subset A \cup B$ だから、$S \in \mathcal{P}(A \cup B)$ である。等しくない例は $A = \{1\}$, $B = \{2\}$。$\{1, 2\}$ は $\mathcal{P}(A \cup B)$ に属するが、$\mathcal{P}(A)$ にも $\mathcal{P}(B)$ にも属さない。<span class="qed">∎</span>
+      </p>
+      <p>違いの原因は、量化子の性質にある。「すべての」は「かつ」には分配できるが、「または」には分配できない（「論理と証明」第 2 章の問 5）。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>次の集合を区間で表し、証明せよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\bigcup_{n=1}^{\infty} \left[0, 1 - \tfrac{1}{n+1}\right]$</li>
+    <li>$\displaystyle\bigcap_{n=1}^{\infty} \left(-\tfrac{1}{n}, 1 + \tfrac{1}{n}\right)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $[0, 1)$。<span class="proof-head">証明</span>（$\subset$）ある $n$ について $0 \le x \le 1 - \frac{1}{n+1}$ なら、$0 \le x \lt 1$ である。（$\supset$）$0 \le x \lt 1$ とする。$1 - x > 0$ だから、$\frac{1}{1 - x}$ より大きい自然数 $n$ を選ぶと、$\frac{1}{n+1} \lt \frac{1}{n} \lt 1 - x$、すなわち $x \lt 1 - \frac{1}{n+1}$ となる。よって $x$ は和集合に属する。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $[0, 1]$。<span class="proof-head">証明</span>（$\supset$）$0 \le x \le 1$ なら、すべての $n$ について $-\frac{1}{n} \lt x \lt 1 + \frac{1}{n}$ である。（$\subset$）$x$ が共通部分に属するとする。すべての $n$ について $-x \lt \frac{1}{n}$ かつ $x - 1 \lt \frac{1}{n}$ である。もし $-x > 0$ なら、$\frac{1}{n} \lt -x$ となる $n$ があるので矛盾する。よって $x \ge 0$ である。同様に $x - 1 \le 0$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (a) では閉じた区間の和が閉じておらず、(b) では開いた区間の共通部分が開いていない。無限個の演算では、端の点の扱いが変わることがある。「位相空間」の公理は、この現象を踏まえて作られている。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>集合 $A$, $B$ の<span class="term">対称差</span>を $A \mathbin{\triangle} B = (A \setminus B) \cup (B \setminus A)$ と定める。</p>
+  <ol type="a">
+    <li>$(A \mathbin{\triangle} B) \mathbin{\triangle} C = A \mathbin{\triangle} (B \mathbin{\triangle} C)$ を示せ。（ヒント: $x$ が $A$, $B$, $C$ のうちいくつに属するかを考える。）</li>
+    <li>$A$, $B$ が与えられたとき、$A \mathbin{\triangle} S = B$ を満たす集合 $S$ がただ 1 つ存在することを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $x \in A \mathbin{\triangle} B$ は、$x$ が $A$, $B$ のうちちょうど一方に属すること、つまり属する個数が奇数であることと同値である。$x \in (A \mathbin{\triangle} B) \mathbin{\triangle} C$ は、「$x \in A \mathbin{\triangle} B$」と「$x \in C$」のちょうど一方が成り立つことである。</p>
+      <ul>
+        <li>$x \in C$ のとき、$x \notin A \mathbin{\triangle} B$、つまり $A$, $B$ のうち属する個数が偶数であることと同値であり、$C$ と合わせると奇数個である。</li>
+        <li>$x \notin C$ のとき、$A$, $B$ のうち属する個数が奇数であることと同値であり、合計も奇数個である。</li>
+      </ul>
+      <p>
+        よって左辺は、「$A$, $B$, $C$ のうち奇数個に属するもの全体」である。右辺も同様である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) まず、$A \mathbin{\triangle} A = \varnothing$ と $\varnothing \mathbin{\triangle} S = S$ は定義から分かる。存在: $S = A \mathbin{\triangle} B$ とおくと、(a) により $A \mathbin{\triangle} (A \mathbin{\triangle} B) = (A \mathbin{\triangle} A) \mathbin{\triangle} B = \varnothing \mathbin{\triangle} B = B$ である。一意性: $A \mathbin{\triangle} S = B$ なら、両辺に左から $A$ との対称差を取って $S = A \mathbin{\triangle} (A \mathbin{\triangle} S) = A \mathbin{\triangle} B$ となる。<span class="qed">∎</span>
+      </p>
+      <p>
+        誤解 3 で見たとおり、和集合では「両辺から $A$ を取り除く」ことができない。対称差ではそれができる。この性質を取り出したものが「群」であり、「群・環・体」で詳しく学ぶ。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>順序対は、集合だけを使って作ることができる。$(a, b) = \{\{a\}, \{a, b\}\}$ と定めたとき、$(a, b) = (c, d)$ ならば $a = c$ かつ $b = d$ であることを証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$\{\{a\}, \{a, b\}\} = \{\{c\}, \{c, d\}\}$ とする。両辺とも、集合を要素とする集合である。</p>
+      <p>
+        左辺の要素すべてに共通して属するものの全体は $\{a\} \cap \{a, b\} = \{a\}$ であり、右辺では $\{c\}$ である。両辺は等しい集合だから $\{a\} = \{c\}$、つまり $a = c$ である。</p>
+      <p>
+        左辺の要素のどれかに属するものの全体は $\{a\} \cup \{a, b\} = \{a, b\}$ であり、右辺では $\{c, d\} = \{a, d\}$ である。よって $\{a, b\} = \{a, d\}$ である。$b \ne a$ なら、$b \in \{a, d\}$ より $b = d$ である。$b = a$ なら $\{a, d\} = \{a\}$ だから、$d = a = b$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        1921 年にクラトフスキーが発表した定義である。定義 1.11 では順序対を新しい概念として導入したが、じつは集合だけで済む。大切なのは作り方ではなく、相等の性質が成り立つことである。ふだんは作り方を忘れてよい。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>集合 $A_1, A_2, A_3, \dots$ に対して、次の 2 つの集合を考える。</p>
+  $$S = \bigcup_{N=1}^{\infty} \bigcap_{n=N}^{\infty} A_n, \qquad T = \bigcap_{N=1}^{\infty} \bigcup_{n=N}^{\infty} A_n$$
+  <ol type="a">
+    <li>$x \in S$ と $x \in T$ を量化子で表し、それぞれを日本語で述べよ。</li>
+    <li>$S \subset T$ を示し、等しくない例を挙げよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 定義 1.13 を外側から順に使うと、</p>
+      $$
+      \begin{aligned}
+      x \in S &\Leftrightarrow \exists N\; \forall n \ge N\,(x \in A_n),\\
+      x \in T &\Leftrightarrow \forall N\; \exists n \ge N\,(x \in A_n).
+      \end{aligned}
+      $$
+      <p>$S$ は「ある番号から先のすべての $A_n$ に属するもの」、$T$ は「どれだけ先へ行っても、その先のどこかの $A_n$ に属するもの」、つまり「無限に多くの $A_n$ に属するもの」の全体である。</p>
+      <p>
+        (b) $x \in S$ とし、$n \ge N_0$ ならば $x \in A_n$ となる $N_0$ を取る。$N$ を任意に取り、$n$ として $N$ と $N_0$ の大きいほうを選ぶと、$n \ge N$ かつ $x \in A_n$ である。よって $x \in T$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        等しくない例: $n$ が奇数のとき $A_n = \{0\}$、偶数のとき $A_n = \{1\}$ とすると、$0$ も $1$ も無限に多くの $A_n$ に属するので $T = \{0, 1\}$ だが、ある番号から先のすべてに属するものはないので $S = \varnothing$ である。</p>
+      <p>
+        $S$ を集合列の下極限、$T$ を上極限という。「測度とルベーグ積分」や確率論で重要な役割を果たす。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>集合は、何が属するかだけで決まる。$A = B$ は、$A \subset B$ と $B \subset A$ に分けて示す。</li>
+    <li>$\cup$, $\cap$, 補集合は、「または」「かつ」「でない」に対応する。集合の等式は論理の同値に翻訳できる。</li>
+    <li>無限個の集合の和は $\exists$、共通部分は $\forall$ で定める。</li>
+    <li>べき集合は部分集合の全体、直積は順序対の全体である。</li>
+    <li>$\{x \in A \mid P(x)\}$ はつねに集合だが、$\{x \mid P(x)\}$ は集合になるとは限らない。すべての集合の集合は存在しない。</li>
+  </ul>
+</div>
+
+<p>
+  集合だけでは、ものが並んでいるだけで、互いの関係がない。次章では、集合と集合を結ぶ「写像」を扱う。高校で学んだ関数を、数に限らない一般の集合に広げたものであり、数学のほとんどすべての分野が「集合と、その間の写像」の研究として書ける。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の科目</small>
+    <a href="../00-logic/04-induction.html">論理と証明 第 4 章 数学的帰納法</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 2 章 写像（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 1.1: 自分を載せない目録 ---- */
+(function () {
+  var N = 5;
+  var grid = ["10110", "01001", "11000", "00110", "10100"].map(function (r) {
+    return r.split("").map(function (c) { return c === "1"; });
+  });
+  var table = document.getElementById("cat-table");
+  var verdict = document.getElementById("cat-verdict");
+  var i, j, html = "<thead><tr><th></th>";
+  for (j = 1; j <= N; j++) html += "<th>目録 " + j + "</th>";
+  html += "</tr></thead><tbody>";
+  for (i = 0; i < N; i++) {
+    html += "<tr><th>目録 " + (i + 1) + "</th>";
+    for (j = 0; j < N; j++) html += '<td><button type="button"' + (i === j ? ' class="diag"' : "") + "></button></td>";
+    html += "</tr>";
+  }
+  html += '<tr class="wanted"><th>館長の望み</th>';
+  for (j = 0; j < N; j++) html += "<td></td>";
+  table.innerHTML = html + "</tr></tbody>";
+  var buttons = Array.prototype.slice.call(table.querySelectorAll("button"));
+  var wanted = table.querySelectorAll(".wanted td");
+
+  function update() {
+    buttons.forEach(function (b, k) {
+      var r = Math.floor(k / N), c = k % N, v = grid[r][c];
+      b.textContent = v ? "○" : "×";
+      b.setAttribute("aria-pressed", String(v));
+      b.setAttribute("aria-label", "目録 " + (r + 1) + " は目録 " + (c + 1) + " を" + (v ? "載せている" : "載せていない"));
+    });
+    var close = 0, best = N + 1;
+    for (var r = 0; r < N; r++) {
+      wanted[r].textContent = grid[r][r] ? "×" : "○";
+      var diff = 0;
+      for (var c = 0; c < N; c++) if (grid[r][c] === grid[c][c]) diff++;
+      if (diff < best) { best = diff; close = r; }
+    }
+    var self = grid[close][close];
+    verdict.textContent = "館長の望みにいちばん近いのは目録 " + (close + 1) + " で、違いは " + best + " か所。しかし「目録 " + (close + 1) +
+      "」の列では必ず食い違う。目録 " + (close + 1) + " は自分自身を" + (self ? "載せているので、館長の望みには載らない。" : "載せていないので、館長の望みには載る。");
+  }
+  buttons.forEach(function (b, k) {
+    b.addEventListener("click", function () {
+      var r = Math.floor(k / N), c = k % N;
+      grid[r][c] = !grid[r][c];
+      update();
+    });
+  });
+  update();
+})();
+
+/* ---- 図 1.2: 3 つの集合のベン図 ---- */
+(function () {
+  var F = [
+    ["A ∩ (B ∪ C)", function (a, b, c) { return a && (b || c); }],
+    ["(A ∩ B) ∪ (A ∩ C)", function (a, b, c) { return (a && b) || (a && c); }],
+    ["A ∪ (B ∩ C)", function (a, b, c) { return a || (b && c); }],
+    ["(A ∪ B) ∩ (A ∪ C)", function (a, b, c) { return (a || b) && (a || c); }],
+    ["(A ∪ B) ∩ C", function (a, b, c) { return (a || b) && c; }],
+    ["A \\ (B \\ C)", function (a, b, c) { return a && !(b && !c); }],
+    ["(A \\ B) \\ C", function (a, b, c) { return a && !b && !c; }],
+    ["(A \\ B) ∪ (A ∩ C)", function (a, b, c) { return (a && !b) || (a && c); }],
+    ["A \\ (B ∪ C)", function (a, b, c) { return a && !(b || c); }],
+    ["(A ∪ B ∪ C)ᶜ", function (a, b, c) { return !(a || b || c); }],
+    ["Aᶜ ∩ Bᶜ ∩ Cᶜ", function (a, b, c) { return !a && !b && !c; }],
+    ["(A ∩ B ∩ C)ᶜ", function (a, b, c) { return !(a && b && c); }],
+    ["Aᶜ ∪ Bᶜ ∪ Cᶜ", function (a, b, c) { return !a || !b || !c; }]
+  ];
+  var R = 75, D = 90;
+  var P = [[200 - D / 2, 105], [200 + D / 2, 105], [200, 105 + D * Math.sqrt(3) / 2]];
+
+  /* 円 i, j の交点。inner は残りの円の中にあるほう */
+  function cross(i, j, inner) {
+    var a = P[i], b = P[j], o = P[3 - i - j];
+    var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, h = Math.sqrt(R * R - D * D / 4);
+    var ux = -(b[1] - a[1]) / D, uy = (b[0] - a[0]) / D;
+    var pts = [[mx + ux * h, my + uy * h], [mx - ux * h, my - uy * h]];
+    var d = pts.map(function (p) { return Math.hypot(p[0] - o[0], p[1] - o[1]); });
+    return (d[0] < d[1]) === inner ? pts[0] : pts[1];
+  }
+  function arc(i, from, to, major) {
+    var c = P[i];
+    var z = (from[0] - c[0]) * (to[1] - c[1]) - (from[1] - c[1]) * (to[0] - c[0]);
+    var sweep = (z > 0) !== major ? 1 : 0;
+    return "A" + R + " " + R + " 0 " + (major ? 1 : 0) + " " + sweep + " " + to[0].toFixed(3) + " " + to[1].toFixed(3);
+  }
+  function start(p) { return "M" + p[0].toFixed(3) + " " + p[1].toFixed(3); }
+
+  /* 8 つの領域。順序は (A, B, C) に属するかどうか */
+  var regions = [];
+  function add(inside, d) { regions.push({ m: inside, d: d }); }
+  add([1, 1, 1], start(cross(0, 1, true)) + arc(1, cross(0, 1, true), cross(1, 2, true), false) +
+    arc(2, cross(1, 2, true), cross(2, 0, true), false) + arc(0, cross(2, 0, true), cross(0, 1, true), false) + "Z");
+  [[0, 1, 2], [1, 2, 0], [2, 0, 1]].forEach(function (t) {
+    var i = t[0], j = t[1], k = t[2], m = [0, 0, 0];
+    m[i] = m[j] = 1;
+    add(m, start(cross(i, j, false)) + arc(i, cross(i, j, false), cross(k, i, true), false) +
+      arc(k, cross(k, i, true), cross(j, k, true), false) + arc(j, cross(j, k, true), cross(i, j, false), false) + "Z");
+    var s = [0, 0, 0];
+    s[i] = 1;
+    add(s, start(cross(k, i, false)) + arc(i, cross(k, i, false), cross(i, j, false), true) +
+      arc(j, cross(i, j, false), cross(j, k, true), false) + arc(k, cross(j, k, true), cross(k, i, false), false) + "Z");
+  });
+  add([0, 0, 0], "M10 10H390V270H10Z" + start(cross(2, 0, false)) + arc(0, cross(2, 0, false), cross(0, 1, false), true) +
+    arc(1, cross(0, 1, false), cross(1, 2, false), true) + arc(2, cross(1, 2, false), cross(2, 0, false), true) + "Z");
+
+  var widget = document.getElementById("venn3");
+  var verdict = document.getElementById("venn3-verdict");
+  var panels = Array.prototype.slice.call(widget.querySelectorAll(".venn-panel"));
+  var selects = panels.map(function (panel, side) {
+    var select = document.createElement("select");
+    select.setAttribute("aria-label", side ? "右の式" : "左の式");
+    F.forEach(function (f, i) {
+      var o = document.createElement("option");
+      o.value = i;
+      o.textContent = f[0];
+      select.appendChild(o);
+    });
+    var holder = document.createElement("div");
+    holder.innerHTML = '<svg viewBox="0 0 400 280" role="img" style="width:100%;height:auto">' +
+      regions.map(function (r) { return '<path class="region" fill-rule="evenodd" d="' + r.d + '"/>'; }).join("") +
+      '<rect class="outline" x="10" y="10" width="380" height="260" rx="6"/>' +
+      P.map(function (p) { return '<circle class="outline" cx="' + p[0] + '" cy="' + p[1] + '" r="' + R + '"/>'; }).join("") +
+      '<g font-size="18" text-anchor="middle"><text x="84" y="62">A</text><text x="316" y="62">B</text><text x="284" y="232">C</text></g></svg>';
+    panel.appendChild(select);
+    panel.appendChild(holder);
+    select.addEventListener("change", update);
+    return select;
+  });
+
+  function where(m) {
+    var on = ["A", "B", "C"].filter(function (_, i) { return m[i]; });
+    return on.length === 0 ? "どれにも属さない" : on.length === 3 ? "3 つすべてに属する" : on.join(" と ") + " だけに属する";
+  }
+  function update() {
+    var fs = selects.map(function (s) { return F[Number(s.value)]; });
+    var diff = [];
+    panels.forEach(function (panel, side) {
+      var paths = panel.querySelectorAll(".region");
+      regions.forEach(function (r, i) { paths[i].classList.toggle("on", !!fs[side][1](r.m[0], r.m[1], r.m[2])); });
+      panel.querySelector("svg").setAttribute("aria-label", fs[side][0] + " に色をつけたベン図");
+    });
+    regions.forEach(function (r) {
+      if (!!fs[0][1](r.m[0], r.m[1], r.m[2]) !== !!fs[1][1](r.m[0], r.m[1], r.m[2])) diff.push(where(r.m));
+    });
+    verdict.className = "verdict " + (diff.length ? "ng" : "ok");
+    verdict.textContent = diff.length
+      ? "2 つの集合は、つねに等しいとは限らない。食い違う領域: " + diff.join("、") + "。"
+      : "8 つの領域すべてで一致する。2 つの集合はつねに等しい。";
+  }
+  widget.querySelectorAll("button[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var ids = b.getAttribute("data-preset").split(",");
+      selects[0].value = ids[0];
+      selects[1].value = ids[1];
+      update();
+    });
+  });
+  selects[0].value = 0;
+  selects[1].value = 1;
+  update();
+})();
+</script>
+</body>
+</html>
