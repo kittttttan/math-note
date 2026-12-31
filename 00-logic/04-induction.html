@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第4章 数学的帰納法 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #circle-svg,
+  #hanoi-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+  #circle-svg {
+    max-width: 24rem;
+  }
+  #circle-svg .r0 { fill: var(--shade); }
+  #circle-svg .r1 { fill: var(--shade-2); }
+  .widget label {
+    display: flex;
+    flex: 1 1 16rem;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .widget input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  .widget output {
+    min-width: 3rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">論理と証明</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">論理と証明 第 4 章</p>
+  <h1>数学的帰納法</h1>
+  <p class="subtitle">「次へ進める」ことから「すべて」へ</p>
+  <p class="lead">
+    「すべての自然数 $n$ について $P(n)$」を、有限の長さの文章で証明する。そのための道具が数学的帰納法である。高校で学んだ形から始めて、強い帰納法へ広げ、前章で当然のこととして使った「最小のものを取る」という論法と、じつは同じものであることを確かめる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>帰納法の証明を正しい形で書き、仮定をどこで使ったかを指摘できる</li>
+      <li>ふつうの帰納法と強い帰納法を使い分けられる</li>
+      <li>「最小のものを取る」論法と帰納法が同じ力を持つことを説明できる</li>
+      <li>帰納法を誤って使った「証明」の、どこが壊れているかを見つけられる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 1, 2, 4, 8, 16 の次は</h2>
+
+<p>
+  円周上に $n$ 個の点を取り、すべての点どうしを線分で結ぶ。ただし、3 本の線分が円の内部の 1 点で交わらないように点を取る。円の内部はいくつの部分に分かれるだろうか。</p>
+
+<div class="widget" id="circle">
+  <p class="widget-title"><span class="tag">図 4.1 操作できます</span>円の分割</p>
+  <p class="note">
+    点の数を 1 から順に増やし、部分の数を記録しよう。$n = 5$ まで進めたら、$n = 6$ の答えを予想してから動かすこと。</p>
+  <svg id="circle-svg" viewBox="0 0 400 400" role="img" aria-label="円周上の点をすべて結んだ図"></svg>
+  <div class="row">
+    <label>点の数 n <input type="range" id="circle-n" min="1" max="8" value="1"><output id="circle-out"></output></label>
+  </div>
+  <p class="verdict" id="circle-verdict" role="status"></p>
+</div>
+
+<p>
+  $1, 2, 4, 8, 16$ と来れば、誰でも次は 32 だと思う。ところが、答えは 31 である。5 回続いた規則が、6 回目で破れてしまう。</p>
+
+<p>
+  では、次の規則はどうだろう。奇数を 1 から順に足していく。</p>
+$$1 = 1^2, \quad 1 + 3 = 2^2, \quad 1 + 3 + 5 = 3^2, \quad 1 + 3 + 5 + 7 = 4^2, \quad \dots$$
+<p>
+  こちらは、どこまで行っても破れない。しかし、見かけだけでは円の問題と区別がつかない。「ずっと続く」と言い切るには、例を増やすのではなく、<strong>ある段階で成り立てば、次の段階でも必ず成り立つ</strong>という仕組みを見つける必要がある。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 名前より古い論法</h2>
+
+<p>
+  「次へ進める」ことを使う議論は古くからあった。しかし、それが 1 つの証明法として意識され、さらに自然数そのものの性質だと理解されるまでには、長い時間がかかった。</p>
+
+<ol class="timeline">
+  <li>
+    <time>1000 年ごろ</time>
+    バグダードで活動したアル＝カラジーが、立方数の和の公式などを、1 つ前の場合に帰着させながら示す。帰納法に近い論法とされる。</li>
+  <li>
+    <time>1575 年</time>
+    マウロリコの著書が出版される。奇数の和が平方数になることを、段階を 1 つずつ進める形で示している。</li>
+  <li>
+    <time>1654 年ごろ</time>
+    パスカルが『数三角形論』で、「最初の場合に成り立つ」「ある場合に成り立てば次の場合にも成り立つ」という 2 つの補題から、すべての場合を結論する論法をはっきり述べる（出版は 1665 年）。</li>
+  <li>
+    <time>17 世紀半ば</time>
+    フェルマーが「無限降下法」を得意とする。解があればより小さい解があることを示し、自然数はいつまでも小さくなり続けられないことから、解がないと結論する。</li>
+  <li>
+    <time>1838 年</time>
+    ド・モルガンが百科事典の項目で、この証明法を取り上げて「数学的帰納法」という呼び名を使う。</li>
+  <li>
+    <time>1888〜1889 年</time>
+    デデキントとペアノが、自然数を公理で特徴づける。帰納法は証明の技術ではなく、自然数とは何かを定める性質の 1 つになった。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>「帰納」という名前について</p>
+  <p>
+    科学でいう帰納とは、多くの観察から一般の法則を推測することである。推測なので、新しい観察によって覆ることもある。数学的帰納法は、名前は似ているが推測ではない。前提が正しければ結論は必ず正しい、演繹の一種である。第 1 節の円の問題で「次は 32」と考えたのが、科学の意味での帰納にあたる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="principle"><span class="sec-no">3</span>数学的帰納法の原理</h2>
+
+<div class="box def" id="def-induction">
+  <p class="box-title"><span class="box-kind">公理 4.1</span>数学的帰納法の原理</p>
+  <p>自然数 $n$ についての条件 $P(n)$ が次の 2 つを満たすならば、すべての自然数 $n$ について $P(n)$ が成り立つ。</p>
+  $$
+  \begin{aligned}
+  \text{(1)}\quad & P(1)\\
+  \text{(2)}\quad & \forall k \in \mathbb{N}\,\bigl(P(k) \Rightarrow P(k+1)\bigr)
+  \end{aligned}
+  $$
+  <p>
+    (1) を<span class="term">出発点</span>、(2) を<span class="term">帰納段階</span>という。帰納段階の証明のなかで置く仮定 $P(k)$ を<span class="term">帰納法の仮定</span>という。</p>
+</div>
+
+<p>
+  <span class="term">公理</span>とは、証明の出発点として認める命題である。この教材では帰納法の原理を、自然数という対象が持つ基本的な性質として認める。$P(1)$ が真で、$P(1) \Rightarrow P(2)$ が真だから $P(2)$ は真、$P(2) \Rightarrow P(3)$ が真だから $P(3)$ は真、と続けていけば、どの自然数にもいつかたどり着く。この「いつかたどり着く」を、1 つの原理として述べたものである。</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 560 170" width="560" role="img"
+       aria-label="一列に並んだドミノ。左の何枚かは倒れかけていて、最初の 1 枚を押すと順に倒れていく。">
+    <line class="line" x1="20" y1="130" x2="540" y2="130" stroke-width="2"/><rect class="f1" x="50" y="50" width="12" height="80" rx="2" transform="rotate(62 62 130)"/><rect class="f1" x="88" y="50" width="12" height="80" rx="2" transform="rotate(52 100 130)"/><rect class="f1" x="126" y="50" width="12" height="80" rx="2" transform="rotate(40 138 130)"/><rect class="f1" x="164" y="50" width="12" height="80" rx="2" transform="rotate(26 176 130)"/><rect class="f1" x="202" y="50" width="12" height="80" rx="2" transform="rotate(12 214 130)"/><rect class="panel" x="240" y="50" width="12" height="80" rx="2" transform="rotate(0 252 130)" style="stroke:var(--muted);stroke-width:1.5"/><rect class="panel" x="278" y="50" width="12" height="80" rx="2" transform="rotate(0 290 130)" style="stroke:var(--muted);stroke-width:1.5"/><rect class="panel" x="316" y="50" width="12" height="80" rx="2" transform="rotate(0 328 130)" style="stroke:var(--muted);stroke-width:1.5"/><rect class="panel" x="354" y="50" width="12" height="80" rx="2" transform="rotate(0 366 130)" style="stroke:var(--muted);stroke-width:1.5"/><rect class="panel" x="392" y="50" width="12" height="80" rx="2" transform="rotate(0 404 130)" style="stroke:var(--muted);stroke-width:1.5"/><rect class="panel" x="430" y="50" width="12" height="80" rx="2" transform="rotate(0 442 130)" style="stroke:var(--muted);stroke-width:1.5"/><rect class="panel" x="468" y="50" width="12" height="80" rx="2" transform="rotate(0 480 130)" style="stroke:var(--muted);stroke-width:1.5"/><text x="56" y="152" font-size="12" text-anchor="middle">P(1)</text><text x="94" y="152" font-size="12" text-anchor="middle">P(2)</text><text x="132" y="152" font-size="12" text-anchor="middle">P(3)</text><text x="318" y="152" font-size="12" text-anchor="middle">P(k)</text><text x="364" y="152" font-size="12" text-anchor="middle">P(k+1)</text><text x="500" y="152" font-size="14" text-anchor="middle">…</text>
+  </svg>
+  <figcaption>
+    <b>図 4.2</b>ドミノ倒しにたとえると、出発点は「最初の 1 枚が倒れる」こと、帰納段階は「どの 1 枚も、倒れれば次を倒す」こと。両方がそろって初めて、すべてが倒れる。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-odd-sum">
+  <p class="box-title"><span class="box-kind">例 4.2</span>奇数の和</p>
+  <p><strong>主張。</strong>すべての自然数 $n$ について、$1 + 3 + 5 + \cdots + (2n - 1) = n^2$ である。</p>
+  <div class="proof">
+    <p><span class="proof-head">証明</span>示したい等式を $P(n)$ とし、$n$ についての帰納法で示す。</p>
+    <p><strong>出発点。</strong>$n = 1$ のとき、左辺は $1$、右辺は $1^2 = 1$ で等しい。よって $P(1)$ は成り立つ。</p>
+    <p>
+      <strong>帰納段階。</strong>自然数 $k$ を任意に取り、$P(k)$、すなわち $1 + 3 + \cdots + (2k - 1) = k^2$ が成り立つと仮定する。このとき、</p>
+    $$
+    \begin{aligned}
+    1 + 3 + \cdots + (2k - 1) + (2k + 1)
+      &= k^2 + (2k + 1) && \text{帰納法の仮定}\\
+      &= (k + 1)^2
+    \end{aligned}
+    $$
+    <p>となるので、$P(k + 1)$ が成り立つ。</p>
+    <p>以上により、すべての自然数 $n$ について $P(n)$ が成り立つ。<span class="qed">∎</span></p>
+  </div>
+</div>
+
+<figure class="fig">
+  <svg viewBox="0 0 460 210" width="460" role="img"
+       aria-label="5 行 5 列に並んだ点を、左下の角からかぎ形に色分けした図。かぎ形の点の数は 1, 3, 5, 7, 9。">
+    <circle class="f1" cx="40" cy="176" r="11"/><circle class="f2" cx="40" cy="142" r="11"/><circle class="f1" cx="40" cy="108" r="11"/><circle class="f2" cx="40" cy="74" r="11"/><circle class="f1" cx="40" cy="40" r="11"/><circle class="f2" cx="74" cy="176" r="11"/><circle class="f2" cx="74" cy="142" r="11"/><circle class="f1" cx="74" cy="108" r="11"/><circle class="f2" cx="74" cy="74" r="11"/><circle class="f1" cx="74" cy="40" r="11"/><circle class="f1" cx="108" cy="176" r="11"/><circle class="f1" cx="108" cy="142" r="11"/><circle class="f1" cx="108" cy="108" r="11"/><circle class="f2" cx="108" cy="74" r="11"/><circle class="f1" cx="108" cy="40" r="11"/><circle class="f2" cx="142" cy="176" r="11"/><circle class="f2" cx="142" cy="142" r="11"/><circle class="f2" cx="142" cy="108" r="11"/><circle class="f2" cx="142" cy="74" r="11"/><circle class="f1" cx="142" cy="40" r="11"/><circle class="f1" cx="176" cy="176" r="11"/><circle class="f1" cx="176" cy="142" r="11"/><circle class="f1" cx="176" cy="108" r="11"/><circle class="f1" cx="176" cy="74" r="11"/><circle class="f1" cx="176" cy="40" r="11"/><g font-size="15"><circle cx="250" cy="176" r="6" style="fill:var(--accent)"/><text x="266" y="181">1 個　合計 1 = 1²</text><circle cx="250" cy="142" r="6" style="fill:var(--accent-2)"/><text x="266" y="147">3 個　合計 4 = 2²</text><circle cx="250" cy="108" r="6" style="fill:var(--accent)"/><text x="266" y="113">5 個　合計 9 = 3²</text><circle cx="250" cy="74" r="6" style="fill:var(--accent-2)"/><text x="266" y="79">7 個　合計 16 = 4²</text><circle cx="250" cy="40" r="6" style="fill:var(--accent)"/><text x="266" y="45">9 個　合計 25 = 5²</text></g>
+  </svg>
+  <figcaption>
+    <b>図 4.3</b>1 辺 $k$ の正方形に、$2k + 1$ 個の点をかぎ形に付け足すと、1 辺 $k + 1$ の正方形になる。帰納段階の計算 $k^2 + (2k + 1) = (k + 1)^2$ を絵にしたもの。</figcaption>
+</figure>
+
+<h3>$P(k)$ を仮定するのは、循環ではない</h3>
+
+<p>
+  「証明したい $P(n)$ を仮定してしまってよいのか」という疑問は、もっともである。帰納段階で示しているのは $P(k + 1)$ ではなく、「$P(k)$ <strong>ならば</strong> $P(k + 1)$」である。前章の直接証明と同じく、「ならば」を示すために仮定を置いているだけで、$P(k)$ が真だとは主張していない。実際に真であることは、出発点から順に鎖をたどって保証される。</p>
+
+<h3>途中から始める</h3>
+
+<div class="box thm" id="thm-shift">
+  <p class="box-title"><span class="box-kind">定理 4.3</span>出発点をずらした帰納法</p>
+  <p>
+    $n_0$ を整数とする。$P(n_0)$ が成り立ち、すべての整数 $k \ge n_0$ について $P(k) \Rightarrow P(k+1)$ が成り立つならば、すべての整数 $n \ge n_0$ について $P(n)$ が成り立つ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 番号を付け替えて、公理 4.1 に帰着させる。</p>
+  <p>
+    <span class="proof-head">証明</span>自然数 $m$ に対して、$Q(m)$ を $P(n_0 + m - 1)$ とする。$Q(1)$ は $P(n_0)$ だから成り立つ。$k$ を自然数とし、$Q(k)$ すなわち $P(n_0 + k - 1)$ が成り立つとすると、$n_0 + k - 1 \ge n_0$ だから仮定により $P(n_0 + k)$、すなわち $Q(k + 1)$ が成り立つ。公理 4.1 により、すべての自然数 $m$ について $Q(m)$ が成り立つ。$n \ge n_0$ である整数 $n$ に対して $m = n - n_0 + 1$ とおけば、$P(n)$ が得られる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 4.4</span>$2^n$ と $n^2$</p>
+  <p>
+    $n = 1$ では $2 > 1$ だが、$n = 2$ で等しくなり、$n = 3$ では $8 \lt 9$ と逆転する。$n = 4$ でまた等しくなり、$n = 5$ から先は $2^n$ が大きいように見える。</p>
+  <p><strong>主張。</strong>5 以上のすべての自然数 $n$ について、$2^n > n^2$ である。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>$n = 5$ のとき、$2^5 = 32 > 25 = 5^2$ である。$k \ge 5$ とし、$2^k > k^2$ と仮定する。このとき $2^{k+1} = 2 \cdot 2^k > 2k^2$ である。あとは $2k^2 \ge (k+1)^2$ を示せばよい。</p>
+    $$2k^2 - (k+1)^2 = k^2 - 2k - 1 = (k-1)^2 - 2 \ge 4^2 - 2 > 0$$
+    <p>だから、$2^{k+1} > (k+1)^2$ が成り立つ。<span class="qed">∎</span></p>
+  </div>
+</div>
+
+<h3>ハノイの塔</h3>
+
+<p>
+  帰納法は公式を確かめるだけのものではない。「$n$ の問題を、$n - 1$ の問題に帰着させる」という考え方そのものである。</p>
+
+<p>
+  3 本の柱があり、左の柱に大きさの違う円盤が $n$ 枚、下から大きい順に積まれている。次の規則で、すべてを右の柱に移したい。</p>
+<ul>
+  <li>1 回に動かせるのは、どれかの柱のいちばん上にある 1 枚だけ。</li>
+  <li>小さい円盤の上に、それより大きい円盤を置いてはいけない。</li>
+</ul>
+
+<div class="widget" id="hanoi">
+  <p class="widget-title"><span class="tag">図 4.4 操作できます</span>ハノイの塔の手順</p>
+  <svg id="hanoi-svg" viewBox="0 0 600 190" role="img" aria-label="ハノイの塔"></svg>
+  <div class="row">
+    <label>円盤の数 n <input type="range" id="hanoi-n" min="1" max="6" value="3"><output id="hanoi-out"></output></label>
+  </div>
+  <div class="row">
+    <button type="button" class="primary" id="hanoi-step">次の一手</button>
+    <button type="button" id="hanoi-phase">次の段階まで進める</button>
+    <button type="button" id="hanoi-reset">最初から</button>
+  </div>
+  <p class="verdict" id="hanoi-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-hanoi">
+  <p class="box-title"><span class="box-kind">定理 4.5</span>ハノイの塔の最小手数</p>
+  <p>$n$ 枚の円盤を移すのに必要な最小の手数を $T_n$ とすると、$T_n = 2^n - 1$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: いちばん大きい円盤が動く瞬間に注目して $T_{n+1} = 2T_n + 1$ を示し、帰納法で解く。</p>
+  <p>
+    <span class="proof-head">証明</span>まず、$T_{n+1} = 2T_n + 1$ を示す。$n + 1$ 枚を移すには、上の $n$ 枚を中央の柱に移し（$T_n$ 手）、いちばん大きい円盤を右の柱に移し（1 手）、$n$ 枚をその上に移せばよい（$T_n$ 手）。よって $T_{n+1} \le 2T_n + 1$ である。</p>
+  <p>
+    逆に、どんな手順でも、いちばん大きい円盤は少なくとも 1 回動く。それが最初に動く直前には、残りの $n$ 枚は、大きい円盤のある左の柱でも、移る先の柱でもない、1 本の柱に集まっていなければならない。ここまでに少なくとも $T_n$ 手かかっている。また、大きい円盤が最後に動いた直後にも、残りの $n$ 枚は右以外の 1 本の柱に集まっており、そこから右の柱へ移すのに少なくとも $T_n$ 手かかる。よって $T_{n+1} \ge 2T_n + 1$ である。</p>
+  <p>
+    次に $T_n = 2^n - 1$ を帰納法で示す。$T_1 = 1 = 2^1 - 1$ である。$T_k = 2^k - 1$ と仮定すると、</p>
+  $$T_{k+1} = 2T_k + 1 = 2(2^k - 1) + 1 = 2^{k+1} - 1$$
+  <p>である。よって、すべての自然数 $n$ について $T_n = 2^n - 1$ である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  このパズルは、フランスの数学者リュカが 1883 年に発表した。64 枚の塔を移し終えると世界が終わる、という物語が添えられている。1 秒に 1 手動かすとして $2^{64} - 1$ 秒は約 5800 億年なので、心配はいらない。</p>
+
+<!-- ================================================================ -->
+<h2 id="strong"><span class="sec-no">4</span>強い帰納法</h2>
+
+<p>
+  1 つ前の場合だけでは足りないことがある。たとえば 12 を素数の積に分けるとき、$12 = 3 \cdot 4$ と分ければ、頼りになるのは 11 の場合ではなく、3 と 4 の場合である。そこで、手前の場合を<strong>すべて</strong>仮定してよい形を用意する。</p>
+
+<div class="box thm" id="thm-strong">
+  <p class="box-title"><span class="box-kind">定理 4.6</span>強い帰納法（累積帰納法）</p>
+  <p>
+    $P(n)$ を自然数 $n$ についての条件とする。すべての自然数 $n$ について
+  </p>
+  $$\text{「}n \text{ より小さいすべての自然数 } m \text{ について } P(m)\text{」} \;\Rightarrow\; P(n)$$
+  <p>が成り立つならば、すべての自然数 $n$ について $P(n)$ が成り立つ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 「$1$ から $n$ まですべて成り立つ」という条件を新しく作り、それにふつうの帰納法を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>$Q(n)$ を「$n$ 以下のすべての自然数 $m$ について $P(m)$」とし、$Q(n)$ を帰納法で示す。</p>
+  <p>
+    $n = 1$ のとき。1 より小さい自然数はないので、「1 より小さいすべての自然数 $m$ について $P(m)$」は真である（第 2 章の定義 2.4 のあとの説明）。よって仮定により $P(1)$ が成り立ち、$Q(1)$ が成り立つ。</p>
+  <p>
+    $Q(k)$ が成り立つとする。$k + 1$ より小さい自然数は $k$ 以下の自然数だから、それらすべてについて $P(m)$ が成り立つ。仮定により $P(k + 1)$ が成り立ち、$Q(k)$ と合わせて $Q(k + 1)$ が成り立つ。</p>
+  <p>
+    よって、すべての自然数 $n$ について $Q(n)$ が成り立ち、とくに $P(n)$ が成り立つ。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  この形には、出発点 $P(1)$ が別に書かれていない。なくてよいのではなく、$n = 1$ の場合が条件のなかに含まれている。$n = 1$ では使える仮定が 1 つもないので、結局 $P(1)$ は直接示すことになる。「強い」という名前だが、証明から分かるとおり、ふつうの帰納法から導けるので、証明できる命題の範囲は変わらない。</p>
+
+<div class="box thm" id="thm-factorization">
+  <p class="box-title"><span class="box-kind">定理 4.7</span>素因数分解の存在</p>
+  <p>2 以上の自然数は、素数であるか、いくつかの素数の積で表せる。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 素数でなければ 2 つの小さい数の積に分け、それぞれに帰納法の仮定を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>強い帰納法で示す（出発点は 2 とする）。$n \ge 2$ とし、2 以上で $n$ より小さい自然数については主張が成り立つと仮定する。$n$ が素数なら、主張は成り立つ。$n$ が素数でないなら、$1 \lt a \lt n$ を満たす約数 $a$ があり、$n = ab$ と書ける。このとき $b$ も $1 \lt b \lt n$ を満たす。帰納法の仮定により、$a$ と $b$ はそれぞれ素数であるか素数の積である。したがって $n = ab$ は素数の積で表せる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  前章の問 9 で「使ってよい」とした事実である。分け方が順序を除いて 1 通りしかないこと（一意性）は、これより深い事実で、「群・環・体」で証明する。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 4.8</span>3 円切手と 5 円切手</p>
+  <p><strong>主張。</strong>8 以上のすべての自然数 $n$ について、$n$ 円は 3 円切手と 5 円切手だけで作れる。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>$8 = 3 + 5$, $9 = 3 + 3 + 3$, $10 = 5 + 5$ だから、$n = 8, 9, 10$ では成り立つ。$n \ge 11$ とし、8 以上で $n$ より小さい自然数については成り立つと仮定する。$n - 3 \ge 8$ だから、$n - 3$ 円は 3 円切手と 5 円切手で作れる。それに 3 円切手を 1 枚加えれば $n$ 円になる。<span class="qed">∎</span>
+    </p>
+  </div>
+  <p>
+    3 つ手前の場合を使うので、最初の 3 つを直接確かめておく必要がある。出発点をいくつ用意すべきかは、帰納段階でどこまでさかのぼるかで決まる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="well-ordering"><span class="sec-no">5</span>最小のものを取る</h2>
+
+<p>
+  前章では 2 度、「条件を満たすもののうち最小のものを取る」という論法を使った。当たり前に見えるが、正の有理数全体には最小のものがないし（どの $r$ に対しても $\frac{r}{2}$ のほうが小さい）、整数全体にもない。自然数だからこそ許される論法である。</p>
+
+<div class="box thm" id="thm-well-ordering">
+  <p class="box-title"><span class="box-kind">定理 4.9</span>最小元の原理</p>
+  <p>自然数からなる空でない集まりには、必ず最小のものがある。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 対偶「最小のものがなければ空である」を、強い帰納法で示す。</p>
+  <p>
+    <span class="proof-head">証明</span>自然数の集まり $A$ に最小のものがないとする。すべての自然数 $n$ について「$n$ は $A$ に属さない」ことを、強い帰納法で示す。自然数 $n$ を任意に取り、$n$ より小さい自然数はどれも $A$ に属さないと仮定する。もし $n$ が $A$ に属するなら、$n$ は $A$ の最小のものになってしまい、$A$ に最小のものがないことに矛盾する。よって $n$ は $A$ に属さない。したがって、$A$ に属する自然数は 1 つもなく、$A$ は空である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  逆に、最小元の原理を認めれば、帰納法の原理が導ける。</p>
+
+<div class="box thm" id="thm-wo-implies">
+  <p class="box-title"><span class="box-kind">定理 4.10</span>最小元の原理から帰納法へ</p>
+  <p>最小元の原理が成り立つならば、数学的帰納法の原理（公理 4.1）が成り立つ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 成り立たない $n$ があったとして、最小の反例を取る。その 1 つ手前から矛盾が出る。</p>
+  <p>
+    <span class="proof-head">証明</span>$P(1)$ と $\forall k\,(P(k) \Rightarrow P(k+1))$ が成り立つのに、$P(n)$ が成り立たない自然数 $n$ があると仮定する。最小元の原理により、そのような $n$ のうち最小のものがある。それを $m$ とする。$P(1)$ は成り立つので $m \ne 1$ であり、$m - 1$ は自然数である。$m$ の最小性から $P(m - 1)$ は成り立つ。すると帰納段階により $P(m)$ が成り立つことになり、矛盾する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  したがって、帰納法、強い帰納法、最小元の原理は、どれか 1 つを認めれば残りが導ける。同じ事実の 3 つの表現である。どれを使うかは書きやすさで決めればよい。「最小の反例を取って矛盾を導く」書き方は、フェルマーの無限降下法を現代風に述べたものであり、前章の図 3.3 の証明もこれにあたる。</p>
+
+<p>最小元の原理の応用として、小学校以来使ってきた「余りのある割り算」を証明しておこう。代数学の出発点になる定理である。</p>
+
+<div class="box thm" id="thm-division">
+  <p class="box-title"><span class="box-kind">定理 4.11</span>除法の定理</p>
+  <p>整数 $a$ と自然数 $b$ に対して、次を満たす整数 $q$, $r$ がただ 1 組存在する。</p>
+  $$a = qb + r, \qquad 0 \le r \lt b.$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 存在は、$a$ から $b$ の倍数を引いて得られる 0 以上の数のうち、最小のものを取る。一意性は、2 組あれば等しいことを示す。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>存在。</strong>$a - qb$（$q$ は整数）の形をした 0 以上の整数全体を $S$ とする。$q = -|a|$ とすると $a + |a|b \ge a + |a| \ge 0$ だから、$S$ は空でない。0 が $S$ に属するなら 0 が最小であり、属さないなら $S$ は自然数の集まりだから、最小元の原理により最小のものがある。どちらの場合も、最小のものを $r = a - qb$ とする。</p>
+  <p>
+    $r \ge b$ であると仮定すると、$r - b = a - (q + 1)b$ は 0 以上なので $S$ に属し、しかも $r$ より小さい。これは $r$ が最小であることに矛盾する。よって $0 \le r \lt b$ である。</p>
+  <p>
+    <strong>一意性。</strong>$a = qb + r = q'b + r'$（$0 \le r \lt b$, $0 \le r' \lt b$）とする。$r - r' = (q' - q)b$ であり、$|r - r'| \lt b$ だから、$|q' - q|\,b \lt b$、つまり $|q' - q| \lt 1$ である。$q' - q$ は整数なので $q' = q$ であり、したがって $r = r'$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="recursion"><span class="sec-no">6</span>帰納的な定義と、円の問題の答え</h2>
+
+<p>
+  帰納法は証明だけでなく、定義にも使える。最初の値と、次の値の作り方を決めれば、すべての自然数に対する値が決まる。これを<span class="term">帰納的定義</span>（再帰的定義）という。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 4.12</span>帰納的に定義されるもの</p>
+  <ul>
+    <li>階乗: $1! = 1$、$(n+1)! = (n+1) \cdot n!$。</li>
+    <li>和の記号: $\displaystyle\sum_{i=1}^{1} a_i = a_1$、$\displaystyle\sum_{i=1}^{n+1} a_i = \sum_{i=1}^{n} a_i + a_{n+1}$。「$\cdots$」を使わない正式な定義である。</li>
+    <li>フィボナッチ数列: $F_1 = F_2 = 1$、$F_{n+2} = F_{n+1} + F_n$。$1, 1, 2, 3, 5, 8, 13, \dots$ と続く。</li>
+  </ul>
+  <p>帰納的に定義されたものの性質は、帰納法で証明するのが自然である。</p>
+</div>
+
+<p>最後に、第 1 節の円の問題を解こう。点の数ではなく、<strong>線分の数</strong>についての帰納法を使う。</p>
+
+<div class="box thm" id="thm-circle">
+  <p class="box-title"><span class="box-kind">定理 4.13</span>円の分割</p>
+  <p>円周上の $n$ 個の点をすべて結び、どの 3 本の線分も円の内部の 1 点で交わらないとする。円の内部は次の個数の部分に分かれる。</p>
+  $$1 + {}_n\mathrm{C}_2 + {}_n\mathrm{C}_4$$
+  <p>ただし、$n \lt r$ のとき ${}_n\mathrm{C}_r = 0$ とする。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 線分を 1 本ずつ引き、部分がいくつ増えるかを数える。</p>
+  <p>
+    <span class="proof-head">証明</span>次の主張を、線分の本数 $m$（$m \ge 0$）についての帰納法で示す。「$m$ 本の線分を引き、円の内部での交点が全部で $s$ 個あるとき、部分の数は $1 + m + s$ である。」
+  </p>
+  <p>
+    $m = 0$ のとき、交点はなく、部分は円全体の 1 つだけだから成り立つ。$m = k$ で成り立つとし、$k + 1$ 本目の線分を引く。この線分が、すでにある線分と内部で $j$ 個の点で交わるとする。3 本が 1 点で交わることはないので、これらはすべて新しい交点である。新しい線分は $j$ 個の交点によって $j + 1$ 個の区間に分かれ、それぞれの区間が、通り抜ける部分を 2 つに切り分ける。よって部分は $j + 1$ 個増え、線分は 1 本、交点は $j$ 個増えたので、$m = k + 1$ でも主張が成り立つ。</p>
+  <p>
+    さて、$n$ 個の点を結ぶ線分は ${}_n\mathrm{C}_2$ 本ある。内部の交点は、2 本の線分の 4 つの端点で決まり、逆に 4 つの点を選ぶと、それらを結ぶ線分のうち内部で交わる組はちょうど 1 つある。よって交点は ${}_n\mathrm{C}_4$ 個であり、部分の数は $1 + {}_n\mathrm{C}_2 + {}_n\mathrm{C}_4$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $n = 6$ なら $1 + 15 + 15 = 31$ になる。$n = 5$ まで $2^{n-1}$ と一致していたのはなぜか。$n \ge 2$ のとき、${}_n\mathrm{C}_r = {}_{n-1}\mathrm{C}_{r-1} + {}_{n-1}\mathrm{C}_r$ を使って書き直すと、部分の数は次のようになる。</p>
+$${}_{n-1}\mathrm{C}_0 + {}_{n-1}\mathrm{C}_1 + {}_{n-1}\mathrm{C}_2 + {}_{n-1}\mathrm{C}_3 + {}_{n-1}\mathrm{C}_4$$
+<p>
+  これは、二項係数の和 ${}_{n-1}\mathrm{C}_0 + \cdots + {}_{n-1}\mathrm{C}_{n-1} = 2^{n-1}$ を最初の 5 項で打ち切ったものである。$n \le 5$ なら打ち切っても何も失われないが、$n = 6$ では最後の ${}_5\mathrm{C}_5 = 1$ が足りず、32 ではなく 31 になる。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn" id="horses">
+  <p class="box-title"><span class="box-kind">誤解 1</span>帰納段階は、大きな $k$ で確かめれば十分である</p>
+  <p>次の「証明」は、数学者ポリアが紹介した話として有名である。</p>
+  <p><strong>「主張」。</strong>どの $n$ 頭の馬も、すべて同じ色である。</p>
+  <p>
+    <strong>「証明」。</strong>$n = 1$ のときは明らか。$k$ 頭なら同じ色だと仮定する。$k + 1$ 頭の馬を一列に並べ、最後の 1 頭を除くと、残りの $k$ 頭は同じ色である。最初の 1 頭を除いても、残りの $k$ 頭は同じ色である。両方に共通する馬がいるので、$k + 1$ 頭すべてが同じ色である。</p>
+  <p>
+    壊れているのは $k = 1$ のときである。2 頭から最後の 1 頭を除いた組と、最初の 1 頭を除いた組には、共通する馬がいない。$P(1) \Rightarrow P(2)$ だけが成り立たず、それ以外の帰納段階はすべて正しい。それでも、鎖が 1 か所切れれば全体が崩れる。</p>
+</div>
+
+<figure class="fig">
+  <svg viewBox="0 0 560 150" width="560" role="img"
+       aria-label="左は 4 頭の場合で、最初の 3 頭の組と最後の 3 頭の組に共通する馬が 2 頭いる。右は 2 頭の場合で、2 つの組に共通する馬がいない。">
+    <g fill="var(--text)">
+      <circle cx="60" cy="65" r="9"/><circle cx="120" cy="65" r="9"/><circle cx="180" cy="65" r="9"/><circle cx="240" cy="65" r="9"/>
+      <circle cx="400" cy="65" r="9"/><circle cx="480" cy="65" r="9"/>
+    </g>
+    <g fill="none" stroke-width="2">
+      <rect class="c1" x="36" y="36" width="170" height="50" rx="25"/>
+      <rect class="c2" x="94" y="44" width="170" height="50" rx="25"/>
+      <rect class="c1" x="374" y="40" width="52" height="50" rx="25"/>
+      <rect class="c2" x="454" y="40" width="52" height="50" rx="25"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="150" y="22">k = 3 → 4 頭</text><text x="440" y="22">k = 1 → 2 頭</text>
+      <text x="150" y="122">共通する馬がいる</text><text x="440" y="122">共通する馬がいない</text>
+    </g>
+  </svg>
+  <figcaption>
+    <b>図 4.5</b>2 つの組の重なり。$k \ge 2$ なら重なりがあるが、$k = 1$ では重ならない。</figcaption>
+</figure>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>出発点は当たり前なので、省略してよい</p>
+  <p>
+    正しくない。$P(n)$ を「$n = n + 1$」とする。$k = k + 1$ を仮定して両辺に 1 を足すと $k + 1 = k + 2$ となり、帰納段階は成り立つ。しかし、$P(n)$ が成り立つ $n$ は 1 つもない。ドミノがどれだけ正しく並んでいても、最初の 1 枚が倒れなければ何も起きない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>すべての $n$ で成り立つなら、「無限」でも成り立つ</p>
+  <p>
+    正しくない。「$n$ 個の有理数の和は有理数である」は、すべての自然数 $n$ について帰納法で証明できる。しかし、無限個の有理数の和
+  </p>
+  $$1 + \frac{4}{10} + \frac{1}{100} + \frac{4}{1000} + \frac{2}{10000} + \cdots = \sqrt{2}$$
+  <p>
+    は無理数である。帰納法が届くのは、どれほど大きくても有限の $n$ までである。無限個の場合には、極限の議論が別に必要になる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>帰納法は実数についても使える</p>
+  <p>
+    そのままでは使えない。「$P(0)$」と「$P(x) \Rightarrow P(x+1)$」を示しても、得られるのは $x = 0, 1, 2, \dots$ の場合だけで、$P(\frac{1}{2})$ には届かない。実数には「次の数」がないからである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<p>帰納法の証明では、帰納法の仮定をどこで使ったかを必ず書くこと。どこでも使っていなければ、帰納法が不要だったか、どこかが間違っている。</p>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>すべての自然数 $n$ について、$\displaystyle 1 + 2 + \cdots + n = \frac{n(n+1)}{2}$ であることを帰納法で証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$n = 1$ のとき、左辺は 1、右辺は $\frac{1 \cdot 2}{2} = 1$ で等しい。$n = k$ のとき成り立つと仮定すると、</p>
+      $$1 + 2 + \cdots + k + (k + 1) = \frac{k(k+1)}{2} + (k + 1) = \frac{(k+1)(k+2)}{2}$$
+      <p>である（最初の等号で仮定を使った）。これは $n = k + 1$ のときの等式である。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>すべての自然数 $n$ について、$7^n - 1$ は 6 の倍数であることを帰納法で証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$n = 1$ のとき、$7 - 1 = 6$ は 6 の倍数である。$7^k - 1$ が 6 の倍数であると仮定し、$7^k - 1 = 6l$（$l$ は整数）とおく。このとき
+      </p>
+      $$7^{k+1} - 1 = 7 \cdot 7^k - 1 = 7(6l + 1) - 1 = 6(7l + 1)$$
+      <p>であり、$7l + 1$ は整数だから、$7^{k+1} - 1$ は 6 の倍数である。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の「証明」の誤りを指摘せよ。</p>
+  <p>
+    「すべての自然数 $n$ について $n^2 + n$ は奇数である。$k^2 + k$ が奇数であると仮定する。$(k+1)^2 + (k+1) = (k^2 + k) + 2(k+1)$ であり、奇数と偶数の和だから奇数である。よって帰納法により、すべての $n$ について成り立つ。」
+  </p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        出発点を確かめていない。$n = 1$ のとき $1^2 + 1 = 2$ は偶数であり、$P(1)$ は偽である。帰納段階の推論そのものは正しい。しかし、最初の 1 つが成り立たないので、何も結論できない。実際には、第 2 章の例 2.14 で示したとおり、$n^2 + n$ はつねに偶数である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>（ベルヌーイの不等式）$x \ge -1$ を満たす実数 $x$ と、すべての自然数 $n$ について、$(1 + x)^n \ge 1 + nx$ であることを証明せよ。条件 $x \ge -1$ はどこで使うか。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$x \ge -1$ である実数 $x$ を任意に取り、$n$ についての帰納法で示す。$n = 1$ のとき、両辺は $1 + x$ で等しい。$(1 + x)^k \ge 1 + kx$ と仮定する。$1 + x \ge 0$ だから、両辺に $1 + x$ を掛けても不等号の向きは変わらず、</p>
+      $$(1+x)^{k+1} \ge (1 + kx)(1 + x) = 1 + (k+1)x + kx^2 \ge 1 + (k+1)x$$
+      <p>となる。最後に $kx^2 \ge 0$ を使った。<span class="qed">∎</span></p>
+      <p>条件 $x \ge -1$ は、両辺に $1 + x$ を掛けるところで使っている。解析 I で、$r > 1$ のとき $r^n$ がいくらでも大きくなることを示すのに役立つ。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>フィボナッチ数列について、すべての自然数 $n$ で $F_1 + F_2 + \cdots + F_n = F_{n+2} - 1$ が成り立つことを証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$n = 1$ のとき、左辺は $F_1 = 1$、右辺は $F_3 - 1 = 2 - 1 = 1$ で等しい。$n = k$ のとき成り立つと仮定すると、</p>
+      $$F_1 + \cdots + F_k + F_{k+1} = (F_{k+2} - 1) + F_{k+1} = F_{k+3} - 1$$
+      <p>となり、$n = k + 1$ でも成り立つ。最後の等号は $F_{k+3} = F_{k+2} + F_{k+1}$ による。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>すべての自然数 $n$ について $F_n \lt 2^n$ であることを、強い帰納法で証明せよ。出発点はいくつ必要か。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$F_1 = 1 \lt 2$, $F_2 = 1 \lt 4$ だから、$n = 1, 2$ では成り立つ。$n \ge 3$ とし、$n$ より小さい自然数については成り立つと仮定する。$n - 1$ と $n - 2$ は自然数だから、</p>
+      $$F_n = F_{n-1} + F_{n-2} \lt 2^{n-1} + 2^{n-2} \lt 2^{n-1} + 2^{n-1} = 2^n$$
+      <p>となる。<span class="qed">∎</span></p>
+      <p>2 つ手前までさかのぼるので、出発点は 2 つ必要である。$n = 2$ のとき $F_2 = F_1 + F_0$ とは書けない（$F_0$ は定義していない）。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$2^n \times 2^n$ のマス目から、好きなマスを 1 つ取り除く。残りは、3 マスの L 字形のタイル（向きは自由）で、重なりも隙間もなく敷き詰められることを証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$n = 1$ のとき、$2 \times 2$ から 1 マスを除くと L 字形そのものなので、1 枚で敷き詰められる。</p>
+      <p>
+        $n = k$ のとき、どのマスを除いても敷き詰められると仮定する。$2^{k+1} \times 2^{k+1}$ のマス目を、縦横の中央で 4 つの $2^k \times 2^k$ に分ける。除いたマスは、そのうちの 1 つに含まれる。残る 3 つの区画が中央で接する角のマスを、L 字形のタイル 1 枚で覆う（下の図）。すると 4 つの区画は、どれも 1 マスを除いた $2^k \times 2^k$ になるので、帰納法の仮定によりそれぞれ敷き詰められる。<span class="qed">∎</span>
+      </p>
+      <figure class="fig">
+        <svg viewBox="0 0 220 210" width="220" role="img" aria-label="8 行 8 列のマス目を 4 つに分け、中央に L 字形のタイルを 1 枚置いた図。">
+          <rect x="14" y="9" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="14" y="33" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="14" y="57" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="14" y="81" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="14" y="105" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="14" y="129" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="14" y="153" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="14" y="177" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="38" y="9" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="38" y="33" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="38" y="57" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="38" y="81" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="38" y="105" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="38" y="129" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="38" y="153" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="38" y="177" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="62" y="9" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="62" y="33" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="62" y="57" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="62" y="81" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="62" y="105" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="62" y="129" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="62" y="153" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="62" y="177" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="86" y="9" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="86" y="33" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="86" y="57" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="86" y="81" width="24" height="24" fill="var(--accent)" stroke="var(--muted)" stroke-width="0.6"/><rect x="86" y="105" width="24" height="24" fill="var(--accent)" stroke="var(--muted)" stroke-width="0.6"/><rect x="86" y="129" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="86" y="153" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="86" y="177" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="110" y="9" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="110" y="33" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="110" y="57" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="110" y="81" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="110" y="105" width="24" height="24" fill="var(--accent)" stroke="var(--muted)" stroke-width="0.6"/><rect x="110" y="129" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="110" y="153" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="110" y="177" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="134" y="9" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="134" y="33" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="134" y="57" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="134" y="81" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="134" y="105" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="134" y="129" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="134" y="153" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="134" y="177" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="158" y="9" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="158" y="33" width="24" height="24" fill="var(--text)" stroke="var(--muted)" stroke-width="0.6"/><rect x="158" y="57" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="158" y="81" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="158" y="105" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="158" y="129" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="158" y="153" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="158" y="177" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="182" y="9" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="182" y="33" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="182" y="57" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="182" y="81" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="182" y="105" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="182" y="129" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="182" y="153" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><rect x="182" y="177" width="24" height="24" fill="var(--surface)" stroke="var(--muted)" stroke-width="0.6"/><path class="line" d="M14 9h192v192h-192zM110 9v192M14 105h192" stroke-width="2.2"/>
+        </svg>
+        <figcaption>
+          <b>図 4.6</b>$8 \times 8$ の場合。黒いマスが取り除いたマス、色のついた 3 マスが中央に置くタイル。</figcaption>
+      </figure>
+      <p>「どのマスを除いても」を主張に含めておくことが鍵である。「右上の角を除いた場合」だけを主張にすると、帰納法の仮定が弱すぎて進めない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（相加平均と相乗平均）すべての自然数 $n$ と、0 以上の実数 $a_1, \dots, a_n$ について、次の不等式 $P(n)$ を証明する。</p>
+  $$\left(\frac{a_1 + a_2 + \cdots + a_n}{n}\right)^n \ge a_1 a_2 \cdots a_n$$
+  <ol type="a">
+    <li>$P(2)$ を示し、$P(n) \Rightarrow P(2n)$ を示せ。</li>
+    <li>2 以上の $n$ について、$P(n) \Rightarrow P(n-1)$ を示せ。（ヒント: $a_n$ として、残りの $n - 1$ 個の平均を選ぶ。）</li>
+    <li>すべての自然数 $n$ について $P(n)$ が成り立つことを結論せよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $P(2)$ は、例 3.4 の不等式の両辺（ともに 0 以上）を 2 乗したものである。$P(n)$ を仮定する。$2n$ 個の数を前半と後半に分け、平均をそれぞれ $A$, $B$、全体の平均を $M = \frac{A + B}{2}$ とする。$P(2)$ を $A$, $B$ に使ってから、$P(n)$ を前半と後半に使うと、</p>
+      $$M^{2n} = \left(\left(\frac{A+B}{2}\right)^2\right)^n \ge (AB)^n = A^n B^n \ge (a_1 \cdots a_n)(a_{n+1} \cdots a_{2n}).$$
+      <p>
+        (b) $P(n)$ を仮定する。$a_1, \dots, a_{n-1}$ の平均を $A$ とし、$a_n = A$ とおく。$n$ 個の平均は $\frac{(n-1)A + A}{n} = A$ だから、$P(n)$ により
+      </p>
+      $$A^n \ge a_1 \cdots a_{n-1} \cdot A$$
+      <p>
+        である。$A > 0$ なら両辺を $A$ で割って $A^{n-1} \ge a_1 \cdots a_{n-1}$ を得る。$A = 0$ なら $a_1, \dots, a_{n-1}$ はすべて 0 なので、両辺とも 0 で成り立つ。</p>
+      <p>
+        (c) (a) を繰り返すと、帰納法によりすべての自然数 $m$ について $P(2^m)$ が成り立つ。自然数 $n$ を任意に取り、$2^m \ge n$ となる $m$ を選ぶ。$P(2^m)$ から始めて (b) を $2^m - n$ 回使えば、$P(n)$ に届く。<span class="qed">∎</span>
+      </p>
+      <p>
+        上へ跳んで下へ降りる、この変わった帰納法は、第 2 章に登場したコーシーが『解析教程』で使ったものである。帰納法の形は 1 つではなく、すべての自然数に届く道筋があればよい。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>$x^2 + y^2 = 3z^2$ を満たす自然数 $x$, $y$, $z$ は存在しないことを、最小の解を考えて証明せよ。（ヒント: 平方数を 3 で割った余りは 0 か 1 である。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>解があると仮定し、そのうち $z$ が最小のものを 1 組取る。前章の問 5 の計算から、平方数を 3 で割った余りは、もとの数が 3 の倍数なら 0、そうでなければ 1 である。$x^2 + y^2$ は 3 の倍数だから、余りの和が 0, 1, 2 のうち 0 になる場合、つまり $x$ と $y$ がともに 3 の倍数の場合しかない。</p>
+      <p>
+        $x = 3x'$, $y = 3y'$ とおくと、$9x'^2 + 9y'^2 = 3z^2$、すなわち $z^2 = 3(x'^2 + y'^2)$ である。よって $z^2$ は 3 の倍数であり、$z$ も 3 の倍数である。$z = 3z'$ とおくと、$9z'^2 = 3(x'^2 + y'^2)$、すなわち $x'^2 + y'^2 = 3z'^2$ となる。</p>
+      <p>
+        $x'$, $y'$, $z'$ は自然数で、もとの方程式の解になっている。しかし $z' \lt z$ だから、$z$ が最小であることに矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>幾何の言葉で言えば、原点を中心とする半径 $\sqrt{3}$ の円 $x^2 + y^2 = 3$ の上には、両方の座標が有理数である点が 1 つもない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>すべての自然数は、相異なる 2 の累乗（$1, 2, 4, 8, \dots$）の和として、順序を除いてただ 1 通りに表せることを証明せよ。1 個だけの和も認める。$1 + 2 + 4 + \cdots + 2^{j} = 2^{j+1} - 1$ は使ってよい。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>強い帰納法で示す。自然数 $n$ を取り、$n$ より小さい自然数については主張が成り立つと仮定する。$n$ 以下の 2 の累乗のうち最大のものを $2^m$ とすると、$2^m \le n \lt 2^{m+1}$ である。</p>
+      <p>
+        <strong>使う累乗の最大のものは $2^m$ に限る。</strong>$n$ を相異なる 2 の累乗の和で表し、使った最大のものを $2^j$ とする。このとき $2^j \le n \le 1 + 2 + \cdots + 2^j = 2^{j+1} - 1$ だから $2^j \le n \lt 2^{j+1}$ であり、$j = m$ である。</p>
+      <p>
+        <strong>$n = 2^m$ の場合。</strong>最大のものとして $2^m$ を使うと残りは 0 なので、表し方は $2^m$ ただ 1 つの和だけである。</p>
+      <p>
+        <strong>$n > 2^m$ の場合。</strong>$n' = n - 2^m$ とおくと、$1 \le n' \lt 2^m$ かつ $n' \lt n$ である。帰納法の仮定により、$n'$ はただ 1 通りに表せる。$n' \lt 2^m$ だから、そこに $2^m$ は現れない。それに $2^m$ を加えれば $n$ の表し方が得られる。逆に、$n$ のどの表し方も $2^m$ を含み、それを除くと $n'$ の表し方になるから、$n$ の表し方もただ 1 通りである。<span class="qed">∎</span>
+      </p>
+      <p>これは、すべての自然数が 2 進法でただ 1 通りに書けることを意味している。コンピュータが数を 0 と 1 で扱えることの数学的な根拠である。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>数学的帰納法は、$P(1)$ と $\forall k\,(P(k) \Rightarrow P(k+1))$ から $\forall n\, P(n)$ を結論する。どちらが欠けても成り立たない。</li>
+    <li>帰納段階で示すのは「ならば」であり、$P(k)$ の仮定は循環ではない。</li>
+    <li>強い帰納法では、手前の場合をすべて仮定してよい。さかのぼる分だけ出発点を用意する。</li>
+    <li>自然数の空でない集まりには最小のものがある。これは帰納法と同じ事実の、別の表現である。</li>
+    <li>いくつかの例で規則が続いても、次へ進む仕組みを示さないかぎり証明にはならない。</li>
+  </ul>
+</div>
+
+<p>
+  これで「論理と証明」の 4 章が終わった。命題を正確に読み、否定を作り、証明の型を選び、無限個の場合を一度に示す道具がそろった。</p>
+<p>
+  この科目では、「自然数全体」「条件を満たすものの集まり」といった言葉を、詳しい説明なしに使ってきた。次の科目「集合と写像」では、これらを正面から扱う。そこでは、「自然数全体と実数全体では、どちらが多いか」という問いに、はっきりした答えが出る。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="03-proofs.html">第 3 章 証明の型</a>
+  </div>
+  <div class="next">
+    <small>次の科目</small>
+    <span class="pending">集合と写像（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 4.1: 円の分割。円を多角形で近似し、線分で順に切り分けて実際に数える ---- */
+(function () {
+  var JITTER = [0, 13, -9, 11, -12, 6, -4, 9]; /* 3 本が 1 点で交わらないように等間隔からずらす */
+  var svg = document.getElementById("circle-svg");
+  var slider = document.getElementById("circle-n");
+  var verdict = document.getElementById("circle-verdict");
+  var R = 175, C = 200;
+
+  function at(deg) {
+    var a = (deg - 90) * Math.PI / 180;
+    return [C + R * Math.cos(a), C + R * Math.sin(a)];
+  }
+  function split(poly, p, q) {
+    var side = poly.pts.map(function (v) {
+      var s = ((q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0])) / R;
+      return Math.abs(s) < 1e-7 ? 0 : s;
+    });
+    if (!side.some(function (s) { return s > 0; }) || !side.some(function (s) { return s < 0; })) {
+      return [{ pts: poly.pts, color: side.some(function (s) { return s > 0; }) ? 1 - poly.color : poly.color }];
+    }
+    var plus = [], minus = [];
+    poly.pts.forEach(function (v, i) {
+      var j = (i + 1) % poly.pts.length, w = poly.pts[j];
+      if (side[i] >= 0) plus.push(v);
+      if (side[i] <= 0) minus.push(v);
+      if (side[i] * side[j] < 0) {
+        var t = side[i] / (side[i] - side[j]);
+        var x = [v[0] + t * (w[0] - v[0]), v[1] + t * (w[1] - v[1])];
+        plus.push(x);
+        minus.push(x);
+      }
+    });
+    return [{ pts: plus, color: 1 - poly.color }, { pts: minus, color: poly.color }];
+  }
+  function centroid(pts) {
+    var a = 0, x = 0, y = 0;
+    pts.forEach(function (v, i) {
+      var w = pts[(i + 1) % pts.length], c = v[0] * w[1] - w[0] * v[1];
+      a += c; x += (v[0] + w[0]) * c; y += (v[1] + w[1]) * c;
+    });
+    return [x / (3 * a), y / (3 * a), Math.abs(a / 2)];
+  }
+
+  function update() {
+    var n = Number(slider.value), i, j, degs = [], all = [];
+    for (i = 0; i < n; i++) degs.push(i * 360 / n + JITTER[i] * Math.min(1, 6 / n));
+    for (i = 0; i < 360; i++) all.push(i + 0.5);
+    all = all.concat(degs).sort(function (a, b) { return a - b; });
+    var regions = [{ pts: all.map(at), color: 0 }];
+    var dots = degs.map(at), lines = "";
+    for (i = 0; i < n; i++) {
+      for (j = i + 1; j < n; j++) {
+        regions = regions.reduce(function (out, r) { return out.concat(split(r, dots[i], dots[j])); }, []);
+        lines += '<line class="line" x1="' + dots[i][0] + '" y1="' + dots[i][1] + '" x2="' + dots[j][0] + '" y2="' + dots[j][1] + '" stroke-width="1.2"/>';
+      }
+    }
+    var s = regions.map(function (r) {
+      return '<polygon class="r' + r.color + '" points="' + r.pts.map(function (p) { return p[0].toFixed(2) + "," + p[1].toFixed(2); }).join(" ") + '"/>';
+    }).join("");
+    s += '<circle class="line" cx="200" cy="200" r="175" stroke-width="1.5"/>' + lines;
+    s += dots.map(function (p) { return '<circle class="f1" cx="' + p[0] + '" cy="' + p[1] + '" r="5"/>'; }).join("");
+    if (n <= 6) {
+      regions.forEach(function (r, k) {
+        var c = centroid(r.pts), size = Math.max(8, Math.min(15, Math.sqrt(c[2]) / 2.6));
+        s += '<text x="' + c[0] + '" y="' + (c[1] + size * 0.35) + '" font-size="' + size + '" text-anchor="middle">' + (k + 1) + "</text>";
+      });
+    }
+    svg.innerHTML = s;
+    document.getElementById("circle-out").textContent = "= " + n;
+    var count = regions.length, guess = Math.pow(2, n - 1);
+    verdict.className = "verdict " + (count === guess ? "ok" : "ng");
+    verdict.textContent = "部分の数は " + count + "。" +
+      (count === guess ? "「1 から始めて 2 倍ずつ」という予想 " + guess + " と一致する。" : "「2 倍ずつ」という予想なら " + guess + " のはずだが、一致しない。");
+    svg.setAttribute("aria-label", "円周上の " + n + " 個の点をすべて結んだ図。" + count + " 個の部分に分かれている。");
+  }
+  slider.addEventListener("input", update);
+  update();
+})();
+
+/* ---- 図 4.4: ハノイの塔 ---- */
+(function () {
+  var svg = document.getElementById("hanoi-svg");
+  var slider = document.getElementById("hanoi-n");
+  var verdict = document.getElementById("hanoi-verdict");
+  var step = document.getElementById("hanoi-step");
+  var phase = document.getElementById("hanoi-phase");
+  var n, pegs, moves, pos;
+
+  function solve(k, from, to, via, out) {
+    if (!k) return out;
+    solve(k - 1, from, via, to, out);
+    out.push([from, to]);
+    return solve(k - 1, via, to, from, out);
+  }
+  function draw() {
+    var s = '<line class="line" x1="20" x2="580" y1="172" y2="172" stroke-width="3"/>';
+    pegs.forEach(function (peg, i) {
+      var x = 110 + 190 * i;
+      s += '<line class="line-muted" x1="' + x + '" x2="' + x + '" y1="30" y2="172" stroke-width="4"/>';
+      peg.forEach(function (d, h) {
+        var w = 30 + d * 24;
+        s += '<rect x="' + (x - w / 2) + '" y="' + (152 - h * 20) + '" width="' + w + '" height="18" rx="6" class="' + (d === n ? "f2" : "f1") + '"/>';
+      });
+    });
+    svg.innerHTML = s;
+    var half = (moves.length - 1) / 2, text;
+    if (pos === 0) text = "上の " + (n - 1) + " 枚を中央へ移す → いちばん大きい円盤を右へ移す → " + (n - 1) + " 枚を右へ移す、の 3 段階で進む。";
+    else if (pos < half) text = "第 1 段階の途中。上の " + (n - 1) + " 枚を中央の柱へ移している。";
+    else if (pos === half) text = "第 1 段階が終わった。" + (n - 1) + " 枚の塔が中央に移り、いちばん大きい円盤を動かせる。";
+    else if (pos === half + 1 && n > 1) text = "いちばん大きい円盤が右の柱に移った。残りは、" + (n - 1) + " 枚の塔を右へ移すこと。";
+    else if (pos < moves.length) text = "第 3 段階の途中。" + (n - 1) + " 枚の塔を右の柱へ移している。";
+    else text = "完成。" + (n > 1 ? half + " + 1 + " + half + " = " : "") + moves.length + " 手かかった。";
+    if (n === 1 && pos === 0) text = "1 枚なら、右へ移すだけの 1 手で終わる。";
+    verdict.className = "verdict" + (pos === moves.length ? " ok" : "");
+    verdict.textContent = pos + " 手目 / 全 " + moves.length + " 手。" + text;
+    svg.setAttribute("aria-label", "ハノイの塔。各柱の円盤の数は左から " + pegs.map(function (p) { return p.length; }).join("、") + "。");
+    step.disabled = phase.disabled = pos === moves.length;
+  }
+  function move() {
+    var m = moves[pos++];
+    pegs[m[1]].push(pegs[m[0]].pop());
+  }
+  function reset() {
+    n = Number(slider.value);
+    document.getElementById("hanoi-out").textContent = "= " + n;
+    pegs = [[], [], []];
+    for (var d = n; d >= 1; d--) pegs[0].push(d);
+    moves = solve(n, 0, 2, 1, []);
+    pos = 0;
+    draw();
+  }
+  step.addEventListener("click", function () { move(); draw(); });
+  phase.addEventListener("click", function () {
+    var half = (moves.length - 1) / 2;
+    var goal = pos < half ? half : pos === half ? half + 1 : moves.length;
+    while (pos < goal) move();
+    draw();
+  });
+  document.getElementById("hanoi-reset").addEventListener("click", reset);
+  slider.addEventListener("input", reset);
+  reset();
+})();
+</script>
+</body>
+</html>
