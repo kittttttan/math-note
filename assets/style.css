@@ -1,0 +1,845 @@
+/* 数学ノート 共通スタイル
+   配色は CSS 変数で管理する。図(SVG)も同じ変数を使うので、明暗どちらでも読める。 */
+
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --text: #1f2328;
+  --muted: #5c6470;
+  --rule: #e2dfd6;
+  --accent: #2c5f8d;
+  --accent-2: #a0522d;
+  --def: #2c5f8d;
+  --def-bg: #eef3f8;
+  --thm: #2a6b4c;
+  --thm-bg: #ecf5f0;
+  --ex: #8a5a12;
+  --ex-bg: #faf3e2;
+  --hist: #6b4a7a;
+  --hist-bg: #f5f0f7;
+  --warn: #9a3b34;
+  --warn-bg: #faeeec;
+  --shade: rgba(44, 95, 141, 0.3);
+  --shade-2: rgba(160, 82, 45, 0.28);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16181c;
+    --surface: #1d2025;
+    --text: #e4e2dc;
+    --muted: #a0a4ab;
+    --rule: #30343b;
+    --accent: #8db8e0;
+    --accent-2: #e0a27e;
+    --def: #8db8e0;
+    --def-bg: #1b2633;
+    --thm: #86c7a4;
+    --thm-bg: #1a2a22;
+    --ex: #dcb368;
+    --ex-bg: #2c2516;
+    --hist: #c3a3d3;
+    --hist-bg: #261f2b;
+    --warn: #e59a91;
+    --warn-bg: #2e1c1a;
+    --shade: rgba(141, 184, 224, 0.38);
+    --shade-2: rgba(224, 162, 126, 0.36);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #16181c;
+  --surface: #1d2025;
+  --text: #e4e2dc;
+  --muted: #a0a4ab;
+  --rule: #30343b;
+  --accent: #8db8e0;
+  --accent-2: #e0a27e;
+  --def: #8db8e0;
+  --def-bg: #1b2633;
+  --thm: #86c7a4;
+  --thm-bg: #1a2a22;
+  --ex: #dcb368;
+  --ex-bg: #2c2516;
+  --hist: #c3a3d3;
+  --hist-bg: #261f2b;
+  --warn: #e59a91;
+  --warn-bg: #2e1c1a;
+  --shade: rgba(141, 184, 224, 0.38);
+  --shade-2: rgba(224, 162, 126, 0.36);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 4.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic",
+    "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
+  font-size: 17px;
+  line-height: 1.9;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- ヘッダー ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.85rem;
+}
+
+.site-header .home {
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.site-header .crumb {
+  color: var(--muted);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-header .crumb::before {
+  content: "/";
+  margin-right: 0.75rem;
+  color: var(--rule);
+}
+
+#theme-toggle {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.1rem 0.6rem;
+  cursor: pointer;
+}
+
+#theme-toggle:hover {
+  color: var(--text);
+}
+
+/* ---------- レイアウト ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 5rem;
+}
+
+.toc {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.toc:empty {
+  display: none;
+}
+
+.toc-title {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc a {
+  display: block;
+  padding: 0.2rem 0 0.2rem 0.75rem;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--text);
+}
+
+.toc a.current {
+  border-left-color: var(--accent);
+  color: var(--text);
+}
+
+@media (min-width: 1100px) {
+  .layout {
+    grid-template-columns: 14rem minmax(0, 46rem);
+    gap: 3.5rem;
+    max-width: 66rem;
+  }
+
+  .toc {
+    position: sticky;
+    top: 4.5rem;
+    align-self: start;
+    max-height: calc(100vh - 6rem);
+    overflow: auto;
+    margin-top: 3.5rem;
+    padding: 0;
+    border: none;
+  }
+}
+
+/* ---------- 章の本文 ---------- */
+
+.chapter-head {
+  padding: 3rem 0 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.chapter-no {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+h1 {
+  margin: 0.3rem 0 0.2rem;
+  font-size: 2rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 0 0 1.2rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.lead {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.goals {
+  margin: 1.5rem 0 0;
+  padding: 0.9rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: 0.93rem;
+}
+
+.goals p {
+  margin: 0 0 0.3rem;
+  font-weight: 700;
+}
+
+.goals ul {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+h2 {
+  margin: 4rem 0 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 1.45rem;
+  line-height: 1.45;
+}
+
+h2 .sec-no {
+  margin-right: 0.6rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+h3 {
+  margin: 2.4rem 0 0.6rem;
+  font-size: 1.12rem;
+  line-height: 1.5;
+}
+
+p {
+  margin: 0.9rem 0;
+}
+
+main ul,
+main ol {
+  padding-left: 1.5rem;
+}
+
+main li {
+  margin: 0.3rem 0;
+}
+
+strong {
+  font-weight: 700;
+}
+
+.term {
+  font-weight: 700;
+  color: var(--def);
+}
+
+.katex {
+  font-size: 1.08em;
+}
+
+/* 数式中の和文は本文と同じ書体にする */
+.katex .cjk_fallback {
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic",
+    "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
+  font-size: 0.88em;
+}
+
+.katex-display {
+  margin: 1.1rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2rem 0;
+}
+
+/* ---------- 囲み(定義・定理・例・歴史・注意) ---------- */
+
+.box {
+  margin: 1.6rem 0;
+  padding: 0.9rem 1.2rem 1rem;
+  border-left: 4px solid var(--box-color);
+  border-radius: 0 8px 8px 0;
+  background: var(--box-bg);
+}
+
+.box > :last-child {
+  margin-bottom: 0;
+}
+
+.box-title {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.box-kind {
+  margin-right: 0.7rem;
+  color: var(--box-color);
+}
+
+.box.def {
+  --box-color: var(--def);
+  --box-bg: var(--def-bg);
+}
+
+.box.thm {
+  --box-color: var(--thm);
+  --box-bg: var(--thm-bg);
+}
+
+.box.ex {
+  --box-color: var(--ex);
+  --box-bg: var(--ex-bg);
+}
+
+.box.hist {
+  --box-color: var(--hist);
+  --box-bg: var(--hist-bg);
+}
+
+.box.warn {
+  --box-color: var(--warn);
+  --box-bg: var(--warn-bg);
+}
+
+.proof {
+  margin: 1.2rem 0 1.8rem;
+  padding-left: 1.2rem;
+  border-left: 2px solid var(--rule);
+}
+
+.proof-head {
+  margin-right: 0.6rem;
+  font-weight: 700;
+}
+
+.proof-plan {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.qed {
+  float: right;
+  color: var(--muted);
+}
+
+/* ---------- 表 ---------- */
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  margin: 1.2rem auto;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  padding: 0.3rem 0.9rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: center;
+}
+
+thead th {
+  border-bottom: 2px solid var(--muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 真理値表: T は強調色、F は控えめに。文字そのものが違うので色に頼らない。 */
+.tt td {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-weight: 700;
+}
+
+.tt .t {
+  color: var(--thm);
+}
+
+.tt .f {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tt .in {
+  border-right: 1px solid var(--rule);
+}
+
+.tt .key {
+  background: var(--thm-bg);
+}
+
+.tt tr.mark td {
+  background: var(--warn-bg);
+}
+
+table.plain td,
+table.plain th {
+  text-align: left;
+  vertical-align: top;
+}
+
+/* ---------- 図 ---------- */
+
+.fig {
+  margin: 2rem 0;
+  text-align: center;
+}
+
+.fig svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.fig figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.fig figcaption b {
+  margin-right: 0.5rem;
+  color: var(--text);
+}
+
+svg text {
+  fill: var(--text);
+  font-family: inherit;
+}
+
+svg .muted {
+  fill: var(--muted);
+}
+
+svg .line {
+  stroke: var(--text);
+  fill: none;
+}
+
+svg .line-muted {
+  stroke: var(--muted);
+  fill: none;
+}
+
+svg .c1 {
+  stroke: var(--accent);
+}
+
+svg .c2 {
+  stroke: var(--accent-2);
+}
+
+svg .f1 {
+  fill: var(--accent);
+}
+
+svg .f2 {
+  fill: var(--accent-2);
+}
+
+svg .panel {
+  fill: var(--surface);
+  stroke: var(--rule);
+}
+
+/* ---------- 操作できる図 ---------- */
+
+.widget {
+  margin: 2rem 0;
+  padding: 1rem 1.2rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+
+.widget-title {
+  margin: 0 0 0.6rem;
+  font-weight: 700;
+}
+
+.widget-title .tag {
+  margin-right: 0.6rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 400;
+  vertical-align: 0.1em;
+}
+
+.widget button,
+.widget select {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  padding: 0.25rem 0.8rem;
+  cursor: pointer;
+}
+
+.widget button:hover,
+.widget select:hover {
+  border-color: var(--accent);
+}
+
+.widget button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.widget .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+}
+
+.widget .note {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.verdict {
+  margin: 0.8rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+  background: var(--def-bg);
+  font-size: 0.95rem;
+}
+
+.verdict.ok {
+  background: var(--thm-bg);
+}
+
+.verdict.ng {
+  background: var(--warn-bg);
+}
+
+/* ---------- 年表 ---------- */
+
+.timeline {
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid var(--hist);
+}
+
+.timeline li {
+  position: relative;
+  margin: 0;
+  padding: 0.35rem 0 0.9rem 1.4rem;
+}
+
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 0.95rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--hist);
+}
+
+.timeline time {
+  display: block;
+  color: var(--hist);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ---------- 演習 ---------- */
+
+.level {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  vertical-align: 0.15em;
+}
+
+.exercise {
+  margin: 1.4rem 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.exercise > p:first-child {
+  margin-top: 0;
+}
+
+.ex-no {
+  margin-right: 0.6rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+details.answer {
+  margin: 0.6rem 0 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+details.answer summary {
+  padding: 0.35rem 0.9rem;
+  color: var(--accent);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+details.answer .answer-body {
+  padding: 0 1rem 0.8rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.95rem;
+}
+
+/* ---------- まとめ・章送り ---------- */
+
+.summary {
+  padding: 1rem 1.3rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.summary ul {
+  margin: 0;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.92rem;
+}
+
+.pager .next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.pager small {
+  display: block;
+  color: var(--muted);
+}
+
+.pager .pending {
+  color: var(--muted);
+}
+
+/* ---------- 目次ページ ---------- */
+
+.home-head {
+  padding: 3.5rem 0 1rem;
+}
+
+.home-head h1 {
+  font-size: 2.2rem;
+}
+
+.course {
+  margin: 1.2rem 0;
+  padding: 1rem 1.3rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+
+.course h3 {
+  margin: 0;
+}
+
+.course > p {
+  margin: 0.3rem 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.course ol {
+  margin: 0;
+}
+
+.status {
+  margin-left: 0.6rem;
+  padding: 0 0.5rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 400;
+  vertical-align: 0.15em;
+}
+
+.status.done {
+  background: var(--thm-bg);
+  color: var(--thm);
+}
+
+.status.todo {
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 16px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  th,
+  td {
+    padding: 0.3rem 0.5rem;
+  }
+}
+
+@media print {
+  .site-header,
+  .toc,
+  .pager {
+    display: none;
+  }
+
+  body {
+    font-size: 11pt;
+  }
+}
+
+/* ---------- ベン図(領域の塗り分け) ---------- */
+
+.venn .region {
+  fill: transparent;
+  transition: fill 0.15s;
+}
+
+.venn .region.on {
+  fill: var(--shade);
+}
+
+.venn .outline {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.venn-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.2rem;
+}
+
+.venn-panel table {
+  margin: 0.3rem auto 0;
+  font-size: 0.82rem;
+}
+
+.venn-panel th {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.venn-panel select {
+  width: 100%;
+}

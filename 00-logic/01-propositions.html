@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1章 命題と論理結合子 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品: 4 枚のカード */
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    justify-content: center;
+    margin: 1rem 0;
+  }
+  .widget button.card {
+    width: 5rem;
+    height: 7rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-width: 2px;
+    border-radius: 10px;
+    background: var(--bg);
+    transition: transform 0.12s;
+  }
+  .card .face {
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .card .pick,
+  .card .back {
+    font-size: 0.72rem;
+    color: var(--muted);
+    min-height: 1.3em;
+  }
+  .widget button.card[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--def-bg);
+    transform: translateY(-6px);
+  }
+  .card[aria-pressed="true"] .pick {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  #wason-feedback ul {
+    margin: 0.4rem 0 0;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">論理と証明</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">論理と証明 第 1 章</p>
+  <h1>命題と論理結合子</h1>
+  <p class="subtitle">「ならば」を正確に読む</p>
+  <p class="lead">
+    数学の文章は、「でない」「かつ」「または」「ならば」で文をつないで作られている。どれも日常で使う言葉だが、日常の感覚のまま読むと、数学の文は読み違える。この章では、これらの言葉の意味を、解釈の余地がなくなるところまで決める。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>ある文が命題かどうかを判断できる</li>
+      <li>「でない」「かつ」「または」「ならば」「同値」の真理値表が書ける</li>
+      <li>「かつ」「または」「ならば」を含む文の否定が作れる</li>
+      <li>逆・裏・対偶を作り、対偶を使った証明が書ける</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 4 枚のカード</h2>
+
+<p>
+  定義に入る前に、ひとつ問題を解いてほしい。考える時間は 1 分もあれば足りる。</p>
+
+<div class="widget" id="wason">
+  <p class="widget-title"><span class="tag">図 1.1 操作できます</span>どのカードをめくるか</p>
+  <p>
+    机の上に 4 枚のカードがある。どのカードも、片面にアルファベットが 1 文字、もう片面に数字が 1 つ書かれている。いま見えている面は次のとおり。</p>
+  <div class="cards" id="wason-cards"></div>
+  <p>
+    このカードについて、次の規則が守られているかを確かめたい。</p>
+  <p style="text-align:center"><strong>規則: 片面が母音ならば、その裏面は偶数である。</strong></p>
+  <p>
+    確かめるために<strong>めくる必要があるカードだけ</strong>を選ぼう（カードを押すと選べる。めくらなくても済むカードは選ばない）。</p>
+  <div class="row">
+    <button type="button" class="primary" id="wason-check">答え合わせ</button>
+    <button type="button" id="wason-reset">やり直す</button>
+  </div>
+  <div class="verdict" id="wason-feedback" role="status" hidden></div>
+</div>
+
+<p>
+  これは心理学者ピーター・ウェイソンが 1966 年に発表した問題で、「ウェイソンの選択課題」と呼ばれている。大学生を対象にした実験でも、正しく答えられる人は 1 割前後にとどまることが繰り返し報告されてきた。いちばん多い誤答は「A と 4」である。</p>
+
+<p>
+  面白いのは、論理の形をまったく変えずに題材だけを変えると、急に易しくなることだ。4 人の客がいて、それぞれ「ビールを飲んでいる」「お茶を飲んでいる」「25 歳」「16 歳」だと分かっている。規則は「ビールを飲んでいるならば、20 歳以上である」。誰を調べるべきか。ビールを飲んでいる人の年齢と、16 歳の人の飲み物だ、とほとんどの人がすぐに答えられる。カードの問題と同じ形をしているのに、である。</p>
+
+<p>
+  つまり、私たちは「ならば」を、形ではなく内容に頼って読んでいる。内容になじみがあるときは正しく読めるが、なじみのない内容になると読み違える。数学で出会う内容はたいてい初めて見るものだから、内容に頼る読み方は使えない。そこで数学では、「ならば」をはじめとする言葉の意味を、内容に関係なく形だけで決めておく。この章でそれを決め、最後にカードの問題に戻ってくる。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 推論を計算にする</h2>
+
+<p>
+  正しい推論の「形」を取り出すという発想は古い。最初の体系は古代ギリシャで作られた。ただし、それが現在のような記号と表による計算になるまでには 2000 年以上かかっている。</p>
+
+<ol class="timeline">
+  <li>
+    <time>紀元前 4 世紀</time>
+    アリストテレスが三段論法をまとめる。「すべての人間は死ぬ。ソクラテスは人間である。ゆえにソクラテスは死ぬ」のように、内容を入れ替えても正しさが保たれる推論の型を分類した。</li>
+  <li>
+    <time>紀元前 4〜3 世紀</time>
+    メガラ派のフィロンが、「A ならば B」が偽になるのは「A が真で B が偽」のときだけだ、と主張する。この章で採用する「ならば」の定義そのものである。当時から直感に反するとして論争になった。続くストア派のクリュシッポスは、文と文のつなぎ方（かつ、または、ならば）に注目した論理を体系化した。</li>
+  <li>
+    <time>17 世紀</time>
+    ライプニッツが、推論を記号の計算に置き換える構想を抱く。意見が分かれたら議論する代わりに「計算しよう」と言えば済む世界である。構想は実現しなかったが、目標ははっきり示された。</li>
+  <li>
+    <time>1847 年</time>
+    ジョージ・ブールが『論理の数学的分析』で、真偽を数のように計算する代数を作る（1854 年の『思考の法則』で発展させた）。同じ年にオーガスタス・ド・モルガンも『形式論理学』を出版した。この章の定理のひとつに彼の名前がついている。</li>
+  <li>
+    <time>1879 年</time>
+    ゴットロープ・フレーゲが『概念記法』で「すべての」「ある」を扱う記号を導入し、数学の証明をすべて書ける論理を初めて作る。こちらは次章の主題になる。</li>
+  <li>
+    <time>1920 年代初頭</time>
+    真理値表が現在の形で広まる。ウィトゲンシュタインの『論理哲学論考』とエミール・ポストの論文（ともに 1921 年）による。それ以前にパースが同様の表を書いていたことも知られている。</li>
+  <li>
+    <time>1937 年</time>
+    クロード・シャノンが修士論文で、ブールの代数がそのままスイッチ回路の設計に使えることを示す。「かつ」「または」「でない」は、現在のすべてのコンピュータの回路の部品になっている。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>数学がこれを必要とした理由</p>
+  <p>
+    19 世紀の数学者たちは、微分積分学の土台を固め直す作業のなかで、「限りなく近づく」のような言葉が人によって違う意味で読まれていることに苦しんだ。直感的な言い回しを、読み方が一通りしかない文に書き直す必要があった。その道具が、この章と次章で扱う論理である。解析 I で学ぶ ε-δ 論法は、その書き直しの成果の代表例になる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="proposition"><span class="sec-no">3</span>命題: 真偽が決まる文</h2>
+
+<p>
+  まず、論理が扱う対象を決める。次の 5 つの文を見比べてほしい。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 1.1</span>真偽が決まる文、決まらない文</p>
+  <div class="scroll">
+  <table class="plain">
+    <thead><tr><th></th><th>文</th><th>真偽</th></tr></thead>
+    <tbody>
+      <tr><td>(a)</td><td>2 は偶数である。</td><td>真</td></tr>
+      <tr><td>(b)</td><td>$\sqrt{2}$ は有理数である。</td><td>偽</td></tr>
+      <tr><td>(c)</td><td>4 以上の偶数はすべて、2 つの素数の和で表せる。</td><td>決まっているが、誰も知らない</td></tr>
+      <tr><td>(d)</td><td>$x > 3$ である。</td><td>$x$ が何かによって変わる</td></tr>
+      <tr><td>(e)</td><td>数学は美しい。</td><td>人によって変わる</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    (a) と (b) は真偽がはっきりしている。偽の文も、偽だとはっきり決まっている点では (a) と同じ仲間である。(c) は「ゴールドバッハ予想」と呼ばれ、1742 年に提起されて以来、証明も反例も見つかっていない。それでも、反例になる偶数は「存在する」か「存在しない」かのどちらかであり、真偽そのものは決まっている。(d) は $x$ の値を決めないかぎり真偽が決まらない。(e) は真偽の基準が人によって違う。</p>
+</div>
+
+<div class="box def" id="def-proposition">
+  <p class="box-title"><span class="box-kind">定義 1.2</span>命題、真理値</p>
+  <p>
+    真であるか偽であるかが、ただ一通りに決まっている文や式を<span class="term">命題</span>という。命題が真であるか偽であるかを、その命題の<span class="term">真理値</span>という。この教材では、真を $\mathrm{T}$、偽を $\mathrm{F}$ と書く（True と False の頭文字）。</p>
+</div>
+
+<p>
+  例 1.1 では (a)(b)(c) が命題であり、(d)(e) は命題ではない。(c) が示すように、命題であるために必要なのは真偽が<strong>決まっている</strong>ことであり、私たちがそれを<strong>知っている</strong>ことではない。</p>
+
+<p>
+  (d) のように、文字に値を入れるたびに命題になる文は<span class="term">条件</span>（または述語）と呼ばれる。$x$ に 5 を入れれば真の命題「$5 > 3$」になり、1 を入れれば偽の命題「$1 > 3$」になる。条件は次章で詳しく扱う。この章では、真偽が決まった命題だけを相手にする。</p>
+
+<p>
+  以下では、命題を $P$, $Q$, $R$ などの文字で表す。中身を文字で隠してしまうのは、内容に頼らず形だけで考えるためである。</p>
+
+<!-- ================================================================ -->
+<h2 id="connectives"><span class="sec-no">4</span>でない、かつ、または</h2>
+
+<p>
+  命題どうしをつないで新しい命題を作る言葉を<span class="term">論理結合子</span>という。新しくできた命題の真偽は、もとの命題の真偽<strong>だけ</strong>から決まるように定める。もとの命題の真偽の組み合わせをすべて並べ、それぞれの場合の結果を書いた表を<span class="term">真理値表</span>という。</p>
+
+<div class="box def" id="def-not-and-or">
+  <p class="box-title"><span class="box-kind">定義 1.3</span>否定、論理積、論理和</p>
+  <p>命題 $P$, $Q$ に対して、次の 3 つの命題を下の真理値表で定める。</p>
+  <ul>
+    <li><span class="term">否定</span> $\lnot P$（「$P$ でない」）: $P$ と真偽が逆になる命題。</li>
+    <li><span class="term">論理積</span> $P \land Q$（「$P$ かつ $Q$」）: $P$ と $Q$ が両方とも真のときだけ真になる命題。</li>
+    <li><span class="term">論理和</span> $P \lor Q$（「$P$ または $Q$」）: $P$ と $Q$ の少なくとも一方が真のとき真になる命題。</li>
+  </ul>
+  <div class="scroll">
+  <table class="tt">
+    <thead>
+      <tr><th>$P$</th><th class="in">$Q$</th><th>$\lnot P$</th><th>$P \land Q$</th><th>$P \lor Q$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="t">T</td><td class="t in">T</td><td class="f">F</td><td class="t">T</td><td class="t">T</td></tr>
+      <tr><td class="t">T</td><td class="f in">F</td><td class="f">F</td><td class="f">F</td><td class="t">T</td></tr>
+      <tr><td class="f">F</td><td class="t in">T</td><td class="t">T</td><td class="f">F</td><td class="t">T</td></tr>
+      <tr><td class="f">F</td><td class="f in">F</td><td class="t">T</td><td class="f">F</td><td class="f">F</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<p>
+  否定と論理積は、日常の「でない」「かつ」とほぼ同じ意味なので迷うことは少ない。注意が必要なのは論理和である。表の 1 行目を見てほしい。$P$ と $Q$ が両方とも真のときも、$P \lor Q$ は真である。</p>
+
+<p>
+  日常の「または」は、どちらか一方だけを意味することが多い。定食の「コーヒーまたは紅茶がつきます」は、両方はつかないという意味だ。数学の「または」は、つねに「少なくとも一方」を意味し、両方の場合を含む。記号 $\lor$ は、「両方でもよい」ほうの「または」を表すラテン語 vel の頭文字に由来する。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 1.4</span>数学で使われる「または」</p>
+  <ul>
+    <li>
+      「$2 \le 3$」は真である。$a \le b$ は「$a \lt b$ または $a = b$」という意味であり、$2 \lt 3$ が真なので、論理和の全体も真になる。$2 = 3$ が偽であることは問題にならない。</li>
+    <li>
+      実数 $x$, $y$ について「$xy = 0$ ならば、$x = 0$ または $y = 0$」と言うとき、$x$ と $y$ が両方とも 0 の場合も含まれている。もし「または」が「一方だけ」の意味だったら、この文は $x = y = 0$ のときに誤りになってしまう。</li>
+    <li>
+      「6 は 2 の倍数であり、かつ 3 の倍数である」は真。「9 は 2 の倍数であり、かつ 3 の倍数である」は、前半が偽なので偽。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="implication"><span class="sec-no">5</span>ならば</h2>
+
+<p>
+  「$P$ ならば $Q$」を、記号で $P \Rightarrow Q$ と書く。これも $P$ と $Q$ の真偽だけから真偽が決まるようにしたい。真理値表の 4 つの欄をどう埋めるべきかを、具体例から考えよう。</p>
+
+<h3>表の埋め方は、すでに決まっている</h3>
+
+<p>
+  次の文は、誰もが正しいと認めるだろう。</p>
+
+<p style="text-align:center">
+  すべての実数 $x$ について、「$x > 2$ ならば $x^2 > 4$」である。</p>
+
+<p>
+  「すべての $x$ について」正しいのだから、$x$ にどの実数を入れても、かぎかっこの中の文は真になっていなければならない。$x$ に $3$, $0$, $-3$ を入れてみる。</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 520 190" width="520" role="img"
+       aria-label="数直線。条件 P は x が 2 より大きい範囲、条件 Q は x が -2 より小さいか 2 より大きい範囲。x = -3 では P は偽で Q は真、x = 0 では P も Q も偽、x = 3 では P も Q も真。">
+    <text x="16" y="45" font-size="14">P : x &gt; 2</text>
+    <text x="16" y="75" font-size="14">Q : x² &gt; 4</text>
+
+    <!-- 見本の点を通る補助線 -->
+    <g class="line-muted" stroke-dasharray="3 4" stroke-width="1">
+      <line x1="192" y1="26" x2="192" y2="112"/>
+      <line x1="300" y1="26" x2="300" y2="112"/>
+      <line x1="408" y1="26" x2="408" y2="112"/>
+    </g>
+
+    <!-- P の範囲 -->
+    <line class="c1" x1="372" y1="40" x2="484" y2="40" stroke-width="7"/>
+    <polygon class="f1" points="484,32 498,40 484,48"/>
+    <circle class="c1" cx="372" cy="40" r="5" fill="var(--bg)" stroke-width="2"/>
+
+    <!-- Q の範囲 -->
+    <line class="c2" x1="116" y1="70" x2="228" y2="70" stroke-width="7"/>
+    <polygon class="f2" points="116,62 102,70 116,78"/>
+    <circle class="c2" cx="228" cy="70" r="5" fill="var(--bg)" stroke-width="2"/>
+    <line class="c2" x1="372" y1="70" x2="484" y2="70" stroke-width="7"/>
+    <polygon class="f2" points="484,62 498,70 484,78"/>
+    <circle class="c2" cx="372" cy="70" r="5" fill="var(--bg)" stroke-width="2"/>
+
+    <!-- 数直線 -->
+    <line class="line" x1="100" y1="112" x2="500" y2="112" stroke-width="1.5"/>
+    <g class="line" stroke-width="1.2">
+      <line x1="120" y1="107" x2="120" y2="117"/><line x1="156" y1="107" x2="156" y2="117"/>
+      <line x1="192" y1="107" x2="192" y2="117"/><line x1="228" y1="107" x2="228" y2="117"/>
+      <line x1="264" y1="107" x2="264" y2="117"/><line x1="300" y1="107" x2="300" y2="117"/>
+      <line x1="336" y1="107" x2="336" y2="117"/><line x1="372" y1="107" x2="372" y2="117"/>
+      <line x1="408" y1="107" x2="408" y2="117"/><line x1="444" y1="107" x2="444" y2="117"/>
+      <line x1="480" y1="107" x2="480" y2="117"/>
+    </g>
+    <g font-size="11" text-anchor="middle" class="muted">
+      <text x="120" y="133">−5</text><text x="156" y="133">−4</text><text x="192" y="133">−3</text>
+      <text x="228" y="133">−2</text><text x="264" y="133">−1</text><text x="300" y="133">0</text>
+      <text x="336" y="133">1</text><text x="372" y="133">2</text><text x="408" y="133">3</text>
+      <text x="444" y="133">4</text><text x="480" y="133">5</text>
+    </g>
+    <g fill="var(--text)">
+      <circle cx="192" cy="112" r="4.5"/><circle cx="300" cy="112" r="4.5"/><circle cx="408" cy="112" r="4.5"/>
+    </g>
+
+    <g font-size="13" text-anchor="middle">
+      <text x="192" y="158" font-weight="700">x = −3</text>
+      <text x="192" y="177">P 偽・Q 真</text>
+      <text x="300" y="158" font-weight="700">x = 0</text>
+      <text x="300" y="177">P 偽・Q 偽</text>
+      <text x="408" y="158" font-weight="700">x = 3</text>
+      <text x="408" y="177">P 真・Q 真</text>
+    </g>
+  </svg>
+  <figcaption>
+    <b>図 1.2</b>$P$ を「$x > 2$」、$Q$ を「$x^2 > 4$」とする。色のついた帯が、それぞれが真になる $x$ の範囲。$P$ の帯があるところには必ず $Q$ の帯もあるので、「$P$ が真で $Q$ が偽」になる $x$ は存在しない。</figcaption>
+</figure>
+
+<div class="scroll">
+<table class="plain">
+  <thead><tr><th>$x$</th><th>$P$: $x > 2$</th><th>$Q$: $x^2 > 4$</th><th>「$P$ ならば $Q$」に求められる真偽</th></tr></thead>
+  <tbody>
+    <tr><td>$3$</td><td>真</td><td>真</td><td>真でなければならない</td></tr>
+    <tr><td>$0$</td><td>偽</td><td>偽</td><td>真でなければならない</td></tr>
+    <tr><td>$-3$</td><td>偽</td><td>真</td><td>真でなければならない</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  これで真理値表の 4 つの欄のうち 3 つが決まった。「$x > 2$ ならば $x^2 > 4$」が「すべての $x$ について正しい」と言えるためには、$P$ が偽である 2 つの場合にも、「$P$ ならば $Q$」は真でなければならない。</p>
+
+<p>
+  残る欄は「$P$ が真で $Q$ が偽」の場合である。もしそのような $x$ が見つかったら、それは「$x > 2$ なのに $x^2 > 4$ でない」数であり、もとの文が誤りであることを示す反例になる。したがって、この欄は偽でなければならない。</p>
+
+<div class="box def" id="def-implies">
+  <p class="box-title"><span class="box-kind">定義 1.5</span>含意（ならば）</p>
+  <p>
+    命題 $P$, $Q$ に対して、命題 $P \Rightarrow Q$（「$P$ ならば $Q$」）を次の真理値表で定める。$P$ をこの命題の<span class="term">仮定</span>、$Q$ を<span class="term">結論</span>という。</p>
+  <div class="scroll">
+  <table class="tt">
+    <thead>
+      <tr><th>$P$</th><th class="in">$Q$</th><th>$P \Rightarrow Q$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="t">T</td><td class="t in">T</td><td class="t">T</td></tr>
+      <tr class="mark"><td class="t">T</td><td class="f in">F</td><td class="f">F</td></tr>
+      <tr><td class="f">F</td><td class="t in">T</td><td class="t">T</td></tr>
+      <tr><td class="f">F</td><td class="f in">F</td><td class="t">T</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    $P \Rightarrow Q$ が偽になるのは、$P$ が真で $Q$ が偽のときだけである（色をつけた行）。</p>
+</div>
+
+<h3>仮定が偽なら、全体は真</h3>
+
+<p>
+  表の下 2 行が、多くの人が引っかかるところだ。仮定 $P$ が偽のとき、結論 $Q$ が何であっても $P \Rightarrow Q$ は真になる。約束にたとえると受け入れやすい。親が子に「テストで 100 点を取ったら、ゲームを買ってあげる」と約束したとする。この約束が破られたと言えるのは、子が 100 点を取ったのに、親がゲームを買わなかったときだけである。100 点を取らなかった場合は、ゲームを買っても買わなくても、約束は破られていない。破られていない約束は「守られている」側に数える、というのが数学の決め方である。</p>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">注意</span>「ならば」は原因と結果を表さない</p>
+  <p>
+    $P \Rightarrow Q$ の真偽は $P$ と $Q$ の真偽だけで決まり、両者の内容に関係があるかどうかは問わない。たとえば「$1 + 1 = 3$ ならば、$\sqrt{2}$ は有理数である」は、仮定が偽なので真の命題である。奇妙に見えるが、偽の仮定から始まる「ならば」は、現実について何も主張していないので、嘘にもなりようがない。</p>
+</div>
+
+<h3>必要条件と十分条件</h3>
+
+<p>
+  $P \Rightarrow Q$ が真であるとき、次の言い方をする。</p>
+<ul>
+  <li>$P$ は $Q$ であるための<span class="term">十分条件</span>である。（$P$ が成り立てば、それだけで $Q$ が言えるから）</li>
+  <li>$Q$ は $P$ であるための<span class="term">必要条件</span>である。（$Q$ が成り立たなければ、$P$ は成り立ちようがないから）</li>
+</ul>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 1.6</span>6 の倍数と 3 の倍数</p>
+  <p>
+    整数 $n$ について、「$n$ が 6 の倍数ならば、$n$ は 3 の倍数である」は、$n$ が何であっても真である（$n = 6k$ と書けるなら $n = 3 \cdot 2k$ だから）。したがって、6 の倍数であることは 3 の倍数であるための十分条件であり、3 の倍数であることは 6 の倍数であるための必要条件である。9 は必要条件を満たすが 6 の倍数ではないので、必要条件を満たすだけでは足りないことも分かる。</p>
+</div>
+
+<figure class="fig">
+  <svg viewBox="0 0 420 220" width="420" role="img"
+       aria-label="整数全体のなかに 3 の倍数の集まりがあり、そのなかに 6 の倍数の集まりがすっぽり入っている図。">
+    <rect class="panel" x="10" y="10" width="400" height="200" rx="8"/>
+    <text x="24" y="34" font-size="13" class="muted">整数</text>
+    <ellipse class="c2" cx="220" cy="115" rx="150" ry="80" fill="none" stroke-width="2"/>
+    <ellipse class="c1" cx="250" cy="130" rx="78" ry="44" fill="var(--shade)" stroke-width="2"/>
+    <text x="205" y="60" font-size="14" text-anchor="middle">Q : 3 の倍数</text>
+    <text x="250" y="124" font-size="14" text-anchor="middle">P : 6 の倍数</text>
+    <g font-size="13" text-anchor="middle" class="muted">
+      <text x="250" y="148">6　12　18</text>
+      <text x="110" y="114">3</text><text x="132" y="152">9</text><text x="148" y="92">15</text>
+      <text x="385" y="45">4</text><text x="45" y="196">5</text><text x="385" y="194">7</text>
+    </g>
+  </svg>
+  <figcaption>
+    <b>図 1.3</b>「$P$ ならば $Q$」がいつでも成り立つことは、$P$ を満たすものの集まりが $Q$ を満たすものの集まりに含まれることに対応する。内側にいれば必ず外側にもいる（十分）。外側にいなければ内側にはいられない（必要）。</figcaption>
+</figure>
+
+<h3>同値</h3>
+
+<div class="box def" id="def-iff">
+  <p class="box-title"><span class="box-kind">定義 1.7</span>同値</p>
+  <p>
+    命題 $P$, $Q$ に対して、命題 $P \Leftrightarrow Q$（「$P$ と $Q$ は<span class="term">同値</span>である」）を
+    $(P \Rightarrow Q) \land (Q \Rightarrow P)$ のことと定める。真理値表は次のとおりで、$P$ と $Q$ の真偽が一致するときだけ真になる。</p>
+  <div class="scroll">
+  <table class="tt">
+    <thead>
+      <tr><th>$P$</th><th class="in">$Q$</th><th>$P \Rightarrow Q$</th><th>$Q \Rightarrow P$</th><th>$P \Leftrightarrow Q$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="t">T</td><td class="t in">T</td><td class="t">T</td><td class="t">T</td><td class="t key">T</td></tr>
+      <tr><td class="t">T</td><td class="f in">F</td><td class="f">F</td><td class="t">T</td><td class="f key">F</td></tr>
+      <tr><td class="f">F</td><td class="t in">T</td><td class="t">T</td><td class="f">F</td><td class="f key">F</td></tr>
+      <tr><td class="f">F</td><td class="f in">F</td><td class="t">T</td><td class="t">T</td><td class="t key">T</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    $P \Leftrightarrow Q$ が真のとき、$P$ は $Q$ であるための<span class="term">必要十分条件</span>であるという。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="equivalence"><span class="sec-no">6</span>同じ意味の式に書き換える</h2>
+
+<p>
+  結合子を組み合わせると、$\lnot(P \land Q)$ や $(P \Rightarrow Q) \land \lnot Q$ のような式がいくらでも作れる。このような式を<span class="term">論理式</span>と呼ぶ。見た目が違う 2 つの論理式が、じつは同じ意味であることがある。それを見抜けると、証明しにくい命題を証明しやすい形に書き換えられる。これがこの章でいちばん実用的な部分である。</p>
+
+<div class="box def" id="def-equiv">
+  <p class="box-title"><span class="box-kind">定義 1.8</span>論理同値、トートロジー</p>
+  <p>
+    $P$, $Q$ などの文字を含む 2 つの論理式 $A$, $B$ について、文字の真偽をどのように決めても
+    $A$ と $B$ の真偽がつねに一致するとき、$A$ と $B$ は<span class="term">論理同値</span>であるといい、$A \equiv B$ と書く。また、文字の真偽をどのように決めてもつねに真になる論理式を<span class="term">トートロジー</span>（恒真式）という。</p>
+</div>
+
+<p>
+  論理同値かどうかは、真理値表を書いて 2 つの列を見比べれば必ず判定できる。文字が 2 つなら 4 行、3 つなら 8 行を調べればよい。有限回の確認で済むことが、この方法の強みである。</p>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 1.9</span>二重否定と排中律</p>
+  <div class="scroll">
+  <table class="tt">
+    <thead>
+      <tr><th class="in">$P$</th><th>$\lnot P$</th><th>$\lnot\lnot P$</th><th>$P \lor \lnot P$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="t in">T</td><td class="f">F</td><td class="t">T</td><td class="t">T</td></tr>
+      <tr><td class="f in">F</td><td class="t">T</td><td class="f">F</td><td class="t">T</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    $P$ の列と $\lnot\lnot P$ の列が一致するので、$\lnot\lnot P \equiv P$ である（二重否定）。また $P \lor \lnot P$ の列はすべて T なので、これはトートロジーである。「どの命題も、それ自身かその否定のどちらかは真である」というこの法則を<span class="term">排中律</span>という。</p>
+</div>
+
+<h3>「かつ」「または」の否定</h3>
+
+<p>
+  「$x > 0$ かつ $y > 0$」の否定は何だろうか。「$x \le 0$ かつ $y \le 0$」と答えたくなるが、それは違う。$x = 1$, $y = -1$ のとき、もとの文は偽なので否定は真になるはずだが、「$x \le 0$ かつ $y \le 0$」も偽になってしまう。「両方とも成り立つ」の否定は「少なくとも一方が成り立たない」である。</p>
+
+<div class="box thm" id="thm-demorgan">
+  <p class="box-title"><span class="box-kind">定理 1.10</span>ド・モルガンの法則</p>
+  <p>命題 $P$, $Q$ について、次が成り立つ。</p>
+  $$
+  \begin{aligned}
+  \lnot(P \land Q) &\equiv \lnot P \lor \lnot Q,\\
+  \lnot(P \lor Q) &\equiv \lnot P \land \lnot Q.
+  \end{aligned}
+  $$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 定義 1.8 に従い、真理値表を書いて両辺の列が一致することを確かめる。</p>
+  <p><span class="proof-head">証明</span>1 つ目の式について、真理値表を書く。</p>
+  <div class="scroll">
+  <table class="tt">
+    <thead>
+      <tr><th>$P$</th><th class="in">$Q$</th><th>$P \land Q$</th><th>$\lnot(P \land Q)$</th><th>$\lnot P$</th><th>$\lnot Q$</th><th>$\lnot P \lor \lnot Q$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="t">T</td><td class="t in">T</td><td class="t">T</td><td class="f key">F</td><td class="f">F</td><td class="f">F</td><td class="f key">F</td></tr>
+      <tr><td class="t">T</td><td class="f in">F</td><td class="f">F</td><td class="t key">T</td><td class="f">F</td><td class="t">T</td><td class="t key">T</td></tr>
+      <tr><td class="f">F</td><td class="t in">T</td><td class="f">F</td><td class="t key">T</td><td class="t">T</td><td class="f">F</td><td class="t key">T</td></tr>
+      <tr><td class="f">F</td><td class="f in">F</td><td class="f">F</td><td class="t key">T</td><td class="t">T</td><td class="t">T</td><td class="t key">T</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    色をつけた 2 つの列は 4 行すべてで一致している。よって $\lnot(P \land Q) \equiv \lnot P \lor \lnot Q$ である。2 つ目の式も同じように確かめる。</p>
+  <div class="scroll">
+  <table class="tt">
+    <thead>
+      <tr><th>$P$</th><th class="in">$Q$</th><th>$P \lor Q$</th><th>$\lnot(P \lor Q)$</th><th>$\lnot P$</th><th>$\lnot Q$</th><th>$\lnot P \land \lnot Q$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="t">T</td><td class="t in">T</td><td class="t">T</td><td class="f key">F</td><td class="f">F</td><td class="f">F</td><td class="f key">F</td></tr>
+      <tr><td class="t">T</td><td class="f in">F</td><td class="t">T</td><td class="f key">F</td><td class="f">F</td><td class="t">T</td><td class="f key">F</td></tr>
+      <tr><td class="f">F</td><td class="t in">T</td><td class="t">T</td><td class="f key">F</td><td class="t">T</td><td class="f">F</td><td class="f key">F</td></tr>
+      <tr><td class="f">F</td><td class="f in">F</td><td class="f">F</td><td class="t key">T</td><td class="t">T</td><td class="t">T</td><td class="t key">T</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>こちらも色をつけた 2 つの列が一致する。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex">
+  <p class="box-title"><span class="box-kind">例 1.11</span>否定を作る</p>
+  <ul>
+    <li>
+      「$x > 0$ かつ $y > 0$」の否定は「$x \le 0$ または $y \le 0$」。（$x > 0$ の否定が $x \le 0$ であることを使った。）
+    </li>
+    <li>
+      「$x = 0$ または $y = 0$」の否定は「$x \ne 0$ かつ $y \ne 0$」。</li>
+  </ul>
+  <p>
+    否定を取ると「かつ」と「または」が入れ替わる、と覚えておけばよい。</p>
+</div>
+
+<p>
+  この法則にはド・モルガンの名前がついているが、内容は中世の論理学者（14 世紀のオッカムのウィリアムなど）がすでに言葉で述べていた。ド・モルガンは、それを記号の計算規則として定式化した。</p>
+
+<h3>「ならば」を言い換える</h3>
+
+<div class="box thm" id="thm-implies">
+  <p class="box-title"><span class="box-kind">定理 1.12</span>「ならば」の言い換えと否定</p>
+  <p>命題 $P$, $Q$ について、次が成り立つ。</p>
+  $$
+  \begin{aligned}
+  \text{(1)}\quad & P \Rightarrow Q \;\equiv\; \lnot P \lor Q,\\
+  \text{(2)}\quad & \lnot(P \Rightarrow Q) \;\equiv\; P \land \lnot Q.
+  \end{aligned}
+  $$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は真理値表で確かめる。(2) は (1) とド・モルガンの法則から計算で導く。</p>
+  <p><span class="proof-head">証明</span>(1) の真理値表は次のとおり。</p>
+  <div class="scroll">
+  <table class="tt">
+    <thead>
+      <tr><th>$P$</th><th class="in">$Q$</th><th>$P \Rightarrow Q$</th><th>$\lnot P$</th><th>$\lnot P \lor Q$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="t">T</td><td class="t in">T</td><td class="t key">T</td><td class="f">F</td><td class="t key">T</td></tr>
+      <tr><td class="t">T</td><td class="f in">F</td><td class="f key">F</td><td class="f">F</td><td class="f key">F</td></tr>
+      <tr><td class="f">F</td><td class="t in">T</td><td class="t key">T</td><td class="t">T</td><td class="t key">T</td></tr>
+      <tr><td class="f">F</td><td class="f in">F</td><td class="t key">T</td><td class="t">T</td><td class="t key">T</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    色をつけた 2 つの列が一致するので (1) が成り立つ。</p>
+  <p>
+    (2) を示す。論理式の一部を、それと論理同値な式に置き換えても、全体の真偽は変わらない（全体の真偽は部分の真偽だけから決まるため）。そこで次のように計算できる。</p>
+  $$
+  \begin{aligned}
+  \lnot(P \Rightarrow Q)
+    &\equiv \lnot(\lnot P \lor Q) && \text{(1) による}\\
+    &\equiv \lnot\lnot P \land \lnot Q && \text{ド・モルガンの法則}\\
+    &\equiv P \land \lnot Q && \text{二重否定}
+  \end{aligned}
+  $$
+  <p>よって (2) が成り立つ。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  (2) は、「$P$ ならば $Q$」が<strong>成り立たない</strong>とはどういうことかを教えてくれる。それは「$P$ なのに $Q$ でない」ということである。「雨が降るならば試合は中止である」の否定は、「雨が降り、かつ試合は中止でない」になる。否定には「ならば」が残らないことに注意してほしい。</p>
+
+<h3>逆、裏、対偶</h3>
+
+<div class="box def" id="def-converse">
+  <p class="box-title"><span class="box-kind">定義 1.13</span>逆、裏、対偶</p>
+  <p>命題 $P \Rightarrow Q$ に対して、</p>
+  <ul>
+    <li>$Q \Rightarrow P$ を、その<span class="term">逆</span>という。</li>
+    <li>$\lnot P \Rightarrow \lnot Q$ を、その<span class="term">裏</span>という。</li>
+    <li>$\lnot Q \Rightarrow \lnot P$ を、その<span class="term">対偶</span>という。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-contrapositive">
+  <p class="box-title"><span class="box-kind">定理 1.14</span>対偶の法則</p>
+  <p>命題 $P$, $Q$ について、$P \Rightarrow Q$ とその対偶は論理同値である。</p>
+  $$P \Rightarrow Q \;\equiv\; \lnot Q \Rightarrow \lnot P.$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 定理 1.12 (1) を使って両辺を「または」の式に直し、同じ式になることを見る。真理値表でも確かめておく。</p>
+  <p><span class="proof-head">証明</span>定理 1.12 (1) を、$P$ の代わりに $\lnot Q$、$Q$ の代わりに $\lnot P$ として使うと、</p>
+  $$
+  \begin{aligned}
+  \lnot Q \Rightarrow \lnot P
+    &\equiv \lnot\lnot Q \lor \lnot P && \text{定理 1.12 (1)}\\
+    &\equiv Q \lor \lnot P && \text{二重否定}\\
+    &\equiv \lnot P \lor Q && \text{「または」は順序を入れ替えてよい}\\
+    &\equiv P \Rightarrow Q && \text{定理 1.12 (1)}
+  \end{aligned}
+  $$
+  <p>
+    となる。「または」の順序を入れ替えてよいことは、定義 1.3 の表で $P$ と $Q$ の役割が対称であることから分かる。念のため真理値表でも確かめる。</p>
+  <div class="scroll">
+  <table class="tt">
+    <thead>
+      <tr><th>$P$</th><th class="in">$Q$</th><th>$P \Rightarrow Q$</th><th>$\lnot Q$</th><th>$\lnot P$</th><th>$\lnot Q \Rightarrow \lnot P$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="t">T</td><td class="t in">T</td><td class="t key">T</td><td class="f">F</td><td class="f">F</td><td class="t key">T</td></tr>
+      <tr><td class="t">T</td><td class="f in">F</td><td class="f key">F</td><td class="t">T</td><td class="f">F</td><td class="f key">F</td></tr>
+      <tr><td class="f">F</td><td class="t in">T</td><td class="t key">T</td><td class="f">F</td><td class="t">T</td><td class="t key">T</td></tr>
+      <tr><td class="f">F</td><td class="f in">F</td><td class="t key">T</td><td class="t">T</td><td class="t">T</td><td class="t key">T</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>色をつけた 2 つの列は一致する。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <svg viewBox="0 0 520 240" width="520" role="img"
+       aria-label="もとの命題、逆、裏、対偶の関係を示す四角形の図。もとの命題と対偶が対角線で結ばれ、逆と裏がもう一方の対角線で結ばれている。対角線で結ばれた 2 つは真偽が一致する。">
+    <g class="line-muted" stroke-dasharray="4 4" stroke-width="1.2">
+      <line x1="190" y1="51" x2="330" y2="51"/>
+      <line x1="190" y1="189" x2="330" y2="189"/>
+      <line x1="110" y1="78" x2="110" y2="162"/>
+      <line x1="410" y1="78" x2="410" y2="162"/>
+    </g>
+    <line class="c1" x1="190" y1="78" x2="330" y2="162" stroke-width="3"/>
+    <line class="c2" x1="330" y1="78" x2="190" y2="162" stroke-width="3"/>
+    <rect x="190" y="106" width="140" height="28" rx="14" fill="var(--bg)"/>
+    <text x="260" y="125" font-size="13" text-anchor="middle">対偶（真偽が一致）</text>
+
+    <g font-size="13" text-anchor="middle" class="muted">
+      <text x="260" y="43">逆</text>
+      <text x="260" y="207">逆</text>
+      <text x="92" y="125">裏</text>
+      <text x="428" y="125">裏</text>
+    </g>
+
+    <g stroke-width="2" fill="var(--surface)">
+      <rect class="c1" x="30" y="24" width="160" height="54" rx="8"/>
+      <rect class="c2" x="330" y="24" width="160" height="54" rx="8"/>
+      <rect class="c2" x="30" y="162" width="160" height="54" rx="8"/>
+      <rect class="c1" x="330" y="162" width="160" height="54" rx="8"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="110" y="45" font-size="12" class="muted">もとの命題</text>
+      <text x="110" y="67" font-size="17">P ⇒ Q</text>
+      <text x="410" y="45" font-size="12" class="muted">逆</text>
+      <text x="410" y="67" font-size="17">Q ⇒ P</text>
+      <text x="110" y="183" font-size="12" class="muted">裏</text>
+      <text x="110" y="205" font-size="17">¬P ⇒ ¬Q</text>
+      <text x="410" y="183" font-size="12" class="muted">対偶</text>
+      <text x="410" y="205" font-size="17">¬Q ⇒ ¬P</text>
+    </g>
+  </svg>
+  <figcaption>
+    <b>図 1.4</b>同じ色の枠どうしは論理同値である。もとの命題と対偶は同値。逆と裏もたがいに対偶の関係にあるので同値。しかし、もとの命題と逆（または裏）は同値とは限らない。</figcaption>
+</figure>
+
+<h3>図で確かめる</h3>
+
+<p>
+  真理値表の 4 行を、図の 4 つの領域として見ることもできる。下の図では、長方形のなかの 1 点 1 点を「ひとつの状況」と考える。円 $P$ の内側は $P$ が真である状況、外側は $P$ が偽である状況を表す。円 $Q$ も同様である。2 つの円は長方形を 4 つの領域に分け、それが真理値表の 4 行に対応する。式を選ぶと、その式が真になる領域に色がつく。</p>
+
+<div class="widget venn" id="venn">
+  <p class="widget-title"><span class="tag">図 1.5 操作できます</span>2 つの式が真になる領域を比べる</p>
+  <div class="row">
+    <span class="note">例を表示:</span>
+    <button type="button" data-preset="imp,contra">もとの命題と対偶</button>
+    <button type="button" data-preset="imp,conv">もとの命題と逆</button>
+    <button type="button" data-preset="nand,ornot">ド・モルガンの法則</button>
+    <button type="button" data-preset="nimp,pnotq">「ならば」の否定</button>
+  </div>
+  <div class="venn-pair">
+    <div class="venn-panel" data-side="0"></div>
+    <div class="venn-panel" data-side="1"></div>
+  </div>
+  <p class="verdict" id="venn-verdict" role="status"></p>
+  <p class="note">
+    色のつき方が完全に同じなら、2 つの式は論理同値である。$P \Rightarrow Q$ では「$P$ の内側で $Q$ の外側」の領域だけに色がつかないことに注目しよう。そこが、約束が破られる唯一の状況である。</p>
+</div>
+
+<h3>対偶を使って証明する</h3>
+
+<p>
+  対偶の法則は、証明の道具として頻繁に使われる。$P \Rightarrow Q$ をそのまま示すのが難しいとき、代わりに $\lnot Q \Rightarrow \lnot P$ を示せばよい。2 つは論理同値なので、一方が証明できれば他方も証明できたことになる。</p>
+
+<div class="box ex" id="ex-even-square">
+  <p class="box-title"><span class="box-kind">例 1.15</span>2 乗が偶数なら、もとの数も偶数</p>
+  <p>
+    <strong>主張。</strong>整数 $n$ について、$n^2$ が偶数ならば、$n$ は偶数である。</p>
+  <p>
+    そのまま示そうとすると、仮定「$n^2$ が偶数」から出発することになる。$n^2 = 2k$ と書けるが、ここから $n$ について何かを言うには平方根を取るしかなく、整数の話から外れてしまう。そこで対偶を考える。整数は偶数か奇数のどちらか一方なので、「偶数でない」は「奇数である」と同じである。すると対偶は次のようになる。</p>
+  <p>
+    <strong>対偶。</strong>整数 $n$ について、$n$ が奇数ならば、$n^2$ は奇数である。</p>
+  <p>
+    今度は仮定が $n$ そのものについての情報なので、計算を進められる。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>対偶を示す。$n$ が奇数であるとすると、ある整数 $k$ を使って $n = 2k + 1$ と書ける。このとき
+    </p>
+    $$n^2 = (2k + 1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$$
+    <p>
+      であり、$2k^2 + 2k$ は整数だから、$n^2$ は奇数である。対偶が示されたので、もとの主張も成り立つ。<span class="qed">∎</span>
+    </p>
+  </div>
+  <p>
+    この主張は、$\sqrt{2}$ が有理数でないことの証明で決定的な役割を果たす。第 3 章で取り上げる。</p>
+</div>
+
+<h3>カードの問題に戻る</h3>
+
+<p>
+  ここまでの道具で、第 1 節の問題が説明できる。1 枚のカードについて、$P$ を「文字の面が母音である」、$Q$ を「数字の面が偶数である」とする。規則は、4 枚それぞれについての $P \Rightarrow Q$ である。</p>
+
+<p>
+  定義 1.5 により、$P \Rightarrow Q$ が偽になるのは「$P$ が真で $Q$ が偽」、つまり
+  <strong>母音の裏が奇数</strong>であるカードだけである。そうなっている可能性のあるカードだけをめくればよい。</p>
+
+<div class="scroll">
+<table class="plain">
+  <thead><tr><th>カード</th><th>分かっていること</th><th>規則を破っている可能性</th><th>めくる</th></tr></thead>
+  <tbody>
+    <tr><td>A</td><td>$P$ は真</td><td>裏が奇数なら破っている</td><td>必要</td></tr>
+    <tr><td>K</td><td>$P$ は偽</td><td>ない（仮定が偽なら $P \Rightarrow Q$ は真）</td><td>不要</td></tr>
+    <tr><td>4</td><td>$Q$ は真</td><td>ない（結論が真なら $P \Rightarrow Q$ は真）</td><td>不要</td></tr>
+    <tr><td>7</td><td>$Q$ は偽</td><td>裏が母音なら破っている</td><td>必要</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  7 をめくる必要があることは、対偶を考えるとすぐに分かる。「母音ならば偶数」は「奇数ならば子音」と論理同値だから、奇数のカードの裏は調べなければならない。一方、4 をめくりたくなるのは、規則を逆の「偶数ならば母音」と取り違えているからである。規則は偶数の裏について何も言っていない。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>「$P$ ならば $Q$」が正しければ、「$Q$ ならば $P$」も正しい</p>
+  <p>
+    正しくない。実数 $x$ について、「$x = 2$ ならば $x^2 = 4$」はどの $x$ でも真だが、逆の「$x^2 = 4$ ならば $x = 2$」は $x = -2$ のとき偽になる（仮定は真、結論は偽）。「逆は必ずしも真ならず」という言い回しのとおりである。図 1.5 で「もとの命題と逆」を選ぶと、色のつき方が違うことを確かめられる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>「$P$ ならば $Q$」の否定は、「$P$ ならば $Q$ でない」である</p>
+  <p>
+    正しくない。否定は $P \land \lnot Q$ である（定理 1.12）。反例で確かめよう。$P$ を「4 は素数である」、$Q$ を「4 は奇数である」とする。$P$ は偽なので、$P \Rightarrow Q$ も $P \Rightarrow \lnot Q$ も、ともに真になる。ある命題とその否定が同時に真になることはないから、$P \Rightarrow \lnot Q$ は $P \Rightarrow Q$ の否定ではありえない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>「$P$ または $Q$」の否定は、「$P$ でない、または $Q$ でない」である</p>
+  <p>
+    正しくない。否定は「$P$ でなく、かつ $Q$ でもない」である（定理 1.10）。$P$ が真で $Q$ が偽のとき、「$P$ または $Q$」は真であり、「$P$ でない、または $Q$ でない」も真である。両方が真になる場合があるので、一方が他方の否定であるはずがない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>真偽が分からない文は命題ではない</p>
+  <p>
+    正しくない。例 1.1 (c) のゴールドバッハ予想は、真偽を誰も知らないが命題である。数学の未解決問題は、どれも「真偽が決まっているのに、まだ分かっていない命題」である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<p>
+  まず自分で紙に書いてから、解答を開こう。真理値表は、頭のなかで済ませずに実際に書くと間違いが減る。</p>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次のうち、命題であるものをすべて選べ。命題については真偽も答えよ（分かる場合）。</p>
+  <ol type="a">
+    <li>17 は素数である。</li>
+    <li>$x^2 = 4$ である。</li>
+    <li>$1 + 1 = 3$ である。</li>
+    <li>円周率を小数で表したとき、小数第 $10^{100}$ 位の数字は 7 である。</li>
+    <li>この問題は難しい。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>命題は (a)(c)(d)。</p>
+      <ul>
+        <li>(a) 命題。真。</li>
+        <li>(b) 命題ではない。$x$ の値によって真偽が変わる条件である。</li>
+        <li>(c) 命題。偽。偽であっても、真偽が決まっていれば命題である。</li>
+        <li>(d) 命題。その位の数字はただ 1 つに決まっているので、真偽も決まっている。ただし、どちらであるかは現在のところ誰も知らない。</li>
+        <li>(e) 命題ではない。難しいかどうかの基準が人によって違う。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$(P \lor Q) \land \lnot(P \land Q)$ の真理値表を書け。この式は日常の言葉でいうと何を表しているか。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <div class="scroll">
+      <table class="tt">
+        <thead>
+          <tr><th>$P$</th><th class="in">$Q$</th><th>$P \lor Q$</th><th>$P \land Q$</th><th>$\lnot(P \land Q)$</th><th>$(P \lor Q) \land \lnot(P \land Q)$</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="t">T</td><td class="t in">T</td><td class="t">T</td><td class="t">T</td><td class="f">F</td><td class="f key">F</td></tr>
+          <tr><td class="t">T</td><td class="f in">F</td><td class="t">T</td><td class="f">F</td><td class="t">T</td><td class="t key">T</td></tr>
+          <tr><td class="f">F</td><td class="t in">T</td><td class="t">T</td><td class="f">F</td><td class="t">T</td><td class="t key">T</td></tr>
+          <tr><td class="f">F</td><td class="f in">F</td><td class="f">F</td><td class="f">F</td><td class="t">T</td><td class="f key">F</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>
+        $P$ と $Q$ のちょうど一方だけが真のときに真になる。「コーヒーまたは紅茶」のような、日常の「どちらか一方だけ」の「または」である。<span class="term">排他的論理和</span>と呼ばれる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の文の否定を、「〜でない」を文全体にかぶせる形ではなく、できるだけ簡単な形で書け。$x$, $y$ は実数、$n$ は整数とする。</p>
+  <ol type="a">
+    <li>$x > 0$ かつ $y > 0$</li>
+    <li>$n$ は 2 の倍数であるか、または 3 の倍数である。</li>
+    <li>雨が降るならば、試合は中止である。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) $x \le 0$ または $y \le 0$。（ド・モルガンの法則）</li>
+        <li>(b) $n$ は 2 の倍数でなく、かつ 3 の倍数でもない。（ド・モルガンの法則）</li>
+        <li>(c) 雨が降り、かつ試合は中止でない。（定理 1.12 (2)）</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$P \Rightarrow (Q \Rightarrow P)$ はトートロジーであることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <div class="scroll">
+      <table class="tt">
+        <thead>
+          <tr><th>$P$</th><th class="in">$Q$</th><th>$Q \Rightarrow P$</th><th>$P \Rightarrow (Q \Rightarrow P)$</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="t">T</td><td class="t in">T</td><td class="t">T</td><td class="t key">T</td></tr>
+          <tr><td class="t">T</td><td class="f in">F</td><td class="t">T</td><td class="t key">T</td></tr>
+          <tr><td class="f">F</td><td class="t in">T</td><td class="f">F</td><td class="t key">T</td></tr>
+          <tr><td class="f">F</td><td class="f in">F</td><td class="t">T</td><td class="t key">T</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>
+        最後の列がすべて T なので、トートロジーである。</p>
+      <p>
+        表を使わない考え方もある。この式が偽になるとすれば、$P$ が真で $Q \Rightarrow P$ が偽のときだけである。しかし $Q \Rightarrow P$ が偽になるには $P$ が偽でなければならず、$P$ が真であることと両立しない。したがって偽になる場合はない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$\bigl((P \Rightarrow Q) \land (Q \Rightarrow R)\bigr) \Rightarrow (P \Rightarrow R)$ はトートロジーであることを示せ。（「$P$ ならば $Q$」と「$Q$ ならば $R$」から「$P$ ならば $R$」が言える、という三段論法の型である。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>文字が 3 つあるので、真理値表は 8 行になる。</p>
+      <div class="scroll">
+      <table class="tt">
+        <thead>
+          <tr><th>$P$</th><th>$Q$</th><th class="in">$R$</th><th>$P \Rightarrow Q$</th><th>$Q \Rightarrow R$</th><th>左の 2 つの「かつ」</th><th>$P \Rightarrow R$</th><th>全体</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="t">T</td><td class="t">T</td><td class="t in">T</td><td class="t">T</td><td class="t">T</td><td class="t">T</td><td class="t">T</td><td class="t key">T</td></tr>
+          <tr><td class="t">T</td><td class="t">T</td><td class="f in">F</td><td class="t">T</td><td class="f">F</td><td class="f">F</td><td class="f">F</td><td class="t key">T</td></tr>
+          <tr><td class="t">T</td><td class="f">F</td><td class="t in">T</td><td class="f">F</td><td class="t">T</td><td class="f">F</td><td class="t">T</td><td class="t key">T</td></tr>
+          <tr><td class="t">T</td><td class="f">F</td><td class="f in">F</td><td class="f">F</td><td class="t">T</td><td class="f">F</td><td class="f">F</td><td class="t key">T</td></tr>
+          <tr><td class="f">F</td><td class="t">T</td><td class="t in">T</td><td class="t">T</td><td class="t">T</td><td class="t">T</td><td class="t">T</td><td class="t key">T</td></tr>
+          <tr><td class="f">F</td><td class="t">T</td><td class="f in">F</td><td class="t">T</td><td class="f">F</td><td class="f">F</td><td class="t">T</td><td class="t key">T</td></tr>
+          <tr><td class="f">F</td><td class="f">F</td><td class="t in">T</td><td class="t">T</td><td class="t">T</td><td class="t">T</td><td class="t">T</td><td class="t key">T</td></tr>
+          <tr><td class="f">F</td><td class="f">F</td><td class="f in">F</td><td class="t">T</td><td class="t">T</td><td class="t">T</td><td class="t">T</td><td class="t key">T</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>最後の列がすべて T なので、トートロジーである。</p>
+      <p>
+        表を使わない考え方。全体が偽になるとすれば、$(P \Rightarrow Q) \land (Q \Rightarrow R)$ が真で $P \Rightarrow R$ が偽のときだけである。$P \Rightarrow R$ が偽だから、$P$ は真で $R$ は偽。$P$ が真で $P \Rightarrow Q$ が真だから、$Q$ は真。$Q$ が真で $Q \Rightarrow R$ が真だから、$R$ は真。これは $R$ が偽であることと両立しない。したがって偽になる場合はない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>整数 $n$ についての文「$n$ が 6 の倍数ならば、$n$ は 3 の倍数である」の逆、裏、対偶を書け。また、それぞれが「すべての整数 $n$ について正しい」と言えるかどうかを答えよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>
+          逆: $n$ が 3 の倍数ならば、$n$ は 6 の倍数である。すべての $n$ について正しいとは言えない。$n = 3$ のとき、仮定は真で結論は偽になる。</li>
+        <li>
+          裏: $n$ が 6 の倍数でないならば、$n$ は 3 の倍数でない。すべての $n$ について正しいとは言えない。同じく $n = 3$ が反例になる。</li>
+        <li>
+          対偶: $n$ が 3 の倍数でないならば、$n$ は 6 の倍数でない。すべての $n$ について正しい。もとの文がすべての $n$ について正しく（例 1.6）、対偶はもとの文と論理同値だからである。</li>
+      </ul>
+      <p>逆と裏の反例が同じ $n = 3$ になったのは偶然ではない。逆と裏はたがいに対偶であり、論理同値だからである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>整数 $m$, $n$ について、「積 $mn$ が奇数ならば、$m$ と $n$ はどちらも奇数である」ことを、対偶を使って証明せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        結論は「$m$ は奇数であり、かつ $n$ は奇数である」。ド・モルガンの法則により、その否定は「$m$ は偶数であるか、または $n$ は偶数である」となる。したがって対偶は次のとおり。</p>
+      <p><strong>対偶。</strong>$m$ が偶数であるか、または $n$ が偶数であるならば、$mn$ は偶数である。</p>
+      <p>
+        <span class="proof-head">証明</span>対偶を示す。$m$ が偶数の場合、ある整数 $k$ を使って $m = 2k$ と書けるので、$mn = 2(kn)$ は偶数である。$n$ が偶数の場合、ある整数 $k$ を使って $n = 2k$ と書けるので、$mn = 2(mk)$ は偶数である。仮定「$m$ が偶数であるか、または $n$ が偶数である」が成り立つとき、この 2 つの場合の少なくとも一方が起きているので、いずれにしても $mn$ は偶数である。対偶が示されたので、もとの主張も成り立つ。<span class="qed">∎</span>
+      </p>
+      <p>「または」を仮定に持つ命題は、このように場合に分けて示すことが多い。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>結合子は、じつはもっと少なくて済む。</p>
+  <ol type="a">
+    <li>$P \lor Q$、$P \Rightarrow Q$ のそれぞれを、$\lnot$ と $\land$ だけを使った論理同値な式で表せ。</li>
+    <li>
+      新しい結合子 $P \uparrow Q$ を $\lnot(P \land Q)$ のことと定める。$\lnot P$ と $P \land Q$ のそれぞれを、$\uparrow$ だけを使った論理同値な式で表せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) ド・モルガンの法則と二重否定から、</p>
+      $$P \lor Q \equiv \lnot\lnot(P \lor Q) \equiv \lnot(\lnot P \land \lnot Q).$$
+      <p>また定理 1.12 (2) の両辺の否定を取り、二重否定を使うと、</p>
+      $$P \Rightarrow Q \equiv \lnot(P \land \lnot Q).$$
+      <p>(b) $P \uparrow P$ は $\lnot(P \land P)$ であり、$P \land P \equiv P$ だから、</p>
+      $$\lnot P \equiv P \uparrow P.$$
+      <p>また $P \land Q \equiv \lnot\lnot(P \land Q) \equiv \lnot(P \uparrow Q)$ であり、否定は上の式で表せるから、</p>
+      $$P \land Q \equiv (P \uparrow Q) \uparrow (P \uparrow Q).$$
+      <p>
+        (a) と合わせると、この章に出てきた結合子はすべて $\uparrow$ ひとつで表せることになる。この事実は 1913 年にヘンリー・シェファーが発表した。$\uparrow$ は電子回路では NAND と呼ばれ、NAND 回路だけを組み合わせてどんな論理回路でも作れることの根拠になっている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>2 つの命題 $P$, $Q$ から新しい命題を作る結合子は、真理値表が異なるものを別のものと数えると、全部で何種類あるか。文字が $n$ 個の場合はどうか。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $P$, $Q$ の真偽の組み合わせは 4 通りあり、真理値表は 4 行になる。各行の結果を T と F のどちらにするかを自由に選べるので、$2^4 = 16$ 種類ある。$\land$, $\lor$, $\Rightarrow$, $\Leftrightarrow$ はそのうちの 4 つである（つねに T になるものや、$Q$ を無視して $P$ の値をそのまま返すものも 16 種類に含まれる）。</p>
+      <p>
+        文字が $n$ 個なら、真理値表は $2^n$ 行になり、各行について T か F かを選ぶので、$2^{2^n}$ 種類ある。$n = 3$ で 256 種類、$n = 4$ で 65536 種類になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>ある島の住人は、つねに本当のことを言う「正直者」か、つねに嘘を言う「嘘つき」のどちらかである。住人 A と B に出会ったところ、A がこう言った。「私たち 2 人のうち、少なくとも 1 人は嘘つきだ。」
+  A と B はそれぞれ正直者か、嘘つきか。真理値表を使って答えよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $P$ を「A は正直者である」、$Q$ を「B は正直者である」とする。A の発言は「A が嘘つきであるか、または B が嘘つきである」、つまり $\lnot P \lor \lnot Q$ である。正直者の発言は真、嘘つきの発言は偽だから、$P$ の真偽と発言の真偽は一致しなければならない。つまり $P \Leftrightarrow (\lnot P \lor \lnot Q)$ が真になる行を探せばよい。</p>
+      <div class="scroll">
+      <table class="tt">
+        <thead>
+          <tr><th>$P$</th><th class="in">$Q$</th><th>発言 $\lnot P \lor \lnot Q$</th><th>$P$ と発言の真偽が一致するか</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="t">T</td><td class="t in">T</td><td class="f">F</td><td class="f key">F</td></tr>
+          <tr><td class="t">T</td><td class="f in">F</td><td class="t">T</td><td class="t key">T</td></tr>
+          <tr><td class="f">F</td><td class="t in">T</td><td class="t">T</td><td class="f key">F</td></tr>
+          <tr><td class="f">F</td><td class="f in">F</td><td class="t">T</td><td class="f key">F</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>
+        条件を満たすのは 2 行目だけである。したがって A は正直者、B は嘘つきである。</p>
+      <p>
+        この種の問題は、論理学者レイモンド・スマリヤンのパズル集で広く知られるようになった。言葉で考えると混乱しやすいが、命題に文字を割り当てて表を書けば機械的に解ける。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>命題とは、真偽がただ一通りに決まっている文である。真偽を知っているかどうかは関係がない。</li>
+    <li>「または」は、両方が真の場合を含む。</li>
+    <li>「$P$ ならば $Q$」が偽になるのは、$P$ が真で $Q$ が偽のときだけである。仮定が偽なら、全体は真になる。</li>
+    <li>否定を取ると「かつ」と「または」が入れ替わる（ド・モルガンの法則）。</li>
+    <li>「$P$ ならば $Q$」の否定は「$P$ かつ $Q$ でない」である。</li>
+    <li>命題とその対偶は論理同値である。逆や裏は、もとの命題と同値とは限らない。</li>
+  </ul>
+</div>
+
+<p>
+  この章では、$x$ のような文字を含む文を「条件」と呼んで脇に置き、「すべての $x$ について」という言い回しも説明なしに使った。数学の命題のほとんどは、じつは「すべての〜について」か「ある〜が存在して」の形をしている。次章では、この 2 つの言い回しを記号 $\forall$, $\exists$ で表し、その否定の作り方と、2 つを並べるときの順序の問題を扱う。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 2 章 述語と量化子（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 1.1: 4 枚のカード ---- */
+(function () {
+  var CARDS = [
+    { face: "A", back: "2", must: true,
+      why: "A は母音なので、裏が奇数なら規則違反になる。めくる必要がある。" },
+    { face: "K", back: "5", must: false,
+      why: "K は子音。規則は母音のカードについてしか述べていないので、裏が何であっても違反にならない。" },
+    { face: "4", back: "B", must: false,
+      why: "4 は偶数。裏が母音でも子音でも規則には反しない。「偶数の裏は母音」とは言っていない。" },
+    { face: "7", back: "E", must: true,
+      why: "7 は奇数なので、裏が母音なら規則違反になる。めくる必要がある。" }
+  ];
+  var box = document.getElementById("wason-cards");
+  var feedback = document.getElementById("wason-feedback");
+  var buttons = [];
+
+  CARDS.forEach(function (card) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "card";
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = '<span class="pick"></span><span class="face"></span><span class="back"></span>';
+    b.querySelector(".face").textContent = card.face;
+    b.setAttribute("aria-label", "カード " + card.face);
+    b.addEventListener("click", function () {
+      var on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", String(on));
+      b.querySelector(".pick").textContent = on ? "めくる" : "";
+    });
+    box.appendChild(b);
+    buttons.push(b);
+  });
+
+  document.getElementById("wason-check").addEventListener("click", function () {
+    var allRight = true;
+    var items = "";
+    CARDS.forEach(function (card, i) {
+      var picked = buttons[i].getAttribute("aria-pressed") === "true";
+      if (picked !== card.must) allRight = false;
+      buttons[i].querySelector(".back").textContent = "裏は " + card.back;
+      items += "<li><strong>" + card.face + "</strong>（裏は " + card.back + "）: " + card.why + "</li>";
+    });
+    feedback.className = "verdict " + (allRight ? "ok" : "ng");
+    feedback.innerHTML =
+      "<strong>" + (allRight ? "正解。" : "正解は「A と 7」の 2 枚。") + "</strong>" +
+      "<ul>" + items + "</ul>" +
+      "<p>実際に裏を見ると、7 の裏が母音の E で、規則は破られていた。" +
+      "この違反は、7 をめくらないかぎり見つからない。なぜこうなるのかは第 6 節で説明する。</p>";
+    feedback.hidden = false;
+  });
+
+  document.getElementById("wason-reset").addEventListener("click", function () {
+    buttons.forEach(function (b) {
+      b.setAttribute("aria-pressed", "false");
+      b.querySelector(".pick").textContent = "";
+      b.querySelector(".back").textContent = "";
+    });
+    feedback.hidden = true;
+  });
+})();
+
+/* ---- 図 1.5: ベン図で 2 つの式を比べる ---- */
+(function () {
+  var FORMULAS = [
+    { id: "p", label: "P", f: function (p, q) { return p; } },
+    { id: "q", label: "Q", f: function (p, q) { return q; } },
+    { id: "notp", label: "¬P", f: function (p, q) { return !p; } },
+    { id: "notq", label: "¬Q", f: function (p, q) { return !q; } },
+    { id: "and", label: "P ∧ Q", f: function (p, q) { return p && q; } },
+    { id: "or", label: "P ∨ Q", f: function (p, q) { return p || q; } },
+    { id: "imp", label: "P ⇒ Q", f: function (p, q) { return !p || q; } },
+    { id: "conv", label: "Q ⇒ P（逆）", f: function (p, q) { return !q || p; } },
+    { id: "inv", label: "¬P ⇒ ¬Q（裏）", f: function (p, q) { return p || !q; } },
+    { id: "contra", label: "¬Q ⇒ ¬P（対偶）", f: function (p, q) { return q || !p; } },
+    { id: "iff", label: "P ⇔ Q", f: function (p, q) { return p === q; } },
+    { id: "nand", label: "¬(P ∧ Q)", f: function (p, q) { return !(p && q); } },
+    { id: "ornot", label: "¬P ∨ ¬Q", f: function (p, q) { return !p || !q; } },
+    { id: "nor", label: "¬(P ∨ Q)", f: function (p, q) { return !(p || q); } },
+    { id: "andnot", label: "¬P ∧ ¬Q", f: function (p, q) { return !p && !q; } },
+    { id: "notpq", label: "¬P ∨ Q", f: function (p, q) { return !p || q; } },
+    { id: "nimp", label: "¬(P ⇒ Q)", f: function (p, q) { return !(!p || q); } },
+    { id: "pnotq", label: "P ∧ ¬Q", f: function (p, q) { return p && !q; } },
+    { id: "pimpnotq", label: "P ⇒ ¬Q", f: function (p, q) { return !p || !q; } }
+  ];
+  /* 真理値表の行の順に並べた 4 つの場合と、対応する領域 */
+  var CASES = [
+    { p: true, q: true, name: "P も Q も真",
+      d: "M200 67.55A80 80 0 0 1 200 192.45A80 80 0 0 1 200 67.55Z" },
+    { p: true, q: false, name: "P が真で Q が偽",
+      d: "M200 67.55A80 80 0 1 0 200 192.45A80 80 0 0 1 200 67.55Z" },
+    { p: false, q: true, name: "P が偽で Q が真",
+      d: "M200 67.55A80 80 0 1 1 200 192.45A80 80 0 0 0 200 67.55Z" },
+    { p: false, q: false, name: "P も Q も偽",
+      d: "M10 10H390V250H10ZM200 67.55A80 80 0 1 0 200 192.45A80 80 0 1 0 200 67.55Z" }
+  ];
+
+  var widget = document.getElementById("venn");
+  var verdict = document.getElementById("venn-verdict");
+  var panels = Array.prototype.slice.call(widget.querySelectorAll(".venn-panel"));
+  var selects = [];
+
+  function byId(id) {
+    for (var i = 0; i < FORMULAS.length; i++) if (FORMULAS[i].id === id) return FORMULAS[i];
+    return FORMULAS[0];
+  }
+
+  function values(formula) {
+    return CASES.map(function (c) { return formula.f(c.p, c.q); });
+  }
+
+  panels.forEach(function (panel, side) {
+    var select = document.createElement("select");
+    select.setAttribute("aria-label", side === 0 ? "左の式" : "右の式");
+    FORMULAS.forEach(function (fm) {
+      var o = document.createElement("option");
+      o.value = fm.id;
+      o.textContent = fm.label;
+      select.appendChild(o);
+    });
+    var regions = CASES.map(function (c, i) {
+      return '<path class="region" data-case="' + i + '" fill-rule="evenodd" d="' + c.d + '"/>';
+    }).join("");
+    var holder = document.createElement("div");
+    holder.innerHTML =
+      '<svg viewBox="0 0 400 260" role="img">' + regions +
+      '<rect class="outline" x="10" y="10" width="380" height="240" rx="6"/>' +
+      '<circle class="outline" cx="150" cy="130" r="80"/>' +
+      '<circle class="outline" cx="250" cy="130" r="80"/>' +
+      '<text x="96" y="62" font-size="18" text-anchor="middle">P</text>' +
+      '<text x="304" y="62" font-size="18" text-anchor="middle">Q</text>' +
+      "</svg>" +
+      '<table class="tt"><thead><tr><th>P, Q</th><th>T, T</th><th>T, F</th><th>F, T</th><th>F, F</th></tr></thead>' +
+      '<tbody><tr><th>値</th><td></td><td></td><td></td><td></td></tr></tbody></table>';
+    panel.appendChild(select);
+    panel.appendChild(holder);
+    select.addEventListener("change", update);
+    selects.push(select);
+  });
+
+  function update() {
+    var vals = selects.map(function (s) { return values(byId(s.value)); });
+    panels.forEach(function (panel, side) {
+      var fm = byId(selects[side].value);
+      var cells = panel.querySelectorAll("tbody td");
+      var trueCases = [];
+      vals[side].forEach(function (v, i) {
+        panel.querySelector('.region[data-case="' + i + '"]').classList.toggle("on", v);
+        cells[i].textContent = v ? "T" : "F";
+        cells[i].className = v ? "t" : "f";
+        if (v) trueCases.push(CASES[i].name);
+      });
+      panel.querySelector("svg").setAttribute(
+        "aria-label",
+        fm.label + " が真になる領域: " + (trueCases.length ? trueCases.join("、") : "なし")
+      );
+    });
+    var diff = [];
+    CASES.forEach(function (c, i) {
+      if (vals[0][i] !== vals[1][i]) diff.push(c.name);
+    });
+    var a = byId(selects[0].value).label.replace(/\uff08.*/, "");
+    var b = byId(selects[1].value).label.replace(/\uff08.*/, "");
+    if (diff.length === 0) {
+      verdict.className = "verdict ok";
+      verdict.textContent = "「" + a + "」と「" + b + "」は、4 つの領域すべてで真偽が一致する。論理同値である。";
+    } else {
+      verdict.className = "verdict ng";
+      verdict.textContent =
+        "「" + a + "」と「" + b + "」は論理同値ではない。真偽が食い違う場合: " + diff.join("、") + "。";
+    }
+  }
+
+  function set(left, right) {
+    selects[0].value = left;
+    selects[1].value = right;
+    update();
+  }
+
+  widget.querySelectorAll("button[data-preset]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var ids = button.getAttribute("data-preset").split(",");
+      set(ids[0], ids[1]);
+    });
+  });
+
+  set("imp", "contra");
+})();
+</script>
+</body>
+</html>
