@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1章 実数の連続性 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #bisect-svg,
+  #supw-svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+  #bisect-table { margin: 0.6rem auto; }
+  #bisect-table td {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  #bisect-table th { white-space: nowrap; }
+  #bisect button:disabled { opacity: 0.45; cursor: default; }
+  #supw button[aria-pressed="true"] {
+    background: var(--def-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  #supw input[type="range"] {
+    flex: 1;
+    min-width: 8rem;
+    accent-color: var(--accent);
+  }
+  #supw output {
+    display: inline-block;
+    min-width: 2.6rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">解析 I</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">解析 I 第 1 章</p>
+  <h1>実数の連続性</h1>
+  <p class="subtitle">数直線に隙間がないとは、どういうことか</p>
+  <p class="lead">
+    高校の微分積分は、「限りなく近づく」という言葉と、数直線の絵に支えられていた。「解析 I」では、この 2 つをすべて証明に置き換える。そのためにまず、実数とは何かをはっきりさせる。有理数と実数を分けるたった 1 つの性質が、微分積分のすべてを支えていることが、これから分かっていく。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>上限と下限を、$\varepsilon$ を使った条件で言い換えて証明に使える</li>
+      <li>「$\frac{1}{n}$ はいくらでも小さくなる」ことを、実数の公理から証明できる</li>
+      <li>$\sqrt{2}$ が実数として存在することと、有理数には隙間があることを証明できる</li>
+      <li>区間縮小法を使って、ある性質を持つ実数の存在を示せる</li>
+    </ul>
+  </div>
+</header>
+
+<p>
+  この科目では、「論理と証明」の内容と、「集合と写像」の第 1 章、第 2 章の言葉を使う。上限と下限は「集合と写像」第 5 章でも扱ったが、ここであらためて定義するので、読んでいなくてもよい。</p>
+
+<!-- ================================================================ -->
+<h2 id="question" data-toc="1 問い: √2 はどこにあるか"><span class="sec-no">1</span>問い: $\sqrt{2}$ はどこにあるか</h2>
+
+<p>
+  「論理と証明」第 3 章で、2 乗して 2 になる有理数はないことを証明した。では、$\sqrt{2}$ という数は、本当にあるのだろうか。「1 辺が 1 の正方形の対角線の長さだ」と言いたくなるが、それは「どんな線分にも長さを表す数がある」と信じているだけである。</p>
+<p>
+  有理数だけを使って、2 乗が 2 になる場所を追い詰めてみよう。$1^2 \lt 2 \lt 2^2$ だから、あるとすれば 1 と 2 の間である。真ん中の $\frac{3}{2}$ の 2 乗は 2 より大きいので、左半分にある。これを繰り返す。</p>
+
+<div class="widget" id="bisect">
+  <p class="widget-title"><span class="tag">図 1.1 操作できます</span>2 乗して 2 になる場所を、半分ずつ絞り込む</p>
+  <p class="note">上の線が今の区間、色のついた半分が次に残す側である。「半分に絞る」を押すと、残した半分が下の線いっぱいに拡大される。</p>
+  <div class="row">
+    <button type="button" class="primary" id="bisect-next">半分に絞る</button>
+    <button type="button" id="bisect-reset">はじめから</button>
+  </div>
+  <div class="scroll"><svg id="bisect-svg" viewBox="0 0 600 150" width="600" role="img" aria-label="現在の区間と、次に残す半分を示す数直線"></svg></div>
+  <div class="scroll"><table id="bisect-table"></table></div>
+  <p class="verdict" id="bisect-verdict" role="status"></p>
+</div>
+
+<p>
+  何回絞っても、区間の両端は有理数である。区間はいくらでも短くなるのに、2 乗がちょうど 2 になる有理数には決して行き当たらない。有理数しか知らない人から見ると、<strong>追い詰めた先には何もない</strong>。数直線に、穴が開いているのである。</p>
+<p>
+  実数とは、この穴をすべて埋めた数である。では、「穴がない」ことを、絵に頼らずに言うにはどうすればよいのだろうか。それがこの章の問いである。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 埋めるのに 2000 年かかった穴</h2>
+
+<ol class="timeline">
+  <li>
+    <time>紀元前 5 世紀ごろ</time>
+    ピタゴラス学派のなかで、正方形の辺と対角線の比が、整数の比で表せないことが知られるようになる。</li>
+  <li>
+    <time>紀元前 4 世紀</time>
+    エウドクソスが、整数の比で表せない量も扱える比の理論を作る。のちにユークリッドの『原論』第 5 巻に収められた。</li>
+  <li>
+    <time>17 世紀</time>
+    ニュートンとライプニッツが微分積分を作り上げる。成果は目覚ましかったが、「限りなく小さい量」の意味はあいまいなままだった。</li>
+  <li>
+    <time>1817 年</time>
+    ボルツァーノが、連続関数の中間値の定理を、図形に頼らずに証明しようとする。そのなかで、上限の存在にあたる性質の大切さに気づいた。</li>
+  <li>
+    <time>1821 年</time>
+    コーシーが『解析教程』で、極限を土台にして微分積分を組み立て直す。ただし、実数そのものの性質は、証明なしに使われていた。</li>
+  <li>
+    <time>1872 年</time>
+    デデキントが『連続性と無理数』を、カントールが別の方法による実数の構成を発表する。有理数から実数を作り、「穴がない」ことを証明できるようになった。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>講義の準備で気づいたこと</p>
+  <p>
+    デデキントは 1858 年、チューリッヒで初めて微分積分を教えることになった。そこで、「増え続けて、しかもある値を超えない量は、必ず極限を持つ」という基本的な定理の説明に困ってしまう。図を描けば学生は納得するが、それは証明ではない。</p>
+  <p>
+    考えた末に、彼は直線の「連続性」の正体を、驚くほど単純な言葉でとらえた。<strong>直線を左右 2 つに切ると、切り口には必ずちょうど 1 つの点がある</strong>、というのである。第 7 節でこの見方を紹介する。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="sup"><span class="sec-no">3</span>上限と下限</h2>
+
+<p>「ぎりぎりの値」を表す言葉を準備する。</p>
+
+<div class="box def" id="def-sup">
+  <p class="box-title"><span class="box-kind">定義 1.1</span>有界、上限、下限</p>
+  <p>$A$ を、数からなる空でない集合とする。</p>
+  <ul>
+    <li>すべての $x \in A$ について $x \le M$ となる数 $M$ を、$A$ の<span class="term">上界</span>という。上界が存在するとき、$A$ は<span class="term">上に有界</span>であるという。</li>
+    <li>$A$ の上界のなかに最小のものがあるとき、それを $A$ の<span class="term">上限</span>といい、$\sup A$ と書く。</li>
+    <li>不等号の向きを逆にして、<span class="term">下界</span>、<span class="term">下に有界</span>、<span class="term">下限</span> $\inf A$ を定める。</li>
+    <li>上にも下にも有界な集合を、<span class="term">有界</span>な集合という。</li>
+  </ul>
+</div>
+
+<p>
+  上界は 1 つあればたくさんある。3 が上界なら、4 も 100 も上界である。そのなかでいちばん小さい、無駄のない上界が上限である。$A$ に最大の数 $\max A$ があれば、それが上限になる。最大の数がなくても、上限はあるかもしれない。</p>
+
+<div class="widget" id="supw">
+  <p class="widget-title"><span class="tag">図 1.2 操作できます</span>上限を探す</p>
+  <p class="note">$s$ を動かして、集合 $A$ の上限かどうかを確かめよう。色のついた点が $A$ の要素、縦の線が $s$ である。</p>
+  <div class="row" id="supw-sets" role="group" aria-label="集合 A">
+    <button type="button">A = {1 − 1/n | n は自然数}</button>
+    <button type="button">A = {1/n | n は自然数}</button>
+  </div>
+  <div class="row">
+    <label for="supw-s">s = <output id="supw-out" for="supw-s"></output></label>
+    <input type="range" id="supw-s" min="50" max="130" step="1" value="80">
+  </div>
+  <div class="scroll"><svg id="supw-svg" viewBox="0 0 600 90" width="600" role="img" aria-label="数直線上の集合 A と s の位置"></svg></div>
+  <p class="verdict" id="supw-verdict" role="status"></p>
+</div>
+
+<p>操作していると気づくように、$s$ が上限であるとは、次の 2 つがともに成り立つことである。証明では、いつもこの形で使う。</p>
+
+<div class="box thm" id="thm-sup-eps">
+  <p class="box-title"><span class="box-kind">定理 1.2</span>上限の言い換え</p>
+  <p>$s = \sup A$ であることは、次の 2 つがともに成り立つことと同値である。</p>
+  <ul>
+    <li>(1) すべての $x \in A$ について $x \le s$ である。（超えない）</li>
+    <li>(2) どんな $\varepsilon > 0$ に対しても、$s - \varepsilon \lt a$ となる $a \in A$ が存在する。（少しでも下げると、超えられる）</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は「$s$ は上界である」ことである。(2) が「$s$ より小さい上界はない」ことと同じであると示せばよい。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) は、$s$ が $A$ の上界であることの定義そのものである。そこで (1) を仮定し、「$s$ が最小の上界である」ことと (2) が同値であることを示す。</p>
+  <p>
+    $s$ より小さい数 $t$ は、$\varepsilon = s - t > 0$ を使って $t = s - \varepsilon$ と書ける。逆に、$\varepsilon > 0$ なら $s - \varepsilon$ は $s$ より小さい。$s - \varepsilon$ が上界でないとは、$s - \varepsilon \lt a$ となる $a \in A$ が存在することである。よって、「$s$ より小さい数は、どれも上界でない」ことと (2) は同じことを述べている。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>下限についても、「すべての $x \in A$ について $x \ge s$」と「どんな $\varepsilon > 0$ に対しても、$a \lt s + \varepsilon$ となる $a \in A$ が存在する」で言い換えられる。</p>
+
+<div class="box ex" id="ex-half-open">
+  <p class="box-title"><span class="box-kind">例 1.3</span>最大の数がない集合の上限</p>
+  <p><strong>主張。</strong>$A = [0, 1)$ とすると、$\sup A = 1$ である。</p>
+  <p>
+    <strong>下書き。</strong>$\varepsilon > 0$ が与えられたとき、$1 - \varepsilon \lt a \lt 1$ となる $a$ がほしい。真ん中の $1 - \frac{\varepsilon}{2}$ がよさそうだが、$\varepsilon$ が大きいと負になって $A$ からはみ出す。そのときは $0$ を使えばよい。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>(1) $x \in A$ なら $x \lt 1$ だから、$x \le 1$ である。(2) $\varepsilon > 0$ を任意に取る。$1 - \frac{\varepsilon}{2}$ と $0$ の小さくないほうを $a$ とすると、$0 \le a \lt 1$ だから $a \in A$ であり、$a \ge 1 - \frac{\varepsilon}{2} > 1 - \varepsilon$ である。定理 1.2 により $\sup A = 1$ である。<span class="qed">∎</span>
+    </p>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="axiom"><span class="sec-no">4</span>実数の公理</h2>
+
+<p>
+  これから、実数について使ってよいことを、はっきり決めておく。ここに書いていないことは、すべて証明する。</p>
+
+<div class="box def" id="axiom-reals">
+  <p class="box-title"><span class="box-kind">公理 1.4</span>実数の性質</p>
+  <p>実数全体の集合 $\mathbb{R}$ は、有理数全体の集合 $\mathbb{Q}$ を含み、次の 3 つの性質を持つ。</p>
+  <ul>
+    <li>(1) <strong>四則演算</strong>: 足し算、引き算、掛け算と、$0$ 以外の数による割り算ができ、ふだん使っている計算法則が成り立つ。</li>
+    <li>
+      (2) <strong>大小</strong>: $\le$ は全順序である。つまり、どの 2 つの数も比べられ、$x \le y$ かつ $y \le z$ なら $x \le z$、$x \le y$ かつ $y \le x$ なら $x = y$ である。また、$x \le y$ なら $x + z \le y + z$ であり、$x \ge 0$ かつ $y \ge 0$ なら $xy \ge 0$ である。</li>
+    <li>(3) <span class="term">連続性</span>: <strong>空でなく、上に有界な $\mathbb{R}$ の部分集合は、必ず上限を持つ。</strong></li>
+  </ul>
+</div>
+
+<p>
+  $\mathbb{Q}$ も (1) と (2) を満たす。不等式の両辺に正の数を掛けてよいことや、$0 \lt x \lt y$ なら $x^2 \lt y^2$ であることなど、高校で使ってきた計算の規則は (1) と (2) から出る。この教材では、それらは自由に使う。</p>
+<p>
+  新しいのは (3) だけである。(3) は、上限が「ある」と言っている。穴の縁までいくらでも近づける集合を取れば、その上限として、穴を埋める数が必ず見つかる。これが「穴がない」ことの、絵に頼らない言い方である。</p>
+<p>
+  このような性質を持つ数の体系を、有理数から実際に作ることができる。デデキントとカントールが行ったのは、その仕事である。ここでは結果を公理として受け入れ、何が導けるかに集中する。</p>
+
+<div class="box thm" id="thm-inf">
+  <p class="box-title"><span class="box-kind">定理 1.5</span>下限の存在</p>
+  <p>空でなく、下に有界な $\mathbb{R}$ の部分集合は、必ず下限を持つ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 数直線を裏返せば、下限は上限に変わる。</p>
+  <p>
+    <span class="proof-head">証明</span>$A$ を空でなく下に有界な集合とし、$B = \{-x \mid x \in A\}$ とおく。$m$ が $A$ の下界であること、つまり、すべての $x \in A$ について $m \le x$ であることは、すべての $x \in A$ について $-x \le -m$ であること、つまり $-m$ が $B$ の上界であることと同じである。</p>
+  <p>
+    よって $B$ は上に有界であり、空でないので、連続性により $s = \sup B$ が存在する。$s$ は $B$ の最小の上界だから、$-s$ は $A$ の最大の下界、つまり $A$ の下限である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="archimedes"><span class="sec-no">5</span>いくらでも大きい自然数</h2>
+
+<p>
+  「どんな実数よりも大きい自然数がある」。当たり前に見えるが、公理 1.4 には書かれていないので、証明しなければならない。連続性の最初の応用である。</p>
+
+<div class="box thm" id="thm-archimedes">
+  <p class="box-title"><span class="box-kind">定理 1.6</span>アルキメデスの性質</p>
+  <ul>
+    <li>(1) どんな実数 $x$ に対しても、$n > x$ となる自然数 $n$ が存在する。</li>
+    <li>(2) どんな $\varepsilon > 0$ に対しても、$\frac{1}{n} \lt \varepsilon$ となる自然数 $n$ が存在する。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) が成り立たないとすると、$\mathbb{N}$ は上に有界になる。上限のすぐ下にある自然数に 1 を足すと、上限を超えてしまう。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) そのような $n$ が存在しないと仮定する。すると、すべての自然数 $n$ について $n \le x$ だから、$\mathbb{N}$ は上に有界である。$\mathbb{N}$ は空でないので、連続性により $s = \sup \mathbb{N}$ が存在する。定理 1.2 (2) を $\varepsilon = 1$ として使うと、$s - 1 \lt n$ となる自然数 $n$ がある。すると $s \lt n + 1$ であり、$n + 1$ は自然数だから、$s$ が $\mathbb{N}$ の上界であることに反する。</p>
+  <p>
+    (2) (1) を $x = \frac{1}{\varepsilon}$ として使うと、$n > \frac{1}{\varepsilon}$ となる自然数 $n$ がある。両辺は正だから、$\frac{1}{n} \lt \varepsilon$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) は、$\frac{1}{n}$ がいくらでも $0$ に近くなることを保証している。「論理と証明」第 2 章で $\frac{1}{n}$ が $0$ に収束することを示したとき、当然のこととして使った事実が、これで証明できた。名前は、アルキメデスが使った「短い線分でも、つなげていけば、どんな長い線分も超えられる」という原理にちなむ。</p>
+
+<div class="box ex" id="ex-sup-seq">
+  <p class="box-title"><span class="box-kind">例 1.7</span>図 1.2 の答え合わせ</p>
+  <p><strong>主張。</strong>$A = \left\{1 - \frac{1}{n} \mid n \in \mathbb{N}\right\}$ とすると、$\sup A = 1$ である。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>(1) $1 - \frac{1}{n} \le 1$ である。(2) $\varepsilon > 0$ を任意に取る。アルキメデスの性質により $\frac{1}{n} \lt \varepsilon$ となる $n$ があり、$1 - \frac{1}{n} > 1 - \varepsilon$ である。<span class="qed">∎</span>
+    </p>
+  </div>
+</div>
+
+<div class="box ex" id="ex-point-nines">
+  <p class="box-title"><span class="box-kind">例 1.8</span>$0.999\cdots = 1$</p>
+  <p>
+    無限に続く小数 $0.999\cdots$ とは何だろうか。途中で切った数 $0.9,\ 0.99,\ 0.999,\ \dots$ のどれをも下回らない、最小の数と考えるのが自然である。そこで、次の集合の上限と定める。</p>
+  $$A = \{0.9,\ 0.99,\ 0.999,\ \dots\} = \left\{1 - \frac{1}{10^n} \,\middle|\, n \in \mathbb{N}\right\}$$
+  <p><strong>主張。</strong>$\sup A = 1$ である。</p>
+  <div class="proof">
+    <p>
+      <span class="proof-head">証明</span>(1) $1 - \frac{1}{10^n} \le 1$ である。(2) $\varepsilon > 0$ を任意に取り、$\frac{1}{n} \lt \varepsilon$ となる $n$ を取る。$10^n > n$ なら $10^{n+1} > 10n \ge n + 1$ だから、帰納法により、すべての自然数 $n$ について $10^n > n$ である。よって $\frac{1}{10^n} \lt \frac{1}{n} \lt \varepsilon$ であり、$1 - \frac{1}{10^n} > 1 - \varepsilon$ である。<span class="qed">∎</span>
+    </p>
+  </div>
+  <p>$0.999\cdots$ は、1 に「近づいていく」のではない。1 つの決まった数であり、それが 1 なのである。ほかの無限小数も、同じように上限として意味が定まる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="density"><span class="sec-no">6</span>有理数は至るところにある。それでも穴がある</h2>
+
+<h3>有理数の稠密性</h3>
+
+<p>実数全体のなかで、有理数はどのように散らばっているのだろうか。</p>
+
+<div class="box thm" id="thm-density">
+  <p class="box-title"><span class="box-kind">定理 1.9</span>有理数と無理数の稠密性</p>
+  <p>$x \lt y$ を満たすどんな実数 $x$, $y$ に対しても、次が成り立つ。</p>
+  <ul>
+    <li>(1) $x \lt q \lt y$ となる有理数 $q$ が存在する。</li>
+    <li>(2) $x \lt r \lt y$ となる無理数 $r$ が存在する。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) 幅 $y - x$ より細かい目盛り $\frac{1}{n}$ を数直線に刻む。目盛りが細かければ、$x$ を超えた最初の目盛りは、$y$ をまだ超えていない。(2) は (1) をずらす。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $y - x > 0$ だから、アルキメデスの性質により $\frac{1}{n} \lt y - x$ となる自然数 $n$ がある。次に、$nx$ より大きい最小の整数を $m$ とする。このような $m$ があることを確かめておく。アルキメデスの性質により、$nx$ より大きい整数はある。また、$-nx \lt M$ となる自然数 $M$ を取ると、$nx$ より大きい整数 $k$ はどれも $k + M > 0$ を満たす。自然数 $k + M$ のなかに最小のものがあるので（「論理と証明」第 4 章の定理 4.9「最小元の原理」）、$k$ のなかにも最小のものがある。</p>
+  <p>
+    $m$ の最小性から $m - 1 \le nx \lt m$ である。右の不等式から $x \lt \frac{m}{n}$ が、左の不等式から
+  </p>
+  $$\frac{m}{n} \le x + \frac{1}{n} \lt x + (y - x) = y$$
+  <p>が得られる。よって $q = \frac{m}{n}$ とすればよい。</p>
+  <p>
+    (2) $x - \alpha \lt y - \alpha$ に (1) を使う。ここで $\alpha$ は無理数で、たとえば第 7 節で存在を証明する $\sqrt{2}$ とする。$x - \alpha \lt q \lt y - \alpha$ となる有理数 $q$ があり、$r = q + \alpha$ とおくと $x \lt r \lt y$ である。$r$ が有理数なら $\alpha = r - q$ も有理数になって矛盾するので、$r$ は無理数である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 118" width="600" role="img" aria-label="間隔 1/n の目盛りを刻んだ数直線。x と y の間に目盛り m/n が入っている"><rect x="236" y="38" width="116" height="44" style="fill:var(--shade)"/><line class="line" x1="15" y1="60" x2="585" y2="60" stroke-width="1.6"/><line class="line-muted" x1="60" y1="52" x2="60" y2="68" stroke-width="1.4"/><line class="line-muted" x1="140" y1="52" x2="140" y2="68" stroke-width="1.4"/><line class="line-muted" x1="220" y1="52" x2="220" y2="68" stroke-width="1.4"/><line class="c2" x1="300" y1="52" x2="300" y2="68" stroke-width="2.4"/><line class="line-muted" x1="380" y1="52" x2="380" y2="68" stroke-width="1.4"/><line class="line-muted" x1="460" y1="52" x2="460" y2="68" stroke-width="1.4"/><line class="line-muted" x1="540" y1="52" x2="540" y2="68" stroke-width="1.4"/><line class="c1" x1="236" y1="34" x2="236" y2="86" stroke-width="2"/><line class="c1" x1="352" y1="34" x2="352" y2="86" stroke-width="2"/><text x="236" y="28" font-size="16" text-anchor="middle" style="font-style:italic">x</text><text x="352" y="28" font-size="16" text-anchor="middle" style="font-style:italic">y</text><text x="220" y="106" font-size="13.5" text-anchor="middle" class="muted">(m − 1)/n</text><text x="302" y="106" font-size="14.5" text-anchor="middle" style="font-weight:700">m/n</text><line class="c2" x1="460" y1="86" x2="540" y2="86" stroke-width="1.6"/><line class="c2" x1="460" y1="81" x2="460" y2="91" stroke-width="1.6"/><line class="c2" x1="540" y1="81" x2="540" y2="91" stroke-width="1.6"/><text x="500" y="106" font-size="13" text-anchor="middle">間隔 1/n</text></svg></div>
+  <figcaption>
+    <b>図 1.3</b>定理 1.9 の証明。目盛りの間隔 $\frac{1}{n}$ が、$x$ と $y$ の間の幅より狭ければ、目盛りは $x$ と $y$ の間を飛び越せない。</figcaption>
+</figure>
+
+<p>
+  同じことを何度も使えば、$x$ と $y$ の間には有理数が無限にあることも分かる（$x$ と $q$ の間にもう 1 つ、と繰り返す）。この性質を、有理数は実数のなかで<span class="term">稠密</span>（ちゅうみつ）である、という。</p>
+
+<h3>稠密でも、穴はある</h3>
+
+<p>
+  これほどびっしり並んでいるなら、有理数だけでも隙間はないように思える。しかし、図 1.1 で見たとおり、2 乗して 2 になる場所には何もない。これを、上限の言葉で正確に述べよう。</p>
+
+<div class="box thm" id="thm-q-gap">
+  <p class="box-title"><span class="box-kind">定理 1.10</span>有理数の穴</p>
+  <p>$A = \{q \in \mathbb{Q} \mid q \ge 0,\ q^2 \lt 2\}$ は空でなく、上に有界だが、$\mathbb{Q}$ のなかに上限を持たない。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 上限 $s$ が有理数だとする。$s^2$ は 2 ではないので、$s^2 \lt 2$ か $s^2 > 2$ である。前者なら $s$ を少し増やせて、後者なら少し減らせて、どちらも上限であることに反する。</p>
+  <p>
+    <strong>下書き。</strong>$s^2 \lt 2$ のとき、$(s + h)^2 \lt 2$ となる $h > 0$ を探す。$(s+h)^2 = s^2 + h(2s + h)$ で、$h \le 1$ としておけば、これは $s^2 + h(2s + 1)$ 以下である。これが 2 以下になるには、$h \le \frac{2 - s^2}{2s + 1}$ であればよい。$s^2 > 2$ のとき、$(s - h)^2 > 2$ としたい。$(s - h)^2 = s^2 - 2sh + h^2 > s^2 - 2sh$ だから、$h = \frac{s^2 - 2}{2s}$ で十分である。</p>
+  <p>
+    <span class="proof-head">証明</span>$1 \in A$ だから $A$ は空でない。$x > 2$ なら $x^2 > 4$ だから、$A$ の要素は 2 以下であり、$A$ は上に有界である。$\mathbb{Q}$ のなかに上限 $s$ があると仮定する。$1 \in A$ だから $s \ge 1 > 0$ である。また、2 乗して 2 になる有理数はないので（「論理と証明」第 3 章）、$s^2 \ne 2$ である。</p>
+  <p>
+    $s^2 \lt 2$ のとき: $1$ と $\frac{2 - s^2}{2s + 1}$ の大きくないほうを $h$ とする。$h$ は正の有理数であり、</p>
+  $$(s + h)^2 = s^2 + h(2s + h) \le s^2 + h(2s + 1) \le s^2 + (2 - s^2) = 2$$
+  <p>
+    である。$s + h$ は有理数だから、2 乗は 2 に等しくなく、$(s + h)^2 \lt 2$ である。よって $s + h \in A$ となり、$s$ が上界であることに反する。</p>
+  <p>
+    $s^2 > 2$ のとき: $h = \frac{s^2 - 2}{2s}$ とおく。$h$ は正の有理数であり、$s - h = \frac{s^2 + 2}{2s} > 0$ である。</p>
+  $$(s - h)^2 = s^2 - 2sh + h^2 > s^2 - 2sh = 2$$
+  <p>
+    だから、$x > s - h$ となる数 $x$ は $x^2 > (s - h)^2 > 2$ を満たし、$A$ に属さない。よって $s - h$ は $A$ の上界であり、$s$ が最小の上界であることに反する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  つまり、$\mathbb{Q}$ は公理 1.4 の (1) と (2) を満たすが、(3) を満たさない。<strong>有理数と実数を分けるのは、連続性だけである。</strong>
+</p>
+
+<!-- ================================================================ -->
+<h2 id="roots"><span class="sec-no">7</span>穴が埋まっていること</h2>
+
+<h3>平方根の存在</h3>
+
+<p>実数では、同じ集合に上限がある。その上限こそが $\sqrt{2}$ である。ついでに、どんな正の数にも平方根があることを示そう。証明は、定理 1.10 とほとんど同じでよい。</p>
+
+<div class="box thm" id="thm-sqrt">
+  <p class="box-title"><span class="box-kind">定理 1.11</span>平方根の存在</p>
+  <p>どんな実数 $a > 0$ に対しても、$s^2 = a$ となる実数 $s > 0$ がただ 1 つ存在する。この $s$ を $\sqrt{a}$ と書く。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 2 乗が $a$ 以下の数全体の上限を $s$ とする。$s^2 \lt a$ でも $s^2 > a$ でも、定理 1.10 と同じ矛盾が起きるので、$s^2 = a$ しか残らない。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>存在。</strong>$A = \{x \in \mathbb{R} \mid x \ge 0,\ x^2 \le a\}$ とおく。$0 \in A$ だから空でない。$x > a + 1$ なら $x^2 > (a + 1)^2 > a$ だから、$a + 1$ は $A$ の上界である。連続性により、$s = \sup A$ が存在する。$1$ と $a$ の大きくないほうを $c$ とすると、$c > 0$ であり、$c^2 \le c \le a$ だから $c \in A$ である。よって $s \ge c > 0$ である。</p>
+  <p>
+    $s^2 \lt a$ と仮定する。$1$ と $\frac{a - s^2}{2s + 1}$ の大きくないほうを $h$ とすると、$h > 0$ であり、$(s + h)^2 \le s^2 + h(2s + 1) \le a$ である。よって $s + h \in A$ となり、$s$ が上界であることに反する。</p>
+  <p>
+    $s^2 > a$ と仮定する。$h = \frac{s^2 - a}{2s}$ とおくと、$h > 0$, $s - h = \frac{s^2 + a}{2s} > 0$ であり、$(s - h)^2 > s^2 - 2sh = a$ である。よって、$x > s - h$ なら $x^2 > a$ であり、$x \notin A$ である。つまり $s - h$ は $A$ の上界であり、$s$ が最小の上界であることに反する。</p>
+  <p>したがって $s^2 = a$ である。</p>
+  <p>
+    <strong>一意性。</strong>$0 \lt s \lt t$ なら $s^2 \lt t^2$ だから、2 乗して $a$ になる正の数は 2 つ以上ない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $\sqrt{2}$ が「ある」ことは、正方形の対角線の絵からではなく、連続性から出る。定理 1.9 (2) の証明で使ったのも、この $\sqrt{2}$ である。（定理 1.11 の証明に定理 1.9 は使っていないので、循環はしていない。）
+</p>
+<p>3 乗根や $n$ 乗根も同じ方法で作れるが、計算が面倒になる。第 5 章の「中間値の定理」を使えば、まとめて片づけることができる。</p>
+
+<h3>区間縮小法</h3>
+
+<p>図 1.1 で行った「追い詰める」操作を、定理にしておこう。目当ての数を挟む区間を縮めていく方法は、このあと何度も使う。</p>
+
+<div class="box thm" id="thm-nested">
+  <p class="box-title"><span class="box-kind">定理 1.12</span>区間縮小法の原理</p>
+  <p>閉区間 $I_n = [a_n, b_n]$（$n = 1, 2, 3, \dots$、$a_n \le b_n$）が、$I_1 \supset I_2 \supset I_3 \supset \cdots$ を満たすとする。</p>
+  <ul>
+    <li>(1) すべての $I_n$ に属する実数が存在する。</li>
+    <li>(2) さらに、どんな $\varepsilon > 0$ に対しても $b_n - a_n \lt \varepsilon$ となる $n$ が存在するならば、すべての $I_n$ に属する実数はただ 1 つである。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 左端はどれも、どの右端よりも大きくない。そこで、左端全体の上限を取る。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) まず、どの $m$, $n$ についても $a_m \le b_n$ であることを示す。$m$ と $n$ の小さくないほうを $k$ とすると、$I_k \subset I_m$ かつ $I_k \subset I_n$ だから、$a_m \le a_k \le b_k \le b_n$ である。</p>
+  <p>
+    よって、左端全体の集合 $A = \{a_1, a_2, a_3, \dots\}$ は、どの $b_n$ をも上界に持つ。連続性により $c = \sup A$ が存在する。$c$ は $A$ の上界だから、すべての $n$ について $a_n \le c$ である。また、$b_n$ は $A$ の上界で、$c$ は最小の上界だから、$c \le b_n$ である。よって、すべての $n$ について $c \in I_n$ である。</p>
+  <p>
+    (2) $c$ と $d$ がすべての $I_n$ に属するとする。どんな $\varepsilon > 0$ に対しても、$b_n - a_n \lt \varepsilon$ となる $n$ を取ると、$c$ と $d$ はともに $[a_n, b_n]$ に属するので、$|c - d| \le b_n - a_n \lt \varepsilon$ である。どんな $\varepsilon > 0$ に対しても $|c - d| \lt \varepsilon$ だから、$c = d$ である（「論理と証明」第 3 章）。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 222" width="600" role="img" aria-label="だんだん短くなる 6 本の閉区間が入れ子になり、すべてを貫く点 c がある図"><line class="c2" x1="330" y1="12" x2="330" y2="212" stroke-width="1.6" stroke-dasharray="5 4"/><line class="c1" x1="60" y1="26" x2="540" y2="26" stroke-width="4"/><circle class="f1" cx="60" cy="26" r="5"/><circle class="f1" cx="540" cy="26" r="5"/><text x="48" y="31" font-size="14" text-anchor="end" style="font-style:italic">a₁</text><text x="552" y="31" font-size="14" text-anchor="start" style="font-style:italic">b₁</text><line class="c1" x1="130" y1="58" x2="500" y2="58" stroke-width="4"/><circle class="f1" cx="130" cy="58" r="5"/><circle class="f1" cx="500" cy="58" r="5"/><text x="118" y="63" font-size="14" text-anchor="end" style="font-style:italic">a₂</text><text x="512" y="63" font-size="14" text-anchor="start" style="font-style:italic">b₂</text><line class="c1" x1="210" y1="90" x2="450" y2="90" stroke-width="4"/><circle class="f1" cx="210" cy="90" r="5"/><circle class="f1" cx="450" cy="90" r="5"/><text x="198" y="95" font-size="14" text-anchor="end" style="font-style:italic">a₃</text><text x="462" y="95" font-size="14" text-anchor="start" style="font-style:italic">b₃</text><line class="c1" x1="265" y1="122" x2="410" y2="122" stroke-width="4"/><circle class="f1" cx="265" cy="122" r="5"/><circle class="f1" cx="410" cy="122" r="5"/><line class="c1" x1="297" y1="154" x2="372" y2="154" stroke-width="4"/><circle class="f1" cx="297" cy="154" r="5"/><circle class="f1" cx="372" cy="154" r="5"/><line class="c1" x1="314" y1="186" x2="351" y2="186" stroke-width="4"/><circle class="f1" cx="314" cy="186" r="5"/><circle class="f1" cx="351" cy="186" r="5"/><text x="346" y="214" font-size="16" text-anchor="middle" style="font-style:italic">c</text></svg></div>
+  <figcaption>
+    <b>図 1.4</b>入れ子になった閉区間。左端は右へ、右端は左へ進むが、追い越すことはない。左端全体の上限 $c$ は、すべての区間に属する。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-nested">
+  <p class="box-title"><span class="box-kind">例 1.13</span>閉区間でなければならない</p>
+  <ul>
+    <li>
+      <strong>開区間ではだめ</strong>: $\left(0, 1\right) \supset \left(0, \frac{1}{2}\right) \supset \left(0, \frac{1}{3}\right) \supset \cdots$ のすべてに属する数はない。$x > 0$ なら、アルキメデスの性質により $\frac{1}{n} \lt x$ となる $n$ があり、$x \notin \left(0, \frac{1}{n}\right)$ だからである。</li>
+    <li>
+      <strong>限りなく伸びる区間ではだめ</strong>: $[1, \infty) \supset [2, \infty) \supset [3, \infty) \supset \cdots$ のすべてに属する数もない。</li>
+    <li>
+      <strong>有理数だけではだめ</strong>: 図 1.1 の区間を有理数だけの集合とみなすと、すべてに属する有理数はない。属する有理数があれば、その 2 乗は 2 になるはずだからである。（区間の左端の 2 乗は 2 より小さく、右端の 2 乗は 2 より大きく、その差はいくらでも小さくなる。）
+    </li>
+  </ul>
+</div>
+
+<h3>デデキントの切断</h3>
+
+<p>
+  「穴がない」ことには、もう 1 つ、目に見えるような言い方がある。数直線を、ある場所でナイフで切ることを考えよう。左側の数の集合を $L$、右側の数の集合を $R$ とする。</p>
+
+<div class="box def" id="def-cut">
+  <p class="box-title"><span class="box-kind">定義 1.14</span>切断</p>
+  <p>
+    $\mathbb{R}$ を、空でない 2 つの集合 $L$, $R$ に分け（$L \cup R = \mathbb{R}$, $L \cap R = \varnothing$）、$L$ のどの数も $R$ のどの数より小さくなるようにしたとき、組 $(L, R)$ を $\mathbb{R}$ の<span class="term">切断</span>という。$\mathbb{Q}$ の切断も同じように定める。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 182" width="600" role="img" aria-label="実数の切断では切り口に数があり、有理数の切断では切り口に数がないことを示す 2 本の数直線"><text x="10" y="24" font-size="14" text-anchor="start" style="font-weight:700">実数</text><text x="10" y="114" font-size="14" text-anchor="start" style="font-weight:700">有理数</text><line class="c1" x1="80" y1="50" x2="320" y2="50" stroke-width="5"/><line class="c2" x1="320" y1="50" x2="570" y2="50" stroke-width="5"/><circle class="f1" cx="320" cy="50" r="8"/><text x="200" y="34" font-size="16" text-anchor="middle" style="font-style:italic">L</text><text x="450" y="34" font-size="16" text-anchor="middle" style="font-style:italic">R</text><text x="320" y="78" font-size="13" text-anchor="middle" class="muted">切り口の数がどちらかに属する（この図では L の最大の数）</text><line class="c1" x1="80" y1="140" x2="309" y2="140" stroke-width="5"/><line class="c2" x1="331" y1="140" x2="570" y2="140" stroke-width="5"/><circle class="c1" cx="309" cy="140" r="6" stroke-width="2" style="fill:var(--surface)"/><circle class="c2" cx="331" cy="140" r="6" stroke-width="2" style="fill:var(--surface)"/><text x="200" y="124" font-size="13.5" text-anchor="middle">2 乗が 2 より小さい側</text><text x="450" y="124" font-size="13.5" text-anchor="middle">2 乗が 2 より大きい側</text><text x="320" y="170" font-size="13" text-anchor="middle" class="muted">最大の数も最小の数もない。√2 の場所に穴がある</text></svg></div>
+  <figcaption>
+    <b>図 1.5</b>実数と有理数の切断。実数を切ると、切り口の数は必ず左右のどちらか一方に属する。有理数を、2 乗が 2 より小さいか大きいかで切ると、左に最大の数がなく、右にも最小の数がない。</figcaption>
+</figure>
+
+<p>
+  実数の切断では、「$L$ に最大の数がある」か「$R$ に最小の数がある」かの、ちょうど一方が成り立つ。刃は必ず数に当たるのである。デデキントは、これを直線の連続性の定義とした。これは公理 1.4 (3) と同じことを述べている（問 8）。一方、有理数では、図の下のように、刃が何にも当たらずに通り抜けることがある。デデキントは、この<strong>切れ目そのものを新しい数とみなす</strong>ことで、有理数から実数を作り出した。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>上限とは、集合のなかでいちばん大きい数のことである</p>
+  <p>
+    正しくない。$[0, 1)$ の上限 $1$ は、$[0, 1)$ に属していない。$\sup A \in A$ となるのは、$A$ に最大の数があるときだけである。「上限を取る $a \in A$ がある」と書きたくなったら、代わりに定理 1.2 (2) を使い、「上限より $\varepsilon$ だけ小さい数を超える $a \in A$ がある」とする。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>どの 2 つの間にも別の数があるなら、隙間はない</p>
+  <p>
+    正しくない。有理数がまさにその例である。稠密であること（定理 1.9）と、連続であること（公理 1.4 (3)）は違う。稠密な集合でも、切断したときに刃が通り抜けることがある。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$0.999\cdots$ は、1 よりほんの少しだけ小さい</p>
+  <p>
+    正しくない。もし小さいなら、差 $\varepsilon = 1 - 0.999\cdots$ は正の数である。しかし $\frac{1}{10^n} \lt \varepsilon$ となる $n$ があるので、9 を $n$ 個並べた数が、すでに $0.999\cdots$ を超えていることになってしまう。同じ数に 2 通りの小数表示があるだけで、$\frac{1}{2} = \frac{2}{4}$ と同じく、不思議なことではない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>0 の次に大きい実数がある。それは「無限に小さい」正の数である</p>
+  <p>
+    正しくない。どんな正の数 $x$ にも、それより小さい正の数 $\frac{x}{2}$ がある。また、すべての $\frac{1}{n}$ より小さい正の実数も、アルキメデスの性質により存在しない。「限りなく近い」は、特別に小さい数のことではなく、<strong>「どんな $\varepsilon > 0$ に対しても」</strong>という言い方で表す。これが次章の主役になる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の集合の上限、下限、最大の数、最小の数を答えよ。存在しないものは、存在しないと答えよ。</p>
+  <ol type="a">
+    <li>$(-1, 3]$</li>
+    <li>$\left\{\frac{1}{n} \mid n \in \mathbb{N}\right\}$</li>
+    <li>$\{x \in \mathbb{R} \mid x^2 \lt 5\}$</li>
+    <li>$\left\{\frac{n}{n+1} \mid n \in \mathbb{N}\right\}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <table>
+        <thead><tr><th></th><th>上限</th><th>下限</th><th>最大</th><th>最小</th></tr></thead>
+        <tbody>
+          <tr><th>(a)</th><td>$3$</td><td>$-1$</td><td>$3$</td><td>なし</td></tr>
+          <tr><th>(b)</th><td>$1$</td><td>$0$</td><td>$1$</td><td>なし</td></tr>
+          <tr><th>(c)</th><td>$\sqrt{5}$</td><td>$-\sqrt{5}$</td><td>なし</td><td>なし</td></tr>
+          <tr><th>(d)</th><td>$1$</td><td>$\frac{1}{2}$</td><td>なし</td><td>$\frac{1}{2}$</td></tr>
+        </tbody>
+      </table>
+      <p>(d) は $\frac{n}{n+1} = 1 - \frac{1}{n+1}$ と書くと、例 1.7 と同じように分かる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$A$ を、空でない $\mathbb{R}$ の部分集合とする。次の文を、「すべての」と「ある」（または $\forall$ と $\exists$）を使って書け。</p>
+  <ol type="a">
+    <li>$A$ は上に有界である。</li>
+    <li>$A$ は上に有界でない。</li>
+    <li>$A$ の上界である $s$ が、$A$ の上限でない。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <ul>
+        <li>(a) $\exists M \in \mathbb{R}\ \forall x \in A\ (x \le M)$</li>
+        <li>(b) $\forall M \in \mathbb{R}\ \exists x \in A\ (x > M)$</li>
+        <li>(c) $\exists \varepsilon > 0\ \forall x \in A\ (x \le s - \varepsilon)$。定理 1.2 (2) の否定である。$s$ を $\varepsilon$ だけ下げても、まだ上界である。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>定理 1.9 (1) の証明の手順に従って、$\sqrt{2} = 1.41421\cdots$ と $1.43$ の間の有理数を 1 つ作れ。また、この 2 数の間の無理数を 1 つ挙げよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        幅は $1.43 - \sqrt{2} = 0.0157\cdots$ である。$\frac{1}{n}$ がこれより小さければよいので、$n = 100$ とする。$100\sqrt{2} = 141.42\cdots$ より大きい最小の整数は $m = 142$ だから、$q = \frac{142}{100} = 1.42$ が得られる。</p>
+      <p>無理数は、たとえば $\sqrt{2} + \frac{1}{100} = 1.4242\cdots$ である。（$n$ や無理数の取り方は、ほかにもある。）</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$A$, $B$ を空でない有界な $\mathbb{R}$ の部分集合とする。$A \subset B$ ならば $\inf B \le \inf A \le \sup A \le \sup B$ であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$x \in A$ なら $x \in B$ だから、$x \le \sup B$ である。よって $\sup B$ は $A$ の上界であり、$\sup A$ は $A$ の最小の上界だから、$\sup A \le \sup B$ である。同様に、$\inf B$ は $A$ の下界だから、$\inf B \le \inf A$ である。また、$A$ は空でないので $a \in A$ を取ると、$\inf A \le a \le \sup A$ である。<span class="qed">∎</span>
+      </p>
+      <p>「上界であることを示せば、上限はそれ以下だと言える」という運びは、上限の不等式を示すときの定石である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$A$, $B$ を、空でなく上に有界な $\mathbb{R}$ の部分集合とし、$A + B = \{a + b \mid a \in A,\ b \in B\}$ とおく。$\sup(A + B) = \sup A + \sup B$ であることを、定理 1.2 を使って示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <strong>下書き。</strong>$\sup A + \sup B - \varepsilon$ を超える $a + b$ がほしい。誤差 $\varepsilon$ を、$a$ と $b$ に半分ずつ割り当てる。</p>
+      <p>
+        <span class="proof-head">証明</span>$s = \sup A$, $t = \sup B$ とおく。(1) $a \in A$, $b \in B$ なら $a \le s$, $b \le t$ だから、$a + b \le s + t$ である。(2) $\varepsilon > 0$ を任意に取る。$\frac{\varepsilon}{2} > 0$ だから、$s - \frac{\varepsilon}{2} \lt a$ となる $a \in A$ と、$t - \frac{\varepsilon}{2} \lt b$ となる $b \in B$ がある。足し合わせると $(s + t) - \varepsilon \lt a + b$ である。定理 1.2 により、$\sup(A + B) = s + t$ である。<span class="qed">∎</span>
+      </p>
+      <p>誤差を分け合うこの技法は、次章の「和の極限」でもそのまま使う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>どんな実数 $x$ に対しても、$n \le x \lt n + 1$ となる整数 $n$ がただ 1 つ存在することを示せ。（この $n$ を $\lfloor x \rfloor$ と書き、$x$ の<strong>整数部分</strong>という。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span><strong>存在。</strong>定理 1.9 の証明で示したとおり、$x$ より大きい最小の整数 $m$ が存在する。$n = m - 1$ とおくと、$m$ の最小性から $n \le x$ であり、$x \lt m = n + 1$ である。</p>
+      <p>
+        <strong>一意性。</strong>$n \le x \lt n + 1$ かつ $k \le x \lt k + 1$ とする。$n \le x \lt k + 1$ から $n \lt k + 1$、つまり $n \le k$ である。同様に $k \le n$ だから、$n = k$ である。<span class="qed">∎</span>
+      </p>
+      <p>負の数では注意がいる。$\lfloor -1.5 \rfloor = -2$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$A$ を、空でなく上に有界な $\mathbb{R}$ の部分集合とし、$c$ を実数、$cA = \{ca \mid a \in A\}$ とする。</p>
+  <ol type="a">
+    <li>$c > 0$ のとき、$\sup(cA) = c \sup A$ であることを示せ。</li>
+    <li>$c \lt 0$ のとき、$\sup(cA) = c \sup A$ は成り立つか。成り立たないなら、正しい式に直せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $s = \sup A$ とおく。$a \in A$ なら $a \le s$ だから、$ca \le cs$ である。$\varepsilon > 0$ を任意に取ると、$\frac{\varepsilon}{c} > 0$ だから、$s - \frac{\varepsilon}{c} \lt a$ となる $a \in A$ がある。両辺に $c > 0$ を掛けて $cs - \varepsilon \lt ca$ である。よって $\sup(cA) = cs$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 成り立たない。$A = [0, 1]$, $c = -1$ とすると、$cA = [-1, 0]$ だから $\sup(cA) = 0$ だが、$c \sup A = -1$ である。負の数を掛けると大小が逆になるので、正しくは $\inf(cA) = c \sup A$ である。定理 1.5 の証明と同じように、$M$ が $A$ の上界であることと、$cM$ が $cA$ の下界であることが同値になるからである。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>公理 1.4 (1), (2) を認めたうえで、連続性（上に有界で空でない集合は上限を持つ）と、次の主張が同値であることを示せ。</p>
+  <p>（＊）$\mathbb{R}$ のどんな切断 $(L, R)$ についても、$L$ に最大の数があるか、または $R$ に最小の数がある。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>（連続性 ⇒ ＊）$(L, R)$ を切断とする。$R$ の数はどれも $L$ の上界であり、$L$ は空でないので、$s = \sup L$ が存在する。$s \in L$ なら、$s$ は $L$ の最大の数である。$s \in R$ なら、$R$ のどの数も $L$ の上界だから $s$ 以上であり、$s$ は $R$ の最小の数である。</p>
+      <p>
+        （＊ ⇒ 連続性）$A$ を、空でなく上に有界な集合とする。$A$ の上界全体を $R$ とし、$L = \mathbb{R} \setminus R$ とおく。$A$ は上に有界だから $R$ は空でなく、$a \in A$ を取ると $a - 1$ は上界でないので $L$ も空でない。$x \in L$, $y \in R$ とする。$x$ は上界でないので、$x \lt a$ となる $a \in A$ があり、$a \le y$ だから $x \lt y$ である。よって $(L, R)$ は切断である。</p>
+      <p>
+        $L$ には最大の数がない。実際、$x \in L$ なら $x \lt a$ となる $a \in A$ があり、$x \lt \frac{x + a}{2} \lt a$ だから、$\frac{x+a}{2}$ も上界ではなく、$x$ より大きい $L$ の数である。よって（＊）により $R$ に最小の数があり、それが $\sup A$ である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>区間縮小法を使って、どんな写像 $f : \mathbb{N} \to \mathbb{R}$ も全射でないことを示せ。（ヒント: $f(1)$ を含まない閉区間を取り、そのなかに $f(2)$ を含まない閉区間を取り、……と続ける。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>まず、$I_0 = [0, 1]$ とする。長さが正の閉区間 $I_{n-1}$ が決まったとき、これを 3 等分した 3 つの閉区間のうち、$f(n)$ を含まないものを $I_n$ とする。1 つの点は 3 つすべてに属することはできない（両端の 2 つは共通の点を持たない）ので、そのような区間が少なくとも 1 つある。2 つ以上あれば、いちばん左のものを選ぶ。</p>
+      <p>
+        こうして閉区間の列 $I_1 \supset I_2 \supset I_3 \supset \cdots$ が得られ、定理 1.12 により、すべての $I_n$ に属する実数 $c$ がある。どの $n$ についても、$c \in I_n$ であり $f(n) \notin I_n$ だから、$c \ne f(n)$ である。よって $c$ は行き先にならず、$f$ は全射でない。<span class="qed">∎</span>
+      </p>
+      <p>
+        「集合と写像」第 4 章で対角線論法を使って示した、「実数は可算でない」ことの別証明である。1874 年のカントールの最初の証明は、対角線論法ではなく、このように区間を縮めるものだった。有理数全体が可算であることと比べると、連続性が効いていることが分かる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>公理 1.4 (1), (2) と、アルキメデスの性質（定理 1.6）、区間縮小法の原理（定理 1.12）を認めて、連続性を導け。（ヒント: 図 1.1 のように、「上界でない数」と「上界」で挟んだ区間を半分ずつ縮める。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$A$ を、空でなく上に有界な集合とする。$x_0 \in A$ を取って $a_1 = x_0 - 1$ とし、$A$ の上界の 1 つを $b_1$ とする。$a_1$ は上界でない。$a_n$ が上界でなく、$b_n$ が上界であるように決まったとき、中点 $m = \frac{a_n + b_n}{2}$ が上界なら $[a_{n+1}, b_{n+1}] = [a_n, m]$、上界でないなら $[a_{n+1}, b_{n+1}] = [m, b_n]$ とする。どちらの場合も、$a_{n+1}$ は上界でなく、$b_{n+1}$ は上界である。</p>
+      <p>
+        区間の長さは $b_n - a_n = \frac{b_1 - a_1}{2^{n-1}}$ である。$2^{n-1} \ge \frac{n}{2}$ だから、これは $\frac{2(b_1 - a_1)}{n}$ 以下であり、アルキメデスの性質により、いくらでも小さくなる。よって、すべての区間に属する実数 $s$ がある。$s = \sup A$ であることを示す。</p>
+      <p>
+        $s$ は上界である: $s \lt x$ となる $x \in A$ があると仮定する。$b_n - a_n \lt x - s$ となる $n$ を取ると、$a_n \le s$ だから $b_n \lt a_n + (x - s) \le x$ となり、$b_n$ が上界であることに反する。</p>
+      <p>
+        $s$ は最小である: $t \lt s$ とし、$b_n - a_n \lt s - t$ となる $n$ を取る。$s \le b_n$ だから、$a_n > b_n - (s - t) \ge t$ である。$a_n$ は上界でないので、それより小さい $t$ も上界でない。<span class="qed">∎</span>
+      </p>
+      <p>連続性には、このように同値な言い方がいくつもある。次の 2 つの章で、さらに 2 つ、「単調収束定理」と「コーシー列の収束」に出会う。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>実数の連続性とは、「空でなく上に有界な集合は、必ず上限を持つ」ことである。有理数との違いは、これだけである。</li>
+    <li>$s = \sup A$ とは、「$A$ のどの数も $s$ を超えない」と「どんな $\varepsilon > 0$ に対しても、$s - \varepsilon$ を超える $A$ の数がある」がともに成り立つことである。</li>
+    <li>アルキメデスの性質により、$\frac{1}{n}$ はどんな正の数よりも小さくなる。</li>
+    <li>有理数は稠密だが、連続ではない。$\sqrt{2}$ のところに穴がある。</li>
+    <li>縮んでいく閉区間の列は、必ず共通の点を持つ。</li>
+  </ul>
+</div>
+
+<p>
+  この章で、証明の合言葉「どんな $\varepsilon > 0$ に対しても」が何度も現れた。次章では、この言葉で「限りなく近づく」を定義する。高校では計算の道具だった数列の極限が、証明できる対象に変わる。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の科目</small>
+    <a href="../01-sets/05-order.html">集合と写像 第 5 章 順序と選択公理</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 2 章 数列の極限（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 1.1: √2 の場所を二分法で絞る ---- */
+(function () {
+  var MAX = 20;                 /* 2 乗の比較が整数の範囲で正確にできる回数 */
+  var svg = document.getElementById("bisect-svg");
+  var table = document.getElementById("bisect-table");
+  var verdict = document.getElementById("bisect-verdict");
+  var next = document.getElementById("bisect-next");
+  var step, m;                  /* 区間は [m / 2^step, (m + 1) / 2^step] */
+  function decimal(p, q) {
+    var s = (Math.floor(p / q * 1e10) / 1e10).toFixed(10);   /* 11 桁目から先は切り捨て */
+    return Number(s) === p / q ? s.replace(/\.?0+$/, "") : s + "…";
+  }
+  function below(p, k) { return p * p < 2 * Math.pow(4, k); }
+  function text(x, y, t, cls, anchor) {
+    return '<text x="' + x + '" y="' + y + '" font-size="13" text-anchor="' + (anchor || "middle") + '"' +
+      (cls ? ' class="' + cls + '"' : "") + ">" + t + "</text>";
+  }
+  function draw() {
+    var q = Math.pow(2, step), left = !below(2 * m + 1, step + 1);
+    var L = 60, R = 540, M = 300, x0 = left ? L : M, y1 = 45, y2 = 120;
+    var h = "";
+    h += '<polygon points="' + [x0, y1, x0 + 240, y1, R, y2, L, y2].join(" ") + '" fill="var(--shade)" opacity="0.45"/>';
+    h += '<line class="line" x1="' + L + '" x2="' + R + '" y1="' + y1 + '" y2="' + y1 + '" stroke-width="2"/>';
+    h += '<line class="c1" x1="' + x0 + '" x2="' + (x0 + 240) + '" y1="' + y1 + '" y2="' + y1 + '" stroke-width="6"/>';
+    h += '<line class="c1" x1="' + L + '" x2="' + R + '" y1="' + y2 + '" y2="' + y2 + '" stroke-width="6"/>';
+    [L, M, R].forEach(function (x) {
+      h += '<line class="line" x1="' + x + '" x2="' + x + '" y1="' + (y1 - 8) + '" y2="' + (y1 + 8) + '" stroke-width="1.6"/>';
+    });
+    h += text(L, 22, "左端") + text(R, 22, "右端") + text(M, 22, "中点（2 乗は 2 より" + (left ? "大きい" : "小さい") + "）");
+    h += text(M, 143, "次の区間: " + (left ? "左" : "右") + "半分", "muted");
+    svg.innerHTML = h;
+    function row(name, p) {
+      return "<tr><th>" + name + "</th><td>" + (step ? p + "/" + q : p) + "</td><td>" + decimal(p, q) + "</td><td>" +
+        decimal(p * p, q * q) + "</td></tr>";
+    }
+    table.innerHTML = "<thead><tr><th></th><th>分数</th><th>小数</th><th>2 乗</th></tr></thead><tbody>" +
+      row("左端", m) + row("右端", m + 1) + "</tbody>";
+    next.disabled = step >= MAX;
+    verdict.textContent = step + " 回絞った。区間の長さは " + (step ? "1/" + q : "1") +
+      "。両端は有理数で、左端の 2 乗は 2 より小さく、右端の 2 乗は 2 より大きい。" +
+      (step >= MAX ? "この図ではここまでだが、何回続けても同じである。" : "");
+  }
+  next.addEventListener("click", function () {
+    if (step >= MAX) return;
+    m = below(2 * m + 1, step + 1) ? 2 * m + 1 : 2 * m;
+    step++;
+    draw();
+  });
+  function reset() { step = 0; m = 1; draw(); }
+  document.getElementById("bisect-reset").addEventListener("click", reset);
+  reset();
+})();
+
+/* ---- 図 1.2: 上限を探す ---- */
+(function () {
+  var buttons = Array.prototype.slice.call(document.querySelectorAll("#supw-sets button"));
+  var slider = document.getElementById("supw-s");
+  var out = document.getElementById("supw-out");
+  var svg = document.getElementById("supw-svg");
+  var verdict = document.getElementById("supw-verdict");
+  var set = 0;
+  function X(v) { return 40 + (v + 0.1) * 520 / 1.5; }
+  function draw() {
+    var k = Number(slider.value), s = k / 100, h = "";
+    out.textContent = s.toFixed(2);
+    h += '<line class="line-muted" x1="20" x2="580" y1="50" y2="50" stroke-width="1.4"/>';
+    [0, 0.5, 1].forEach(function (v) {
+      h += '<line class="line-muted" x1="' + X(v) + '" x2="' + X(v) + '" y1="44" y2="56" stroke-width="1.4"/>' +
+        '<text class="muted" x="' + X(v) + '" y="78" font-size="13" text-anchor="middle">' + v + "</text>";
+    });
+    for (var n = 120; n >= 1; n--) {
+      var over = set ? 100 > k * n : 100 * (n - 1) > k * n;   /* 要素 > s を整数で比べる */
+      h += '<circle class="' + (over ? "f2" : "f1") + '" cx="' + X(set ? 1 / n : 1 - 1 / n).toFixed(2) + '" cy="50" r="4"/>';
+    }
+    h += '<line class="c2" x1="' + X(s) + '" x2="' + X(s) + '" y1="22" y2="66" stroke-width="2.4"/>' +
+      '<text x="' + X(s) + '" y="16" font-size="14" text-anchor="middle">s</text>';
+    svg.innerHTML = h;
+    var t;
+    if (k < 100) {
+      var need = set ? 1 : Math.floor(100 / (100 - k)) + 1;
+      t = "s は上界ではない。" + (set
+        ? "n = 1 のときの 1/n = 1 が、s を超えている。"
+        : "n = " + need + " のときの 1 − 1/" + need + " が、s を超えている。");
+    } else if (k === 100) {
+      t = "s = 1 は上限である。どの要素も s を超えず、s を少しでも下げると、超える要素が現れる。" + (set
+        ? "1 は A に属するので、最大の数でもある。"
+        : "1 は A に属さないので、最大の数はない。");
+    } else {
+      t = "s は上界だが、上限ではない。もっと小さい上界（たとえば 1）がある。";
+    }
+    verdict.textContent = t;
+    verdict.className = "verdict" + (k === 100 ? " ok" : "");
+    buttons.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === set)); });
+  }
+  slider.addEventListener("input", draw);
+  buttons.forEach(function (b, i) { b.addEventListener("click", function () { set = i; draw(); }); });
+  draw();
+})();
+</script>
+</body>
+</html>
