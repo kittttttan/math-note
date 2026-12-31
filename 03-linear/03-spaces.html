@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3章 ベクトル空間 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #same .two,
+  #sub .two { gap: 0.4rem 1.6rem; }
+  #same .two span,
+  #sub .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #same input[type="range"],
+  #sub input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #same output,
+  #sub output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #same-svg,
+  #sub-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">線形代数</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">線形代数 第 3 章</p>
+  <h1>ベクトル空間</h1>
+  <p class="subtitle">矢印と多項式と数列は、どこが同じなのか</p>
+  <p class="lead">
+    第 2 章までは、数を縦に並べた列だけをベクトルと呼んできた。この章では、「足せて、定数倍できる」ものなら何でもベクトルと呼ぶことにする。多項式も、関数も、数列もベクトルになる。何であるかを忘れて、何ができるかだけを取り出す。これが抽象化である。一度証明したことが、すべての場面で使えるようになる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>体とベクトル空間の定義を述べ、身近な例を挙げられる</li>
+      <li>公理だけを使って、当たり前に見える性質を証明できる</li>
+      <li>部分集合が部分空間かどうかを判定できる</li>
+      <li>ベクトルの組が張る空間を求め、あるベクトルがそこに入るかを調べられる</li>
+      <li>和空間と直和の違いを説明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 違うものが、なぜ同じ計算になるのか</h2>
+
+<p>次の 3 つの計算を見比べてみよう。</p>
+
+$$\begin{aligned} 2\begin{pmatrix} 1 \\ 3 \end{pmatrix} + \begin{pmatrix} 4 \\ -1 \end{pmatrix} &= \begin{pmatrix} 6 \\ 5 \end{pmatrix} \\[0.5em] 2(x + 3x^2) + (4x - x^2) &= 6x + 5x^2 \\[0.5em] 2(\cos x + 3\sin x) + (4\cos x - \sin x) &= 6\cos x + 5\sin x \end{aligned}$$
+
+<p>
+  1 つめは平面の矢印、2 つめは多項式、3 つめは波である。ものとしては、まるで違う。それなのに、計算の中身は同じである。<strong>この 3 つに共通しているものは、いったい何だろうか。</strong>
+</p>
+<p>図 3.1 では、左の矢印 $(a, b)$ に、右の世界のものを 1 つずつ対応させている。係数 $s$, $t$ を動かして、左右を見比べよう。</p>
+
+<div class="widget" id="same">
+  <p class="widget-title"><span class="tag">図 3.1 操作できます</span>同じ計算を、2 つの世界で見る</p>
+  <p class="note">左は矢印 $\boldsymbol{u} = (2, 1)$, $\boldsymbol{v} = (-1, 1)$ の計算である。青が $s\boldsymbol{u}$、茶色が $t\boldsymbol{v}$、太い線がその和を表す。右でも、同じ色が同じ役を表す。</p>
+  <div class="row">
+    <label for="same-w">右の世界</label>
+    <select id="same-w">
+      <option value="wave">波 a cos x + b sin x</option>
+      <option value="poly">多項式 ax + bx²</option>
+      <option value="seq">数列（a, b から始め、次の項 = 前の項 − その前の項）</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="same-s">s = <output id="same-s-out" for="same-s"></output></label><input type="range" id="same-s" min="-4" max="4" step="1" value="2"></span>
+    <span><label for="same-t">t = <output id="same-t-out" for="same-t"></output></label><input type="range" id="same-t" min="-4" max="4" step="1" value="3"></span>
+  </div>
+  <svg id="same-svg" viewBox="0 0 600 300" role="img" aria-label="左は矢印の和、右は対応する関数や数列の和"></svg>
+  <p class="verdict" id="same-verdict" role="status"></p>
+</div>
+
+<p>
+  左で足してから右に移しても、右に移してから足しても、結果は同じである。右のものには、向きも長さも見当たらない。共通しているのは、<strong>足すことと、定数倍することができ、その計算が同じ規則に従う</strong>という点だけである。それだけで十分だというのが、この章の主張である。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 早すぎた発見</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1844 年</time>
+    グラスマンが『広延論』を出版し、何次元でもよい「広がり」の計算を、図形から切り離して組み立てる。</li>
+  <li>
+    <time>1871 年</time>
+    デデキントが、四則演算で閉じた数の集まりを「体（Körper）」と名づける。</li>
+  <li>
+    <time>1888 年</time>
+    ペアノが、グラスマンの理論を整理し、ベクトル空間の公理をほぼ今の形で書く。</li>
+  <li>
+    <time>1910 年</time>
+    シュタイニッツが、公理から出発する体の一般論を発表する。</li>
+  <li>
+    <time>1920 年代</time>
+    バナッハらが、関数の集まりを無限次元のベクトル空間として研究する。公理による定義が、数学の標準になっていく。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>読まれなかった本</p>
+  <p>
+    グラスマンは、大学ではなく中等学校の教師だった。『広延論』は、線形独立や次元にあたる考えをすでに含んでいたが、哲学的で難しい書き方だったこともあり、ほとんど読まれなかった。1862 年に書き直した版も、すぐには広まらなかった。グラスマンは晩年、サンスクリット語の研究に力を注ぎ、そちらで高く評価された。</p>
+  <p>
+    ペアノの公理もまた、しばらくは注目されなかった。公理が必要になったのは、微分方程式や積分方程式の研究で、<strong>関数を 1 つの点のように扱う</strong>ことが当たり前になってからである。抽象的な定義は、具体的な問題が増えて、はじめて価値を認められたのである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="fields"><span class="sec-no">3</span>体: 係数に使う数の世界</h2>
+
+<p>
+  ベクトルを定数倍するときの「定数」には、何を使えばよいか。第 1 章の掃き出し法を振り返ると、使ったのは足し算、引き算、掛け算、割り算だけである。大小の比較も、極限も使っていない。そこで、四則演算ができる世界に名前をつける。</p>
+
+<div class="box def" id="def-field">
+  <p class="box-title"><span class="box-kind">定義 3.1</span>体</p>
+  <p>集合 $K$ に和 $a + b$ と積 $ab$ が定まっていて、次を満たすとき、$K$ を<span class="term">体</span>という。$a, b, c$ は $K$ の任意の要素である。</p>
+  <ul>
+    <li>(1) 和と積のどちらについても、結合法則と交換法則が成り立つ。</li>
+    <li>(2) 分配法則 $a(b + c) = ab + ac$ が成り立つ。</li>
+    <li>(3) $0 \ne 1$ である 2 つの要素 $0$, $1$ があり、$a + 0 = a$, $1a = a$ となる。</li>
+    <li>(4) どの $a$ にも、$a + (-a) = 0$ となる要素 $-a$ がある。</li>
+    <li>(5) $0$ でないどの $a$ にも、$aa^{-1} = 1$ となる要素 $a^{-1}$ がある。</li>
+  </ul>
+</div>
+
+<div class="box ex" id="ex-fields">
+  <p class="box-title"><span class="box-kind">例 3.2</span>体の例</p>
+  <ul>
+    <li><strong>有理数 $\mathbb{Q}$、実数 $\mathbb{R}$、複素数 $\mathbb{C}$</strong> は体である。</li>
+    <li><strong>整数 $\mathbb{Z}$ は体でない。</strong>$2$ の逆数が整数の中にない。</li>
+    <li>
+      <strong>$0$ と $1$ だけの体 $\mathbb{F}_2$。</strong>$1 + 1 = 0$ と定め、ほかは普通に計算する。偶数を $0$、奇数を $1$ とみた計算なので、結合法則や分配法則は整数から受け継がれる。$-1 = 1$ であり、$0$ でない要素は $1$ だけで、その逆数は $1$ である。第 1 章の問 9 のランプは、この体の上の連立一次方程式だった。</li>
+  </ul>
+</div>
+
+<p>
+  <strong>第 1 章と第 2 章の定理は、$\mathbb{R}$ をどんな体 $K$ に置き換えても、証明ごとそのまま成り立つ。</strong>ただし、自由変数があるときの解が「無数」にあるのは、$K$ が無限集合のときだけである。$\mathbb{F}_2$ では、自由変数 1 つについて選べる値は 2 通りしかない。また、$2 = 1 + 1$ のような数で割る議論には注意が要る。第 2 章の問 10 (b) は $n \ne 0$ を使ったので、$\mathbb{F}_2$ では成り立たない。例 2.10 の $N$ で $NN^{\mathsf{T}} - N^{\mathsf{T}}N$ を計算すると、$\mathbb{F}_2$ では $I$ になる。</p>
+<p>以下、$K$ は体とし、$K$ の要素を<span class="term">スカラー</span>と呼ぶ。慣れないうちは、$K = \mathbb{R}$ と思って読めばよい。</p>
+
+<!-- ================================================================ -->
+<h2 id="spaces"><span class="sec-no">4</span>ベクトル空間の定義と例</h2>
+
+<div class="box def" id="def-space">
+  <p class="box-title"><span class="box-kind">定義 3.3</span>ベクトル空間</p>
+  <p>
+    集合 $V$ の要素どうしに<strong>和</strong> $\boldsymbol{u} + \boldsymbol{v} \in V$ が、$K$ の要素と $V$ の要素に<strong>スカラー倍</strong> $a\boldsymbol{v} \in V$ が定まっていて、次の 8 つを満たすとき、$V$ を $K$ 上の<span class="term">ベクトル空間</span>といい、$V$ の要素を<span class="term">ベクトル</span>という。$\boldsymbol{u}, \boldsymbol{v}, \boldsymbol{w}$ は $V$ の、$a, b$ は $K$ の任意の要素である。</p>
+  <ul>
+    <li>(1) $(\boldsymbol{u} + \boldsymbol{v}) + \boldsymbol{w} = \boldsymbol{u} + (\boldsymbol{v} + \boldsymbol{w})$</li>
+    <li>(2) $\boldsymbol{u} + \boldsymbol{v} = \boldsymbol{v} + \boldsymbol{u}$</li>
+    <li>(3) すべての $\boldsymbol{v}$ について $\boldsymbol{v} + \boldsymbol{0} = \boldsymbol{v}$ となる要素 $\boldsymbol{0}$（<span class="term">零ベクトル</span>）がある。</li>
+    <li>(4) どの $\boldsymbol{v}$ にも、$\boldsymbol{v} + (-\boldsymbol{v}) = \boldsymbol{0}$ となる要素 $-\boldsymbol{v}$ がある。</li>
+    <li>(5) $(ab)\boldsymbol{v} = a(b\boldsymbol{v})$</li>
+    <li>(6) $1\boldsymbol{v} = \boldsymbol{v}$</li>
+    <li>(7) $(a + b)\boldsymbol{v} = a\boldsymbol{v} + b\boldsymbol{v}$</li>
+    <li>(8) $a(\boldsymbol{u} + \boldsymbol{v}) = a\boldsymbol{u} + a\boldsymbol{v}$</li>
+  </ul>
+</div>
+
+<p>
+  8 つを暗記する必要はない。(1)〜(4) は「足し算と引き算が普通にできる」こと、(5)〜(8) は「スカラー倍が、数の計算や足し算とうまくかみ合う」ことを言っている。大切なのは、<strong>ベクトルとは何かを、どこにも書いていない</strong>ことである。長さも、角度も、成分も出てこない。</p>
+
+<div class="box ex" id="ex-spaces">
+  <p class="box-title"><span class="box-kind">例 3.4</span>ベクトル空間の例</p>
+  <ul>
+    <li><strong>$K^n$。</strong>$K$ の要素を $n$ 個並べた列の全体に、成分ごとの和とスカラー倍を入れたもの。</li>
+    <li><strong>$m \times n$ 行列の全体。</strong>行列の積は使わず、和と定数倍だけに注目する。</li>
+    <li>
+      <strong>関数の全体。</strong>集合 $X$ から $K$ への関数の全体に、$x$ ごとの計算
+      $$(f + g)(x) = f(x) + g(x), \quad (af)(x) = af(x)$$
+      を入れたもの。8 つの公理は、各 $x$ での値についての等式なので、体 $K$ の計算法則から出る。零ベクトルは、いつも $0$ を値とする関数である。</li>
+    <li><strong>数列の全体。</strong>数列は、$\mathbb{N}$ から $K$ への関数だから、上の特別な場合である。</li>
+    <li><strong>多項式の全体 $K[x]$。</strong>同じ次数の係数どうしを足し、係数をスカラー倍する。</li>
+    <li><strong>$\{\boldsymbol{0}\}$。</strong>零ベクトルだけからなる、最も小さいベクトル空間である。</li>
+  </ul>
+</div>
+
+<p>
+  $n$ 個の数の組も、$\{1, 2, \dots, n\}$ から $K$ への関数とみなせる。$i$ に第 $i$ 成分を対応させるのである。こう見ると、<strong>関数は「成分が無限個あるベクトル」</strong>であり、$f(x)$ は「第 $x$ 成分」である。</p>
+
+<div class="box ex" id="ex-strange">
+  <p class="box-title"><span class="box-kind">例 3.5</span>変わった足し算と、壊れた足し算</p>
+  <p><strong>掛け算を「足し算」と呼ぶ。</strong>正の実数の全体 $V$ に、次の「和」と「スカラー倍」を入れる。ここでの $K$ は $\mathbb{R}$ である。</p>
+  $$x \oplus y = xy, \quad a \odot x = x^a$$
+  <p>
+    零ベクトルは $1$、$x$ の逆ベクトルは $\frac{1}{x}$ で、残りの公理は指数法則 $x^{a+b} = x^ax^b$, $(xy)^a = x^ay^a$, $(x^b)^a = x^{ab}$ そのものである。よって $V$ は $\mathbb{R}$ 上のベクトル空間である。$\log$ をとると、$\oplus$ は普通の足し算に、$\odot$ は普通の掛け算に変わる。$V$ は、変装した $\mathbb{R}$ なのである。</p>
+  <p>
+    <strong>公理が 1 つだけ壊れる。</strong>$\mathbb{R}^2$ の和はそのままにして、スカラー倍を $a(x, y) = (ax, 0)$ と定める。(6) 以外の公理はすべて成り立つが、$1(x, y) = (x, 0)$ なので (6) が成り立たない。当たり前に見える (6) は、ほかの 7 つからは導けない、必要な条件である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="consequences"><span class="sec-no">5</span>公理だけから分かること</h2>
+
+<p>
+  公理に書かれていないことは、たとえ当たり前に見えても、証明するまで使えない。そのかわり、公理から証明したことは、矢印でも、関数でも、例 3.5 の変わった世界でも成り立つ。</p>
+
+<div class="box thm" id="thm-basic">
+  <p class="box-title"><span class="box-kind">定理 3.6</span>ベクトル空間の基本性質</p>
+  <ul>
+    <li>(1) 零ベクトルは、ただ 1 つである。</li>
+    <li>(2) どの $\boldsymbol{v}$ についても、$-\boldsymbol{v}$ はただ 1 つである。</li>
+    <li>(3) $0\boldsymbol{v} = \boldsymbol{0}$, $a\boldsymbol{0} = \boldsymbol{0}$ である。</li>
+    <li>(4) $a\boldsymbol{v} = \boldsymbol{0}$ なら、$a = 0$ または $\boldsymbol{v} = \boldsymbol{0}$ である。</li>
+    <li>(5) $(-1)\boldsymbol{v} = -\boldsymbol{v}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 成分は使えない。使ってよいのは、定義 3.3 の 8 つと、すでに示した番号だけである。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $\boldsymbol{0}$ と $\boldsymbol{0}'$ がどちらも公理 (3) を満たすなら、$\boldsymbol{0} = \boldsymbol{0} + \boldsymbol{0}' = \boldsymbol{0}' + \boldsymbol{0} = \boldsymbol{0}'$ である。</p>
+  <p>(2) $\boldsymbol{w}$ と $\boldsymbol{w}'$ がどちらも $\boldsymbol{v}$ に足すと $\boldsymbol{0}$ になるなら、次のようになる。</p>
+  $$\boldsymbol{w} = \boldsymbol{w} + (\boldsymbol{v} + \boldsymbol{w}') = (\boldsymbol{w} + \boldsymbol{v}) + \boldsymbol{w}' = \boldsymbol{w}'$$
+  <p>
+    (3) 公理 (7) により、$0\boldsymbol{v} = (0 + 0)\boldsymbol{v} = 0\boldsymbol{v} + 0\boldsymbol{v}$ である。両辺に $-(0\boldsymbol{v})$ を足すと、$\boldsymbol{0} = 0\boldsymbol{v}$ となる。同じように、公理 (8) により $a\boldsymbol{0} = a(\boldsymbol{0} + \boldsymbol{0}) = a\boldsymbol{0} + a\boldsymbol{0}$ なので、$a\boldsymbol{0} = \boldsymbol{0}$ である。</p>
+  <p>(4) $a \ne 0$ とする。$K$ は体なので $a^{-1}$ がある。公理 (6), (5) と (3) により、</p>
+  $$\boldsymbol{v} = 1\boldsymbol{v} = (a^{-1}a)\boldsymbol{v} = a^{-1}(a\boldsymbol{v}) = a^{-1}\boldsymbol{0} = \boldsymbol{0}$$
+  <p>である。</p>
+  <p>
+    (5) $\boldsymbol{v} + (-1)\boldsymbol{v} = 1\boldsymbol{v} + (-1)\boldsymbol{v} = (1 + (-1))\boldsymbol{v} = 0\boldsymbol{v} = \boldsymbol{0}$ である。(2) により、$(-1)\boldsymbol{v}$ は $-\boldsymbol{v}$ に等しい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $\boldsymbol{u} + (-\boldsymbol{v})$ を $\boldsymbol{u} - \boldsymbol{v}$ と書く。(3) の左辺の $0$ は数、右辺の $\boldsymbol{0}$ はベクトルである。(4) の証明で、割り算ができること、つまり $K$ が体であることを使った点に注意しよう。</p>
+
+<!-- ================================================================ -->
+<h2 id="subspaces"><span class="sec-no">6</span>部分空間</h2>
+
+<p>新しいベクトル空間のほとんどは、よく知っているベクトル空間の一部分として現れる。</p>
+
+<div class="box def" id="def-subspace">
+  <p class="box-title"><span class="box-kind">定義 3.7</span>部分空間</p>
+  <p>$V$ を $K$ 上のベクトル空間とする。部分集合 $W \subset V$ が、$V$ と同じ和とスカラー倍によってベクトル空間になるとき、$W$ を $V$ の<span class="term">部分空間</span>という。</p>
+</div>
+
+<p>8 つの公理を確かめなおす必要はない。確かめるのは、次の 3 つだけでよい。</p>
+
+<div class="box thm" id="thm-subspace">
+  <p class="box-title"><span class="box-kind">定理 3.8</span>部分空間の判定</p>
+  <p>$W \subset V$ が部分空間であるための必要十分条件は、次の 3 つがすべて成り立つことである。</p>
+  <ul>
+    <li>(1) $\boldsymbol{0} \in W$</li>
+    <li>(2) $\boldsymbol{u}, \boldsymbol{v} \in W$ なら $\boldsymbol{u} + \boldsymbol{v} \in W$</li>
+    <li>(3) $a \in K$, $\boldsymbol{v} \in W$ なら $a\boldsymbol{v} \in W$</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$W$ が部分空間なら、和とスカラー倍の結果が $W$ に属するので、(2) と (3) が成り立つ。$W$ は零ベクトルをもつので空でない。$\boldsymbol{w} \in W$ を 1 つとると、(3) により $\boldsymbol{0} = 0\boldsymbol{w} \in W$ である。</p>
+  <p>
+    逆に、(1)〜(3) が成り立つとする。(2) と (3) により、$W$ の中で和とスカラー倍ができる。公理 (1), (2), (5)〜(8) は、$V$ のすべての要素について成り立つ等式だから、$W$ の要素についても成り立つ。公理 (3) は、仮定 (1) による。公理 (4) は、$-\boldsymbol{w} = (-1)\boldsymbol{w} \in W$ による。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>図 3.2 で、平面のいろいろな部分集合 $W$ を試してみよう。$W$ から選んだ $\boldsymbol{u}$, $\boldsymbol{v}$ から作ったものが、$W$ の外に出ることがあるだろうか。</p>
+
+<div class="widget" id="sub">
+  <p class="widget-title"><span class="tag">図 3.2 操作できます</span>計算しても、外に出ないか</p>
+  <p class="note">青い矢印が $\boldsymbol{u}$、茶色の矢印が $\boldsymbol{v}$ である。$\boldsymbol{u} + \boldsymbol{v}$ と $c\boldsymbol{u}$ の位置に、$W$ に入れば ●、入らなければ × を描く。</p>
+  <div class="row">
+    <label for="sub-w">W</label>
+    <select id="sub-w">
+      <option value="off">原点を通らない直線</option>
+      <option value="line">原点を通る直線</option>
+      <option value="quad">x ≥ 0, y ≥ 0 の部分</option>
+      <option value="axes">2 本の座標軸を合わせたもの</option>
+      <option value="grid">座標がどちらも整数の点の全体</option>
+      <option value="disc">原点を中心とする半径 2 の円板</option>
+      <option value="zero">原点だけ</option>
+      <option value="all">平面全体</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="sub-u">u = <output id="sub-u-out" for="sub-u"></output></label><input type="range" id="sub-u" min="0" max="8" step="1" value="6"></span>
+    <span><label for="sub-v">v = <output id="sub-v-out" for="sub-v"></output></label><input type="range" id="sub-v" min="0" max="8" step="1" value="3"></span>
+  </div>
+  <div class="row two">
+    <span><label for="sub-c">c = <output id="sub-c-out" for="sub-c"></output></label><input type="range" id="sub-c" min="-4" max="4" step="1" value="-2"></span>
+  </div>
+  <svg id="sub-svg" viewBox="0 0 600 360" role="img" aria-label="平面の部分集合 W と、2 つのベクトルの和とスカラー倍"></svg>
+  <p class="verdict" id="sub-verdict" role="status"></p>
+</div>
+
+<p>
+  和だけで壊れるもの（座標軸）、スカラー倍だけで壊れるもの（整数の点）、両方で壊れるもの（円板）がある。3 つの条件は、どれも省けない。(1) は余分に見えるが、空集合は (2) と (3) を満たしてしまうので、それを除くために要る。平面の部分空間は、結局、<strong>原点だけ、原点を通る直線、平面全体</strong>しかない。これは次の章で、次元を使って証明する。</p>
+
+<div class="box thm" id="thm-solutions">
+  <p class="box-title"><span class="box-kind">定理 3.9</span>連立一次方程式の解の集合</p>
+  <p>$A$ を $K$ の要素を成分とする $m \times n$ 行列とし、$\boldsymbol{b} \in K^m$ とする。</p>
+  <ul>
+    <li>(1) $A\boldsymbol{x} = \boldsymbol{0}$ の解の全体 $W$ は、$K^n$ の部分空間である。これを<span class="term">解空間</span>という。</li>
+    <li>(2) $A\boldsymbol{x} = \boldsymbol{b}$ が解 $\boldsymbol{p}$ をもつとき、解の全体は $\{\boldsymbol{p} + \boldsymbol{w} \mid \boldsymbol{w} \in W\}$ である。</li>
+    <li>(3) $\boldsymbol{b} \ne \boldsymbol{0}$ なら、$A\boldsymbol{x} = \boldsymbol{b}$ の解の全体は部分空間でない。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $A\boldsymbol{0} = \boldsymbol{0}$ である。$A\boldsymbol{x} = \boldsymbol{0}$, $A\boldsymbol{y} = \boldsymbol{0}$ なら、$A(\boldsymbol{x} + \boldsymbol{y}) = A\boldsymbol{x} + A\boldsymbol{y} = \boldsymbol{0}$, $A(c\boldsymbol{x}) = cA\boldsymbol{x} = \boldsymbol{0}$ である。定理 3.8 により、$W$ は部分空間である。</p>
+  <p>
+    (2) は定理 1.12 である。$A\boldsymbol{x} = \boldsymbol{b}$ は、$A(\boldsymbol{x} - \boldsymbol{p}) = \boldsymbol{0}$、つまり $\boldsymbol{x} - \boldsymbol{p} \in W$ と同値だからである。(3) $A\boldsymbol{0} = \boldsymbol{0} \ne \boldsymbol{b}$ なので、解の全体は $\boldsymbol{0}$ を含まない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 330" width="580" role="img" aria-label="原点を通る平面と、それを平行移動した平面"><path class="line" stroke-width="1.6" style="fill:var(--shade)" d="M52.3 219.3L323.7 168.7L447.7 260.7L176.3 311.3Z"/><path class="line" stroke-width="1.6" style="fill:var(--shade)" d="M86.3 79.3L357.7 28.7L481.7 120.7L210.3 171.3Z"/><line class="c1" x1="250" y1="240" x2="328.161" y2="225.789" stroke-width="3.2"/><path d="M338.0 224.0L329.1 230.7L327.3 220.9Z" class="f1"/><line class="c1" x1="250" y1="240" x2="218" y2="216" stroke-width="3.2"/><path d="M210.0 210.0L221.0 212.0L215.0 220.0Z" class="f1"/><line class="c2" x1="250" y1="240" x2="281.64" y2="109.718" stroke-width="3.2"/><path d="M284.0 100.0L286.5 110.9L276.8 108.5Z" class="f2"/><circle class="line" cx="250" cy="240" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><line class="c1" x1="284" y1="100" x2="362.161" y2="85.7889" stroke-width="3.2"/><path d="M372.0 84.0L363.1 90.7L361.3 80.9Z" class="f1"/><text x="244" y="264" font-size="16" text-anchor="middle" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px">O</text><text x="350" y="232" font-size="18" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">w</text><text x="258" y="188" font-size="18" text-anchor="end" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">p</text><text x="382" y="104" font-size="18" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">p + w</text><text x="470" y="276" font-size="19" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">W</text><text x="498" y="136" font-size="19" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">p + W</text></svg></div>
+  <figcaption>
+    <b>図 3.3</b>下は $A\boldsymbol{x} = \boldsymbol{0}$ の解空間 $W$ で、原点 O を通る。上は $A\boldsymbol{x} = \boldsymbol{b}$ の解の全体で、$W$ を $\boldsymbol{p}$ だけ平行移動したものである。上は平面の形をしているが、部分空間ではない。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-subspaces">
+  <p class="box-title"><span class="box-kind">例 3.10</span>関数や数列の部分空間</p>
+  <ul>
+    <li>
+      <strong>連続関数と微分可能な関数。</strong>$\mathbb{R}$ から $\mathbb{R}$ への関数の全体を $F$ とする。連続関数の全体 $C$ と、微分可能な関数の全体 $D$ は、どちらも $F$ の部分空間である。「連続関数の和は連続」という「解析 I」の定理は、この言葉では「$C$ は和について閉じている」となる。$D \subset C \subset F$ である。</li>
+    <li>
+      <strong>次数の制限。</strong>次数が $n$ 以下の多項式の全体（$0$ を含む）は、$K[x]$ の部分空間である。次数がちょうど $n$（$n \ge 1$）の多項式の全体は、部分空間でない。$(x^n + 1) - x^n = 1$ のように、次数が下がることがあるからである。</li>
+    <li>
+      <strong>漸化式。</strong>$x_{n+2} = x_{n+1} + x_n$ をすべての $n$ で満たす数列の全体は、数列の空間の部分空間である。フィボナッチ数列もその 1 つである。</li>
+    <li>
+      <strong>微分方程式。</strong>$f'' = -f$ を満たす関数の全体は、部分空間である。$(f + g)'' = f'' + g'' = -(f + g)$ となるからである。$\cos$ と $\sin$ が属するので、図 3.1 の波 $a\cos x + b\sin x$ はすべてここに属する。</li>
+  </ul>
+</div>
+
+<p>
+  最後の 2 つは、$A\boldsymbol{x} = \boldsymbol{0}$ と同じ形をしている。右辺が $0$ で、左辺が和と定数倍を保つ。<strong>「重ね合わせ」のできる方程式の解は、いつも部分空間になる</strong>。物理で波を重ねられるのは、このためである。</p>
+
+<!-- ================================================================ -->
+<h2 id="span"><span class="sec-no">7</span>線形結合と、張られる空間</h2>
+
+<p>部分空間を、条件で切り出すのではなく、いくつかのベクトルから作り出すこともできる。</p>
+
+<div class="box def" id="def-span">
+  <p class="box-title"><span class="box-kind">定義 3.11</span>線形結合、張る空間</p>
+  <p>$\boldsymbol{v}_1, \dots, \boldsymbol{v}_k \in V$ と $c_1, \dots, c_k \in K$ に対して、</p>
+  $$c_1\boldsymbol{v}_1 + c_2\boldsymbol{v}_2 + \dots + c_k\boldsymbol{v}_k$$
+  <p>
+    を、$\boldsymbol{v}_1, \dots, \boldsymbol{v}_k$ の<span class="term">線形結合</span>という。部分集合 $S \subset V$ に対して、$S$ から<strong>有限個</strong>のベクトルを選んで作れる線形結合の全体を $\operatorname{span} S$ と書き、$S$ の<span class="term">張る</span>空間という。$\operatorname{span} \varnothing = \{\boldsymbol{0}\}$ と約束する。</p>
+</div>
+
+<div class="box thm" id="thm-span">
+  <p class="box-title"><span class="box-kind">定理 3.12</span>張る空間は、最小の部分空間である</p>
+  <p>$\operatorname{span} S$ は $V$ の部分空間で、$S$ を含む。また、$S$ を含むどの部分空間 $W$ についても、$\operatorname{span} S \subset W$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$S = \varnothing$ なら明らかなので、$S \ne \varnothing$ とする。$\boldsymbol{v} \in S$ をとると、$\boldsymbol{0} = 0\boldsymbol{v}$ と $\boldsymbol{v} = 1\boldsymbol{v}$ は $\operatorname{span} S$ に属する。2 つの線形結合の和は、項をつなげればやはり $S$ の有限個のベクトルの線形結合であり、線形結合のスカラー倍もそうである。よって、部分空間である。</p>
+  <p>
+    $W$ を、$S$ を含む部分空間とする。$W$ はスカラー倍と和について閉じているので、$S$ のベクトルの線形結合はすべて $W$ に属する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-span">
+  <p class="box-title"><span class="box-kind">例 3.13</span>張る空間を調べる</p>
+  <p><strong>$\mathbb{R}^3$ の 2 つのベクトル。</strong>次の 2 つが張る空間 $W$ を、式で表そう。</p>
+  $$\boldsymbol{v}_1 = \begin{pmatrix} 1 \\ 0 \\ 1 \end{pmatrix}, \quad \boldsymbol{v}_2 = \begin{pmatrix} 0 \\ 1 \\ 2 \end{pmatrix}$$
+  <p>$(x, y, z) = s\boldsymbol{v}_1 + t\boldsymbol{v}_2$ となる $s$, $t$ があるかどうかは、連立一次方程式の問題である。</p>
+  $$\left(\begin{array}{cc|c} 1 & 0 & x \\ 0 & 1 & y \\ 1 & 2 & z \end{array}\right) \to \left(\begin{array}{cc|c} 1 & 0 & x \\ 0 & 1 & y \\ 0 & 0 & z - x - 2y \end{array}\right)$$
+  <p>
+    解がある条件は、$z = x + 2y$ である。$W$ は、原点を通るこの平面である。同じ部分空間を、「2 つのベクトルが張る」とも、「1 つの方程式の解空間」とも表せる。</p>
+  <p>
+    <strong>多項式。</strong>$S = \{1, x, x^2, x^3, \dots\}$ とすると、$\operatorname{span} S = K[x]$ である。どの多項式も、有限個の項しかもたないからである。「解析 I」第 9 章の $e^x = 1 + x + \frac{x^2}{2} + \cdots$ は、無限個の和なので線形結合ではない。無限個の和には極限が必要で、ベクトル空間の公理には極限がない。</p>
+</div>
+
+<p>
+  行列 $A$ の列を $\boldsymbol{a}_1, \dots, \boldsymbol{a}_n$ とすると、$A\boldsymbol{x}$ は列の線形結合 $x_1\boldsymbol{a}_1 + \dots + x_n\boldsymbol{a}_n$ だった（定義 2.1）。だから、次の言い換えができる。</p>
+
+$$A\boldsymbol{x} = \boldsymbol{b} \text{ に解がある} \iff \boldsymbol{b} \in \operatorname{span}\{\boldsymbol{a}_1, \dots, \boldsymbol{a}_n\}$$
+
+<!-- ================================================================ -->
+<h2 id="sums"><span class="sec-no">8</span>部分空間の和と直和</h2>
+
+<p>2 つの部分空間から、新しい部分空間を作ろう。小さいほうは共通部分、大きいほうは和である。</p>
+
+<div class="box thm" id="thm-meet">
+  <p class="box-title"><span class="box-kind">定理 3.14</span>共通部分</p>
+  <p>$W_1$, $W_2$ が $V$ の部分空間なら、$W_1 \cap W_2$ も部分空間である。部分空間がいくつあっても、無限個あっても、その共通部分は部分空間である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\boldsymbol{0}$ は、すべての部分空間に属する。$\boldsymbol{u}$, $\boldsymbol{v}$ がすべてに属するなら、どの部分空間も閉じているので、$\boldsymbol{u} + \boldsymbol{v}$ も $a\boldsymbol{u}$ も、すべてに属する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>一方、和集合 $W_1 \cup W_2$ は、図 3.2 の 2 本の座標軸のように、ふつうは部分空間でない。そこで、足りないものを補う。</p>
+
+<div class="box def" id="def-sum">
+  <p class="box-title"><span class="box-kind">定義 3.15</span>和空間、直和</p>
+  <p>$V$ の部分空間 $W_1$, $W_2$ に対して、</p>
+  $$W_1 + W_2 = \{\boldsymbol{w}_1 + \boldsymbol{w}_2 \mid \boldsymbol{w}_1 \in W_1,\ \boldsymbol{w}_2 \in W_2\}$$
+  <p>
+    を<span class="term">和空間</span>という。$W_1 + W_2$ のどの要素も、$W_1$ の要素と $W_2$ の要素の和として<strong>ただ 1 通り</strong>に書けるとき、この和は<span class="term">直和</span>であるといい、$W_1 \oplus W_2$ と書く。</p>
+</div>
+
+<p>
+  $W_1 + W_2$ は部分空間である。$(\boldsymbol{w}_1 + \boldsymbol{w}_2) + (\boldsymbol{w}_1' + \boldsymbol{w}_2') = (\boldsymbol{w}_1 + \boldsymbol{w}_1') + (\boldsymbol{w}_2 + \boldsymbol{w}_2')$ のように並べ替えれば、閉じていることが分かる。$W_1$ と $W_2$ をどちらも含む部分空間のうちで、最小のものである。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 610 240" width="610" role="img" aria-label="左は 2 本の直線への一意な分解、右は一意でない分解"><rect class="panel" x="10" y="10" width="280" height="220" stroke-width="1"/><line class="line" x1="17.2" y1="190.7" x2="283.6" y2="124.1" stroke-width="1.8"/><line class="line" x1="80.8" y1="227.6" x2="152.8" y2="11.6" stroke-width="1.8"/><line class="c2" x1="178.545" y1="150.364" x2="208" y2="62" stroke-width="1.6" stroke-dasharray="6 5"/><line class="c1" x1="129.455" y1="81.6364" x2="208" y2="62" stroke-width="1.6" stroke-dasharray="6 5"/><line class="c1" x1="100" y1="170" x2="168.844" y2="152.789" stroke-width="3.2"/><path d="M178.5 150.4L170.1 157.6L167.6 147.9Z" class="f1"/><line class="c2" x1="100" y1="170" x2="126.292" y2="91.1232" stroke-width="3.2"/><path d="M129.5 81.6L131.0 92.7L121.5 89.5Z" class="f2"/><text x="258.4" y="154.4" font-size="17" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">W₁</text><text x="133.2" y="36.4" font-size="17" text-anchor="end" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">W₂</text><text x="174.545" y="172.364" font-size="16" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">w₁</text><text x="117.455" y="85.6364" font-size="16" text-anchor="end" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">w₂</text><line class="line" x1="100" y1="170" x2="200.929" y2="69.0711" stroke-width="2.4"/><path d="M208.0 62.0L204.5 72.6L197.4 65.5Z" style="fill:var(--text)"/><text x="216" y="54" font-size="18" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">v</text><circle class="line" cx="100" cy="170" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><rect class="panel" x="320" y="10" width="280" height="220" stroke-width="1" style="fill:var(--shade)"/><line class="line" x1="327.2" y1="190.7" x2="593.6" y2="124.1" stroke-width="1.8"/><line class="c2" x1="446" y1="161" x2="512.118" y2="70.0874" stroke-width="3.2"/><path d="M518.0 62.0L516.2 73.0L508.1 67.1Z" class="f2"/><line class="c1" x1="410" y1="170" x2="436.299" y2="163.425" stroke-width="3.2"/><path d="M446.0 161.0L437.5 168.3L435.1 158.6Z" class="f1"/><line class="c2" x1="554" y1="134" x2="522.472" y2="70.9443" stroke-width="3.2"/><path d="M518.0 62.0L526.9 68.7L518.0 73.2Z" class="f2"/><line class="c1" x1="410" y1="170" x2="544.299" y2="136.425" stroke-width="3.2"/><path d="M554.0 134.0L545.5 141.3L543.1 131.6Z" class="f1"/><text x="575.6" y="152.6" font-size="17" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">W₁</text><text x="332" y="32" font-size="14" text-anchor="start">W₂ は平面全体</text><line class="line" x1="410" y1="170" x2="510.929" y2="69.0711" stroke-width="2.4"/><path d="M518.0 62.0L514.5 72.6L507.4 65.5Z" style="fill:var(--text)"/><text x="526" y="54" font-size="18" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">v</text><circle class="line" cx="410" cy="170" r="4.5" stroke-width="1.8" style="fill:var(--text)"/></svg></div>
+  <figcaption>
+    <b>図 3.4</b>左: 平面は、2 本の直線 $W_1$, $W_2$ の直和である。$\boldsymbol{v}$ の分け方は 1 通りしかない。右: $W_2$ を平面全体にすると、和はやはり平面だが、分け方は何通りもあり、直和でない。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-direct">
+  <p class="box-title"><span class="box-kind">定理 3.16</span>直和の判定</p>
+  <p>$W_1 + W_2$ が直和であるための必要十分条件は、$W_1 \cap W_2 = \{\boldsymbol{0}\}$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 2 通りの書き方があれば、その差が共通部分の要素になる。</p>
+  <p>
+    <span class="proof-head">証明</span>$W_1 \cap W_2 = \{\boldsymbol{0}\}$ とし、$\boldsymbol{w}_1 + \boldsymbol{w}_2 = \boldsymbol{w}_1' + \boldsymbol{w}_2'$ とする。移項すると、$\boldsymbol{w}_1 - \boldsymbol{w}_1' = \boldsymbol{w}_2' - \boldsymbol{w}_2$ である。左辺は $W_1$ に、右辺は $W_2$ に属するので、このベクトルは $W_1 \cap W_2$ に属し、$\boldsymbol{0}$ である。よって $\boldsymbol{w}_1 = \boldsymbol{w}_1'$, $\boldsymbol{w}_2 = \boldsymbol{w}_2'$ となり、書き方は 1 通りである。</p>
+  <p>
+    逆に、直和であるとし、$\boldsymbol{w} \in W_1 \cap W_2$ とする。$\boldsymbol{w} = \boldsymbol{w} + \boldsymbol{0} = \boldsymbol{0} + \boldsymbol{w}$ は、どちらも $W_1$ の要素と $W_2$ の要素の和である。書き方は 1 通りだから、$\boldsymbol{w} = \boldsymbol{0}$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-evenodd">
+  <p class="box-title"><span class="box-kind">例 3.17</span>どんな関数も、偶関数と奇関数に分かれる</p>
+  <p>
+    $\mathbb{R}$ から $\mathbb{R}$ への関数の全体を $F$ とする。偶関数（$f(-x) = f(x)$）の全体 $W_1$ と、奇関数（$f(-x) = -f(x)$）の全体 $W_2$ は、$F$ の部分空間である。$F = W_1 \oplus W_2$ であることを示そう。</p>
+  <p>
+    <strong>共通部分は $\boldsymbol{0}$ だけである。</strong>$f$ が偶関数でも奇関数でもあれば、$f(x) = f(-x) = -f(x)$ なので、$2f(x) = 0$、つまり $f(x) = 0$ である。<strong>和は全体になる。</strong>どの $f$ も、次のように書ける。</p>
+  $$f(x) = \frac{f(x) + f(-x)}{2} + \frac{f(x) - f(-x)}{2}$$
+  <p>1 つめは偶関数、2 つめは奇関数である。直和なので、これ以外の分け方はない。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 604 264" width="604" role="img" aria-label="指数関数のグラフと、その偶関数の部分、奇関数の部分"><rect class="panel" x="8" y="10" width="176" height="220" stroke-width="1"/><line class="line-muted" x1="8" y1="150" x2="184" y2="150" stroke-width="0.9"/><line class="line-muted" x1="96" y1="10" x2="96" y2="230" stroke-width="0.9"/><path class="line" fill="none" stroke-width="3" d="M16.8 145.0L19.2 144.8L21.6 144.5L24.0 144.2L26.4 143.9L28.8 143.6L31.2 143.3L33.6 142.9L36.0 142.6L38.4 142.2L40.8 141.8L43.2 141.3L45.6 140.9L48.0 140.4L50.4 139.9L52.8 139.4L55.2 138.9L57.6 138.3L60.0 137.7L62.4 137.1L64.8 136.4L67.2 135.7L69.6 135.0L72.0 134.2L74.4 133.4L76.8 132.6L79.2 131.7L81.6 130.7L84.0 129.8L86.4 128.7L88.8 127.6L91.2 126.5L93.6 125.3L96.0 124.0L98.4 122.7L100.8 121.3L103.2 119.8L105.6 118.2L108.0 116.6L110.4 114.9L112.8 113.1L115.2 111.2L117.6 109.2L120.0 107.1L122.4 104.9L124.8 102.6L127.2 100.2L129.6 97.6L132.0 95.0L134.4 92.1L136.8 89.2L139.2 86.1L141.6 82.8L144.0 79.3L146.4 75.7L148.8 71.9L151.2 67.9L153.6 63.7L156.0 59.3L158.4 54.6L160.8 49.7L163.2 44.6L165.6 39.2L168.0 33.5L170.4 27.5L172.8 21.2L175.2 14.6"/><text x="96" y="254" font-size="15" text-anchor="middle">eˣ</text><rect class="panel" x="214" y="10" width="176" height="220" stroke-width="1"/><line class="line-muted" x1="214" y1="150" x2="390" y2="150" stroke-width="0.9"/><line class="line-muted" x1="302" y1="10" x2="302" y2="230" stroke-width="0.9"/><path class="c1" fill="none" stroke-width="3" d="M222.8 79.8L225.2 83.0L227.6 86.0L230.0 88.8L232.4 91.5L234.8 94.1L237.2 96.5L239.6 98.8L242.0 100.9L244.4 102.9L246.8 104.8L249.2 106.6L251.6 108.3L254.0 109.9L256.4 111.4L258.8 112.7L261.2 114.0L263.6 115.2L266.0 116.3L268.4 117.4L270.8 118.3L273.2 119.2L275.6 120.0L278.0 120.7L280.4 121.3L282.8 121.9L285.2 122.4L287.6 122.8L290.0 123.2L292.4 123.5L294.8 123.7L297.2 123.9L299.6 124.0L302.0 124.0L304.4 124.0L306.8 123.9L309.2 123.7L311.6 123.5L314.0 123.2L316.4 122.8L318.8 122.4L321.2 121.9L323.6 121.3L326.0 120.7L328.4 120.0L330.8 119.2L333.2 118.3L335.6 117.4L338.0 116.3L340.4 115.2L342.8 114.0L345.2 112.7L347.6 111.4L350.0 109.9L352.4 108.3L354.8 106.6L357.2 104.8L359.6 102.9L362.0 100.9L364.4 98.8L366.8 96.5L369.2 94.1L371.6 91.5L374.0 88.8L376.4 86.0L378.8 83.0L381.2 79.8"/><text x="302" y="254" font-size="15" text-anchor="middle">偶関数の部分</text><text x="199" y="126" font-size="22" text-anchor="middle">=</text><rect class="panel" x="420" y="10" width="176" height="220" stroke-width="1"/><line class="line-muted" x1="420" y1="150" x2="596" y2="150" stroke-width="0.9"/><line class="line-muted" x1="508" y1="10" x2="508" y2="230" stroke-width="0.9"/><path class="c2" fill="none" stroke-width="3" d="M428.8 215.2L431.2 211.8L433.6 208.5L436.0 205.4L438.4 202.4L440.8 199.5L443.2 196.8L445.6 194.2L448.0 191.6L450.4 189.2L452.8 186.9L455.2 184.7L457.6 182.6L460.0 180.6L462.4 178.6L464.8 176.7L467.2 174.9L469.6 173.1L472.0 171.4L474.4 169.7L476.8 168.1L479.2 166.6L481.6 165.0L484.0 163.5L486.4 162.1L488.8 160.7L491.2 159.3L493.6 157.9L496.0 156.6L498.4 155.2L500.8 153.9L503.2 152.6L505.6 151.3L508.0 150.0L510.4 148.7L512.8 147.4L515.2 146.1L517.6 144.8L520.0 143.4L522.4 142.1L524.8 140.7L527.2 139.3L529.6 137.9L532.0 136.5L534.4 135.0L536.8 133.4L539.2 131.9L541.6 130.3L544.0 128.6L546.4 126.9L548.8 125.1L551.2 123.3L553.6 121.4L556.0 119.4L558.4 117.4L560.8 115.3L563.2 113.1L565.6 110.8L568.0 108.4L570.4 105.8L572.8 103.2L575.2 100.5L577.6 97.6L580.0 94.6L582.4 91.5L584.8 88.2L587.2 84.8"/><text x="508" y="254" font-size="15" text-anchor="middle">奇関数の部分</text><text x="405" y="126" font-size="22" text-anchor="middle">+</text></svg></div>
+  <figcaption>
+    <b>図 3.5</b>$e^x$ を、偶関数 $\frac{1}{2}(e^x + e^{-x})$ と奇関数 $\frac{1}{2}(e^x - e^{-x})$ に分ける。この 2 つは、双曲線関数 $\cosh x$, $\sinh x$ と呼ばれる。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">9</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>ベクトルとは、向きと大きさをもつ量のことである</p>
+  <p>
+    この章の定義では、違う。公理に、向きも大きさも出てこない。多項式 $1 + x$ の「大きさ」は、何かを新しく決めなければ意味をもたない。長さと角度は、あとから付け加える別の構造で、第 9 章で「内積」として導入する。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$\mathbb{R}^2$ は $\mathbb{R}^3$ の部分空間である</p>
+  <p>
+    正しくない。$\mathbb{R}^2$ の要素は 2 つの数の組、$\mathbb{R}^3$ の要素は 3 つの数の組で、$\mathbb{R}^2$ は $\mathbb{R}^3$ の部分集合でさえない。部分空間なのは、$(x, y, 0)$ の形のベクトルの全体である。それは $\mathbb{R}^2$ とそっくりだが、同じものではない。「そっくり」の正確な意味は、第 5 章で「同型」として述べる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>2 つずつの共通部分が $\{\boldsymbol{0}\}$ なら、3 つの部分空間でも、分け方は 1 通りである</p>
+  <p>
+    正しくない。平面で、$x$ 軸、$y$ 軸、直線 $y = x$ を考える。どの 2 つも、共通部分は $\{\boldsymbol{0}\}$ である。しかし、$(1, 1) = (1, 0) + (0, 1) + (0, 0) = (0, 0) + (0, 0) + (1, 1)$ と、2 通りに書ける。定理 3.16 は、2 つの場合だけの定理である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>何が部分空間かは、集合だけで決まる</p>
+  <p>
+    正しくない。スカラーに何を使うかにもよる。$\mathbb{C}$ は、$\mathbb{R}$ 上のベクトル空間とも、$\mathbb{C}$ 上のベクトル空間ともみなせる。$\mathbb{R} \subset \mathbb{C}$ は、前者の部分空間だが、後者の部分空間ではない。$1 \in \mathbb{R}$ のスカラー倍 $i \cdot 1 = i$ が、$\mathbb{R}$ に属さないからである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">10</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$\mathbb{R}^3$ の次の部分集合は、部分空間か。</p>
+  <ol type="a">
+    <li>$x + 2y - z = 0$ を満たす $(x, y, z)$ の全体</li>
+    <li>$x + y = 1$ を満たす $(x, y, z)$ の全体</li>
+    <li>$xy = 0$ を満たす $(x, y, z)$ の全体</li>
+    <li>$x^2 + y^2 = 0$ を満たす $(x, y, z)$ の全体</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 部分空間である。同次方程式の解空間だからである（定理 3.9）。</p>
+      <p>(b) 部分空間でない。$\boldsymbol{0}$ を含まない。</p>
+      <p>(c) 部分空間でない。$(1, 0, 0)$ と $(0, 1, 0)$ は属するが、和 $(1, 1, 0)$ は属さない。</p>
+      <p>
+        (d) 部分空間である。実数では、$x^2 + y^2 = 0$ は $x = y = 0$ と同値で、$z$ 軸を表す。式が一次でないからといって、部分空間でないとは限らない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$\mathbb{R}$ から $\mathbb{R}$ への関数の全体の、次の部分集合は、部分空間か。</p>
+  <ol type="a">
+    <li>$f(0) = 0$ を満たす関数の全体</li>
+    <li>$f(0) = 1$ を満たす関数の全体</li>
+    <li>有界な関数の全体</li>
+    <li>単調増加な関数（$x \lt y$ なら $f(x) \le f(y)$）の全体</li>
+    <li>すべての $x$ で $f(x + 1) = f(x)$ を満たす関数の全体</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>部分空間であるのは、(a), (c), (e) である。</p>
+      <p>
+        (c) では、$|f| \le M$, $|g| \le N$ なら $|f + g| \le M + N$, $|af| \le |a|M$ となる。(a) と (e) は、条件の式が和と定数倍で保たれることから分かる。</p>
+      <p>
+        (b) は、零ベクトル（いつも $0$ の関数）を含まない。(d) は、和については閉じているが、$f(x) = x$ の $-1$ 倍は単調増加でない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$W = \operatorname{span}\{(1, 2, 3), (1, 1, 0)\} \subset \mathbb{R}^3$ とする。$(3, 4, 3)$ と $(1, 0, 0)$ は $W$ に属するか。また、$W$ を 1 つの方程式で表せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$(x, y, z) = s(1, 2, 3) + t(1, 1, 0)$ を解く。</p>
+      $$\left(\begin{array}{cc|c} 1 & 1 & x \\ 2 & 1 & y \\ 3 & 0 & z \end{array}\right) \to \left(\begin{array}{cc|c} 1 & 1 & x \\ 0 & -1 & y - 2x \\ 0 & 0 & 3x - 3y + z \end{array}\right)$$
+      <p>
+        解がある条件は、$3x - 3y + z = 0$ である。これが $W$ の方程式である。$(3, 4, 3)$ は満たすので属し、実際に $(1, 2, 3) + 2(1, 1, 0)$ である。$(1, 0, 0)$ は満たさないので属さない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$W_1$, $W_2$ を $V$ の部分空間とする。$W_1 \cup W_2$ が部分空間ならば、$W_1 \subset W_2$ または $W_2 \subset W_1$ であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>対偶を示す。どちらの包含も成り立たないとすると、$\boldsymbol{u} \in W_1$ で $\boldsymbol{u} \notin W_2$ のものと、$\boldsymbol{v} \in W_2$ で $\boldsymbol{v} \notin W_1$ のものがある。$\boldsymbol{u} + \boldsymbol{v} \in W_1$ とすると、$\boldsymbol{v} = (\boldsymbol{u} + \boldsymbol{v}) - \boldsymbol{u} \in W_1$ となり、矛盾する。$\boldsymbol{u} + \boldsymbol{v} \in W_2$ としても、同じように矛盾する。よって $\boldsymbol{u} + \boldsymbol{v} \notin W_1 \cup W_2$ であり、$W_1 \cup W_2$ は和について閉じていない。<span class="qed">∎</span>
+      </p>
+      <p>「属するものと属さないものの和は、属さない」という論法は、部分空間の証明で繰り返し使う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$V$ を、実数を成分とする $n \times n$ 行列の全体とする。$A^{\mathsf{T}} = A$ を満たす行列（対称行列）の全体を $W_1$、$A^{\mathsf{T}} = -A$ を満たす行列（交代行列という）の全体を $W_2$ とする。</p>
+  <ol type="a">
+    <li>$V = W_1 \oplus W_2$ であることを示せ。</li>
+    <li>$\begin{pmatrix} 1 & 4 \\ 2 & 3 \end{pmatrix}$ を、対称行列と交代行列の和に分けよ。</li>
+    <li>体が $\mathbb{F}_2$ のときは、どうなるか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 転置は和と定数倍を保つので、$W_1$ と $W_2$ は部分空間である。$A$ が両方に属するなら、$A = A^{\mathsf{T}} = -A$ だから $2A = O$、つまり $A = O$ である。また、どの $A$ も、</p>
+      $$A = \frac{1}{2}(A + A^{\mathsf{T}}) + \frac{1}{2}(A - A^{\mathsf{T}})$$
+      <p>と、対称行列と交代行列の和に書ける。定理 3.16 により、直和である。<span class="qed">∎</span></p>
+      <p>(b) (a) の式を使う。</p>
+      $$\begin{pmatrix} 1 & 4 \\ 2 & 3 \end{pmatrix} = \begin{pmatrix} 1 & 3 \\ 3 & 3 \end{pmatrix} + \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$$
+      <p>
+        (c) $\mathbb{F}_2$ では $-1 = 1$ なので、$W_1 = W_2$ となってしまい、$n \ge 2$ なら和は $V$ 全体にならない。(a) の証明では、$2$ で割るところが壊れる。$2 = 1 + 1 = 0$ だからである。例 3.17 とそっくりなのは、$f(x) \mapsto f(-x)$ も転置も、2 回行うと元に戻る操作だからである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$K = \{a + b\sqrt{2} \mid a, b \in \mathbb{Q}\}$ とする。</p>
+  <ol type="a">
+    <li>$K$ は、実数の和と積によって体になることを示せ。</li>
+    <li>$K$ は、$\mathbb{Q}$ 上のベクトル空間でもある。$K$ の要素を $a + b\sqrt{2}$ と書く書き方は、ただ 1 通りであることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 和と、$-1$ 倍について閉じていることは明らかである。積についても、</p>
+      $$(a + b\sqrt{2})(c + d\sqrt{2}) = (ac + 2bd) + (ad + bc)\sqrt{2}$$
+      <p>
+        なので閉じている。計算法則は、実数から受け継がれる。$0$ でない $a + b\sqrt{2}$ をとる。$a - b\sqrt{2} \ne 0$ である。もし $a = b\sqrt{2}$ なら、$b \ne 0$ のとき $\sqrt{2} = \frac{a}{b}$ が有理数となって矛盾し、$b = 0$ のとき $a = 0$ となって $a + b\sqrt{2} \ne 0$ に反するからである。よって $a^2 - 2b^2 \ne 0$ で、逆数は、</p>
+      $$\frac{1}{a + b\sqrt{2}} = \frac{a}{a^2 - 2b^2} - \frac{b}{a^2 - 2b^2}\sqrt{2}$$
+      <p>となり、$K$ に属する。<span class="qed">∎</span></p>
+      <p>
+        (b) $a + b\sqrt{2} = c + d\sqrt{2}$ なら、$a - c = (d - b)\sqrt{2}$ である。$d \ne b$ なら $\sqrt{2}$ が有理数になってしまうので、$d = b$ であり、$a = c$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        $K$ は、$\mathbb{Q}$ 上のベクトル空間とみると「平面」のように 2 つの数で表される。大きい体を、小さい体の上のベクトル空間とみることは、「群・環・体」のガロア理論の出発点である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$x_{n+2} = x_{n+1} + x_n$（$n = 1, 2, \dots$）を満たす実数列の全体を $W$ とする。</p>
+  <ol type="a">
+    <li>等比数列 $x_n = r^n$（$r \ne 0$）が $W$ に属するような $r$ をすべて求めよ。</li>
+    <li>(a) で求めた 2 つの等比数列が、$W$ を張ることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $r^{n+2} = r^{n+1} + r^n$ は、$r^n \ne 0$ で割って $r^2 = r + 1$ と同値である。よって、</p>
+      $$\alpha = \frac{1 + \sqrt{5}}{2}, \quad \beta = \frac{1 - \sqrt{5}}{2}$$
+      <p>の 2 つである。</p>
+      <p>
+        (b) $W$ の数列は、初めの 2 項 $x_1$, $x_2$ を決めれば、すべての項が決まる。だから、勝手な $(x_n) \in W$ に対して、次を満たす $s$, $t$ があればよい。</p>
+      $$\begin{pmatrix} \alpha & \beta \\ \alpha^2 & \beta^2 \end{pmatrix}\begin{pmatrix} s \\ t \end{pmatrix} = \begin{pmatrix} x_1 \\ x_2 \end{pmatrix}$$
+      <p>
+        $\alpha\beta^2 - \beta\alpha^2 = \alpha\beta(\beta - \alpha) \ne 0$ なので、定理 2.14 により、この行列は正則で、$s$, $t$ がある。数列 $(s\alpha^n + t\beta^n)$ は $W$ に属し、初めの 2 項が $(x_n)$ と等しいので、すべての項が等しい。<span class="qed">∎</span>
+      </p>
+      <p>
+        フィボナッチ数列も、2 つの等比数列の線形結合である。整数の列なのに、$\sqrt{5}$ が現れる。第 8 章では、同じ $\alpha$, $\beta$ が、第 2 章の問 6 の行列の「固有値」として現れる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p>
+    <span class="ex-no">問 8</span>体 $\mathbb{F}_2$ の上で考える。0 と 1 を 7 個並べた信号 $\boldsymbol{x} \in \mathbb{F}_2^7$ のうち、$H\boldsymbol{x} = \boldsymbol{0}$ を満たすものだけを使って通信する。その全体を $C$ とする。</p>
+  $$H = \begin{pmatrix} 0 & 0 & 0 & 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 0 & 0 & 1 & 1 \\ 1 & 0 & 1 & 0 & 1 & 0 & 1 \end{pmatrix}$$
+  <ol type="a">
+    <li>$C$ の要素は何個あるか。</li>
+    <li>$C$ の異なる 2 つの要素は、3 か所以上で異なることを示せ。</li>
+    <li>送る途中で、7 個のうち 1 個だけが反転した。受け取った $\boldsymbol{y}$ から、反転した場所を見つける方法を述べよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 第 1, 2, 4 列を見ると、行を入れ替えれば簡約階段形になることが分かる。階数は 3 で、自由変数は $7 - 3 = 4$ 個である。それぞれ 0 か 1 を選べるので、$2^4 = 16$ 個である。</p>
+      <p>
+        (b) $\boldsymbol{x}, \boldsymbol{x}' \in C$ が異なるとする。$C$ は部分空間だから、$\boldsymbol{d} = \boldsymbol{x} - \boldsymbol{x}' \in C$ で、$\boldsymbol{d} \ne \boldsymbol{0}$ である。$\boldsymbol{d}$ の成分のうち 1 であるものが、異なる場所を表す。1 が 1 個だけなら、$H\boldsymbol{d}$ は $H$ の 1 つの列で、$\boldsymbol{0}$ でない。1 が 2 個だけなら、$H\boldsymbol{d}$ は 2 つの異なる列の和である。$\mathbb{F}_2$ では、和が $\boldsymbol{0}$ になるのは 2 つの列が等しいときだけなので、これも $\boldsymbol{0}$ でない。どちらも $H\boldsymbol{d} = \boldsymbol{0}$ に反する。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) 第 $j$ 成分が反転したなら、$\boldsymbol{y} = \boldsymbol{x} + \boldsymbol{e}_j$ である。$H\boldsymbol{y} = H\boldsymbol{x} + H\boldsymbol{e}_j = H\boldsymbol{e}_j$ は、$H$ の第 $j$ 列である。$H$ の第 $j$ 列は $j$ の 2 進法表示だから、<strong>$H\boldsymbol{y}$ を 2 進法の数として読めば、反転した場所の番号になる</strong>。反転がなければ $\boldsymbol{0}$ になる。</p>
+      <p>
+        これは、ハミングが 1950 年に発表した誤り訂正符号である。0 と 1 だけの体の上でも線形代数がそのまま使えることが、通信や記録の技術を支えている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>$K$ を無限個の要素をもつ体とし、$V$ を $K$ 上のベクトル空間とする。$V$ は、$V$ と異なる有限個の部分空間の和集合にはならないことを示せ。また、$K = \mathbb{F}_2$ のときの反例を挙げよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$V = W_1 \cup \dots \cup W_k$（$W_i \ne V$）と書けたとし、そのような書き方のうち、$k$ が最小のものをとる。$W_1 \ne V$ なので $k \ge 2$ である。$k$ が最小だから、$W_1$ を除くと $V$ を覆えない。よって、$W_2, \dots, W_k$ のどれにも属さない $\boldsymbol{u} \in W_1$ がある。また、$W_1 \ne V$ なので、$\boldsymbol{v} \notin W_1$ がある。</p>
+      <p>
+        各 $c \in K$ について、$\boldsymbol{v} + c\boldsymbol{u}$ を考える。$\boldsymbol{u} \in W_1$, $\boldsymbol{v} \notin W_1$ なので、これは $W_1$ に属さない。だから、$W_2, \dots, W_k$ のどれかに属する。$c$ は無限個あるので、異なる $c$, $c'$ で、$\boldsymbol{v} + c\boldsymbol{u}$ と $\boldsymbol{v} + c'\boldsymbol{u}$ が同じ $W_i$（$i \ge 2$）に属するものがある。差 $(c - c')\boldsymbol{u}$ も $W_i$ に属し、$c - c' \ne 0$ なので $\boldsymbol{u} \in W_i$ となる。これは $\boldsymbol{u}$ の選び方に反する。<span class="qed">∎</span>
+      </p>
+      <p>
+        $K = \mathbb{F}_2$, $V = \mathbb{F}_2^2$ では、$V$ の要素は 4 個で、$\{\boldsymbol{0}, (1, 0)\}$, $\{\boldsymbol{0}, (0, 1)\}$, $\{\boldsymbol{0}, (1, 1)\}$ の 3 つの部分空間の和集合が $V$ になる。</p>
+      <p>平面を有限本の直線では覆えないことの、一般の姿である。無限個の中に同じ箱に入る 2 つがある、という鳩の巣原理が鍵になっている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>$f'' = -f$ を満たす 2 回微分可能な関数 $f : \mathbb{R} \to \mathbb{R}$ の全体を $W$ とする。</p>
+  <ol type="a">
+    <li>$g \in W$ が $g(0) = g'(0) = 0$ を満たすなら、$g = 0$ であることを示せ。</li>
+    <li>$W = \operatorname{span}\{\cos, \sin\}$ であることを示せ。</li>
+    <li>(b) を使って、$\cos(x + c) = \cos c\cos x - \sin c\sin x$ を導け。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $E(x) = g(x)^2 + g'(x)^2$ とおくと、</p>
+      $$E' = 2gg' + 2g'g'' = 2gg' - 2g'g = 0$$
+      <p>なので、$E$ は定数である。$E(0) = 0$ だから、いつも $g(x)^2 + g'(x)^2 = 0$ であり、$g = 0$ である。<span class="qed">∎</span></p>
+      <p>
+        (b) $\cos, \sin \in W$ で、$W$ は部分空間だから、$\operatorname{span}\{\cos, \sin\} \subset W$ である。逆に、$f \in W$ とし、$g = f - f(0){\cos} - f'(0)\sin$ とおく。$g \in W$ で、$g(0) = f(0) - f(0) = 0$, $g'(0) = f'(0) - f'(0) = 0$ である。(a) により $g = 0$、つまり $f = f(0){\cos} + f'(0)\sin$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) $f(x) = \cos(x + c)$ は $W$ に属し、$f(0) = \cos c$, $f'(0) = -\sin c$ である。(b) の最後の式に代入すればよい。<span class="qed">∎</span>
+      </p>
+      <p>
+        関数の世界は途方もなく広いのに、$f'' = -f$ の解は、$f(0)$ と $f'(0)$ という<strong>たった 2 つの数</strong>で決まる。図 3.1 で、波が平面の矢印とぴったり対応したのは、このためである。(a) の $E$ は、ばねにつながれた物体のエネルギーにあたる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">11</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>体は、四則演算のできる数の世界である。第 1 章と第 2 章の定理は、どんな体の上でも成り立つ。</li>
+    <li>ベクトル空間は、和とスカラー倍が 8 つの公理を満たす集合である。矢印、多項式、関数、数列、行列は、すべてベクトルになる。</li>
+    <li>部分空間かどうかは、$\boldsymbol{0}$ を含むこと、和で閉じていること、スカラー倍で閉じていることの 3 つで判定する。</li>
+    <li>$\operatorname{span} S$ は、$S$ の有限個のベクトルの線形結合の全体で、$S$ を含む最小の部分空間である。</li>
+    <li>$W_1 + W_2$ が直和であることは、$W_1 \cap W_2 = \{\boldsymbol{0}\}$ と同値である。</li>
+  </ul>
+</div>
+
+<p>
+  平面の矢印も、$f'' = -f$ の解も、2 つの数で表された。例 3.13 の平面も、2 つのベクトルで張られた。この「2」は、選び方によらない数なのだろうか。もっと少ないベクトルで張ることはできないのだろうか。次の章では、むだのないベクトルの組「基底」と、その個数「次元」を調べる。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="02-matrices.html">第 2 章 行列と一次変換</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 4 章 基底と次元（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var LA = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  pair: function (p) { return "(" + LA.num(p[0]) + ", " + LA.num(p[1]) + ")"; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return '<circle class="f' + n + '" cx="' + x0 + '" cy="' + y0 + '" r="5"/>';
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  },
+  line: function (x1, y1, x2, y2, cls, w, extra) {
+    return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"' + (extra || "") + "/>";
+  }
+};
+
+/* ---- 図 3.1: 同じ計算を 2 つの世界で見る ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var U = 20, CY = 150, OX = 145, R0 = 310, RW = 286, DASH = ' stroke-dasharray="5 4"';
+  /* a, b を係数とする式を文字にする */
+  function expr(a, b, p, q) {
+    var s = "";
+    [[a, p], [b, q]].forEach(function (t) {
+      if (!t[0]) return;
+      var m = Math.abs(t[0]);
+      s += (s ? (t[0] < 0 ? " − " : " + ") : t[0] < 0 ? "−" : "") + (m === 1 ? "" : LA.num(m) + (t[1].length > 2 ? " " : "")) + t[1];
+    });
+    return s || "0";
+  }
+  function terms(a, b, n) { var x = [a, b]; while (x.length < n) x.push(x[x.length - 1] - x[x.length - 2]); return x; }
+  function right(p, world, cls, w) {
+    var pts = [], i, x;
+    if (world === "seq") {
+      pts = terms(p[0], p[1], 9).map(function (v, k) { return [R0 + 23 + k * 30, CY - v * U]; });
+    } else {
+      for (i = 0; i <= 120; i++) {
+        x = i / 120;
+        if (world === "wave") { x = x * 3 * Math.PI - Math.PI; x = p[0] * Math.cos(x) + p[1] * Math.sin(x); }
+        else { x = 2 * x - 1; x = p[0] * x + p[1] * x * x; }
+        pts.push([R0 + RW * i / 120, CY - x * U]);
+      }
+    }
+    var h = '<path class="' + cls + '" data-role="curve" fill="none" stroke-width="' + (world === "seq" ? w * 0.5 : w) + '" d="M' + pts.map(function (q) { return q[0].toFixed(1) + " " + q[1].toFixed(1); }).join("L") + '"/>';
+    if (world === "seq") h += pts.map(function (q) { return '<circle ' + (cls === "line" ? 'style="fill:var(--text)"' : 'class="' + cls.replace("c", "f") + '"') + ' cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (cls === "line" ? 5 : 3.6) + '"/>'; }).join("");
+    return h;
+  }
+  function draw() {
+    var s = Number($("same-s").value) / 2, t = Number($("same-t").value) / 2, world = $("same-w").value;
+    var p = [2 * s, s], q = [-t, t], r = [p[0] + q[0], p[1] + q[1]], i, h = "";
+    h += '<rect class="panel" x="4" y="10" width="282" height="280" stroke-width="1"/><rect class="panel" x="' + R0 + '" y="10" width="' + RW + '" height="280" stroke-width="1"/>';
+    for (i = -6; i <= 6; i++) h += LA.line(OX + i * U, 10, OX + i * U, 290, "line-muted", i ? 0.3 : 0.9) + LA.line(4, CY - i * U, 286, CY - i * U, "line-muted", i ? 0.3 : 0.9);
+    h += LA.line(R0, CY, R0 + RW, CY, "line-muted", 0.9);
+    if (world !== "seq") { i = R0 + RW * (world === "wave" ? 1 / 3 : 1 / 2); h += LA.line(i, 10, i, 290, "line-muted", 0.9); }
+    function X(v) { return OX + v[0] * U; }
+    function Y(v) { return CY - v[1] * U; }
+    h += LA.line(X(p), Y(p), X(r), Y(r), "c2", 1.4, DASH) + LA.line(X(q), Y(q), X(r), Y(r), "c1", 1.4, DASH);
+    h += LA.line(OX, CY, X(r), Y(r), "line", 3) + '<circle style="fill:var(--text)" cx="' + X(r) + '" cy="' + Y(r) + '" r="5.5"/>';
+    h += LA.arrow(OX, CY, X(p), Y(p), 1) + LA.arrow(OX, CY, X(q), Y(q), 2);
+    h += right(p, world, "c1", 2) + right(q, world, "c2", 2) + right(r, world, "line", 3.2);
+    $("same-svg").innerHTML = h;
+    $("same-s-out").textContent = LA.num(s); $("same-t-out").textContent = LA.num(t);
+    function show(v) {
+      return world === "wave" ? expr(v[0], v[1], "cos x", "sin x") : world === "poly" ? expr(v[0], v[1], "x", "x²") : terms(v[0], v[1], 6).map(LA.num).join(", ") + ", …";
+    }
+    $("same-verdict").textContent = "左: " + LA.pair(p) + " と " + LA.pair(q) + " の和は " + LA.pair(r) + "。右: 「" + show(p) + "」と「" + show(q) + "」の和は「" + show(r) + "」。";
+  }
+  $("same-w").addEventListener("change", draw);
+  ["same-s", "same-t"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 3.2: 部分空間かどうか ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CX = 300, CY = 180, U = 28;
+  function on(k) { return [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(function (t) { return [t, t / 2 + k]; }); }
+  /* pts: 選べる点、has: W に入るか、ok: [和で閉じる, スカラー倍で閉じる] */
+  var SETS = {
+    off: { pts: on(1), has: function (p) { return p[1] === p[0] / 2 + 1; }, ok: [false, false] },
+    line: { pts: on(0), has: function (p) { return p[1] === p[0] / 2; }, ok: [true, true] },
+    quad: { pts: [[0, 0], [1, 0], [0, 2], [2, 1], [1, 3], [3, 1], [4, 2], [2, 2.5], [3, 3]], has: function (p) { return p[0] >= 0 && p[1] >= 0; }, ok: [true, false] },
+    axes: { pts: [[0, 0], [2, 0], [-3, 0], [0, 1], [0, -2], [0, 3], [4, 0], [-1, 0], [0, 2]], has: function (p) { return p[0] === 0 || p[1] === 0; }, ok: [false, true] },
+    grid: { pts: [[0, 0], [1, 0], [2, 1], [-1, 2], [3, -1], [-2, -2], [4, 1], [0, 3], [-3, 1]], has: function (p) { return p[0] % 1 === 0 && p[1] % 1 === 0; }, ok: [true, false] },
+    disc: { pts: [[0, 0], [1, 0], [0, 2], [-2, 0], [1, 1], [-1, 1], [1, -1], [1.5, 1], [0, -1.5]], has: function (p) { return p[0] * p[0] + p[1] * p[1] <= 4; }, ok: [false, false] },
+    zero: { pts: [0, 0, 0, 0, 0, 0, 0, 0, 0].map(function () { return [0, 0]; }), has: function (p) { return p[0] === 0 && p[1] === 0; }, ok: [true, true] },
+    all: { pts: [[0, 0], [1, 0], [-2, 1], [3, 2], [-1, -3], [4, -1], [2.5, 1], [0, 3], [-4, -1.5]], has: function () { return true; }, ok: [true, true] }
+  };
+  function px(x) { return CX + x * U; }
+  function py(y) { return CY - y * U; }
+  function region(key) {
+    var h = "", i, j, S = ' stroke="none" style="fill:var(--shade)"';
+    if (key === "off" || key === "line") { j = key === "off" ? 1 : 0; return LA.line(px(-10.6), py(-5.3 + j), px(10.6), py(5.3 + j), "line", 7, ' opacity="0.3"'); }
+    if (key === "quad") return '<rect x="' + CX + '" y="0" width="300" height="' + CY + '"' + S + "/>" + LA.line(CX, CY, 600, CY, "line", 4, ' opacity="0.3"') + LA.line(CX, CY, CX, 0, "line", 4, ' opacity="0.3"');
+    if (key === "axes") return LA.line(0, CY, 600, CY, "line", 7, ' opacity="0.3"') + LA.line(CX, 0, CX, 360, "line", 7, ' opacity="0.3"');
+    if (key === "disc") return '<circle class="line" cx="' + CX + '" cy="' + CY + '" r="' + 2 * U + '" stroke-width="1.5" style="fill:var(--shade)"/>';
+    if (key === "all") return '<rect x="0" y="0" width="600" height="360"' + S + "/>";
+    if (key === "zero") return '<circle cx="' + CX + '" cy="' + CY + '" r="11" style="fill:var(--text)" opacity="0.3"/>';
+    for (i = -10; i <= 10; i++) for (j = -6; j <= 6; j++) h += '<circle cx="' + px(i) + '" cy="' + py(j) + '" r="3.4" style="fill:var(--text)" opacity="0.35"/>';
+    return h;
+  }
+  function mark(p, inside, name, dy) {
+    var x = px(p[0]), y = py(p[1]), h, tx = x > 520 ? x - 12 : x + 12, ty = y + dy;
+    if (ty < 16) ty = y + 24;
+    if (ty > 352) ty = y - 12;
+    h = inside ? '<circle data-in="1" cx="' + x + '" cy="' + y + '" r="6.5" style="fill:var(--text)"/>' :
+      '<path class="line" data-in="0" fill="none" stroke-width="3.4" d="M' + (x - 7) + " " + (y - 7) + "L" + (x + 7) + " " + (y + 7) + "M" + (x - 7) + " " + (y + 7) + "L" + (x + 7) + " " + (y - 7) + '"/>';
+    return h + '<text x="' + tx + '" y="' + ty + '" font-size="17" text-anchor="' + (x > 520 ? "end" : "start") + '" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">' + name + "</text>";
+  }
+  function draw() {
+    var key = $("sub-w").value, S = SETS[key], u = S.pts[$("sub-u").value], v = S.pts[$("sub-v").value], c = Number($("sub-c").value) / 2;
+    var p = [u[0] + v[0], u[1] + v[1]], q = [c * u[0], c * u[1]], a = S.has(p), b = S.has(q), h = "", i;
+    for (i = -10; i <= 10; i++) h += LA.line(px(i), 0, px(i), 360, "line-muted", i ? 0.3 : 0.9);
+    for (i = -6; i <= 6; i++) h += LA.line(0, py(i), 600, py(i), "line-muted", i ? 0.3 : 0.9);
+    h += region(key);
+    h += LA.line(px(u[0]), py(u[1]), px(p[0]), py(p[1]), "c2", 1.4, ' stroke-dasharray="5 4"') + LA.line(px(v[0]), py(v[1]), px(p[0]), py(p[1]), "c1", 1.4, ' stroke-dasharray="5 4"');
+    h += LA.arrow(CX, CY, px(u[0]), py(u[1]), 1) + LA.arrow(CX, CY, px(v[0]), py(v[1]), 2);
+    if (p[0] === q[0] && p[1] === q[1]) h += mark(p, a, "u + v = cu", -12);
+    else h += mark(p, a, "u + v", -12) + mark(q, b, "cu", 25);
+    $("sub-svg").innerHTML = h;
+    $("sub-u-out").textContent = LA.pair(u); $("sub-v-out").textContent = LA.pair(v); $("sub-c-out").textContent = LA.num(c);
+    var good = S.ok[0] && S.ok[1];
+    $("sub-verdict").textContent = "u + v = " + LA.pair(p) + " は W に" + (a ? "入る" : "入らない") + "。cu = " + LA.pair(q) + " は W に" + (b ? "入る" : "入らない") + "。" +
+      (good ? "どう選んでも外に出ない。W は部分空間である。" : a && b ? "この選び方では外に出ないが、別の選び方を試してみよう。" : "外に出るものがあるので、W は部分空間でない。");
+  }
+  $("sub-w").addEventListener("change", draw);
+  ["sub-u", "sub-v", "sub-c"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
