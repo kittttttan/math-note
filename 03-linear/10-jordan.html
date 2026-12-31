@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第10章 ジョルダン標準形 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #merge .two,
+  #type .two { gap: 0.4rem 1.6rem; }
+  #merge .two span,
+  #type .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #merge input[type="range"],
+  #type input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #merge output,
+  #type output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #merge-svg,
+  #type-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">線形代数</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">線形代数 第 10 章</p>
+  <h1>ジョルダン標準形</h1>
+  <p class="subtitle">対角化できない行列の、いちばん簡単な姿</p>
+  <p class="lead">
+    固有ベクトルが足りない行列は、対角化できない。では、あきらめるしかないのだろうか。この章では、複素数の行列なら、どんなものでも「対角行列に、いくつかの 1 を添えただけ」の形にできることを示す。その形は 1 通りに決まり、相似な行列かどうかを完全に見分ける。最後に、行列の指数関数を使って微分方程式を解き、線形代数を締めくくる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>空間を、固有値ごとの広義固有空間に分解できる</li>
+      <li>べき零変換を、「鎖」の集まりとして理解できる</li>
+      <li>行列のジョルダン標準形と、それを与える基底を計算できる</li>
+      <li>最小多項式を使って、対角化可能かどうかを判定できる</li>
+      <li>行列の指数関数で、連立した微分方程式を解ける</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 固有ベクトルは、どこへ消えたのか</h2>
+
+<p>
+  せん断 $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ には、固有ベクトルの向きが 1 つしかない。2 次元なのに、もう 1 つはどこへ行ったのだろうか。いきなり固有値が等しい場合を考えず、少しだけ違う場合から近づけてみよう。</p>
+
+<div class="widget" id="merge">
+  <p class="widget-title"><span class="tag">図 10.1 操作できます</span>2 つの固有ベクトルが重なるとき</p>
+  <p class="note">$A = \begin{pmatrix} \lambda & 1 \\ 0 & \mu \end{pmatrix}$ の固有ベクトルは、$\lambda$ のもの（青）が $(1, 0)$、$\mu$ のもの（茶色）が $(1, \mu - \lambda)$ の向きである。$\mu$ を $\lambda$ に近づけてほしい。</p>
+  <div class="row two">
+    <span><label for="merge-a">λ = <output id="merge-a-out" for="merge-a"></output></label><input type="range" id="merge-a" min="0.5" max="1.5" step="0.1" value="1"></span>
+    <span><label for="merge-b">μ = <output id="merge-b-out" for="merge-b"></output></label><input type="range" id="merge-b" min="0.5" max="1.5" step="0.1" value="0.5"></span>
+  </div>
+  <div class="row two">
+    <span><label for="merge-k">k = <output id="merge-k-out" for="merge-k"></output></label><input type="range" id="merge-k" min="1" max="10" step="1" value="5"></span>
+  </div>
+  <svg id="merge-svg" viewBox="0 0 600 290" role="img" aria-label="左に 2 本の固有ベクトルの直線、右に A の k 乗"></svg>
+  <p class="verdict" id="merge-verdict" role="status"></p>
+</div>
+
+<p>
+  $\mu$ が $\lambda$ に近づくと、2 本の直線の間の角は小さくなり、等しくなった瞬間に重なる。固有ベクトルは、消えたのではなく、<strong>1 つに重なった</strong>のである。同時に、$A^k$ の右上の成分は $k\lambda^{k-1}$ になる。回数 $k$ が、指数だけでなく、係数としても現れる。</p>
+<p>
+  この現象は、どんな大きさの行列でも起こる。<strong>重なり方には何種類あり、どうすれば見分けられるのだろうか。</strong>
+</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 標準形をめぐる争い</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1868 年</time>
+    ワイエルシュトラスが、「単因子」を使って、2 つの行列にあたるものが移り合う条件を完全に決める。</li>
+  <li>
+    <time>1870 年</time>
+    カミーユ・ジョルダンが『置換論』で、一次の置き換えの標準形を示す。初めは、実数や複素数ではなく、有限個の数からなる体の上の話だった。</li>
+  <li>
+    <time>1874 年</time>
+    ジョルダンとクロネッカーが、2 つの理論の関係と優劣をめぐって論争する。</li>
+  <li>
+    <time>1878 年</time>
+    フロベニウスが、2 つの理論を結びつけ、最小多項式の考えも整理する。</li>
+  <li>
+    <time>1880 年代の終わり</time>
+    ペアノが、連立した線形の微分方程式の解を、いまの行列の指数関数にあたる級数で表す。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>美しい形か、計算できる条件か</p>
+  <p>
+    ジョルダンの方法は、行列を目に見える簡単な形に直す。ただし、固有方程式の根が必要である。5 次以上の方程式の根は、一般には、四則とべき根だけの式では書けない。クロネッカーは、この点を批判した。2 つの行列が相似かどうかは、行列式と、多項式の最大公約数を使えば、根を求めず、四則計算だけで判定できるからである。ジョルダンは、自分の方法のほうが、行列の働きがよく見えると反論した。</p>
+  <p>
+    どちらも正しかった。2 人は、同じ事実を違う側から見ていたのである。現在では、理論の見通しをよくするためにジョルダン標準形を、根を求めずに相似かどうかを調べるために、最大公約数による方法を使う。<strong>「どの基底で見ると、いちばん見やすいか」という第 6 章の問いに、最終的な答えを与えたのが、この標準形である。</strong>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="generalized"><span class="sec-no">3</span>固有値ごとに空間を分ける</h2>
+
+<p>
+  この章では、とくに断らないかぎり、$V$ を $\mathbb{C}$ 上の $n$ 次元のベクトル空間、$f$ を $V$ の線形変換、$I$ を恒等写像とする。$f \circ f$ を $f^2$ のように書く。</p>
+<p>
+  固有ベクトルは $(f - \lambda I)(\boldsymbol{v}) = \boldsymbol{0}$ となるベクトルである。1 回では $\boldsymbol{0}$ にならなくても、<strong>何回か施せば $\boldsymbol{0}$ になる</strong>ベクトルまで、仲間に入れることにする。</p>
+
+<div class="box def" id="def-generalized">
+  <p class="box-title"><span class="box-kind">定義 10.1</span>広義固有空間</p>
+  <p>
+    $\lambda$ を $f$ の固有値とする。$V(\lambda) = \operatorname{Ker}(f - \lambda I)^n$ を、固有値 $\lambda$ の<span class="term">広義固有空間</span>という。</p>
+</div>
+
+<p>
+  何乗しても、核は $n$ 乗より大きくならない（第 5 章の問 8）。だから、$V(\lambda)$ は、「$f - \lambda I$ を何回か施すと $\boldsymbol{0}$ になるベクトルの全体」である。固有空間 $V_\lambda$ は $V(\lambda)$ に含まれる。</p>
+
+<div class="box ex" id="ex-generalized">
+  <p class="box-title"><span class="box-kind">例 10.2</span>せん断の広義固有空間</p>
+  <p>
+    $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ では、$A - I = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ で、$(A - I)^2 = O$ である。固有空間は $x$ 軸だけだが、広義固有空間は平面全体である。$\boldsymbol{e}_2$ は固有ベクトルではないが、$A - I$ を 1 回施すと固有ベクトル $\boldsymbol{e}_1$ になる。</p>
+</div>
+
+<div class="box thm" id="thm-decomposition">
+  <p class="box-title"><span class="box-kind">定理 10.3</span>広義固有空間への分解</p>
+  <p>
+    $\lambda_1, \dots, \lambda_k$ を $f$ の互いに異なる固有値のすべて、$m_1, \dots, m_k$ をその重複度とする。このとき、次が成り立ち、$\dim V(\lambda_i) = m_i$ である。また、どの $V(\lambda_i)$ も $f$ の不変部分空間である。</p>
+  $$V = V(\lambda_1) \oplus \dots \oplus V(\lambda_k)$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 1 つの固有値について $V = \operatorname{Ker} g^n \oplus \operatorname{Im} g^n$ と分け、残りの空間で同じことを繰り返す。</p>
+  <p>
+    <span class="proof-head">証明</span>$f$ と $f - \lambda I$ は交換できるので、$(f - \lambda I)^n(\boldsymbol{v}) = \boldsymbol{0}$ なら $(f - \lambda I)^n(f(\boldsymbol{v})) = f((f - \lambda I)^n(\boldsymbol{v})) = \boldsymbol{0}$ である。よって、$V(\lambda)$ は不変部分空間である。</p>
+  <p>
+    <strong>1 つの固有値を分ける。</strong>$g = f - \lambda_1I$, $W = \operatorname{Im} g^n$ とおく。第 5 章の問 8 により、$V = V(\lambda_1) \oplus W$ であり、$W$ も $f$ の不変部分空間である。$V(\lambda_1)$ の固有ベクトル $\boldsymbol{v}$ の固有値を $\mu$ とすると、$\boldsymbol{0} = g^n(\boldsymbol{v}) = (\mu - \lambda_1)^n\boldsymbol{v}$ なので、$\mu = \lambda_1$ である。だから、$d = \dim V(\lambda_1)$ とすると、$V(\lambda_1)$ に制限した $f$ の固有多項式は $(t - \lambda_1)^d$ である。一方、固有値 $\lambda_1$ の固有ベクトルは $V(\lambda_1)$ に属し、$W$ には属さないので、$\lambda_1$ は $W$ に制限した $f$ の固有値ではない。</p>
+  <p>
+    定理 6.17 と定理 7.11 (3) により、$f$ の固有多項式は、2 つの制限の固有多項式の積である。よって、$d = m_1$ であり、$W$ での固有値は $\lambda_2, \dots, \lambda_k$、重複度は $m_2, \dots, m_k$ である。どの固有値を先に選んでも同じ議論ができるので、すべての $i$ で $\dim V(\lambda_i) = m_i$ である。</p>
+  <p>
+    <strong>繰り返す。</strong>$n$ についての帰納法を使う。$\dim W \lt n$ なので、$W$ は、$W$ での広義固有空間 $W(\lambda_2), \dots, W(\lambda_k)$ の直和である。$W(\lambda_i) \subset V(\lambda_i)$ で、次元はどちらも $m_i$ なので、2 つは等しい。よって、$V = V(\lambda_1) \oplus V(\lambda_2) \oplus \dots \oplus V(\lambda_k)$ となる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  固有空間では、次元が重複度に足りないことがあった。広義固有空間なら、<strong>いつもちょうど重複度に等しい</strong>。残る仕事は、1 つの $V(\lambda)$ の中を調べることである。そこでは、$N = f - \lambda I$ が、何回か繰り返すと零写像になる。</p>
+
+<!-- ================================================================ -->
+<h2 id="nilpotent"><span class="sec-no">4</span>べき零変換と鎖</h2>
+
+<div class="box def" id="def-chain">
+  <p class="box-title"><span class="box-kind">定義 10.4</span>べき零と鎖</p>
+  <p>
+    ある自然数 $k$ について $N^k = O$ となる線形変換 $N$ を、<span class="term">べき零</span>であるという。$N^{l-1}(\boldsymbol{w})$ は $\boldsymbol{0}$ でなく、$N^l(\boldsymbol{w}) = \boldsymbol{0}$ であるとき、次の $l$ 個のベクトルを、長さ $l$ の<span class="term">鎖</span>という。</p>
+  $$\boldsymbol{w}, \ N(\boldsymbol{w}), \ N^2(\boldsymbol{w}), \ \dots, \ N^{l-1}(\boldsymbol{w})$$
+</div>
+
+<div class="box ex" id="ex-derivative">
+  <p class="box-title"><span class="box-kind">例 10.5</span>微分は、1 本の鎖である</p>
+  <p>
+    次数が 3 以下の多項式の空間では、4 回微分すると必ず 0 になるので、微分はべき零である。$\frac{x^3}{6}$ から始めると、</p>
+  $$\frac{x^3}{6} \ \to \ \frac{x^2}{2} \ \to \ x \ \to \ 1 \ \to \ 0$$
+  <p>となり、長さ 4 の鎖が、空間全体の基底になる。例 6.3 で見つけた、微分がいちばん見やすくなる基底は、この鎖だった。</p>
+</div>
+
+<div class="box thm" id="thm-chain">
+  <p class="box-title"><span class="box-kind">定理 10.6</span>べき零変換は、鎖に分かれる</p>
+  <p>有限次元の空間 $V$ のべき零変換 $N$ に対して、いくつかの鎖をすべて並べた $V$ の基底がある。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 像 $\operatorname{Im} N$ は次元が小さいので、帰納法で鎖の基底がある。それぞれの鎖を 1 つずつ伸ばし、足りない分を核から補う。</p>
+  <p>
+    <span class="proof-head">証明</span>$\dim V$ についての帰納法を使う。$\dim V = 0$ なら、鎖は 0 本でよい。$\dim V \ge 1$ とする。$N$ が全射なら、$N$ のべきもすべて全射になり、べき零に反する。よって $\dim \operatorname{Im} N \lt \dim V$ である。$N$ は $\operatorname{Im} N$ をそれ自身の中に写すので、帰納法の仮定により、$\operatorname{Im} N$ には、鎖を並べた基底がある。</p>
+  <p>
+    その鎖の先頭を $\boldsymbol{u}_1, \dots, \boldsymbol{u}_s$、長さを $l_1, \dots, l_s$ とする。$\boldsymbol{u}_i \in \operatorname{Im} N$ なので、$N(\boldsymbol{w}_i) = \boldsymbol{u}_i$ となる $\boldsymbol{w}_i$ がある。$\boldsymbol{w}_i$ から始まる鎖の長さは $l_i + 1$ である。また、それぞれの鎖の最後のベクトル $\boldsymbol{z}_i = N^{l_i-1}(\boldsymbol{u}_i)$ は、$\operatorname{Ker} N$ の線形独立なベクトルなので、$\boldsymbol{y}_1, \dots, \boldsymbol{y}_t$ を加えて $\operatorname{Ker} N$ の基底にできる。$\boldsymbol{y}_j$ は、長さ 1 の鎖である。</p>
+  <p>
+    <strong>個数。</strong>伸ばした鎖と $\boldsymbol{y}_j$ を合わせると、$\dim \operatorname{Im} N + s + t$ 個である。$s + t = \dim \operatorname{Ker} N$ なので、次元定理により、これは $\dim V$ に等しい。</p>
+  <p>
+    <strong>線形独立。</strong>これらの線形結合が $\boldsymbol{0}$ になったとする。$N$ を施すと、$\boldsymbol{y}_j$ と $\boldsymbol{z}_i$ の項は消え、残りは $\operatorname{Im} N$ の基底の線形結合になる。よって、$\boldsymbol{y}_j$ と $\boldsymbol{z}_i$ 以外の係数はすべて 0 である。残った $\boldsymbol{y}_j$ と $\boldsymbol{z}_i$ は $\operatorname{Ker} N$ の基底なので、その係数もすべて 0 である。定理 4.13 により、これらは $V$ の基底である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 380 240" width="380" role="img" aria-label="像の鎖を 1 つずつ伸ばし、核の基底を補う"><rect class="panel" x="40" y="40" width="48" height="40" rx="6" stroke-width="1.4"/><rect class="f1" opacity="0.35" x="40" y="40" width="48" height="40" rx="6"/><text x="64" y="66" font-size="17" text-anchor="middle" style="font-weight:700;font-style:italic">z₁</text><rect class="panel" x="114" y="40" width="48" height="40" rx="6" stroke-width="1.4"/><rect class="f1" opacity="0.35" x="114" y="40" width="48" height="40" rx="6"/><text x="138" y="66" font-size="17" text-anchor="middle" style="font-weight:700;font-style:italic">u₁</text><line class="line" x1="111" y1="60" x2="101" y2="60" stroke-width="2"/><path d="M91.0 60.0L101.0 55.0L101.0 65.0Z" style="fill:var(--text)"/><rect class="panel" x="188" y="40" width="48" height="40" rx="6" stroke-width="1.4"/><text x="212" y="66" font-size="17" text-anchor="middle" style="font-weight:700;font-style:italic">w₁</text><line class="line" x1="185" y1="60" x2="175" y2="60" stroke-width="2"/><path d="M165.0 60.0L175.0 55.0L175.0 65.0Z" style="fill:var(--text)"/><rect class="panel" x="40" y="96" width="48" height="40" rx="6" stroke-width="1.4"/><rect class="f1" opacity="0.35" x="40" y="96" width="48" height="40" rx="6"/><text x="64" y="122" font-size="17" text-anchor="middle" style="font-weight:700;font-style:italic">z₂</text><rect class="panel" x="114" y="96" width="48" height="40" rx="6" stroke-width="1.4"/><text x="138" y="122" font-size="17" text-anchor="middle" style="font-weight:700;font-style:italic">w₂</text><line class="line" x1="111" y1="116" x2="101" y2="116" stroke-width="2"/><path d="M91.0 116.0L101.0 111.0L101.0 121.0Z" style="fill:var(--text)"/><rect class="panel" x="40" y="152" width="48" height="40" rx="6" stroke-width="1.4"/><rect class="f2" opacity="0.35" x="40" y="152" width="48" height="40" rx="6"/><text x="64" y="178" font-size="17" text-anchor="middle" style="font-weight:700;font-style:italic">y₁</text><rect class="line-muted" fill="none" stroke-width="1.4" stroke-dasharray="6 5" x="28" y="28" width="72" height="176" rx="9"/><text x="64" y="228" font-size="15" text-anchor="middle" style="font-style:italic">Ker N</text><text x="280" y="66" font-size="14" text-anchor="start">長さ 2 → 3</text><text x="206" y="122" font-size="14" text-anchor="start">長さ 1 → 2</text><text x="132" y="178" font-size="14" text-anchor="start">新しく加わる長さ 1</text></svg></div>
+  <figcaption>
+    <b>図 10.2</b>証明の 1 歩。青は、像 $\operatorname{Im} N$ の鎖の基底である。それぞれの鎖を右へ 1 つ伸ばし（白）、核に足りない分を補う（茶色）。左端の列が、核 $\operatorname{Ker} N$ の基底になる。</figcaption>
+</figure>
+
+<p>
+  鎖の選び方はいろいろある。しかし、鎖の<strong>長さの組</strong>は、1 通りに決まる。</p>
+
+<div class="box thm" id="thm-count">
+  <p class="box-title"><span class="box-kind">定理 10.7</span>鎖の長さは、核の次元で決まる</p>
+  <p>
+    $N$ をべき零変換とし、定理 10.6 のような基底をとる。長さが $k$ 以上の鎖の本数は、次の数に等しい（$N^0 = I$ とする）。よって、長さの組は、基底の選び方によらない。</p>
+  $$\dim \operatorname{Ker} N^k - \dim \operatorname{Ker} N^{k-1}$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$N^k$ は、鎖の最後の $k$ 個のベクトルを $\boldsymbol{0}$ に写し、残りを、互いに異なる基底ベクトルに写す。よって、$\operatorname{Ker} N^k$ の基底は、それぞれの鎖の最後の $k$ 個（長さが $k$ 未満なら全部）を集めたものである。$k - 1$ のときと比べて増えるのは、長さが $k$ 以上の鎖から 1 個ずつである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="widget" id="type">
+  <p class="widget-title"><span class="tag">図 10.3 操作できます</span>鎖の長さの組と、核の次元</p>
+  <p class="note">5 次元の空間のべき零変換 $N$ を、鎖の長さの組で選ぶ。右の図では、横の 1 行が 1 本の鎖で、$N$ は 1 つ左の箱へ動かす。左端の箱は $\boldsymbol{0}$ に写る。色のついた箱が、$\operatorname{Ker} N^k$ の基底である。</p>
+  <div class="row">
+    <label for="type-p">長さの組</label>
+    <select id="type-p">
+      <option value="5">5</option>
+      <option value="4,1">4, 1</option>
+      <option value="3,2" selected>3, 2</option>
+      <option value="3,1,1">3, 1, 1</option>
+      <option value="2,2,1">2, 2, 1</option>
+      <option value="2,1,1,1">2, 1, 1, 1</option>
+      <option value="1,1,1,1,1">1, 1, 1, 1, 1</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="type-k">k = <output id="type-k-out" for="type-k"></output></label><input type="range" id="type-k" min="0" max="5" step="1" value="1"></span>
+  </div>
+  <svg id="type-svg" viewBox="0 0 600 260" role="img" aria-label="左に N の表現行列、右に鎖を表す箱の図"></svg>
+  <p class="verdict" id="type-verdict" role="status"></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="jordan"><span class="sec-no">5</span>ジョルダン標準形</h2>
+
+<p>
+  長さ $l$ の鎖を、逆の順に $N^{l-1}(\boldsymbol{w}), \dots, N(\boldsymbol{w}), \boldsymbol{w}$ と並べて基底にする。$N$ は、1 つめを $\boldsymbol{0}$ に、$j$ 番目を $j - 1$ 番目に写すので、表現行列は、対角線のすぐ右上に 1 が並んだものになる。$f = \lambda I + N$ なら、対角線に $\lambda$ が加わる。</p>
+
+<div class="box def" id="def-block">
+  <p class="box-title"><span class="box-kind">定義 10.8</span>ジョルダン細胞</p>
+  <p>次の $l \times l$ 行列を、固有値 $\lambda$、大きさ $l$ の<span class="term">ジョルダン細胞</span>という。$J_1(\lambda) = (\lambda)$ である。</p>
+  $$J_l(\lambda) = \begin{pmatrix} \lambda & 1 & & \\ & \lambda & \ddots & \\ & & \ddots & 1 \\ & & & \lambda \end{pmatrix}$$
+</div>
+
+<div class="box thm" id="thm-jordan">
+  <p class="box-title"><span class="box-kind">定理 10.9</span>ジョルダン標準形</p>
+  <ul>
+    <li>(1) どんな複素数の正方行列 $A$ に対しても、正則行列 $P$ があって、$P^{-1}AP$ は、ジョルダン細胞を対角線に並べた行列になる。これを $A$ の<span class="term">ジョルダン標準形</span>という。</li>
+    <li>(2) ジョルダン標準形は、細胞の並べ方の順序を除いて、1 通りに決まる。</li>
+    <li>(3) 2 つの複素数の行列が相似であることは、ジョルダン標準形が（順序を除いて）等しいことと同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $f$ を $\boldsymbol{x} \mapsto A\boldsymbol{x}$ とし、定理 10.3 で空間を分ける。$V(\lambda_i)$ の上では、$N_i = f - \lambda_iI$ はべき零なので、定理 10.6 により、鎖を並べた基底がある。鎖ごとに逆の順に並べ、すべての $i$ について合わせると、求める $P$ の列になる。</p>
+  <p>
+    (2) $J$ を $A$ のジョルダン標準形とする。$(J - \lambda I)^k$ は、細胞ごとに計算できる。固有値が $\lambda$ でない細胞は、正則のままなので、核に影響しない。よって、定理 10.7 により、固有値 $\lambda$、大きさ $k$ 以上の細胞の個数は、</p>
+  $$\dim \operatorname{Ker}(A - \lambda I)^k - \dim \operatorname{Ker}(A - \lambda I)^{k-1}$$
+  <p>である。これは $A$ だけで決まる。</p>
+  <p>
+    (3) 標準形が等しければ、どちらも同じ行列に相似なので、相似である（細胞の順序は、基底の順序を変えれば入れ替わる）。逆に、相似な行列は、ともに同じ標準形に相似なので、(2) により標準形が等しい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 560 300" width="560" role="img" aria-label="固有値ごとの枠の中に、ジョルダン細胞が並ぶ"><rect class="line-muted" fill="none" stroke-width="1.5" stroke-dasharray="6 5" x="49" y="29" width="162" height="162" rx="5"/><rect class="f1" opacity="0.24" x="53" y="33" width="114" height="114" rx="5"/><text x="70" y="56" font-size="18" text-anchor="middle" style="font-weight:700">λ₁</text><text x="110" y="56" font-size="18" text-anchor="middle">1</text><text x="110" y="96" font-size="18" text-anchor="middle" style="font-weight:700">λ₁</text><text x="150" y="96" font-size="18" text-anchor="middle">1</text><text x="150" y="136" font-size="18" text-anchor="middle" style="font-weight:700">λ₁</text><rect class="f1" opacity="0.24" x="173" y="153" width="34" height="34" rx="5"/><text x="190" y="176" font-size="18" text-anchor="middle" style="font-weight:700">λ₁</text><rect class="line-muted" fill="none" stroke-width="1.5" stroke-dasharray="6 5" x="209" y="189" width="82" height="82" rx="5"/><rect class="f2" opacity="0.24" x="213" y="193" width="74" height="74" rx="5"/><text x="230" y="216" font-size="18" text-anchor="middle" style="font-weight:700">λ₂</text><text x="270" y="216" font-size="18" text-anchor="middle">1</text><text x="270" y="256" font-size="18" text-anchor="middle" style="font-weight:700">λ₂</text><path class="line" fill="none" stroke-width="2" d="M40 22Q18 150 40 278M300 22Q322 150 300 278"/><text x="334" y="116" font-size="14" text-anchor="start">V(λ₁): 細胞は大きさ 3 と 1</text><text x="334" y="236" font-size="14" text-anchor="start">V(λ₂): 細胞は大きさ 2</text></svg></div>
+  <figcaption>
+    <b>図 10.4</b>ジョルダン標準形の例。大きな枠が固有値ごとの広義固有空間、その中の色のついた四角がジョルダン細胞である。書いていない成分は 0 である。どの細胞も大きさ 1 なら、対角行列になる。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-compute">
+  <p class="box-title"><span class="box-kind">例 10.10</span>標準形を計算する</p>
+  $$A = \begin{pmatrix} 1 & -1 & -1 \\ 0 & 3 & 0 \\ 1 & 1 & 3 \end{pmatrix}$$
+  <p>第 2 行で展開すると、$\varphi_A(t) = (t - 3)\{(t - 1)(t - 3) + 1\} = (t - 2)^2(t - 3)$ である。</p>
+  <p>
+    <strong>固有値 2。</strong>$A - 2I = \begin{pmatrix} -1 & -1 & -1 \\ 0 & 1 & 0 \\ 1 & 1 & 1 \end{pmatrix}$ の核は 1 次元なので、鎖は 1 本で、長さは重複度の 2 である。$(A - 2I)^2$ の核は平面 $y = 0$ である。その中から、$A - 2I$ の核に入らない $\boldsymbol{w} = (1, 0, 0)$ を選ぶと、$(A - 2I)\boldsymbol{w} = (-1, 0, 1)$ となる。</p>
+  <p>
+    <strong>固有値 3。</strong>固有ベクトルは $(-1, 1, 1)$ である。鎖を逆の順に並べて、次のようになる。</p>
+  $$P = \begin{pmatrix} -1 & 1 & -1 \\ 0 & 0 & 1 \\ 1 & 0 & 1 \end{pmatrix}, \quad P^{-1}AP = \begin{pmatrix} 2 & 1 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}$$
+  <p>鎖は、<strong>先頭 $\boldsymbol{w}$ を選んでから下る</strong>と間違えにくい。固有ベクトルから逆にさかのぼろうとすると、さかのぼれないことがある。</p>
+</div>
+
+<div class="box ex" id="ex-classify">
+  <p class="box-title"><span class="box-kind">例 10.11</span>べき零行列は、何種類あるか</p>
+  <p>
+    $n \times n$ のべき零行列を、相似なものは同じとみて数えると、鎖の長さの組、つまり「$n$ を自然数の和に分ける方法」の数だけある。$n = 1, 2, 3, 4, 5$ なら $1, 2, 3, 5, 7$ 種類である。$n = 4$ の 5 種類は、</p>
+  $$4, \quad 3 + 1, \quad 2 + 2, \quad 2 + 1 + 1, \quad 1 + 1 + 1 + 1$$
+  <p>である。行列の分類が、自然数の足し算の問題になった。この分け方の数は「分割数」と呼ばれ、オイラー以来、数論で研究されている。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="minimal"><span class="sec-no">6</span>最小多項式</h2>
+
+<p>
+  ケイリー・ハミルトンの定理により、$\varphi_A(A) = O$ である。だが、もっと次数の低い多項式で $O$ になることもある。たとえば、$I - I = O$ なので、単位行列は $t - 1$ で済む。</p>
+
+<div class="box def" id="def-minimal">
+  <p class="box-title"><span class="box-kind">定義 10.12</span>最小多項式</p>
+  <p>
+    $g(A) = O$ となる、最高次の係数が 1 の多項式 $g$ のうち、次数が最も低いものを、$A$ の<span class="term">最小多項式</span>といい、$m_A$ と書く。</p>
+</div>
+
+<p>
+  $g(A) = O$ となる多項式 $g$ は、$m_A$ で割り切れる。$g$ を $m_A$ で割った余りを $r$ とすると $r(A) = O$ で、$r \ne 0$ なら次数の最小性に反するからである。とくに、$m_A$ は 1 つに決まり、$\varphi_A$ を割り切る。</p>
+
+<div class="box thm" id="thm-minimal">
+  <p class="box-title"><span class="box-kind">定理 10.13</span>最小多項式と対角化</p>
+  <p>
+    $A$ を複素数の正方行列、$\lambda_1, \dots, \lambda_k$ を互いに異なる固有値のすべてとする。固有値 $\lambda_i$ のジョルダン細胞のうち、最大のものの大きさを $s_i$ とすると、次が成り立つ。</p>
+  $$m_A(t) = (t - \lambda_1)^{s_1}\cdots(t - \lambda_k)^{s_k}$$
+  <p>とくに、$A$ が対角化可能であることは、$m_A$ が重根をもたないことと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$g(P^{-1}AP) = P^{-1}g(A)P$ なので、$A$ はジョルダン標準形であるとしてよい。$g(A) = O$ は、すべての細胞 $J_s(\lambda)$ について $g(J_s(\lambda)) = O$ となることと同値である。$g$ を $g(t) = \sum c_j(t - \lambda)^j$ と書き直し、$N = J_s(0)$ とすると、$g(J_s(\lambda)) = \sum c_jN^j$ である。$N^j$ は、$j \lt s$ なら対角線の $j$ 本右上に 1 が並ぶ行列、$j \ge s$ なら $O$ である。よって、$g(J_s(\lambda)) = O$ は、$c_0 = \dots = c_{s-1} = 0$、つまり、$g$ が $(t - \lambda)^s$ で割り切れることと同値である。</p>
+  <p>
+    すべての細胞についての条件を合わせると、$g$ が、すべての $i$ について $(t - \lambda_i)^{s_i}$ で割り切れることになる。その最小のものが、定理の式である。後半は、対角化可能であることが、すべての細胞の大きさが 1 であることと同値だから成り立つ。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-finiteorder">
+  <p class="box-title"><span class="box-kind">例 10.14</span>何回か繰り返すと元に戻る変換</p>
+  <p>
+    $A^m = I$ となる複素数の行列 $A$ は、必ず対角化できる。$t^m - 1$ は $A$ を代入すると $O$ になるので、$m_A$ は $t^m - 1$ を割り切る。$t^m - 1$ の根は、絶対値 1、偏角 $\frac{2\pi j}{m}$ の $m$ 個で、すべて異なる。よって、$m_A$ は重根をもたない。</p>
+  <p>
+    固有値も固有ベクトルも計算していないのに、対角化できることが分かった。この方法は、「群・環・体」の先にある、群の表現の理論の出発点になる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exponential"><span class="sec-no">7</span>行列の指数関数</h2>
+
+<p>
+  1 変数の微分方程式 $x' = ax$ の解は、$x = e^{at}x(0)$ だった。連立した $\boldsymbol{x}' = A\boldsymbol{x}$ も、$\boldsymbol{x} = e^{tA}\boldsymbol{x}(0)$ と書けないだろうか。「解析 I」では、$e^x$ を級数で定めた。級数なら、$x$ の代わりに行列を入れられる。</p>
+
+<div class="box def" id="def-exp">
+  <p class="box-title"><span class="box-kind">定義 10.15</span>行列の指数関数</p>
+  <p>複素数の $n \times n$ 行列 $A$ に対して、次のように定める。</p>
+  $$e^A = I + A + \frac{A^2}{2!} + \frac{A^3}{3!} + \cdots$$
+</div>
+
+<p>
+  成分ごとに収束することを確かめる。成分の絶対値の最大値を $M$ とすると、$A^k$ の成分の絶対値は $(nM)^k$ 以下である。$\sum \frac{(nM)^k}{k!}$ は収束するので、どの成分の級数も絶対収束する。</p>
+
+<div class="box thm" id="thm-exp">
+  <p class="box-title"><span class="box-kind">定理 10.16</span>行列の指数関数の性質</p>
+  <ul>
+    <li>(1) $(e^{tA})' = Ae^{tA}$ である（$t$ は実数）。</li>
+    <li>(2) $e^A$ は正則で、逆行列は $e^{-A}$ である。</li>
+    <li>(3) $AB = BA$ なら、$e^{A+B} = e^Ae^B$ である。</li>
+    <li>(4) $e^{P^{-1}AP} = P^{-1}e^AP$ である。</li>
+    <li>(5) $\boldsymbol{x}' = A\boldsymbol{x}$ の解は、$\boldsymbol{x}(t) = e^{tA}\boldsymbol{x}(0)$ だけである。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $e^{tA} = \sum \frac{t^k}{k!}A^k$ の各成分は、$t$ のべき級数で、すべての $t$ で収束する。「解析 I」の定理 9.7 により、項別に微分できる（複素数のときは、実部と虚部に分ける）。$\sum_{k \ge 1} \frac{t^{k-1}}{(k-1)!}A^k = Ae^{tA}$ である。</p>
+  <p>
+    (2) $A$ と $e^{tA}$ は交換できるので、積の微分により $(e^{-tA}e^{tA})' = -Ae^{-tA}e^{tA} + e^{-tA}Ae^{tA} = O$ である。よって $e^{-tA}e^{tA}$ は定数で、$t = 0$ のときの値 $I$ に等しい。$t = 1$ とすればよい。</p>
+  <p>
+    (3) $G(t) = e^{t(A+B)}e^{-tA}e^{-tB}$ とおく。$A$ と $B$ が交換できるので、ここに現れる行列はすべて交換でき、$G' = (A + B)G - AG - BG = O$ となる。よって $G(t) = G(0) = I$ である。$t = 1$ とし、(2) を使えばよい。</p>
+  <p>(4) $(P^{-1}AP)^k = P^{-1}A^kP$ を足し合わせればよい。</p>
+  <p>
+    (5) $e^{tA}\boldsymbol{x}(0)$ が解であることは、(1) から分かる。$\boldsymbol{x}(t)$ を任意の解とすると、$(e^{-tA}\boldsymbol{x})' = -Ae^{-tA}\boldsymbol{x} + e^{-tA}A\boldsymbol{x} = \boldsymbol{0}$ である。よって、$e^{-tA}\boldsymbol{x}(t)$ は定数 $\boldsymbol{x}(0)$ で、$\boldsymbol{x}(t) = e^{tA}\boldsymbol{x}(0)$ となる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-blockpower">
+  <p class="box-title"><span class="box-kind">例 10.17</span>ジョルダン細胞の $k$ 乗と指数関数</p>
+  <p>
+    $J = \lambda I + N$ で、$\lambda I$ と $N$ は交換できる。大きさが 2 なら $N^2 = O$ なので、二項定理は 2 項で終わり、$J^k = \lambda^kI + k\lambda^{k-1}N$ となる。また、定理 10.16 (3) により、$e^{tJ} = e^{\lambda t}(I + tN)$ である。</p>
+  $$J^k = \begin{pmatrix} \lambda^k & k\lambda^{k-1} \\ 0 & \lambda^k \end{pmatrix}, \quad e^{tJ} = \begin{pmatrix} e^{\lambda t} & te^{\lambda t} \\ 0 & e^{\lambda t} \end{pmatrix}$$
+  <p>
+    これが、図 10.1 の $k\lambda^{k-1}$ と、第 8 章の問 5 に現れた $n2^n$ の正体である。<strong>固有値が重なり、固有ベクトルが足りないとき、その不足が $k$ や $t$ という因子になって現れる。</strong>
+  </p>
+</div>
+
+<div class="box ex" id="ex-damping">
+  <p class="box-title"><span class="box-kind">例 10.18</span>いちばん速く止まるドア</p>
+  <p>
+    ばねと、動きを妨げる油のついたドアの動きは、$x'' + 2cx' + x = 0$（$c \gt 0$ は抵抗の強さ）で表せる。$y = x'$ とおくと、$\begin{pmatrix} 0 & 1 \\ -1 & -2c \end{pmatrix}$ を係数とする連立方程式になり、固有方程式は $t^2 + 2ct + 1 = 0$ である。</p>
+  <ul>
+    <li>$c \lt 1$ なら、固有値は複素数で、行き過ぎて振動する。</li>
+    <li>$c \gt 1$ なら、異なる 2 つの負の固有値をもつ。0 に近いほうの固有値のせいで、なかなか閉まらない。</li>
+    <li>$c = 1$ なら、固有値は $-1$ だけに重なり、対角化できない。</li>
+  </ul>
+  <p>
+    $c = 1$ の場合に、$x(0) = 1$, $x'(0) = 0$ とする。$N = A + I = \begin{pmatrix} 1 & 1 \\ -1 & -1 \end{pmatrix}$ は $N^2 = O$ を満たすので、$e^{tA} = e^{-t}(I + tN)$ で、$x(t) = (1 + t)e^{-t}$ となる。</p>
+  <p>
+    振動せず、しかも速く止まる。ドアの部品は、この状態に近くなるように作られている。対角化できない行列は、数学の例外であるだけでなく、振動するかどうかの<strong>境目</strong>に、必ず現れる。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 540 230" width="540" role="img" aria-label="抵抗の強さが違う 3 つの場合の、ドアの動き"><rect class="panel" x="10" y="10" width="520" height="210" stroke-width="1"/><line class="line-muted" x1="10" y1="120" x2="530" y2="120" stroke-width="1"/><line class="line-muted" x1="50" y1="10" x2="50" y2="220" stroke-width="1"/><path class="c2" fill="none" stroke-width="2.2" d="M50.0 30.0L53.4 30.4L56.8 31.7L60.2 33.9L63.6 36.7L67.0 40.3L70.4 44.5L73.8 49.3L77.2 54.6L80.6 60.4L84.0 66.5L87.4 72.8L90.8 79.4L94.2 86.1L97.6 92.9L101.0 99.7L104.4 106.5L107.8 113.1L111.2 119.5L114.6 125.6L118.0 131.5L121.4 137.0L124.8 142.1L128.2 146.8L131.6 151.1L135.0 154.9L138.4 158.2L141.8 161.0L145.2 163.3L148.6 165.1L152.0 166.4L155.4 167.1L158.8 167.4L162.2 167.2L165.6 166.5L169.0 165.4L172.4 164.0L175.8 162.1L179.2 159.9L182.6 157.4L186.0 154.6L189.4 151.6L192.8 148.4L196.2 145.1L199.6 141.6L203.0 138.1L206.4 134.5L209.8 130.9L213.2 127.4L216.6 123.9L220.0 120.5L223.4 117.2L226.8 114.1L230.2 111.2L233.6 108.5L237.0 106.0L240.4 103.7L243.8 101.7L247.2 100.0L250.6 98.5L254.0 97.3L257.4 96.3L260.8 95.6L264.2 95.2L267.6 95.0L271.0 95.1L274.4 95.5L277.8 96.0L281.2 96.8L284.6 97.8L288.0 98.9L291.4 100.2L294.8 101.7L298.2 103.3L301.6 104.9L305.0 106.7L308.4 108.5L311.8 110.4L315.2 112.3L318.6 114.1L322.0 116.0L325.4 117.8L328.8 119.6L332.2 121.3L335.6 123.0L339.0 124.5L342.4 126.0L345.8 127.3L349.2 128.5L352.6 129.6L356.0 130.5L359.4 131.3L362.8 131.9L366.2 132.5L369.6 132.8L373.0 133.0L376.4 133.1L379.8 133.1L383.2 132.9L386.6 132.6L390.0 132.2L393.4 131.7L396.8 131.1L400.2 130.5L403.6 129.7L407.0 128.9L410.4 128.0L413.8 127.1L417.2 126.1L420.6 125.1L424.0 124.1L427.4 123.1L430.8 122.2L434.2 121.2L437.6 120.3L441.0 119.3L444.4 118.5L447.8 117.7L451.2 116.9L454.6 116.2L458.0 115.6L461.4 115.0L464.8 114.5L468.2 114.1L471.6 113.7L475.0 113.5L478.4 113.3L481.8 113.1L485.2 113.1L488.6 113.1L492.0 113.2L495.4 113.3L498.8 113.5L502.2 113.8L505.6 114.1L509.0 114.5L512.4 114.9L515.8 115.3L519.2 115.8L522.6 116.2"/><path class="line" fill="none" stroke-width="2" d="M50.0 30.0L53.4 30.4L56.8 31.4L60.2 32.8L63.6 34.5L67.0 36.3L70.4 38.2L73.8 40.1L77.2 42.1L80.6 44.1L84.0 46.0L87.4 47.9L90.8 49.8L94.2 51.6L97.6 53.4L101.0 55.2L104.4 56.9L107.8 58.5L111.2 60.1L114.6 61.7L118.0 63.3L121.4 64.8L124.8 66.2L128.2 67.6L131.6 69.0L135.0 70.4L138.4 71.7L141.8 73.0L145.2 74.2L148.6 75.4L152.0 76.6L155.4 77.7L158.8 78.9L162.2 80.0L165.6 81.0L169.0 82.0L172.4 83.0L175.8 84.0L179.2 85.0L182.6 85.9L186.0 86.8L189.4 87.7L192.8 88.5L196.2 89.4L199.6 90.2L203.0 91.0L206.4 91.7L209.8 92.5L213.2 93.2L216.6 93.9L220.0 94.6L223.4 95.3L226.8 95.9L230.2 96.6L233.6 97.2L237.0 97.8L240.4 98.4L243.8 98.9L247.2 99.5L250.6 100.0L254.0 100.6L257.4 101.1L260.8 101.6L264.2 102.1L267.6 102.5L271.0 103.0L274.4 103.5L277.8 103.9L281.2 104.3L284.6 104.7L288.0 105.1L291.4 105.5L294.8 105.9L298.2 106.3L301.6 106.7L305.0 107.0L308.4 107.3L311.8 107.7L315.2 108.0L318.6 108.3L322.0 108.6L325.4 108.9L328.8 109.2L332.2 109.5L335.6 109.8L339.0 110.1L342.4 110.3L345.8 110.6L349.2 110.8L352.6 111.1L356.0 111.3L359.4 111.5L362.8 111.8L366.2 112.0L369.6 112.2L373.0 112.4L376.4 112.6L379.8 112.8L383.2 113.0L386.6 113.2L390.0 113.3L393.4 113.5L396.8 113.7L400.2 113.9L403.6 114.0L407.0 114.2L410.4 114.3L413.8 114.5L417.2 114.6L420.6 114.8L424.0 114.9L427.4 115.0L430.8 115.2L434.2 115.3L437.6 115.4L441.0 115.6L444.4 115.7L447.8 115.8L451.2 115.9L454.6 116.0L458.0 116.1L461.4 116.2L464.8 116.3L468.2 116.4L471.6 116.5L475.0 116.6L478.4 116.7L481.8 116.8L485.2 116.9L488.6 116.9L492.0 117.0L495.4 117.1L498.8 117.2L502.2 117.3L505.6 117.3L509.0 117.4L512.4 117.5L515.8 117.5L519.2 117.6L522.6 117.7" stroke-dasharray="6 5"/><path class="c1" fill="none" stroke-width="3" d="M50.0 30.0L53.4 30.4L56.8 31.6L60.2 33.3L63.6 35.5L67.0 38.1L70.4 41.0L73.8 44.0L77.2 47.2L80.6 50.5L84.0 53.8L87.4 57.1L90.8 60.4L94.2 63.6L97.6 66.7L101.0 69.8L104.4 72.8L107.8 75.6L111.2 78.3L114.6 81.0L118.0 83.5L121.4 85.8L124.8 88.1L128.2 90.2L131.6 92.2L135.0 94.1L138.4 95.9L141.8 97.6L145.2 99.2L148.6 100.7L152.0 102.1L155.4 103.4L158.8 104.6L162.2 105.7L165.6 106.8L169.0 107.8L172.4 108.7L175.8 109.5L179.2 110.3L182.6 111.1L186.0 111.8L189.4 112.4L192.8 113.0L196.2 113.5L199.6 114.0L203.0 114.5L206.4 114.9L209.8 115.3L213.2 115.7L216.6 116.0L220.0 116.4L223.4 116.7L226.8 116.9L230.2 117.2L233.6 117.4L237.0 117.6L240.4 117.8L243.8 118.0L247.2 118.1L250.6 118.3L254.0 118.4L257.4 118.6L260.8 118.7L264.2 118.8L267.6 118.9L271.0 119.0L274.4 119.1L277.8 119.1L281.2 119.2L284.6 119.3L288.0 119.3L291.4 119.4L294.8 119.4L298.2 119.5L301.6 119.5L305.0 119.6L308.4 119.6L311.8 119.6L315.2 119.7L318.6 119.7L322.0 119.7L325.4 119.8L328.8 119.8L332.2 119.8L335.6 119.8L339.0 119.8L342.4 119.8L345.8 119.9L349.2 119.9L352.6 119.9L356.0 119.9L359.4 119.9L362.8 119.9L366.2 119.9L369.6 119.9L373.0 119.9L376.4 119.9L379.8 119.9L383.2 119.9L386.6 120.0L390.0 120.0L393.4 120.0L396.8 120.0L400.2 120.0L403.6 120.0L407.0 120.0L410.4 120.0L413.8 120.0L417.2 120.0L420.6 120.0L424.0 120.0L427.4 120.0L430.8 120.0L434.2 120.0L437.6 120.0L441.0 120.0L444.4 120.0L447.8 120.0L451.2 120.0L454.6 120.0L458.0 120.0L461.4 120.0L464.8 120.0L468.2 120.0L471.6 120.0L475.0 120.0L478.4 120.0L481.8 120.0L485.2 120.0L488.6 120.0L492.0 120.0L495.4 120.0L498.8 120.0L502.2 120.0L505.6 120.0L509.0 120.0L512.4 120.0L515.8 120.0L519.2 120.0L522.6 120.0"/><text x="43" y="35" font-size="14" text-anchor="end">1</text><text x="520" y="138" font-size="15" text-anchor="end" style="font-style:italic">t</text><text x="162.2" y="181.2" font-size="14" text-anchor="middle" style="font-weight:700">c = 0.2</text><text x="206.4" y="82.2" font-size="14" text-anchor="start" style="font-weight:700">c = 2</text><text x="75.5" y="103.8" font-size="14" text-anchor="middle" style="font-weight:700">c = 1</text></svg></div>
+  <figcaption>
+    <b>図 10.5</b>$x'' + 2cx' + x = 0$ の解。茶色は $c = 0.2$、破線は $c = 2$、青は、固有値が重なる $c = 1$ の場合である。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>固有多項式と最小多項式がそれぞれ等しければ、相似である</p>
+  <p>
+    正しくない。$4 \times 4$ のべき零行列で、鎖の長さの組が $(2, 2)$ のものと $(2, 1, 1)$ のものは、どちらも固有多項式が $t^4$、最小多項式が $t^2$ である。しかし、核の次元が 2 と 3 で違うので、相似でない。$3 \times 3$ 以下なら、この 2 つの多項式だけで決まる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>行列を少しだけ変えても、標準形は少ししか変わらない</p>
+  <p>
+    正しくない。$\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ はそれ自身が標準形だが、左下を小さな正の数 $\varepsilon$ に変えると、固有値は $\pm\sqrt{\varepsilon}$ になり、標準形は対角行列になる。右上の 1 が、突然消える。だから、誤差を含む数値計算には、ジョルダン標準形は向かない。実際の計算では、直交行列を使う三角化や、第 9 章の問 9 の特異値分解が使われる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$e^{A+B} = e^Ae^B$ は、いつでも成り立つ</p>
+  <p>
+    正しくない。$A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, $B = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$ とする。$e^Ae^B = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$ だが、$e^{A+B}$ の左上の成分は $1 + \frac{1}{2!} + \frac{1}{4!} + \dots = 1.54\cdots$ である。$AB \ne BA$ なので、順序の違いが効いてくる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>実数の行列のジョルダン標準形は、実数の行列である</p>
+  <p>
+    正しくない。90° 回転の標準形は、対角成分が $i$ と $-i$ の対角行列である。標準形が実数の行列になるのは、固有値がすべて実数のときである。その場合は、この章の議論がすべて実数の範囲で通用し、$P$ も実数の行列にとれる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の行列のジョルダン標準形を求めよ。</p>
+  $$\text{(a)}\ \begin{pmatrix} 3 & 1 \\ -1 & 1 \end{pmatrix} \qquad \text{(b)}\ \begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix} \qquad \text{(c)}\ \begin{pmatrix} 2 & 0 & 0 \\ 1 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $t^2 - 4t + 4 = (t - 2)^2$ で、固有値は 2 だけである。$2I$ と相似な行列は $2I$ だけなので、対角化できず、標準形は $\begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix}$ である。</p>
+      <p>(b) $t^2 - 2t - 3 = (t - 3)(t + 1)$ で、固有値が異なるので、標準形は対角成分が $3$, $-1$ の対角行列である。</p>
+      <p>
+        (c) 固有値は 2（重複度 2）と 3 である。$A - 2I$ の階数は 2 なので、核は 1 次元で、固有値 2 の細胞は 1 つである。標準形は $\begin{pmatrix} 2 & 1 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$5 \times 5$ のべき零行列 $N$ について、$\operatorname{rank} N = 3$, $\operatorname{rank} N^2 = 1$, $N^3 = O$ とする。鎖の長さの組を求めよ。図 10.3 で確かめよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        核の次元は、$N$, $N^2$, $N^3$ の順に $2, 4, 5$ である。定理 10.7 により、長さが 1 以上の鎖は 2 本、2 以上は $4 - 2 = 2$ 本、3 以上は $5 - 4 = 1$ 本である。よって、長さの組は $(3, 2)$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>大きさ 3 のジョルダン細胞 $J = J_3(\lambda)$ について、$J^k$（$k \ge 2$）と $e^{tJ}$ を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $J = \lambda I + N$, $N^3 = O$ である。二項定理により $J^k = \lambda^kI + k\lambda^{k-1}N + \frac{k(k-1)}{2}\lambda^{k-2}N^2$ で、$e^{tJ} = e^{\lambda t}\left(I + tN + \frac{t^2}{2}N^2\right)$ である。成分で書くと、次のようになる。</p>
+      $$J^k = \begin{pmatrix} \lambda^k & k\lambda^{k-1} & \frac{k(k-1)}{2}\lambda^{k-2} \\ 0 & \lambda^k & k\lambda^{k-1} \\ 0 & 0 & \lambda^k \end{pmatrix}$$
+      $$e^{tJ} = e^{\lambda t}\begin{pmatrix} 1 & t & \frac{t^2}{2} \\ 0 & 1 & t \\ 0 & 0 & 1 \end{pmatrix}$$
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$A = \begin{pmatrix} 4 & -4 \\ 1 & 0 \end{pmatrix}$ とする。</p>
+  <ol type="a">
+    <li>$P^{-1}AP$ がジョルダン標準形になる $P$ を求めよ。</li>
+    <li>$A^n$ を求め、漸化式 $a_{n+2} = 4a_{n+1} - 4a_n$, $a_0 = 1$, $a_1 = 4$ を満たす数列の一般項を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $\varphi_A(t) = t^2 - 4t + 4 = (t - 2)^2$ である。$N = A - 2I = \begin{pmatrix} 2 & -4 \\ 1 & -2 \end{pmatrix}$ について $N^2 = O$ である。$\boldsymbol{w} = (1, 0)$ とすると、$N\boldsymbol{w} = (2, 1)$ なので、次のようになる。</p>
+      $$P = \begin{pmatrix} 2 & 1 \\ 1 & 0 \end{pmatrix}, \quad P^{-1}AP = \begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix}$$
+      <p>(b) $A = 2I + N$ なので、</p>
+      $$A^n = 2^nI + n2^{n-1}N = 2^{n-1}\begin{pmatrix} 2 + 2n & -4n \\ n & 2 - 2n \end{pmatrix}$$
+      <p>
+        である。$(a_{n+1}, a_n) = A^n(4, 1)$ の第 2 成分から、$a_n = 2^{n-1}(4n + 2 - 2n) = (n + 1)2^n$ となる。第 8 章の問 5 (b) の答えと一致する。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>複素数の正方行列 $A$ が $A^3 = A$ を満たすとする。</p>
+  <ol type="a">
+    <li>$A$ は対角化可能であることを示せ。</li>
+    <li>$3 \times 3$ の場合、このような行列は、相似なものを同じとみて何種類あるか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $t^3 - t = t(t - 1)(t + 1)$ に $A$ を代入すると $O$ になる。最小多項式はこれを割り切るので、重根をもたない。定理 10.13 により、対角化可能である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 固有値は $0, 1, -1$ のどれかである。逆に、対角成分がこの 3 つの数のどれかである対角行列は、条件を満たす。標準形は、3 つの対角成分に $0, 1, -1$ が何個ずつ現れるかで決まる。個数の和が 3 になる組を数えて、10 種類である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>複素数の正方行列 $A$ について、$\det(e^A) = e^{\operatorname{tr} A}$ を示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>定理 8.18 により、$T = P^{-1}AP$ が上三角行列になる $P$ がある。対角成分を $\lambda_1, \dots, \lambda_n$ とすると、$T^k$ は、対角成分が $\lambda_1^k, \dots, \lambda_n^k$ の上三角行列である。よって、$e^T$ は、対角成分が $e^{\lambda_1}, \dots, e^{\lambda_n}$ の上三角行列になる。ただし、複素数 $\lambda$ についても $e^\lambda = \sum \frac{\lambda^k}{k!}$ とする。</p>
+      <p>
+        $e^T = P^{-1}e^AP$ なので、$\det(e^A) = \det(e^T) = e^{\lambda_1}\cdots e^{\lambda_n} = e^{\lambda_1 + \dots + \lambda_n} = e^{\operatorname{tr} A}$ である。途中の指数法則は、$1 \times 1$ 行列についての定理 10.16 (3) である。<span class="qed">∎</span>
+      </p>
+      <p>トレースが 0 なら、$\boldsymbol{x}' = A\boldsymbol{x}$ に沿った流れは、体積を変えない。トレースは「体積の増える速さ」だったのである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>複素数の正方行列 $A$ は、いつも転置行列 $A^{\mathsf{T}}$ と相似であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>どの $\lambda$ と $k$ についても、$(A^{\mathsf{T}} - \lambda I)^k$ は $(A - \lambda I)^k$ の転置である。定理 4.18 により、転置しても階数は変わらないので、核の次元も等しい。定理 10.9 (2) の証明により、細胞の個数は核の次元だけで決まるので、2 つの行列のジョルダン標準形は等しい。よって、相似である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>複素数の正方行列 $A$ について、次の問いに答えよ。</p>
+  <ol type="a">
+    <li>$A = S + N$, $SN = NS$ で、$S$ は対角化可能、$N$ はべき零であるように分けられることを示せ。</li>
+    <li>例 10.10 の $A$ について、$S$ と $N$ を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $J = P^{-1}AP$ をジョルダン標準形とし、対角成分だけを残した行列を $D$ とする。細胞ごとに見ると、$D$ は $\lambda I$ の形なので、$J - D$ と交換できる。$J - D$ はべき零である。$S = PDP^{-1}$, $N = P(J - D)P^{-1}$ とすればよい。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $S$ は、$V(2)$ の上で 2 倍、$V(3)$ の上で 3 倍の写像である。だから、$S - 2I$ は、$V(2)$ の上で 0、$V(3)$ の上で恒等写像になる。$V(2)$ は平面 $y = 0$、$V(3)$ は $(-1, 1, 1)$ が張る直線なので、$(x, y, z)$ は $y(-1, 1, 1)$ に写る。よって、</p>
+      $$S = \begin{pmatrix} 2 & -1 & 0 \\ 0 & 3 & 0 \\ 0 & 1 & 2 \end{pmatrix}, \quad N = A - S = \begin{pmatrix} -1 & 0 & -1 \\ 0 & 0 & 0 \\ 1 & 0 & 1 \end{pmatrix}$$
+      <p>である。計算すると $N^2 = O$ で、$SN = NS = 2N$ である。</p>
+      <p>$A$ の対角成分を取り出したものが $S$ なのではない。「伸び縮み」と「ずれ」への分解は、行列の見かけからは分からない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>$X^2 = A$ となる行列 $X$ を、$A$ の平方根と呼ぶことにする。</p>
+  <ol type="a">
+    <li>$\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ は、複素数の範囲でも平方根をもたないことを示せ。</li>
+    <li>正則な複素数の行列は、必ず平方根をもつことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $X^2 = A$ とすると、$X^4 = A^2 = O$ なので、$X$ はべき零である。$2 \times 2$ のべき零行列は $X^2 = O$ を満たす（固有多項式が $t^2$ だからである）。これは $A \ne O$ に反する。</p>
+      <p>
+        (b) ジョルダン標準形の細胞ごとに平方根を作ればよい。$A$ は正則なので、固有値は 0 でない。細胞を $J = \lambda(I + M)$, $M = \frac{1}{\lambda}J_s(0)$ と書くと、$M^s = O$ である。$\sqrt{1 + t}$ のマクローリン展開の、$s - 1$ 次までの部分を $p(t)$ とする。$p(t)^2$ と $1 + t$ は、$s - 1$ 次までの係数が等しいので、差は $t^s$ で割り切れる。よって、$p(M)^2 = I + M$ となる。$\mu^2 = \lambda$ となる複素数 $\mu$ をとると、$\mu p(M)$ が $J$ の平方根である。<span class="qed">∎</span>
+      </p>
+      <p>関数のテイラー展開が、べき零行列に代入すると有限の式になる。解析の公式を、極限なしで代数に使える場面である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>複素数の正方行列 $A$ について、次の 2 つは同値であることを示せ。</p>
+  <ol type="a">
+    <li>$k \to \infty$ のとき、$A^k$ のすべての成分が 0 に収束する。</li>
+    <li>$A$ のすべての固有値の絶対値が 1 より小さい。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) ならば (b): $A\boldsymbol{v} = \lambda\boldsymbol{v}$, $\boldsymbol{v} \ne \boldsymbol{0}$ とする。$A^k\boldsymbol{v} = \lambda^k\boldsymbol{v}$ のすべての成分が 0 に収束するので、$\boldsymbol{v}$ の 0 でない成分を見ると、$\lambda^k \to 0$、つまり $|\lambda| \lt 1$ である。</p>
+      <p>
+        (b) ならば (a): $A^k = PJ^kP^{-1}$ なので、$J^k$ の成分が 0 に収束することを示せばよい。大きさ $s$ の細胞の $k$ 乗の成分は、0 か、${}_k\mathrm{C}_j\lambda^{k-j}$（$0 \le j \lt s$）の形である。$\lambda = 0$ なら、$k \ge s$ ですべて 0 になる。$0 \lt |\lambda| \lt 1$ のとき、${}_k\mathrm{C}_j \le k^j$ であり、$k^j|\lambda|^{k-j}$ は、隣り合う項の比が $|\lambda|$ に近づくので、0 に収束する。<span class="qed">∎</span>
+      </p>
+      <p>第 8 章の図 8.4 で見た「絶対値が 1 より小さければ原点に近づく」は、対角化できない行列でも正しい。因子 $k^j$ のせいで、初めのうちは大きくなることがあっても、最後には固有値が勝つ。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>空間は、固有値ごとの広義固有空間の直和に分かれる。その次元は、固有値の重複度に等しい。</li>
+    <li>べき零変換は、鎖に分かれる。鎖の長さの組は、核の次元だけで決まる。</li>
+    <li>どんな複素数の行列も、ジョルダン標準形に相似である。標準形は、相似かどうかを完全に見分ける。</li>
+    <li>対角化できることは、最小多項式が重根をもたないことと同値である。</li>
+    <li>$\boldsymbol{x}' = A\boldsymbol{x}$ の解は、$e^{tA}\boldsymbol{x}(0)$ である。固有ベクトルが足りないと、$te^{\lambda t}$ のような項が現れる。</li>
+  </ul>
+</div>
+
+<h3>線形代数を終えて</h3>
+
+<p>
+  出発点は、連立一次方程式を機械的に解く手順だった。その手順を支えているものを探すうちに、ベクトル空間、基底、線形写像という言葉が生まれた。行列は、写像を 1 つの目盛りで見た姿にすぎず、目盛りを替えれば姿も変わる。それなら、いちばん見やすい目盛りを選べばよい。対称行列なら直交する固有ベクトル、一般の行列なら鎖の基底が、その答えである。</p>
+<p>
+  この科目で扱ったのは、まっすぐなものだけである。だが、曲がったものも、ごく小さな範囲ではまっすぐに見える。多変数の関数の微分は、各点での線形写像であり、その行列式は体積の倍率に、対称行列の固有値は極大・極小の判定になる。次の科目「解析 II」では、「解析 I」の極限と、この科目の行列が、1 つに合流する。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="09-inner.html">第 9 章 内積と対称行列</a>
+  </div>
+  <div class="next">
+    <small>次の科目</small>
+    <span class="pending">解析 II（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var LA = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  pair: function (p) { return "(" + LA.num(p[0]) + ", " + LA.num(p[1]) + ")"; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return '<circle class="f' + n + '" cx="' + x0 + '" cy="' + y0 + '" r="5"/>';
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  },
+  line: function (x1, y1, x2, y2, cls, w, extra) {
+    return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"' + (extra || "") + "/>";
+  }
+};
+
+/* ---- 図 10.1: 2 つの固有ベクトルが重なるとき ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var C = 130, R = 100;
+  function text(x, y, t, size, extra) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="middle"' + (extra || "") + ">" + t + "</text>"; }
+  function draw() {
+    var a = Math.round($("merge-a").value * 10) / 10, b = Math.round($("merge-b").value * 10) / 10, k = Number($("merge-k").value), i, c = 0, g, h;
+    var same = a === b, th = Math.atan2(b - a, 1), u = [Math.cos(th), Math.sin(th)];
+    /* 右上の成分は λ^(k-1) + λ^(k-2) μ + … + μ^(k-1) */
+    for (i = 0; i < k; i++) c += Math.pow(a, k - 1 - i) * Math.pow(b, i);
+    g = '<rect class="panel" x="0.5" y="0.5" width="259" height="259" stroke-width="1"/>' + LA.line(C, 0, C, 260, "line-muted", 0.8) + LA.line(0, C, 260, C, "line-muted", 0.8);
+    g += '<circle class="line-muted" fill="none" stroke-width="1" cx="' + C + '" cy="' + C + '" r="' + R + '"/>';
+    g += LA.line(C - 200 * u[0], C + 200 * u[1], C + 200 * u[0], C - 200 * u[1], "c2", 1.6, ' stroke-dasharray="6 5"') + LA.line(0, C, 260, C, "c1", 1.6, ' stroke-dasharray="6 5"');
+    g += LA.arrow(C, C, C + R * u[0], C - R * u[1], 2).replace('stroke-width="3.2"', 'stroke-width="6"') + LA.arrow(C, C, C + R, C, 1);
+    h = '<svg x="10" y="10" width="260" height="260" overflow="hidden">' + g + "</svg>";
+    h += text(440, 40, "固有ベクトルのなす角", 16) + text(440, 76, LA.num(Math.round(Math.abs(th) * 1800 / Math.PI) / 10) + "°", 28, ' style="font-weight:700"');
+    h += text(440, 130, "A の " + k + " 乗", 16) + text(390, 172, LA.num(Math.pow(a, k)), 19) + text(490, 172, LA.num(c), 19, ' style="font-weight:700"') + text(390, 214, "0", 19) + text(490, 214, LA.num(Math.pow(b, k)), 19);
+    h += '<path class="line" fill="none" stroke-width="1.8" d="M350 148Q332 187 350 226M530 148Q548 187 530 226"/>';
+    $("merge-svg").innerHTML = h;
+    $("merge-a-out").textContent = LA.num(a);
+    $("merge-b-out").textContent = LA.num(b);
+    $("merge-k-out").textContent = k;
+    $("merge-verdict").textContent = same ? "2 本の直線が重なった。固有ベクトルの向きは 1 つしかなく、対角化できない。右上の成分は " + k + " × " + LA.num(a) + (k === 2 ? "" : " の " + (k - 1) + " 乗") + " = " + LA.num(c) + " である。" :
+      "固有ベクトルの向きが 2 つあるので、対角化できる。右上の成分は、2 つの固有値の " + k + " 乗の差を、固有値の差で割ったもので、" + LA.num(c) + " である。";
+  }
+  ["merge-a", "merge-b", "merge-k"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 10.3: 鎖の長さの組 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function text(x, y, t, size, extra) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="middle"' + (extra || "") + ">" + t + "</text>"; }
+  function draw() {
+    var p = $("type-p").value.split(",").map(Number), k = Number($("type-k").value), h = "", X = 40, Y = 34, S = 38, BX = 330, BY = 34, B = 42, at = 0, i, j;
+    function ker(m) { return p.reduce(function (s, l) { return s + Math.min(l, m); }, 0); }
+    /* 左: 表現行列。鎖は逆の順に並べる */
+    var one = {}, inKer = [];
+    p.forEach(function (l) {
+      h += '<rect class="f1" opacity="0.14" x="' + (X + at * S) + '" y="' + (Y + at * S) + '" width="' + l * S + '" height="' + l * S + '" rx="5"/>';
+      for (i = 0; i < l; i++) { inKer.push(i < k); if (i) one[(at + i - 1) + "," + (at + i)] = 1; }
+      at += l;
+    });
+    for (i = 0; i < 5; i++) for (j = 0; j < 5; j++) h += text(X + j * S + S / 2, Y + i * S + S / 2 + 6, one[i + "," + j] ? "1" : "0", 18, ' data-ij="' + i + j + '"' + (one[i + "," + j] ? ' style="font-weight:700"' : ' opacity="0.35"'));
+    h += '<path class="line" fill="none" stroke-width="1.8" d="M' + (X - 6) + " " + (Y - 6) + "Q" + (X - 28) + " " + (Y + 2.5 * S) + " " + (X - 6) + " " + (Y + 5 * S + 6) + "M" + (X + 5 * S + 6) + " " + (Y - 6) + "Q" + (X + 5 * S + 28) + " " + (Y + 2.5 * S) + " " + (X + 5 * S + 6) + " " + (Y + 5 * S + 6) + '"/>';
+    /* 右: 箱の図 */
+    p.forEach(function (l, r) {
+      for (i = 0; i < l; i++) {
+        h += '<rect class="panel" x="' + (BX + i * B) + '" y="' + (BY + r * B) + '" width="' + (B - 4) + '" height="' + (B - 4) + '" rx="5" stroke-width="1.4"/>';
+        if (i < k) h += '<rect class="f1" data-k="1" opacity="0.5" x="' + (BX + i * B) + '" y="' + (BY + r * B) + '" width="' + (B - 4) + '" height="' + (B - 4) + '" rx="5"/>';
+        if (i) h += '<path class="line" fill="none" stroke-width="1.8" d="M' + (BX + i * B + 10) + " " + (BY + r * B + 19) + "h-24m7 -5l-7 5l7 5" + '"/>';
+      }
+    });
+    $("type-svg").innerHTML = h;
+    $("type-k-out").textContent = k;
+    var msg = k ? "N の " + k + " 乗の核の次元は " + ker(k) + " である。長さが " + k + " 以上の鎖は、" + ker(k) + " − " + ker(k - 1) + " = " + (ker(k) - ker(k - 1)) + " 本ある。" : "N の 0 乗は恒等写像なので、核の次元は 0 である。";
+    $("type-verdict").textContent = msg + (k >= p[0] ? "N の " + k + " 乗は零写像である。" : "");
+  }
+  $("type-p").addEventListener("change", draw);
+  $("type-k").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
