@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第2章 行列と一次変換 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #plane .two { gap: 0.4rem 1.6rem; }
+  #plane .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #plane input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #plane output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #plane-svg,
+  #order-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">線形代数</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">線形代数 第 2 章</p>
+  <h1>行列と一次変換</h1>
+  <p class="subtitle">行列の掛け算は、なぜあの形をしているのか</p>
+  <p class="lead">
+    第 1 章では、行列は係数を並べた表だった。この章では、行列を、点を点に写す写像とみる。すると、行列は平面や空間を回したり、伸ばしたり、つぶしたりする「動き」になる。2 つの動きを続けて行うことが、行列の掛け算である。そして、動きを元に戻すことが逆行列である。奇妙に見える計算規則が、すべてこの見方から出てくる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>行列の列を見て、それがどんな変換かを読み取れる</li>
+      <li>行列の積の定義を、写像の合成から導ける</li>
+      <li>行列の計算で、数と同じようにしてよいことと、いけないことを区別できる</li>
+      <li>正則であることの言い換えを証明し、使い分けられる</li>
+      <li>掃き出し法で逆行列を求められる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 行列は何をしているのか</h2>
+
+<p>行列の掛け算は、次のように定めると教わる。</p>
+
+$$\begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} p & q \\ r & s \end{pmatrix} = \begin{pmatrix} ap + br & aq + bs \\ cp + dr & cq + ds \end{pmatrix}$$
+
+<p>
+  同じ位置の数どうしを掛けるほうが、ずっと自然に見える。それなのに、なぜ行と列を組み合わせるのか。しかも、この掛け算では $AB$ と $BA$ が違ってしまう。<strong>誰が、何のために、こんな規則を選んだのだろうか。</strong>
+</p>
+<p>
+  手がかりは、連立一次方程式の左辺にある。$ax + by$ と $cx + dy$ は、点 $(x, y)$ から新しい点 $(x', y')$ を作る規則とみることもできる。</p>
+
+$$\begin{aligned} x' &= ax + by \\ y' &= cx + dy \end{aligned}$$
+
+<p>平面のすべての点を、この規則で一斉に動かしてみよう。</p>
+
+<div class="widget" id="plane">
+  <p class="widget-title"><span class="tag">図 2.1 操作できます</span>行列が平面を動かす</p>
+  <p class="note">薄い線が元の方眼、濃い線が写ったあとの方眼である。青い矢印は $(1, 0)$ の、茶色の矢印は $(0, 1)$ の行き先を表す。文字 F も一緒に動く。</p>
+  <div class="row">
+    <label for="plane-p">変換</label>
+    <select id="plane-p">
+      <option value="1,-1,1,1">回して広げる</option>
+      <option value="1,0,0,1">動かさない</option>
+      <option value="2,0,0,1">横に 2 倍</option>
+      <option value="0,-1,1,0">90° 回転</option>
+      <option value="1,0,0,-1">上下を裏返す</option>
+      <option value="1,1,0,1">横にずらす（せん断）</option>
+      <option value="1,0,0,0">x 軸につぶす</option>
+      <option value="1,2,0.5,1">斜めの直線につぶす</option>
+      <option value="">自由に動かす</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="plane-a">a = <output id="plane-a-out" for="plane-a"></output></label><input type="range" id="plane-a" min="-20" max="20" step="1"></span>
+    <span><label for="plane-b">b = <output id="plane-b-out" for="plane-b"></output></label><input type="range" id="plane-b" min="-20" max="20" step="1"></span>
+  </div>
+  <div class="row two">
+    <span><label for="plane-c">c = <output id="plane-c-out" for="plane-c"></output></label><input type="range" id="plane-c" min="-20" max="20" step="1"></span>
+    <span><label for="plane-d">d = <output id="plane-d-out" for="plane-d"></output></label><input type="range" id="plane-d" min="-20" max="20" step="1"></span>
+  </div>
+  <svg id="plane-svg" viewBox="0 0 600 360" role="img" aria-label="一次変換で写された方眼と文字 F"></svg>
+  <p class="verdict" id="plane-verdict" role="status"></p>
+</div>
+
+<p>
+  係数をどう変えても、直線は直線のまま、平行な線は平行なまま、方眼の間隔も一様なままで、原点は動かない。曲がることは決してない。そして、2 本の矢印の行き先さえ見れば、方眼全体の動きが分かる。この 2 つの観察を、これから定理にする。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 表から、計算できるものへ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1801 年</time>
+    ガウスが『整数論』で、2 次式の変数を一次式で置き換える操作を調べ、置き換えを 2 回続けたときの係数の規則を書く。中身は、いまの行列の積と同じである。</li>
+  <li>
+    <time>1850 年</time>
+    シルヴェスターが、数を長方形に並べたものを「matrix」と名づける。</li>
+  <li>
+    <time>1858 年</time>
+    ケイリーが『行列論』を発表し、行列を 1 つの文字で表して、和、積、逆を計算する方法を組み立てる。</li>
+  <li>
+    <time>1925 年</time>
+    ハイゼンベルク、ボルン、ヨルダンが、行列を使って量子力学を作る。掛ける順序で結果が変わることが、自然の法則の表れとして現れる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>積が先で、和があと</p>
+  <p>
+    いまの教科書では、行列の和を先に、積をあとに学ぶ。歴史の順序は逆である。19 世紀の数学者は、変数の一次式による置き換えを何度も続けて行い、そのたびに長い式を書いていた。ケイリーは、置き換えの係数だけを表にまとめ、表どうしの「積」を、<strong>置き換えを続けて行った結果</strong>として定めた。積の規則は、選んだものではなく、置き換えの計算から決まってしまうものだったのである。</p>
+  <p>
+    「matrix」は、もともと母胎を意味するラテン語である。シルヴェスターは、行列式を生み出すもと、という意味を込めてこの語を選んだ。行列式のほうが、行列より先に研究されていたからである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="maps"><span class="sec-no">3</span>行列は写像である</h2>
+
+<p>これから、$\mathbb{R}^n$ の要素は、数を縦に並べた列として書き、<strong>ベクトル</strong>と呼ぶ。</p>
+
+<div class="box def" id="def-mv">
+  <p class="box-title"><span class="box-kind">定義 2.1</span>行列とベクトルの積</p>
+  <p>
+    $m \times n$ 行列 $A$ の第 $j$ 列を $\boldsymbol{a}_j$ とする。$\boldsymbol{x} \in \mathbb{R}^n$ に対して、$A\boldsymbol{x} \in \mathbb{R}^m$ を次のように定める。</p>
+  $$A\boldsymbol{x} = x_1\boldsymbol{a}_1 + x_2\boldsymbol{a}_2 + \dots + x_n\boldsymbol{a}_n$$
+  <p>第 $i$ 成分は、$a_{i1}x_1 + a_{i2}x_2 + \dots + a_{in}x_n$ である。</p>
+</div>
+
+<p>
+  たとえば、次のようになる。左の書き方は「<strong>列を $x$ 倍と $y$ 倍して足す</strong>」、右の書き方は「行とベクトルを、成分ごとに掛けて足す」と読む。計算では右が速いが、意味を考えるときは左が役に立つ。</p>
+
+$$\begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} = x\begin{pmatrix} a \\ c \end{pmatrix} + y\begin{pmatrix} b \\ d \end{pmatrix} = \begin{pmatrix} ax + by \\ cx + dy \end{pmatrix}$$
+
+<p>
+  第 1 章の連立一次方程式は、すべて $A\boldsymbol{x} = \boldsymbol{b}$ と 1 行で書ける。左辺を $\boldsymbol{x}$ の関数とみよう。第 1 章の定理 1.12 の証明で鍵になった性質に、名前をつける。</p>
+
+<div class="box def" id="def-linear">
+  <p class="box-title"><span class="box-kind">定義 2.2</span>線形写像、一次変換</p>
+  <p>
+    写像 $f : \mathbb{R}^n \to \mathbb{R}^m$ が、すべての $\boldsymbol{x}, \boldsymbol{y} \in \mathbb{R}^n$ と実数 $c$ について次の 2 つを満たすとき、$f$ は<span class="term">線形写像</span>であるという。$m = n$ のときは、$\mathbb{R}^n$ の<span class="term">一次変換</span>ともいう。</p>
+  <ul>
+    <li>(1) $f(\boldsymbol{x} + \boldsymbol{y}) = f(\boldsymbol{x}) + f(\boldsymbol{y})$</li>
+    <li>(2) $f(c\boldsymbol{x}) = cf(\boldsymbol{x})$</li>
+  </ul>
+</div>
+
+<p>
+  (2) で $c = 0$ とすると、$f(\boldsymbol{0}) = \boldsymbol{0}$ である。原点は動かない。また、直線 $\boldsymbol{p} + t\boldsymbol{v}$ の像は $f(\boldsymbol{p}) + tf(\boldsymbol{v})$ で、$f(\boldsymbol{v}) \ne \boldsymbol{0}$ ならやはり直線であり、向きは $f(\boldsymbol{v})$ だけで決まる。だから、平行な直線は平行な直線に写る。図 2.1 の観察は、すべて (1) と (2) から出る。</p>
+<p>
+  第 $j$ 成分だけが 1 で、ほかが 0 であるベクトルを $\boldsymbol{e}_j$ と書く。どんな $\boldsymbol{x}$ も $\boldsymbol{x} = x_1\boldsymbol{e}_1 + \dots + x_n\boldsymbol{e}_n$ と書ける。</p>
+
+<div class="box thm" id="thm-matmap">
+  <p class="box-title"><span class="box-kind">定理 2.3</span>線形写像と行列は 1 対 1 に対応する</p>
+  <ul>
+    <li>(1) $m \times n$ 行列 $A$ に対して、$f_A(\boldsymbol{x}) = A\boldsymbol{x}$ は線形写像である。</li>
+    <li>(2) どんな線形写像 $f : \mathbb{R}^n \to \mathbb{R}^m$ も、ただ 1 つの行列 $A$ によって $f = f_A$ と書ける。$A$ の第 $j$ 列は $f(\boldsymbol{e}_j)$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 定義 2.1 により、$A(\boldsymbol{x} + \boldsymbol{y}) = \sum_j (x_j + y_j)\boldsymbol{a}_j = A\boldsymbol{x} + A\boldsymbol{y}$ であり、$A(c\boldsymbol{x}) = \sum_j cx_j\boldsymbol{a}_j = cA\boldsymbol{x}$ である。</p>
+  <p>(2) $\boldsymbol{x} = \sum_j x_j\boldsymbol{e}_j$ に線形性を繰り返し使うと、</p>
+  $$f(\boldsymbol{x}) = x_1f(\boldsymbol{e}_1) + x_2f(\boldsymbol{e}_2) + \dots + x_nf(\boldsymbol{e}_n)$$
+  <p>
+    である。$f(\boldsymbol{e}_j)$ を第 $j$ 列とする行列を $A$ とすれば、右辺は $A\boldsymbol{x}$ である。逆に、$f = f_A$ なら $f(\boldsymbol{e}_j) = A\boldsymbol{e}_j = \boldsymbol{a}_j$ なので、$A$ はこれ以外にない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  無限個ある点の行き先が、たった $n$ 個のベクトルの行き先で決まる。<strong>行列の列は、$\boldsymbol{e}_1, \dots, \boldsymbol{e}_n$ の行き先を並べたものである。</strong>この章でいちばん大切な一文である。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 632 232" width="632" role="img" aria-label="左の方眼上の点が、右の傾いた方眼上の同じ位置の点に写る図"><line class="line-muted" x1="47" y1="218.8" x2="47" y2="79.6" stroke-width="0.7"/><line class="line-muted" x1="95" y1="218.8" x2="95" y2="79.6" stroke-width="1.5"/><line class="line-muted" x1="143" y1="218.8" x2="143" y2="79.6" stroke-width="0.7"/><line class="line-muted" x1="191" y1="218.8" x2="191" y2="79.6" stroke-width="0.7"/><line class="line-muted" x1="239" y1="218.8" x2="239" y2="79.6" stroke-width="0.7"/><line class="line-muted" x1="37.4" y1="190" x2="243.8" y2="190" stroke-width="1.5"/><line class="line-muted" x1="37.4" y1="142" x2="243.8" y2="142" stroke-width="0.7"/><line class="line-muted" x1="37.4" y1="94" x2="243.8" y2="94" stroke-width="0.7"/><line class="c1" x1="95" y1="190" x2="191" y2="190" stroke-width="1.6" stroke-dasharray="6 5"/><line class="c2" x1="191" y1="190" x2="191" y2="142" stroke-width="1.6" stroke-dasharray="6 5"/><line class="c1" x1="95" y1="190" x2="133" y2="190" stroke-width="3.2"/><path d="M143.0 190.0L133.0 195.0L133.0 185.0Z" class="f1"/><line class="c2" x1="95" y1="190" x2="95" y2="152" stroke-width="3.2"/><path d="M95.0 142.0L100.0 152.0L90.0 152.0Z" class="f2"/><circle class="line" cx="191" cy="142" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="127.8" y="210" font-size="15" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">e₁</text><text x="87" y="155.6" font-size="15" text-anchor="end" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">e₂</text><text x="199" y="133" font-size="15" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">2e₁ + e₂</text><line class="line-muted" x1="374.76" y1="241.84" x2="312.12" y2="95.68" stroke-width="0.7"/><line class="line-muted" x1="429.96" y1="220.24" x2="367.32" y2="74.08" stroke-width="1.5"/><line class="line-muted" x1="485.16" y1="198.64" x2="422.52" y2="52.48" stroke-width="0.7"/><line class="line-muted" x1="540.36" y1="177.04" x2="477.72" y2="30.88" stroke-width="0.7"/><line class="line-muted" x1="595.56" y1="155.44" x2="532.92" y2="9.28" stroke-width="0.7"/><line class="line-muted" x1="350.76" y1="215.92" x2="588.12" y2="123.04" stroke-width="1.5"/><line class="line-muted" x1="329.16" y1="165.52" x2="566.52" y2="72.64" stroke-width="0.7"/><line class="line-muted" x1="307.56" y1="115.12" x2="544.92" y2="22.24" stroke-width="0.7"/><line class="c1" x1="417" y1="190" x2="527.4" y2="146.8" stroke-width="1.6" stroke-dasharray="6 5"/><line class="c2" x1="527.4" y1="146.8" x2="505.8" y2="96.4" stroke-width="1.6" stroke-dasharray="6 5"/><line class="c1" x1="417" y1="190" x2="462.888" y2="172.044" stroke-width="3.2"/><path d="M472.2 168.4L464.7 176.7L461.1 167.4Z" class="f1"/><line class="c2" x1="417" y1="190" x2="399.339" y2="148.791" stroke-width="3.2"/><path d="M395.4 139.6L403.9 146.8L394.7 150.8Z" class="f2"/><circle class="line" cx="505.8" cy="96.4" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="454.12" y="197.04" font-size="15" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">f(e₁)</text><text x="391.72" y="153.68" font-size="15" text-anchor="end" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">f(e₂)</text><text x="513.8" y="87.4" font-size="15" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">2f(e₁) + f(e₂)</text><text x="288" y="120" font-size="24" text-anchor="middle">→</text><text x="288" y="98" font-size="17" text-anchor="middle" style="font-style:italic">f</text></svg></div>
+  <figcaption>
+    <b>図 2.2</b>左の点 $2\boldsymbol{e}_1 + \boldsymbol{e}_2$ は、右の点 $2f(\boldsymbol{e}_1) + f(\boldsymbol{e}_2)$ に写る。方眼の上での「横に 2、縦に 1」という位置は変わらない。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-plane">
+  <p class="box-title"><span class="box-kind">例 2.4</span>平面の一次変換を行列で書く</p>
+  <p>$\boldsymbol{e}_1$ と $\boldsymbol{e}_2$ の行き先を調べて、列に並べればよい。</p>
+  <ul>
+    <li>
+      <strong>原点を中心とする角 $\theta$ の回転。</strong>平行四辺形は回しても平行四辺形なので、回転は線形である。$\boldsymbol{e}_1$ は $(\cos\theta, \sin\theta)$ に、$\boldsymbol{e}_2$ は $(-\sin\theta, \cos\theta)$ に写るから、$$R_\theta = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$$
+    </li>
+    <li>
+      <strong>$x$ 軸についての対称移動、$x$ 軸への射影、横へのせん断。</strong>順に、次の行列である。$$\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix},\quad \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix},\quad \begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$$
+    </li>
+    <li><strong>平行移動は、線形写像ではない。</strong>$\boldsymbol{0}$ を動かしてしまうからである。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="product"><span class="sec-no">4</span>積は合成である</h2>
+
+<p>
+  $B$ による変換をしてから、$A$ による変換をする。全体は $\boldsymbol{x} \mapsto A(B\boldsymbol{x})$ である。線形写像を続けて行ったものは、やはり線形写像だから、定理 2.3 により、1 つの行列で表せるはずである。その行列を求めよう。第 $j$ 列は、$\boldsymbol{e}_j$ の行き先
+</p>
+
+$$A(B\boldsymbol{e}_j) = A\boldsymbol{b}_j$$
+
+<p>である。これが、積の定義になる。</p>
+
+<div class="box def" id="def-product">
+  <p class="box-title"><span class="box-kind">定義 2.5</span>行列の積</p>
+  <p>
+    $A$ を $m \times n$ 行列、$B$ を $n \times l$ 行列とし、$B$ の第 $j$ 列を $\boldsymbol{b}_j$ とする。$A\boldsymbol{b}_j$ を第 $j$ 列とする $m \times l$ 行列を、$A$ と $B$ の<span class="term">積</span>といい、$AB$ と書く。$AB$ の $(i, j)$ 成分は、次のようになる。</p>
+  $$a_{i1}b_{1j} + a_{i2}b_{2j} + \dots + a_{in}b_{nj} = \sum_{k=1}^{n} a_{ik}b_{kj}$$
+</div>
+
+<p>$A$ の列の個数と、$B$ の行の個数が等しいときだけ、積がある。$B$ で写した先に $A$ を使うのだから、当然の条件である。</p>
+
+<div class="box thm" id="thm-compose">
+  <p class="box-title"><span class="box-kind">定理 2.6</span>積は写像の合成を表す</p>
+  <p>$f_A \circ f_B = f_{AB}$ である。つまり、すべての $\boldsymbol{x}$ について $A(B\boldsymbol{x}) = (AB)\boldsymbol{x}$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$B\boldsymbol{x} = \sum_j x_j\boldsymbol{b}_j$ である。$f_A$ の線形性により、$A(B\boldsymbol{x}) = \sum_j x_jA\boldsymbol{b}_j$ である。$A\boldsymbol{b}_j$ は $AB$ の第 $j$ 列だから、右辺は $(AB)\boldsymbol{x}$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $AB$ は、<strong>先に $B$、あとで $A$</strong> である。写像の合成 $f \circ g$ と同じく、右から順に行う。</p>
+
+<div class="box ex" id="ex-addition">
+  <p class="box-title"><span class="box-kind">例 2.7</span>回転の積と加法定理</p>
+  <p>角 $\beta$ だけ回してから角 $\alpha$ だけ回せば、合わせて $\alpha + \beta$ の回転になる。よって $R_\alpha R_\beta = R_{\alpha + \beta}$ である。左辺の積を計算すると、第 1 列は</p>
+  $$\begin{pmatrix} \cos\alpha\cos\beta - \sin\alpha\sin\beta \\ \sin\alpha\cos\beta + \cos\alpha\sin\beta \end{pmatrix}$$
+  <p>である。これが $R_{\alpha + \beta}$ の第 1 列 $(\cos(\alpha + \beta), \sin(\alpha + \beta))$ に等しい。三角関数の加法定理は、「回転を続けて行う」ことを成分で書いたものだったのである。</p>
+</div>
+
+<p>では、順序を変えるとどうなるだろうか。</p>
+
+<div class="widget" id="order">
+  <p class="widget-title"><span class="tag">図 2.3 操作できます</span>順序を入れ替える</p>
+  <p class="note">上の段は、$B$ のあとに $A$ を行う（$AB$）。下の段は、$A$ のあとに $B$ を行う（$BA$）。</p>
+  <div class="row">
+    <label for="order-a">A</label>
+    <select id="order-a"></select>
+    <label for="order-b">B</label>
+    <select id="order-b"></select>
+  </div>
+  <svg id="order-svg" viewBox="0 0 600 372" role="img" aria-label="2 つの変換を、順序を変えて続けて行った結果"></svg>
+  <p class="verdict" id="order-verdict" role="status"></p>
+</div>
+
+<p>
+  回してからずらすのと、ずらしてから回すのとでは、結果が違う。靴下と靴をはく順序と同じで、<strong>動作の順序は、ふつう入れ替えられない</strong>。行列の積が交換できないのは、計算規則の欠点ではなく、動きを正直に表している証拠である。</p>
+
+<!-- ================================================================ -->
+<h2 id="rules"><span class="sec-no">5</span>計算法則</h2>
+
+<div class="box def" id="def-sum">
+  <p class="box-title"><span class="box-kind">定義 2.8</span>和、定数倍、単位行列、零行列</p>
+  <p>
+    同じ大きさの行列 $A$, $B$ の<span class="term">和</span> $A + B$ と、数 $c$ による<span class="term">定数倍</span> $cA$ を、成分ごとに定める。対角線上の成分が 1 で、ほかが 0 である $n \times n$ 行列を<span class="term">単位行列</span>といい、$I$ または $I_n$ と書く。すべての成分が 0 の行列を<span class="term">零行列</span>といい、$O$ と書く。</p>
+</div>
+
+<p>
+  $I$ は、何も動かさない変換を表す。行と列の個数が等しい行列を<span class="term">正方行列</span>という。正方行列 $A$ では、$A$ を $k$ 回掛けたものを $A^k$ と書き、$A^0 = I$ とする。</p>
+
+<div class="box thm" id="thm-rules">
+  <p class="box-title"><span class="box-kind">定理 2.9</span>行列の計算法則</p>
+  <p>積や和が定まる大きさのとき、次が成り立つ。</p>
+  <ul>
+    <li>(1) $(AB)C = A(BC)$</li>
+    <li>(2) $A(B + C) = AB + AC$, $(A + B)C = AC + BC$</li>
+    <li>(3) $AI = A$, $IA = A$, $AO = O$, $OA = O$</li>
+    <li>(4) $c(AB) = (cA)B = A(cB)$</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は成分で計算しない。写像の合成ではかっこの位置が関係ないことを使う。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 定理 2.6 を繰り返し使うと、どちらの辺も、ベクトル $\boldsymbol{x}$ を $A(B(C\boldsymbol{x}))$ に写す。定理 2.3 により、同じ写像を表す行列は 1 つしかないので、両辺は等しい。</p>
+  <p>
+    (2) $A(\boldsymbol{b}_j + \boldsymbol{c}_j) = A\boldsymbol{b}_j + A\boldsymbol{c}_j$ だから、1 つめの等式の両辺は、どの列も等しい。2 つめは、$\sum_k (a_{ik} + b_{ik})c_{kj} = \sum_k a_{ik}c_{kj} + \sum_k b_{ik}c_{kj}$ による。(3) と (4) も、列ごとに見れば定義から分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>(1) を成分で確かめようとすると、二重の和が並ぶ面倒な計算になる。写像とみれば、計算はまったく要らない。</p>
+
+<div class="box ex" id="ex-broken">
+  <p class="box-title"><span class="box-kind">例 2.10</span>成り立たない法則</p>
+  <p><strong>$AB = BA$ は、一般には成り立たない。</strong>90° の回転 $R$ とせん断 $S$ では、</p>
+  $$\begin{aligned} RS &= \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} = \begin{pmatrix} 0 & -1 \\ 1 & 1 \end{pmatrix} \\ SR &= \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix} \end{aligned}$$
+  <p><strong>$AB = O$ でも、$A = O$ または $B = O$ とは限らない。</strong>たとえば、</p>
+  $$N = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix} \text{ のとき } N^2 = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}$$
+  <p>
+    である。$N$ は、$\boldsymbol{e}_2$ を $\boldsymbol{e}_1$ に、$\boldsymbol{e}_1$ を $\boldsymbol{0}$ に写す。2 回続ければ、すべてが $\boldsymbol{0}$ になる。同じ理由で、$AB = AC$ と $A \ne O$ から $B = C$ を導くこともできない。</p>
+</div>
+
+<div class="box ex" id="ex-paths">
+  <p class="box-title"><span class="box-kind">例 2.11</span>道の数を数える</p>
+  <p>行列の積は、図形と関係のない場面にも現れる。図 2.4 の 4 つの町について、町 $i$ と町 $j$ が道でつながっていれば 1、いなければ 0 を $(i, j)$ 成分とする行列を $A$ とする。</p>
+  $$A = \begin{pmatrix} 0 & 1 & 1 & 0 \\ 1 & 0 & 1 & 0 \\ 1 & 1 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{pmatrix}, \quad A^2 = \begin{pmatrix} 2 & 1 & 1 & 1 \\ 1 & 2 & 1 & 1 \\ 1 & 1 & 3 & 0 \\ 1 & 1 & 0 & 1 \end{pmatrix}$$
+  <p>
+    $A^2$ の $(i, j)$ 成分 $\sum_k a_{ik}a_{kj}$ は、$i$ から $k$ へも、$k$ から $j$ へも道があるときだけ 1 を足す。つまり、<strong>道をちょうど 2 本使って $i$ から $j$ へ行く方法の数</strong>である。帰納法により、$A^n$ の成分は、$n$ 本使って行く方法の数になる。「途中のすべての経由地 $k$ について足す」のが、行列の積なのである。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 400 220" width="400" role="img" aria-label="町 1, 2, 3 は互いに道でつながり、町 4 は町 3 とだけつながっている"><line class="line" x1="70" y1="50" x2="70" y2="170" stroke-width="2.2"/><line class="line" x1="70" y1="50" x2="190" y2="110" stroke-width="2.2"/><line class="line" x1="70" y1="170" x2="190" y2="110" stroke-width="2.2"/><line class="line" x1="190" y1="110" x2="330" y2="110" stroke-width="2.2"/><circle class="line" cx="70" cy="50" r="20" stroke-width="2" style="fill:var(--bg)"/><text x="70" y="56" font-size="18" text-anchor="middle">1</text><circle class="line" cx="70" cy="170" r="20" stroke-width="2" style="fill:var(--bg)"/><text x="70" y="176" font-size="18" text-anchor="middle">2</text><circle class="line" cx="190" cy="110" r="20" stroke-width="2" style="fill:var(--bg)"/><text x="190" y="116" font-size="18" text-anchor="middle">3</text><circle class="line" cx="330" cy="110" r="20" stroke-width="2" style="fill:var(--bg)"/><text x="330" y="116" font-size="18" text-anchor="middle">4</text></svg></div>
+  <figcaption>
+    <b>図 2.4</b>4 つの町と道。町 3 から 2 本の道で町 3 に戻る方法は、1, 2, 4 のどれを経由するかで 3 通りある。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="inverse"><span class="sec-no">6</span>逆行列</h2>
+
+<div class="box def" id="def-inverse">
+  <p class="box-title"><span class="box-kind">定義 2.12</span>正則行列、逆行列</p>
+  <p>$n \times n$ 行列 $A$ に対して、$AB = BA = I$ となる行列 $B$ が存在するとき、$A$ は<span class="term">正則</span>であるという。$B$ を $A$ の<span class="term">逆行列</span>といい、$A^{-1}$ と書く。</p>
+</div>
+
+<p>変換として見れば、$A^{-1}$ は、$A$ による動きを元に戻す変換である。</p>
+
+<div class="box thm" id="thm-inverse">
+  <p class="box-title"><span class="box-kind">定理 2.13</span>逆行列の性質</p>
+  <ul>
+    <li>(1) $A$ の逆行列は、あればただ 1 つである。</li>
+    <li>(2) $A$, $B$ が正則なら $AB$ も正則で、$(AB)^{-1} = B^{-1}A^{-1}$ である。$A^{-1}$ も正則で、$(A^{-1})^{-1} = A$ である。</li>
+    <li>(3) $A$ が正則なら、どんな $\boldsymbol{b}$ についても、$A\boldsymbol{x} = \boldsymbol{b}$ の解はただ 1 つで、$\boldsymbol{x} = A^{-1}\boldsymbol{b}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $B$ と $C$ がどちらも逆行列なら、$B = BI = B(AC) = (BA)C = IC = C$ である。</p>
+  <p>
+    (2) $(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = AA^{-1} = I$ であり、逆の順序でも同じである。後半は、定義の式が $A$ と $A^{-1}$ について対称だからである。</p>
+  <p>
+    (3) $A(A^{-1}\boldsymbol{b}) = \boldsymbol{b}$ だから、$A^{-1}\boldsymbol{b}$ は解である。逆に、$A\boldsymbol{x} = \boldsymbol{b}$ の両辺に左から $A^{-1}$ を掛けると、$\boldsymbol{x} = A^{-1}\boldsymbol{b}$ となる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>(2) で順序が逆になるのは、靴下をはいてから靴をはいたら、脱ぐときは靴が先だからである。</p>
+
+<div class="box thm" id="thm-two">
+  <p class="box-title"><span class="box-kind">定理 2.14</span>2 × 2 行列の逆行列</p>
+  <p>$A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ が正則であるための必要十分条件は、$ad - bc \ne 0$ である。このとき、次が成り立つ。</p>
+  $$A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\tilde{A} = \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$ とおく。計算すると、$A\tilde{A} = \tilde{A}A = (ad - bc)I$ である。$ad - bc \ne 0$ なら、この数で割れば、$\frac{1}{ad - bc}\tilde{A}$ が逆行列であることが分かる。</p>
+  <p>
+    $ad - bc = 0$ なら、$A\tilde{A} = O$ である。$A$ が正則だとすると、左から $A^{-1}$ を掛けて $\tilde{A} = O$ となり、$a = b = c = d = 0$、つまり $A = O$ となる。$O$ には何を掛けても $O$ なので、正則であることに矛盾する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  図 2.1 の表示にも出てきた $ad - bc$ は、単位正方形が写った平行四辺形の、符号のついた面積である。これが 0 なら、平面は直線か 1 点につぶれる。つぶれたものは、元に戻せない。この数の正体は、第 7 章で行列式として明らかになる。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 240" width="600" role="img" aria-label="左の平行な直線が、それぞれ右の直線上の 1 点に写る図"><rect class="panel" x="15" y="12" width="260" height="216" stroke-width="1"/><line class="line-muted" x1="15.4" y1="120" x2="274.6" y2="120" stroke-width="0.9"/><line class="line-muted" x1="145" y1="228" x2="145" y2="12" stroke-width="0.9"/><line class="line-muted" x1="15.4" y1="127.2" x2="217" y2="228" stroke-width="1.2"/><line class="line-muted" x1="15.4" y1="91.2" x2="274.6" y2="220.8" stroke-width="1.2"/><line class="line-muted" x1="15.4" y1="55.2" x2="274.6" y2="184.8" stroke-width="1.2"/><line class="c2" x1="15.4" y1="19.2" x2="274.6" y2="148.8" stroke-width="3"/><line class="line-muted" x1="274.6" y1="112.8" x2="73" y2="12" stroke-width="1.2"/><circle class="f2" cx="37.0" cy="30.0" r="5"/><circle class="f2" cx="91.0" cy="57.0" r="5"/><circle class="f2" cx="145.0" cy="84.0" r="5"/><circle class="f2" cx="199.0" cy="111.0" r="5"/><circle class="f2" cx="253.0" cy="138.0" r="5"/><rect class="panel" x="325" y="12" width="260" height="216" stroke-width="1"/><line class="line-muted" x1="325.4" y1="120" x2="584.6" y2="120" stroke-width="0.9"/><line class="line-muted" x1="455" y1="228" x2="455" y2="12" stroke-width="0.9"/><line class="line" x1="325.4" y1="184.8" x2="584.6" y2="55.2" stroke-width="2.4"/><circle class="f1" cx="383.0" cy="156.0" r="4" opacity=".6"/><circle class="f1" cx="455.0" cy="120.0" r="4" opacity=".6"/><circle class="f2" cx="527.0" cy="84.0" r="7" /><text x="531" y="70" font-size="15" text-anchor="middle">(2, 1)</text><text x="300" y="126" font-size="24" text-anchor="middle">→</text></svg></div>
+  <figcaption>
+    <b>図 2.5</b>$\begin{pmatrix} 1 & 2 \\ 0.5 & 1 \end{pmatrix}$ による変換。左の 1 本の茶色の線の上の点は、すべて右の同じ 1 点に写る。どこから来たのかが分からないので、逆行列はない。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="elementary"><span class="sec-no">7</span>掃き出し法で逆行列を求める</h2>
+
+<p>$n \times n$ 行列では、どうすればよいか。ここで、第 1 章の掃き出し法と、この章の行列の積が結びつく。</p>
+
+<div class="box thm" id="thm-elementary">
+  <p class="box-title"><span class="box-kind">定理 2.15</span>行基本変形は、左からの掛け算である</p>
+  <p>
+    単位行列 $I_m$ に行基本変形を 1 回行って得られる行列を<span class="term">基本行列</span>という。$m \times n$ 行列 $A$ に行基本変形を行った結果は、同じ変形に対応する基本行列 $E$ を左から掛けた $EA$ に等しい。基本行列は正則で、逆行列も基本行列である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 積 $EA$ の行は、$A$ の行を、$E$ の行の成分を係数として足し合わせたものになる。</p>
+  <p>
+    <span class="proof-head">証明</span>積の定義により、$EA$ の第 $i$ 行は、$A$ の第 $k$ 行の $e_{ik}$ 倍を、$k = 1, \dots, m$ について足したものである。$E = I$ なら、第 $i$ 行がそのまま取り出される。$E$ が、$I$ の第 $p$ 行と第 $q$ 行を入れ替えたものなら、$A$ でもその 2 行が入れ替わる。$I$ の第 $p$ 行を $c$ 倍したものなら、$A$ の第 $p$ 行が $c$ 倍される。$I$ の第 $p$ 行に第 $q$ 行の $c$ 倍を加えたものなら、$E$ の第 $p$ 行は $p$ 番目が 1、$q$ 番目が $c$ なので、$A$ の第 $p$ 行に第 $q$ 行の $c$ 倍が加わる。</p>
+  <p>
+    どの行基本変形にも、元に戻す行基本変形がある（定理 1.3 の証明）。対応する基本行列を $E'$ とすると、$I$ に変形を行ってから元に戻せば $I$ なので、$E'E = I$ である。順序を入れ替えても同じだから、$EE' = I$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-regular">
+  <p class="box-title"><span class="box-kind">定理 2.16</span>正則であることの言い換え</p>
+  <p>$n \times n$ 行列 $A$ について、次の 6 つは同値である。</p>
+  <ul>
+    <li>(1) $A$ は正則である。</li>
+    <li>(2) $BA = I$ となる $B$ がある。</li>
+    <li>(3) $A\boldsymbol{x} = \boldsymbol{0}$ の解は、$\boldsymbol{x} = \boldsymbol{0}$ だけである。</li>
+    <li>(4) $\operatorname{rank} A = n$ である。つまり、$A$ の簡約階段形は $I$ である。</li>
+    <li>(5) $A$ は、いくつかの基本行列の積である。</li>
+    <li>(6) $AC = I$ となる $C$ がある。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) ⇒ (2) ⇒ (3) ⇒ (4) ⇒ (5) ⇒ (1) と一周する。(6) は、$C$ のほうに (2) ⇒ (1) を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) ⇒ (2) は定義による。(2) ⇒ (3): $A\boldsymbol{x} = \boldsymbol{0}$ なら、$\boldsymbol{x} = BA\boldsymbol{x} = B\boldsymbol{0} = \boldsymbol{0}$ である。</p>
+  <p>
+    (3) ⇒ (4): 定理 1.15 (2) により、$\operatorname{rank} A = n$ である。$n$ 個の主成分が $n$ 個の行と $n$ 個の列に 1 つずつあり、右下へ並ぶので、簡約階段形は $I$ である。</p>
+  <p>
+    (4) ⇒ (5): 定理 2.15 により、$E_k \cdots E_2E_1A = I$ となる基本行列がある。左から $E_k^{-1}, \dots, E_1^{-1}$ を順に掛けると、$A = E_1^{-1}E_2^{-1} \cdots E_k^{-1}$ である。$E_i^{-1}$ も基本行列である。</p>
+  <p>(5) ⇒ (1): 基本行列は正則で、正則行列の積は正則である（定理 2.13）。</p>
+  <p>
+    (1) ⇒ (6) は定義による。(6) ⇒ (1): $AC = I$ を $C$ の側から見ると、$C$ は (2) を満たす（$B$ の役が $A$ である）。すでに示したことから、$C$ は正則である。$AC = I$ に右から $C^{-1}$ を掛けると $A = C^{-1}$ となり、$A$ は正則である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) と (6) は、<strong>片側から掛けて $I$ になれば、もう片側からも $I$ になる</strong>ことを意味する。「集合と写像」第 2 章で、有限集合では片側から戻せる写像はもう片側からも戻せる、と述べたことの、行列での姿である。正方行列であることが欠かせない。</p>
+
+<h3>計算の手順</h3>
+
+<p>
+  (4) ⇒ (5) の証明の $E_k \cdots E_1$ を $P$ とすると、$PA = I$ だから $P = A^{-1}$ である。そして $P = PI$ だから、<strong>$A$ を $I$ に変えるのと同じ行基本変形を $I$ に行えば、$A^{-1}$ になる</strong>。$A$ と $I$ を横に並べて、一度に変形すればよい。</p>
+
+$$(A \mid I) \to \cdots \to (I \mid A^{-1})$$
+
+<p>途中で $A$ の側に、すべての成分が 0 の行が現れたら、$A$ は正則でない。</p>
+
+<div class="box ex" id="ex-inverse">
+  <p class="box-title"><span class="box-kind">例 2.17</span>3 × 3 行列の逆行列</p>
+  $$\begin{aligned} &\left(\begin{array}{ccc|ccc} 1 & 1 & 1 & 1 & 0 & 0 \\ 1 & 2 & 3 & 0 & 1 & 0 \\ 1 & 3 & 6 & 0 & 0 & 1 \end{array}\right) \\[0.6em] &\to \left(\begin{array}{ccc|ccc} 1 & 1 & 1 & 1 & 0 & 0 \\ 0 & 1 & 2 & -1 & 1 & 0 \\ 0 & 2 & 5 & -1 & 0 & 1 \end{array}\right) \\[0.6em] &\to \left(\begin{array}{ccc|ccc} 1 & 0 & -1 & 2 & -1 & 0 \\ 0 & 1 & 2 & -1 & 1 & 0 \\ 0 & 0 & 1 & 1 & -2 & 1 \end{array}\right) \\[0.6em] &\to \left(\begin{array}{ccc|ccc} 1 & 0 & 0 & 3 & -3 & 1 \\ 0 & 1 & 0 & -3 & 5 & -2 \\ 0 & 0 & 1 & 1 & -2 & 1 \end{array}\right) \end{aligned}$$
+  <p>右半分が逆行列である。元の行列に掛けて $I$ になることを確かめれば、計算間違いを防げる。定理 2.16 により、確かめるのは片側だけでよい。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="transpose"><span class="sec-no">8</span>転置行列</h2>
+
+<div class="box def" id="def-transpose">
+  <p class="box-title"><span class="box-kind">定義 2.18</span>転置行列</p>
+  <p>$m \times n$ 行列 $A$ の行と列を入れ替えた $n \times m$ 行列を、$A$ の<span class="term">転置行列</span>といい、$A^{\mathsf{T}}$ と書く。$A^{\mathsf{T}}$ の $(i, j)$ 成分は $a_{ji}$ である。$A^{\mathsf{T}} = A$ である正方行列を<span class="term">対称行列</span>という。</p>
+</div>
+
+$$\begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{pmatrix}^{\mathsf{T}} = \begin{pmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{pmatrix}$$
+
+<p>
+  ベクトル $\boldsymbol{x}, \boldsymbol{y} \in \mathbb{R}^n$ を $n \times 1$ 行列とみると、$\boldsymbol{x}^{\mathsf{T}}\boldsymbol{y} = x_1y_1 + \dots + x_ny_n$ である。高校で学んだ内積が、行列の積の特別な場合になる。</p>
+
+<div class="box thm" id="thm-transpose">
+  <p class="box-title"><span class="box-kind">定理 2.19</span>転置の性質</p>
+  <ul>
+    <li>(1) $(AB)^{\mathsf{T}} = B^{\mathsf{T}}A^{\mathsf{T}}$</li>
+    <li>(2) $A$ が正則なら $A^{\mathsf{T}}$ も正則で、$(A^{\mathsf{T}})^{-1} = (A^{-1})^{\mathsf{T}}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 左辺の $(i, j)$ 成分は、$AB$ の $(j, i)$ 成分 $\sum_k a_{jk}b_{ki}$ である。右辺の $(i, j)$ 成分は、$B^{\mathsf{T}}$ の第 $i$ 行と $A^{\mathsf{T}}$ の第 $j$ 列から作るので、$\sum_k b_{ki}a_{jk}$ である。両者は等しい。</p>
+  <p>
+    (2) (1) により、$A^{\mathsf{T}}(A^{-1})^{\mathsf{T}} = (A^{-1}A)^{\mathsf{T}} = I^{\mathsf{T}} = I$ である。逆の順序でも同じである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  いまのところ、転置は成分を並べ替えるだけの操作に見える。例 2.11 の $A$ は、道が両方向に通れるので対称行列である。転置と対称行列の本当の意味は、第 9 章で内積と結びつけて明らかにする。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">9</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>$(A + B)^2 = A^2 + 2AB + B^2$ である</p>
+  <p>
+    正しくない。展開すると $A^2 + AB + BA + B^2$ で、$AB = BA$ のときしかまとめられない。同じ理由で、$(AB)^2 = ABAB$ は、$A^2B^2$ とは限らない。数の計算で身についた習慣が、もっとも間違いを生みやすいところである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$A \ne O$ なら、$AB = AC$ の両辺から $A$ を消してよい</p>
+  <p>
+    正しくない。$A$ が正則なら、左から $A^{-1}$ を掛けて $B = C$ と言える。だが、$O$ でなくても正則でない行列がある。例 2.10 の $N$ では、$N \cdot N = N \cdot O$ なのに $N \ne O$ である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$AB = I$ なら、いつでも $BA = I$ である</p>
+  <p>正方行列でなければ、正しくない。たとえば、</p>
+  $$\begin{pmatrix} 1 & 0 \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 1 \end{pmatrix}, \qquad \begin{pmatrix} 1 \\ 0 \end{pmatrix}\begin{pmatrix} 1 & 0 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$$
+  <p>である。直線を平面に入れてから直線に戻せば元どおりだが、平面を直線につぶしてから平面に戻しても、元にはならない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>グラフが直線の関数 $f(x) = ax + b$ は、線形写像である</p>
+  <p>
+    $b \ne 0$ なら、正しくない。$f(0) = b \ne 0$ だからである。$f(x + y) = f(x) + f(y)$ も成り立たない。高校では「一次関数」や「線形」という言葉をゆるく使うが、線形代数の「線形」は、原点を動かさないことを含んでいる。線形写像と平行移動を合わせたものは、アフィン写像と呼ばれる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">10</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の積を計算せよ。</p>
+  $$\text{(a)}\ \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \quad \text{(b)}\ \begin{pmatrix} 1 & 2 & 3 \end{pmatrix}\begin{pmatrix} 1 \\ 2 \\ 3 \end{pmatrix}$$
+  $$\text{(c)}\ \begin{pmatrix} 1 \\ 2 \\ 3 \end{pmatrix}\begin{pmatrix} 1 & 2 & 3 \end{pmatrix}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      $$\text{(a)}\ \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix} \quad \text{(b)}\ \begin{pmatrix} 14 \end{pmatrix} \quad \text{(c)}\ \begin{pmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 3 & 6 & 9 \end{pmatrix}$$
+      <p>(a) では、列が入れ替わった。右から基本行列を掛けると、行ではなく列が変わるのである。(b) と (c) では、順序を変えると、大きさまで変わる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>平面の一次変換 $f$ が、点 $(1, 1)$ を $(3, 1)$ に、点 $(1, -1)$ を $(1, 3)$ に写すとする。$f$ を表す行列を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $\boldsymbol{e}_1 = \frac{1}{2}\{(1, 1) + (1, -1)\}$ だから、線形性により $f(\boldsymbol{e}_1) = \frac{1}{2}\{(3, 1) + (1, 3)\} = (2, 2)$ である。同じように、$f(\boldsymbol{e}_2) = \frac{1}{2}\{(3, 1) - (1, 3)\} = (1, -1)$ である。これらを列に並べる。</p>
+      $$\begin{pmatrix} 2 & 1 \\ 2 & -1 \end{pmatrix}$$
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の行列は正則か。正則なら逆行列を求めよ。</p>
+  $$\text{(a)}\ \begin{pmatrix} 2 & 1 \\ 5 & 3 \end{pmatrix} \quad \text{(b)}\ \begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix} \quad \text{(c)}\ \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{pmatrix}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $ad - bc = 1$ なので正則である。(b) $ad - bc = 0$ なので正則でない。(c) $(A \mid I)$ で、第 3 行を使って第 3 列を、第 2 行を使って第 2 列を掃き出せば、逆行列が得られる。(a) と (c) の逆行列は、</p>
+      $$\text{(a)}\ \begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix} \quad \text{(c)}\ \begin{pmatrix} 1 & -1 & 1 \\ 0 & 1 & -1 \\ 0 & 0 & 1 \end{pmatrix}$$
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>原点を通り、$x$ 軸と角 $\theta$ をなす直線についての対称移動を表す行列を $H_\theta$ とする。</p>
+  <ol type="a">
+    <li>$H_\theta$ を求めよ。</li>
+    <li>2 つの対称移動を続けて行うと、回転になることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 角 $-\theta$ だけ回して直線を $x$ 軸に重ね、$x$ 軸について折り返し、角 $\theta$ だけ回して戻せばよい。加法定理を使って計算すると、</p>
+      $$H_\theta = R_\theta\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}R_{-\theta} = \begin{pmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{pmatrix}$$
+      <p>となる。</p>
+      <p>(b) 積を計算し、加法定理を使うと、</p>
+      $$H_\theta H_\varphi = \begin{pmatrix} \cos 2(\theta - \varphi) & -\sin 2(\theta - \varphi) \\ \sin 2(\theta - \varphi) & \cos 2(\theta - \varphi) \end{pmatrix} = R_{2(\theta - \varphi)}$$
+      <p>
+        である。2 本の直線のなす角の 2 倍の回転になる。<span class="qed">∎</span>
+      </p>
+      <p>(a) の「易しい場所に移し、そこで操作し、元に戻す」という形 $PDP^{-1}$ は、第 6 章と第 8 章の主役になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>すべての $2 \times 2$ 行列 $X$ について $AX = XA$ が成り立つような $2 \times 2$ 行列 $A$ は、$cI$（$c$ は数）の形のものに限ることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ とする。例 2.10 の $N$ を $X$ として選ぶと、</p>
+      $$AN = \begin{pmatrix} 0 & a \\ 0 & c \end{pmatrix}, \quad NA = \begin{pmatrix} c & d \\ 0 & 0 \end{pmatrix}$$
+      <p>
+        が等しいので、$c = 0$, $a = d$ である。$X = N^{\mathsf{T}}$ とすると、同じように $b = 0$ となる。よって $A = aI$ である。逆に、$aI$ はすべての行列と交換できる。<span class="qed">∎</span>
+      </p>
+      <p>「すべての $X$ について」という強い条件は、都合のよい $X$ をいくつか選んで使えばよい。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p>
+    <span class="ex-no">問 6</span>$F_0 = 0$, $F_1 = 1$, $F_{n+1} = F_n + F_{n-1}$ で定まる数列（フィボナッチ数列）について、$A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$ とおく。</p>
+  <ol type="a">
+    <li>$n \ge 1$ のとき、$A^n = \begin{pmatrix} F_{n+1} & F_n \\ F_n & F_{n-1} \end{pmatrix}$ であることを示せ。</li>
+    <li>$m, n \ge 1$ のとき、$F_{m+n} = F_{m+1}F_n + F_mF_{n-1}$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $n = 1$ では、$F_2 = 1$ なので正しい。$n$ で正しいとすると、</p>
+      $$A^{n+1} = A^nA = \begin{pmatrix} F_{n+1} + F_n & F_{n+1} \\ F_n + F_{n-1} & F_n \end{pmatrix} = \begin{pmatrix} F_{n+2} & F_{n+1} \\ F_{n+1} & F_n \end{pmatrix}$$
+      <p>となり、$n + 1$ でも正しい。<span class="qed">∎</span></p>
+      <p>(b) $A^{m+n} = A^mA^n$ の両辺の $(1, 2)$ 成分を比べればよい。<span class="qed">∎</span></p>
+      <p>
+        行列の指数法則が、そのまま数列の公式になった。$A^{100}$ は、2 乗を繰り返せば（$A^2, A^4, A^8, \dots$）、100 回掛けなくても求められる。$F_n$ を $n$ の式で直接表すことは、第 8 章で行う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>正方行列 $N$ が、ある自然数 $k$ について $N^k = O$ を満たすとする。$I - N$ は正則であることを示し、逆行列を $N$ で表せ。また、それを使って問 3 (c) の逆行列を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p><span class="proof-head">証明</span>等比数列の和と同じ計算で、</p>
+      $$(I - N)(I + N + N^2 + \dots + N^{k-1}) = I - N^k = I$$
+      <p>となる。定理 2.16 により、$I - N$ は正則で、逆行列は $I + N + \dots + N^{k-1}$ である。<span class="qed">∎</span></p>
+      <p>問 3 (c) の行列は、次の $N$ を使って $I - N$ と書ける。</p>
+      $$N = \begin{pmatrix} 0 & -1 & 0 \\ 0 & 0 & -1 \\ 0 & 0 & 0 \end{pmatrix}, \quad N^2 = \begin{pmatrix} 0 & 0 & 1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}, \quad N^3 = O$$
+      <p>
+        $I + N + N^2$ を計算すれば、問 3 の答えと一致する。$N$ のように、何乗かすると $O$ になる行列を、べき零行列という。第 10 章の主役である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ とし、$aI + bJ$（$a$, $b$ は実数）の形の行列の全体を $C$ とする。</p>
+  <ol type="a">
+    <li>$J^2 = -I$ であることと、$C$ の要素どうしの和と積が、また $C$ に属することを示せ。</li>
+    <li>$C$ の要素どうしの積は交換できること、$O$ でない $C$ の要素は正則で、逆行列も $C$ に属することを示せ。</li>
+    <li>これは何の世界か。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $J$ は 90° の回転だから、$J^2$ は 180° の回転 $-I$ である。和については明らかで、積は次のようになる。</p>
+      $$(aI + bJ)(cI + dJ) = (ac - bd)I + (ad + bc)J$$
+      <p>
+        (b) 上の式の右辺は、$(a, b)$ と $(c, d)$ を入れ替えても変わらないので、交換できる。$(a, b) \ne (0, 0)$ のとき、$(aI + bJ)(aI - bJ) = (a^2 + b^2)I$ だから、逆行列は $\frac{1}{a^2 + b^2}(aI - bJ)$ であり、$C$ に属する。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) 複素数である。$aI + bJ$ を $a + bi$ に対応させると、和も積も完全に対応する。複素数 $a + bi$ を掛けることは、平面を $\sqrt{a^2 + b^2}$ 倍に広げて回す一次変換である。「2 乗して $-1$ になる数」は、不思議な数ではなく、90° の回転として目に見える。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>次を示せ。</p>
+  <ol type="a">
+    <li>$A$, $B$ が $n \times n$ 行列で、$AB$ が正則なら、$A$ も $B$ も正則である。</li>
+    <li>$A$ が $m \times n$ 行列、$B$ が $n \times m$ 行列で、$I_m - AB$ が正則なら、$I_n - BA$ も正則である。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $AB$ の逆行列を $D$ とする。$A(BD) = I$ だから、定理 2.16 の (6) により $A$ は正則である。$(DA)B = I$ だから、(2) により $B$ は正則である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) 定理 2.16 により、$(I_n - BA)\boldsymbol{x} = \boldsymbol{0}$ から $\boldsymbol{x} = \boldsymbol{0}$ を導けばよい。$\boldsymbol{x} = BA\boldsymbol{x}$ である。左から $A$ を掛けると、$A\boldsymbol{x} = AB(A\boldsymbol{x})$ となる。移項すれば $(I_m - AB)(A\boldsymbol{x}) = \boldsymbol{0}$ である。$I_m - AB$ は正則なので $A\boldsymbol{x} = \boldsymbol{0}$ であり、$\boldsymbol{x} = BA\boldsymbol{x} = \boldsymbol{0}$ となる。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) では、大きさの違う 2 つの行列について、一方の正則性がもう一方に伝わった。逆行列を式で書くこともできる。$D = (I_m - AB)^{-1}$ とすると、$(I_n - BA)^{-1} = I_n + BDA$ である。掛けて確かめてみよう。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>正方行列 $A$ の対角線上の成分の和を $\operatorname{tr} A = a_{11} + a_{22} + \dots + a_{nn}$ と書き、$A$ のトレースという。</p>
+  <ol type="a">
+    <li>$n \times n$ 行列 $A$, $B$ について、$\operatorname{tr}(AB) = \operatorname{tr}(BA)$ であることを示せ。</li>
+    <li>$AB - BA = I$ となる $n \times n$ 行列 $A$, $B$ は存在しないことを示せ。</li>
+    <li>多項式を多項式に写す 2 つの操作、$P$:「微分する」と $Q$:「$x$ を掛ける」について、$P \circ Q - Q \circ P$ がどんな操作かを求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) どちらも、すべての $i$, $k$ についての $a_{ik}b_{ki}$ の和である。</p>
+      $$\operatorname{tr}(AB) = \sum_{i=1}^{n}\sum_{k=1}^{n} a_{ik}b_{ki} = \sum_{k=1}^{n}\sum_{i=1}^{n} b_{ki}a_{ik} = \operatorname{tr}(BA)$$
+      <p>
+        (b) $\operatorname{tr}(AB - BA) = \operatorname{tr}(AB) - \operatorname{tr}(BA) = 0$ だが、$\operatorname{tr} I = n \ne 0$ である。よって、等しくなることはない。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) 多項式 $f$ に対して、$P(Q(f)) = (xf)' = f + xf'$, $Q(P(f)) = xf'$ である。差は $f$ だから、$P \circ Q - Q \circ P$ は「何もしない」操作である。</p>
+      <p>
+        (b) で不可能だったことが、(c) では起きている。微分も「$x$ を掛ける」も、和と定数倍を保つので、線形と呼びたい。しかし、多項式の全体は、有限個の数の組では表せない「無限次元」の世界なのである。量子力学に現れる関係式は (c) と同じ形で、そのため有限の大きさの行列では表せない。有限次元と無限次元の違いをはっきりさせるために、次の章で「空間」とは何かを定義しなおす。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">11</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>行列は、和と定数倍を保つ写像（線形写像）を表す。第 $j$ 列は、$\boldsymbol{e}_j$ の行き先である。</li>
+    <li>行列の積は、写像の合成である。$AB$ は、先に $B$、あとで $A$ を行う。だから結合法則は成り立ち、交換法則は成り立たない。</li>
+    <li>逆行列は、変換を元に戻す。$2 \times 2$ 行列では、$ad - bc \ne 0$ が正則の条件である。</li>
+    <li>行基本変形は、基本行列を左から掛けることである。$(A \mid I)$ を $(I \mid A^{-1})$ に変形すれば、逆行列が求まる。</li>
+    <li>正方行列では、片側の逆行列があること、$A\boldsymbol{x} = \boldsymbol{0}$ の解が $\boldsymbol{0}$ だけであること、階数が $n$ であることが、すべて正則と同値である。</li>
+  </ul>
+</div>
+
+<p>
+  この章では、線形写像の舞台は $\mathbb{R}^n$ だった。しかし、問 10 で見たように、微分のような操作も、和と定数倍を保っている。次の章では、和と定数倍ができる世界をすべてまとめて「ベクトル空間」と呼び、矢印も多項式も数列も、同じ理論で扱えるようにする。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="01-systems.html">第 1 章 連立一次方程式と掃き出し法</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 3 章 ベクトル空間（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var LA = {
+  /* 文字 F の輪郭（単位正方形のなか） */
+  F: [[0.12, 0], [0.12, 1], [0.8, 1], [0.8, 0.8], [0.34, 0.8], [0.34, 0.58], [0.66, 0.58], [0.66, 0.38], [0.34, 0.38], [0.34, 0]],
+  /* 行列は [a, b, c, d]（a b が上の行）で表す */
+  apply: function (m, p) { return [m[0] * p[0] + m[1] * p[1], m[2] * p[0] + m[3] * p[1]]; },
+  mul: function (m, n) { return [m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3], m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3]]; },
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  shape: function (m, size, px, py) {
+    return "M" + LA.F.map(function (p) { var q = LA.apply(m, [p[0] * size, p[1] * size]); return px(q[0]).toFixed(1) + " " + py(q[1]).toFixed(1); }).join("L") + "Z";
+  },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return '<circle class="f' + n + '" cx="' + x0 + '" cy="' + y0 + '" r="5"/>';
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  }
+};
+
+/* ---- 図 2.1: 平面の一次変換 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CX = 300, CY = 180, U = 48, K = ["a", "b", "c", "d"];
+  function px(x) { return CX + x * U; }
+  function py(y) { return CY - y * U; }
+  function draw() {
+    var m = K.map(function (k) { return Number($("plane-" + k).value) / 10; }), h = "", i;
+    for (i = -6; i <= 6; i++) h += '<line class="line-muted" x1="' + px(i) + '" x2="' + px(i) + '" y1="0" y2="360" stroke-width="' + (i ? 0.3 : 0.9) + '"/>';
+    for (i = -3; i <= 3; i++) h += '<line class="line-muted" x1="0" x2="600" y1="' + py(i) + '" y2="' + py(i) + '" stroke-width="' + (i ? 0.3 : 0.9) + '"/>';
+    function seg(p, q, w) {
+      p = LA.apply(m, p); q = LA.apply(m, q);
+      return '<line class="line" x1="' + px(p[0]).toFixed(1) + '" y1="' + py(p[1]).toFixed(1) + '" x2="' + px(q[0]).toFixed(1) + '" y2="' + py(q[1]).toFixed(1) + '" stroke-width="' + w + '" opacity="0.55"/>';
+    }
+    for (i = -5; i <= 5; i++) h += seg([i, -5], [i, 5], i ? 0.9 : 2) + seg([-5, i], [5, i], i ? 0.9 : 2);
+    h += '<path class="line" stroke-width="1.6" stroke-linejoin="round" style="fill:var(--shade)" d="' + LA.shape(m, 1, px, py) + '"/>';
+    h += LA.arrow(CX, CY, px(m[0]), py(m[2]), 1) + LA.arrow(CX, CY, px(m[1]), py(m[3]), 2);
+    $("plane-svg").innerHTML = h;
+    K.forEach(function (k, j) { $("plane-" + k + "-out").textContent = LA.num(m[j]); });
+    var det = Math.round((m[0] * m[3] - m[1] * m[2]) * 100) / 100, zero = m.every(function (v) { return v === 0; });
+    $("plane-verdict").textContent = "(1, 0) は (" + LA.num(m[0]) + ", " + LA.num(m[2]) + ") に、(0, 1) は (" + LA.num(m[1]) + ", " + LA.num(m[3]) + ") に写る。" +
+      (zero ? "すべての点が原点に写る。" : det === 0 ? "ad − bc = 0 で、平面は 1 本の直線につぶれる。" : "ad − bc = " + LA.num(det) + " で、面積は " + LA.num(Math.abs(det)) + " 倍になる。" + (det < 0 ? "F は裏返しになる。" : ""));
+  }
+  $("plane-p").addEventListener("change", function () {
+    if (this.value) this.value.split(",").forEach(function (v, j) { $("plane-" + K[j]).value = Number(v) * 10; });
+    draw();
+  });
+  K.forEach(function (k) { $("plane-" + k).addEventListener("input", function () { $("plane-p").value = ""; draw(); }); });
+  $("plane-p").dispatchEvent(new Event("change"));
+})();
+
+/* ---- 図 2.3: 順序を入れ替える ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var T = [["90° 回転", [0, -1, 1, 0]], ["180° 回転", [-1, 0, 0, -1]], ["横にずらす", [1, 1, 0, 1]], ["左右を裏返す", [-1, 0, 0, 1]], ["上下を裏返す", [1, 0, 0, -1]], ["直線 y = x で折り返す", [0, 1, 1, 0]], ["x 軸につぶす", [1, 0, 0, 0]]];
+  var W = 170, H = 142, U = 18.8;
+  ["order-a", "order-b"].forEach(function (id, k) {
+    $(id).innerHTML = T.map(function (t, i) { return '<option value="' + i + '">' + t[0] + "</option>"; }).join("");
+    $(id).value = k ? 2 : 0;
+  });
+  function panel(x, y, m) {
+    var cx = x + W / 2, cy = y + H / 2;
+    return '<rect class="panel" x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" stroke-width="1"/><line class="line-muted" x1="' + x + '" x2="' + (x + W) + '" y1="' + cy + '" y2="' + cy + '" stroke-width="0.8"/><line class="line-muted" x1="' + cx + '" x2="' + cx + '" y1="' + y + '" y2="' + (y + H) + '" stroke-width="0.8"/>' +
+      '<path class="line" stroke-width="1.8" stroke-linejoin="round" style="fill:var(--shade)" d="' + LA.shape(m, 1.6, function (v) { return cx + v * U; }, function (v) { return cy - v * U; }) + '"/>';
+  }
+  function row(y, first, second, n1, n2) {
+    var xs = [4, 215, 426], h = panel(xs[0], y, [1, 0, 0, 1]) + panel(xs[1], y, first) + panel(xs[2], y, LA.mul(second, first));
+    [n1, n2].forEach(function (n, i) {
+      h += '<text x="' + (xs[i] + W + 20.5) + '" y="' + (y + H / 2 - 5) + '" font-size="17" font-style="italic" text-anchor="middle">' + n + '</text><text x="' + (xs[i] + W + 20.5) + '" y="' + (y + H / 2 + 16) + '" font-size="20" text-anchor="middle">→</text>';
+    });
+    return h + '<text x="' + (xs[2] + W / 2) + '" y="' + (y + H + 20) + '" font-size="16" text-anchor="middle"><tspan font-style="italic">' + n2 + n1 + "</tspan> の結果</text>";
+  }
+  function cols(m) { return "(" + LA.num(m[0]) + ", " + LA.num(m[2]) + "), (" + LA.num(m[1]) + ", " + LA.num(m[3]) + ")"; }
+  function draw() {
+    var A = T[$("order-a").value][1], B = T[$("order-b").value][1], P = LA.mul(A, B), Q = LA.mul(B, A);
+    $("order-svg").innerHTML = row(6, B, A, "B", "A") + row(196, A, B, "A", "B");
+    $("order-verdict").textContent = "AB の列は " + cols(P) + "、BA の列は " + cols(Q) + "。" + (P.join() === Q.join() ? "この 2 つは順序を入れ替えても同じで、AB = BA である。" : "結果が違うので、AB ≠ BA である。");
+  }
+  $("order-a").addEventListener("change", draw);
+  $("order-b").addEventListener("change", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
