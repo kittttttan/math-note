@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第5章 線形写像 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #fold .two,
+  #poly .two { gap: 0.4rem 1.6rem; }
+  #fold .two span,
+  #poly .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #fold input[type="range"],
+  #poly input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #fold output,
+  #poly output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #fold-svg,
+  #poly-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">線形代数</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">線形代数 第 5 章</p>
+  <h1>線形写像</h1>
+  <p class="subtitle">つぶれた分だけ、届く範囲が狭くなる</p>
+  <p class="lead">
+    第 2 章では、行列を $\mathbb{R}^n$ から $\mathbb{R}^m$ への写像とみた。この章では、微分や積分、数列をずらす操作も含めて、和とスカラー倍を保つ写像をまとめて調べる。写像がどれだけつぶすかを測る「核」と、どこまで届くかを測る「像」の間には、次元についての簡単な等式がある。この等式から、解の存在を、解の一意性だけで示すことができる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>写像が線形かどうかを判定し、行列以外の例を挙げられる</li>
+      <li>核と像を求め、単射・全射と結びつけられる</li>
+      <li>次元定理を証明し、存在の証明に使える</li>
+      <li>同型の意味を説明し、次元だけで同型かどうかを判定できる</li>
+      <li>射影によって、空間を直和に分けられる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: つぶれた分は、どこへ行ったのか</h2>
+
+<p>
+  平面の一次変換には、平面を平面に写すもの、直線につぶすもの、1 点につぶすものがあった。つぶれるとき、たくさんの点が同じ点に写る。<strong>どれだけの点が重なるかと、写った先がどれだけ小さくなるかの間には、決まった関係があるのだろうか。</strong>
+</p>
+<p>図 5.1 で、変換を選び、左の点 $\boldsymbol{x}$ を動かしてみよう。</p>
+
+<div class="widget" id="fold">
+  <p class="widget-title"><span class="tag">図 5.1 操作できます</span>消える方向と、届く範囲</p>
+  <p class="note">左の茶色は、$\boldsymbol{0}$ に写る点の全体である。左の破線の上の点は、すべて $\boldsymbol{x}$ と同じ点に写る。右の青は、写った先の全体である。</p>
+  <div class="row">
+    <label for="fold-m">変換</label>
+    <select id="fold-m">
+      <option value="1,1,0,0">&#40;x + y, 0&#41;</option>
+      <option value="1,-1,1,-1">&#40;x − y, x − y&#41;</option>
+      <option value="1,-2,-1,2">&#40;x − 2y, −x + 2y&#41;</option>
+      <option value="0,1,0,0">&#40;y, 0&#41;</option>
+      <option value="1,1,-1,1">&#40;x + y, −x + y&#41;</option>
+      <option value="0,0,0,0">&#40;0, 0&#41;</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="fold-x">x = <output id="fold-x-out" for="fold-x"></output></label><input type="range" id="fold-x" min="-4" max="4" step="1" value="3"></span>
+    <span><label for="fold-y">y = <output id="fold-y-out" for="fold-y"></output></label><input type="range" id="fold-y" min="-4" max="4" step="1" value="1"></span>
+  </div>
+  <svg id="fold-svg" viewBox="0 0 600 300" role="img" aria-label="左に核と点 x、右に像と f(x)"></svg>
+  <p class="verdict" id="fold-verdict" role="status"></p>
+</div>
+
+<p>
+  どの変換でも、消える部分の次元と、届く範囲の次元を足すと 2 になる。2 は、元の平面の次元である。次元は、消えた分と残った分に、過不足なく分かれている。この章の中心は、この観察を一般の空間で証明することにある。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 方程式から、写像へ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1884 年</time>
+    シルヴェスターが、行列がつぶす次元の数を「退化次数（nullity）」と呼び、積との関係を調べる。</li>
+  <li>
+    <time>1888 年</time>
+    ペアノが、ベクトル空間の公理とともに、空間の間の線形写像を定義する。</li>
+  <li>
+    <time>1903 年</time>
+    フレドホルムが、積分方程式の解の存在と一意性について、連立一次方程式とそっくりの定理を証明する。</li>
+  <li>
+    <time>1920 年代</time>
+    ネーターらが、代数の対象を、その間の写像を通して研究する見方を広める。</li>
+  <li>
+    <time>1932 年</time>
+    バナッハが『線形作用素論』を出版し、関数の空間の間の線形写像の理論をまとめる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>「一意なら、存在する」</p>
+  <p>
+    積分方程式とは、未知の関数が積分の中に入っている方程式で、熱や振動の問題に現れる。フレドホルムは、積分を細かい和で近似すると、未知数の多い連立一次方程式になることに注目した。そして、ある種の積分方程式では、次のどちらか一方だけが成り立つことを示した。右辺が何であっても解がただ 1 つあるか、右辺が 0 の方程式に 0 以外の解があるかである。</p>
+  <p>
+    第 1 章の問 7 で、同じことを連立一次方程式について示した。数の組と関数という違うものに、同じ定理が成り立つ。その理由を求めて、数学者は、方程式の左辺を「写像」として見るようになった。<strong>解くことから、写像の性質を調べることへ</strong>と、関心が移っていったのである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="linear"><span class="sec-no">3</span>線形写像の定義と例</h2>
+
+<p>以下、$V$, $W$ などは、同じ体 $K$ 上のベクトル空間とする。</p>
+
+<div class="box def" id="def-linear">
+  <p class="box-title"><span class="box-kind">定義 5.1</span>線形写像</p>
+  <p>写像 $f : V \to W$ が、すべての $\boldsymbol{u}, \boldsymbol{v} \in V$ と $a \in K$ について次の 2 つを満たすとき、$f$ は<span class="term">線形写像</span>であるという。$V = W$ のときは、$V$ の<span class="term">線形変換</span>ともいう。</p>
+  <ul>
+    <li>(1) $f(\boldsymbol{u} + \boldsymbol{v}) = f(\boldsymbol{u}) + f(\boldsymbol{v})$</li>
+    <li>(2) $f(a\boldsymbol{v}) = af(\boldsymbol{v})$</li>
+  </ul>
+</div>
+
+<p>
+  左辺の和は $V$ の和、右辺の和は $W$ の和である。「先に計算してから写しても、写してから計算しても同じ」というのが、線形写像の意味である。$f(\boldsymbol{0}) = f(0\boldsymbol{0}) = 0f(\boldsymbol{0}) = \boldsymbol{0}$ なので、$\boldsymbol{0}$ は必ず $\boldsymbol{0}$ に写る。</p>
+
+<div class="box ex" id="ex-linear">
+  <p class="box-title"><span class="box-kind">例 5.2</span>線形写像の例と、そうでない例</p>
+  <ul>
+    <li><strong>行列。</strong>$m \times n$ 行列 $A$ による $f_A : K^n \to K^m$, $f_A(\boldsymbol{x}) = A\boldsymbol{x}$ である。</li>
+    <li><strong>微分。</strong>$(f + g)' = f' + g'$, $(af)' = af'$ なので、$D(f) = f'$ は、微分可能な関数の空間から、関数全体の空間への線形写像である。</li>
+    <li><strong>積分。</strong>連続関数 $f$ に、数 $\int_0^1 f(x)\,dx$ を対応させる写像は、$\mathbb{R}$ への線形写像である。</li>
+    <li><strong>代入。</strong>多項式 $p$ に値 $p(1)$ を対応させる写像は、線形である。$p$ 自身が一次式でなくてもよい。線形かどうかは、$p$ をどう扱うかで決まる。</li>
+    <li><strong>ずらし。</strong>数列 $(x_1, x_2, x_3, \dots)$ を $(x_2, x_3, x_4, \dots)$ に写す写像は、線形である。</li>
+    <li><strong>線形でない例。</strong>$p \mapsto p^2$ や、$\boldsymbol{x} \mapsto \boldsymbol{x} + \boldsymbol{b}$（$\boldsymbol{b} \ne \boldsymbol{0}$）は、線形でない。複素数の共役 $z \mapsto \bar{z}$ は、$\mathbb{R}$ 上では線形だが、$\mathbb{C}$ 上では線形でない。$\overline{iz} = -i\bar{z}$ となるからである。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-compose">
+  <p class="box-title"><span class="box-kind">定理 5.3</span>線形写像から作られる線形写像</p>
+  <ul>
+    <li>(1) $f : U \to V$ と $g : V \to W$ が線形なら、合成 $g \circ f : U \to W$ も線形である。</li>
+    <li>(2) $f, g : V \to W$ が線形で $a \in K$ なら、$(f + g)(\boldsymbol{v}) = f(\boldsymbol{v}) + g(\boldsymbol{v})$ と $(af)(\boldsymbol{v}) = af(\boldsymbol{v})$ で定まる $f + g$ と $af$ も線形である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $g(f(\boldsymbol{u} + \boldsymbol{v})) = g(f(\boldsymbol{u}) + f(\boldsymbol{v})) = g(f(\boldsymbol{u})) + g(f(\boldsymbol{v}))$ である。スカラー倍も同じである。</p>
+  <p>
+    (2) $(f + g)(\boldsymbol{u} + \boldsymbol{v})$ は、$f(\boldsymbol{u}) + f(\boldsymbol{v}) + g(\boldsymbol{u}) + g(\boldsymbol{v})$ なので、並べ替えれば $(f + g)(\boldsymbol{u}) + (f + g)(\boldsymbol{v})$ になる。残りも同じように、定義から分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) により、$V$ から $W$ への線形写像の全体は、それ自身がベクトル空間になる。これを $\operatorname{Hom}(V, W)$ と書く。写像もまた、ベクトルなのである。</p>
+
+<div class="box thm" id="thm-basis">
+  <p class="box-title"><span class="box-kind">定理 5.4</span>基底の行き先だけで決まる</p>
+  <p>
+    $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ を $V$ の基底とし、$\boldsymbol{w}_1, \dots, \boldsymbol{w}_n$ を $W$ の任意のベクトルとする。$f(\boldsymbol{v}_1) = \boldsymbol{w}_1, \dots, f(\boldsymbol{v}_n) = \boldsymbol{w}_n$ を満たす線形写像 $f : V \to W$ が、ただ 1 つ存在する。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>どの $\boldsymbol{v} \in V$ も、$\boldsymbol{v} = \sum x_i\boldsymbol{v}_i$ とただ 1 通りに書ける（定理 4.6）。条件を満たす線形写像があれば、$f(\boldsymbol{v}) = \sum x_i\boldsymbol{w}_i$ でなければならないので、多くても 1 つである。逆に、この式で $f$ を定める。書き方が 1 通りなので、$f$ は写像として定まる。$\boldsymbol{u} = \sum y_i\boldsymbol{v}_i$ なら $\boldsymbol{u} + \boldsymbol{v}$ の座標は $x_i + y_i$ なので、$f(\boldsymbol{u} + \boldsymbol{v}) = f(\boldsymbol{u}) + f(\boldsymbol{v})$ である。スカラー倍も同じである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  定理 2.3 の「行列の列は $\boldsymbol{e}_j$ の行き先である」を、一般の空間に広げたものである。基底の行き先は、<strong>何の制限もなく、勝手に選んでよい</strong>。線形独立だからこそ、選び方が互いに衝突しないのである。</p>
+
+<!-- ================================================================ -->
+<h2 id="kerim"><span class="sec-no">4</span>核と像</h2>
+
+<div class="box def" id="def-kerim">
+  <p class="box-title"><span class="box-kind">定義 5.5</span>核、像、階数</p>
+  <p>線形写像 $f : V \to W$ に対して、</p>
+  $$\begin{aligned} \operatorname{Ker} f &= \{\boldsymbol{v} \in V \mid f(\boldsymbol{v}) = \boldsymbol{0}\} \\ \operatorname{Im} f &= \{f(\boldsymbol{v}) \mid \boldsymbol{v} \in V\} \end{aligned}$$
+  <p>
+    を、それぞれ $f$ の<span class="term">核</span>、<span class="term">像</span>という。$\operatorname{Im} f$ が有限次元のとき、その次元を $f$ の<span class="term">階数</span>といい、$\operatorname{rank} f$ と書く。</p>
+</div>
+
+<p>核は $V$ の中に、像は $W$ の中にある。住んでいる場所が違うことに注意しよう。</p>
+
+<div class="box thm" id="thm-kerim">
+  <p class="box-title"><span class="box-kind">定理 5.6</span>核と像の性質</p>
+  <p>$f : V \to W$ を線形写像とする。</p>
+  <ul>
+    <li>(1) $\operatorname{Ker} f$ は $V$ の、$\operatorname{Im} f$ は $W$ の部分空間である。</li>
+    <li>(2) $f$ が単射であることは、$\operatorname{Ker} f = \{\boldsymbol{0}\}$ と同値である。</li>
+    <li>(3) $f(\boldsymbol{p}) = \boldsymbol{b}$ のとき、$f(\boldsymbol{x}) = \boldsymbol{b}$ の解の全体は $\{\boldsymbol{p} + \boldsymbol{u} \mid \boldsymbol{u} \in \operatorname{Ker} f\}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $f(\boldsymbol{0}) = \boldsymbol{0}$ なので、どちらも $\boldsymbol{0}$ を含む。$\boldsymbol{u}, \boldsymbol{v} \in \operatorname{Ker} f$ なら、$f(\boldsymbol{u} + \boldsymbol{v}) = \boldsymbol{0} + \boldsymbol{0} = \boldsymbol{0}$, $f(a\boldsymbol{u}) = a\boldsymbol{0} = \boldsymbol{0}$ である。$f(\boldsymbol{u}), f(\boldsymbol{v}) \in \operatorname{Im} f$ なら、和は $f(\boldsymbol{u} + \boldsymbol{v})$、スカラー倍は $f(a\boldsymbol{u})$ で、どちらも $\operatorname{Im} f$ に属する。</p>
+  <p>
+    (3) $f(\boldsymbol{x}) = \boldsymbol{b} = f(\boldsymbol{p})$ は、$f(\boldsymbol{x} - \boldsymbol{p}) = \boldsymbol{0}$、つまり $\boldsymbol{x} - \boldsymbol{p} \in \operatorname{Ker} f$ と同値である。</p>
+  <p>
+    (2) $f$ が単射なら、$\boldsymbol{0}$ に写るのは $\boldsymbol{0}$ だけである。逆に、$\operatorname{Ker} f = \{\boldsymbol{0}\}$ なら、(3) により、同じ値をとる $\boldsymbol{x}$ は $\boldsymbol{p}$ しかない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) は、線形写像ならではの性質である。ふつうの写像では、1 点に重なりがなくても、ほかの点で重なっているかもしれない。線形写像では、(3) により、<strong>重なり方がどこでも同じ</strong>なので、$\boldsymbol{0}$ のところだけを調べれば済む。</p>
+
+<div class="box ex" id="ex-kerim">
+  <p class="box-title"><span class="box-kind">例 5.7</span>核と像を求める</p>
+  <ul>
+    <li><strong>行列。</strong>$\operatorname{Ker} f_A$ は $A\boldsymbol{x} = \boldsymbol{0}$ の解空間、$\operatorname{Im} f_A$ は $A$ の列空間である。よって $\operatorname{rank} f_A = \operatorname{rank} A$ である。</li>
+    <li>
+      <strong>微分方程式。</strong>2 回微分可能な関数 $y$ に $L(y) = y'' + y$ を対応させる $L$ は、線形写像である。第 3 章の問 10 により、$\operatorname{Ker} L = \operatorname{span}\{\cos, \sin\}$ である。$L(y) = x$ の解の 1 つは $y = x$ なので、定理 5.6 (3) により、すべての解は
+      $$y = x + a\cos x + b\sin x$$
+      である。「特別な解 + 右辺を 0 とした解」という公式は、連立一次方程式でも、微分方程式でも、同じ 1 つの定理から出る。</li>
+  </ul>
+</div>
+
+<p>図 5.2 では、次数が 3 以下の多項式の空間 $P_3$ の線形変換を試せる。$P_3$ の次元は 4 である。</p>
+
+<div class="widget" id="poly">
+  <p class="widget-title"><span class="tag">図 5.2 操作できます</span>多項式を写す</p>
+  <p class="note">左が $p(x) = a + bx + cx^2 + dx^3$、右が写った先のグラフである。核に入る $p$ を探してみよう。</p>
+  <div class="row">
+    <label for="poly-f">変換</label>
+    <select id="poly-f">
+      <option value="D">微分 p′&#40;x&#41;</option>
+      <option value="DD">2 回微分 p″&#40;x&#41;</option>
+      <option value="diff">差分 p&#40;x + 1&#41; − p&#40;x&#41;</option>
+      <option value="shift">ずらし p&#40;x + 1&#41;</option>
+      <option value="euler">x p′&#40;x&#41;</option>
+      <option value="ev">x = 1 での値 p&#40;1&#41;（定数とみる）</option>
+      <option value="even">偶関数の部分 &#40;p&#40;x&#41; + p&#40;−x&#41;&#41;/2</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="poly-a">a = <output id="poly-a-out" for="poly-a"></output></label><input type="range" id="poly-a" min="-2" max="2" step="1" value="1"></span>
+    <span><label for="poly-b">b = <output id="poly-b-out" for="poly-b"></output></label><input type="range" id="poly-b" min="-2" max="2" step="1" value="-2"></span>
+  </div>
+  <div class="row two">
+    <span><label for="poly-c">c = <output id="poly-c-out" for="poly-c"></output></label><input type="range" id="poly-c" min="-2" max="2" step="1" value="0"></span>
+    <span><label for="poly-d">d = <output id="poly-d-out" for="poly-d"></output></label><input type="range" id="poly-d" min="-2" max="2" step="1" value="1"></span>
+  </div>
+  <svg id="poly-svg" viewBox="0 0 600 260" role="img" aria-label="多項式と、写った先の多項式のグラフ"></svg>
+  <p class="verdict" id="poly-verdict" role="status"></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="dimension"><span class="sec-no">5</span>次元定理</h2>
+
+<div class="box thm" id="thm-dimension">
+  <p class="box-title"><span class="box-kind">定理 5.8</span>次元定理</p>
+  <p>$V$ が有限次元で、$f : V \to W$ が線形写像なら、$\operatorname{Im} f$ も有限次元で、次が成り立つ。</p>
+  $$\dim V = \dim(\operatorname{Ker} f) + \dim(\operatorname{Im} f)$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 核の基底を $V$ の基底に延長する。足したベクトルの行き先が、ちょうど像の基底になる。</p>
+  <p>
+    <span class="proof-head">証明</span>$\operatorname{Ker} f$ の基底を $\boldsymbol{u}_1, \dots, \boldsymbol{u}_k$ とし、$\boldsymbol{v}_1, \dots, \boldsymbol{v}_r$ を足して $V$ の基底にする（定理 4.12）。$\dim V = k + r$ である。$f(\boldsymbol{v}_1), \dots, f(\boldsymbol{v}_r)$ が $\operatorname{Im} f$ の基底であることを示せばよい。</p>
+  <p>
+    <strong>張ること。</strong>$\boldsymbol{v} = \sum a_i\boldsymbol{u}_i + \sum b_j\boldsymbol{v}_j$ を写すと、$f(\boldsymbol{u}_i) = \boldsymbol{0}$ なので、$f(\boldsymbol{v}) = \sum b_jf(\boldsymbol{v}_j)$ となる。</p>
+  <p>
+    <strong>線形独立であること。</strong>$\sum b_jf(\boldsymbol{v}_j) = \boldsymbol{0}$ とする。左辺は $f\left(\sum b_j\boldsymbol{v}_j\right)$ だから、$\sum b_j\boldsymbol{v}_j \in \operatorname{Ker} f$ であり、$\sum b_j\boldsymbol{v}_j = \sum a_i\boldsymbol{u}_i$ と書ける。移項すると、$V$ の基底の線形結合が $\boldsymbol{0}$ になるので、$b_j$ はすべて 0 である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 590 316" width="590" role="img" aria-label="V の基底のうち核の基底は 0 に写り、残りは像の基底に写る"><ellipse class="panel" cx="140" cy="150" rx="110" ry="132" stroke-width="1.6"/><ellipse class="panel" cx="450" cy="150" rx="118" ry="132" stroke-width="1.6"/><ellipse class="line" cx="140" cy="82" rx="70" ry="46" stroke-width="1.6" style="fill:var(--shade-2)"/><ellipse class="line" cx="450" cy="196" rx="84" ry="62" stroke-width="1.6" style="fill:var(--shade)"/><text x="140" y="304" font-size="18" text-anchor="middle" style="font-style:italic">V</text><text x="450" y="304" font-size="18" text-anchor="middle" style="font-style:italic">W</text><text x="140" y="60" font-size="15" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">Ker f</text><text x="450" y="248" font-size="15" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">Im f</text><circle class="f2" cx="104" cy="86" r="6"/><text x="104" y="108" font-size="15" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">u₁</text><line class="line-muted" x1="113" y1="86" x2="430.015" y2="68.5496" stroke-width="1.2"/><path d="M440.0 68.0L430.3 73.5L429.7 63.6Z" style="fill:var(--text)"/><circle class="f2" cx="176" cy="86" r="6"/><text x="176" y="108" font-size="15" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">uₖ</text><line class="line-muted" x1="185" y1="86" x2="430.008" y2="76.3919" stroke-width="1.2"/><path d="M440.0 76.0L430.2 81.4L429.8 71.4Z" style="fill:var(--text)"/><text x="140" y="92" font-size="16" text-anchor="middle">…</text><circle class="line" cx="450" cy="74" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="464" y="70" font-size="17" text-anchor="start" style="font-weight:700">0</text><circle class="f1" cx="140" cy="170" r="6"/><text x="126" y="175" font-size="15" text-anchor="end" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">v₁</text><line class="c1" x1="149" y1="170" x2="410.004" y2="177.705" stroke-width="1.8"/><path d="M420.0 178.0L409.9 182.7L410.2 172.7Z" class="f1"/><circle class="f1" cx="428" cy="178" r="6"/><text x="440" y="183" font-size="15" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">f(v₁)</text><circle class="f1" cx="140" cy="236" r="6"/><text x="126" y="241" font-size="15" text-anchor="end" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">vᵣ</text><line class="c1" x1="149" y1="236" x2="410.039" y2="212.882" stroke-width="1.8"/><path d="M420.0 212.0L410.5 217.9L409.6 207.9Z" class="f1"/><circle class="f1" cx="428" cy="212" r="6"/><text x="440" y="217" font-size="15" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">f(vᵣ)</text><text x="140" y="207" font-size="17" text-anchor="middle">⋮</text><text x="428" y="201" font-size="17" text-anchor="middle">⋮</text></svg></div>
+  <figcaption>
+    <b>図 5.3</b>次元定理の証明。$V$ の基底のうち、茶色の $k$ 個は $\boldsymbol{0}$ に消え、青の $r$ 個は像の基底として生き残る。</figcaption>
+</figure>
+
+<p>
+  行列の場合は、定理 4.16 で見た「解空間の次元 = $n - \operatorname{rank} A$」にほかならない。つぶれた次元と残った次元を合わせると、元の次元になる。$\dim W$ が現れないことにも注目しよう。</p>
+
+<div class="box ex" id="ex-size">
+  <p class="box-title"><span class="box-kind">例 5.9</span>次元だけで分かること</p>
+  <p>
+    $\dim V \gt \dim W$ なら、単射な線形写像 $V \to W$ はない。$\dim(\operatorname{Im} f) \le \dim W$ なので、$\dim(\operatorname{Ker} f) \ge \dim V - \dim W \gt 0$ となるからである。立体を平面に写す写真では、線形な写し方をするかぎり、必ずどこかの方向がつぶれる。</p>
+  <p>同じように、$\dim V \lt \dim W$ なら、全射な線形写像 $V \to W$ はない。$\dim(\operatorname{Im} f) \le \dim V \lt \dim W$ だからである。</p>
+</div>
+
+<div class="box thm" id="thm-inj-surj">
+  <p class="box-title"><span class="box-kind">定理 5.10</span>次元が等しければ、単射と全射は同じこと</p>
+  <p>$V$, $W$ が有限次元で、$\dim V = \dim W$ とする。線形写像 $f : V \to W$ について、次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) $f$ は単射である。</li>
+    <li>(2) $f$ は全射である。</li>
+    <li>(3) $f$ は全単射である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$n = \dim V = \dim W$ とする。$f$ が単射 $\iff$ $\dim(\operatorname{Ker} f) = 0$ $\iff$ $\dim(\operatorname{Im} f) = n$ $\iff$ $\operatorname{Im} f = W$ である。1 つめは定理 5.6、2 つめは次元定理、3 つめは定理 4.14 による。よって (1) と (2) は同値で、どちらかが成り立てば両方成り立つので、(3) も同値である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  「単射」は解が多くても 1 つであること、「全射」は右辺が何でも解があることだった。次元が等しければ、<strong>一意性を示すだけで、存在が手に入る</strong>。次の例は、その使い方の見本である。</p>
+
+<div class="box ex" id="ex-difference">
+  <p class="box-title"><span class="box-kind">例 5.11</span>$1^m + 2^m + \dots + n^m$ は、いつも $n$ の多項式である</p>
+  <p>
+    次数が $m$ 以下の、実数係数の多項式の空間を $P_m$ とする。差分 $\Delta(q) = q(x + 1) - q(x)$ をとると、最高次の項が打ち消し合って次数が下がるので、$\Delta : P_{m+1} \to P_m$ は線形写像である。</p>
+  <p>
+    $q \in \operatorname{Ker} \Delta$ なら、$q(x + 1) = q(x)$ だから、$q(0) = q(1) = q(2) = \cdots$ である。$q(x) - q(0)$ は無限個の点で 0 になる多項式なので、0 である。よって、核は定数だけからなり、1 次元である。次元定理により、</p>
+  $$\dim(\operatorname{Im} \Delta) = \dim P_{m+1} - 1 = m + 1 = \dim P_m$$
+  <p>となり、$\Delta$ は全射である。だから、$q(x + 1) - q(x) = x^m$ となる多項式 $q$ が<strong>必ずある</strong>。$x = 1, 2, \dots, n$ について足すと、途中の項が消えて、</p>
+  $$1^m + 2^m + \dots + n^m = q(n + 1) - q(1)$$
+  <p>となる。右辺は $n$ の多項式である。公式を 1 つも計算せずに、公式があることが分かった。</p>
+</div>
+
+<div class="box ex" id="ex-infinite">
+  <p class="box-title"><span class="box-kind">例 5.12</span>無限次元では、成り立たない</p>
+  <p>
+    多項式の全体 $\mathbb{R}[x]$ では、微分 $D$ は全射だが、定数が消えるので単射でない。「$x$ を掛ける」写像は単射だが、$1$ に届かないので全射でない。定理 5.10 は、有限次元でだけ使える。有限集合では単射と全射が同じになり、無限集合ではそうならない（「集合と写像」第 2 章）ことと、よく似ている。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="isomorphism"><span class="sec-no">6</span>同型: 「同じ」とは何か</h2>
+
+<div class="box def" id="def-iso">
+  <p class="box-title"><span class="box-kind">定義 5.13</span>同型写像、同型</p>
+  <p>全単射な線形写像 $f : V \to W$ を<span class="term">同型写像</span>という。同型写像 $V \to W$ が存在するとき、$V$ と $W$ は<span class="term">同型</span>であるといい、$V \cong W$ と書く。</p>
+</div>
+
+<div class="box thm" id="thm-iso">
+  <p class="box-title"><span class="box-kind">定理 5.14</span>同型写像の性質</p>
+  <ul>
+    <li>(1) $f : V \to W$ が同型写像なら、逆写像 $f^{-1} : W \to V$ も線形で、同型写像である。</li>
+    <li>(2) $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ を $V$ の基底とする。線形写像 $f : V \to W$ が同型写像であることは、$f(\boldsymbol{v}_1), \dots, f(\boldsymbol{v}_n)$ が $W$ の基底であることと同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $\boldsymbol{w} = f(\boldsymbol{v})$, $\boldsymbol{w}' = f(\boldsymbol{v}')$ とする。$f(\boldsymbol{v} + \boldsymbol{v}') = \boldsymbol{w} + \boldsymbol{w}'$ なので、$f^{-1}(\boldsymbol{w} + \boldsymbol{w}') = \boldsymbol{v} + \boldsymbol{v}' = f^{-1}(\boldsymbol{w}) + f^{-1}(\boldsymbol{w}')$ である。スカラー倍も同じである。</p>
+  <p>
+    (2) $\sum x_if(\boldsymbol{v}_i) = f\left(\sum x_i\boldsymbol{v}_i\right)$ である。どの $\boldsymbol{v} \in V$ も $\sum x_i\boldsymbol{v}_i$ とただ 1 通りに書けるので、$f$ が全単射であることは、どの $\boldsymbol{w} \in W$ も $\sum x_if(\boldsymbol{v}_i)$ とただ 1 通りに書けることと同じである。定理 4.6 により、これは $f(\boldsymbol{v}_i)$ が基底であることと同値である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-classify">
+  <p class="box-title"><span class="box-kind">定理 5.15</span>有限次元のベクトル空間は、次元だけで分類される</p>
+  <p>$V$, $W$ を $K$ 上の有限次元のベクトル空間とする。$V \cong W$ であることは、$\dim V = \dim W$ と同値である。とくに、$\dim V = n$ なら $V \cong K^n$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$V \cong W$ なら、定理 5.14 (2) により、$V$ の基底は同じ個数の $W$ の基底に写るので、次元は等しい。逆に、$\dim V = \dim W = n$ なら、$V$ の基底 $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ と $W$ の基底 $\boldsymbol{w}_1, \dots, \boldsymbol{w}_n$ をとる。定理 5.4 により、$f(\boldsymbol{v}_i) = \boldsymbol{w}_i$ となる線形写像がある。定理 5.14 (2) により、$f$ は同型写像である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-iso">
+  <p class="box-title"><span class="box-kind">例 5.16</span>見た目の違う、同じ空間</p>
+  <ul>
+    <li>
+      <strong>座標。</strong>$V$ の基底 $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ を決めると、$\sum x_i\boldsymbol{v}_i$ に座標 $(x_1, \dots, x_n)$ を対応させる写像が、同型写像 $V \to K^n$ になる。基底を選ぶことは、$K^n$ との同型写像を選ぶことである。</li>
+    <li><strong>4 次元の空間。</strong>$P_3$、$2 \times 2$ 行列の全体、$K^4$ は、すべて同型である。</li>
+    <li><strong>波と矢印。</strong>$f'' = -f$ の解空間は $\mathbb{R}^2$ と同型である。第 3 章の図 3.1 で見たのは、この同型写像 $a\cos x + b\sin x \mapsto (a, b)$ だった。</li>
+    <li><strong>掛け算と足し算。</strong>例 3.5 の「掛け算を足し算と呼ぶ」空間では、$\log$ が $\mathbb{R}$ への同型写像である。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 590 204" width="590" role="img" aria-label="多項式の和と、座標の和が対応する図式"><rect class="panel" x="8" y="34" width="262" height="40" rx="6" stroke-width="1.2"/><text x="139" y="60" font-size="16" text-anchor="middle">1 + 3x  と  2 − x + 4x²</text><rect class="panel" x="350" y="34" width="232" height="40" rx="6" stroke-width="1.2"/><text x="466" y="60" font-size="16" text-anchor="middle">(1, 3, 0)  と  (2, −1, 4)</text><rect class="panel" x="8" y="154" width="262" height="40" rx="6" stroke-width="1.2"/><text x="139" y="180" font-size="16" text-anchor="middle">3 + 2x + 4x²</text><rect class="panel" x="350" y="154" width="232" height="40" rx="6" stroke-width="1.2"/><text x="466" y="180" font-size="16" text-anchor="middle">(3, 2, 4)</text><line class="line" x1="278" y1="54" x2="332" y2="54" stroke-width="2"/><path d="M342.0 54.0L332.0 59.0L332.0 49.0Z" style="fill:var(--text)"/><line class="line" x1="278" y1="174" x2="332" y2="174" stroke-width="2"/><path d="M342.0 174.0L332.0 179.0L332.0 169.0Z" style="fill:var(--text)"/><line class="line" x1="139" y1="80" x2="139" y2="138" stroke-width="2"/><path d="M139.0 148.0L134.0 138.0L144.0 138.0Z" style="fill:var(--text)"/><line class="line" x1="466" y1="80" x2="466" y2="138" stroke-width="2"/><path d="M466.0 148.0L461.0 138.0L471.0 138.0Z" style="fill:var(--text)"/><text x="310" y="44" font-size="14" text-anchor="middle">座標</text><text x="310" y="164" font-size="14" text-anchor="middle">座標</text><text x="150" y="118" font-size="14" text-anchor="start">足す</text><text x="477" y="118" font-size="14" text-anchor="start">足す</text><text x="139" y="24" font-size="15" text-anchor="middle" style="font-weight:700">多項式</text><text x="466" y="24" font-size="15" text-anchor="middle" style="font-weight:700">数の組</text></svg></div>
+  <figcaption>
+    <b>図 5.4</b>多項式の足し算を、座標に移して行う。移してから足しても、足してから移しても同じである。</figcaption>
+</figure>
+
+<p>
+  同型な空間では、和とスカラー倍だけを使って述べられることは、すべて共通に成り立つ。線形独立、基底、部分空間の次元などである。だから、有限次元の空間についての問題は、$K^n$ に移して、行列で計算してよい。ただし、<strong>どう移すかは、基底の選び方によって変わる</strong>。選び方を変えると計算がどう変わるかが、次の章の主題である。</p>
+
+<!-- ================================================================ -->
+<h2 id="projection"><span class="sec-no">7</span>射影: 空間を 2 つに分ける写像</h2>
+
+<p>次元定理は、核と像の<strong>次元の和</strong>が $\dim V$ になると言う。$V$ の線形変換では、核も像も $V$ の中にある。では、$V$ は核と像の直和になるだろうか。いつもではないが、なる場合がある。</p>
+
+<div class="box def" id="def-projection">
+  <p class="box-title"><span class="box-kind">定義 5.17</span>射影</p>
+  <p>$V$ の線形変換 $p$ が $p \circ p = p$ を満たすとき、$p$ を<span class="term">射影</span>という。</p>
+</div>
+
+<p>影の影は、影そのものである。1 度つぶしたものを、もう 1 度同じようにつぶしても、変わらない。</p>
+
+<div class="box thm" id="thm-projection">
+  <p class="box-title"><span class="box-kind">定理 5.18</span>射影と直和</p>
+  <ul>
+    <li>(1) $p$ が $V$ の射影なら、$V = \operatorname{Ker} p \oplus \operatorname{Im} p$ である。</li>
+    <li>(2) 逆に、$V = W_1 \oplus W_2$ なら、$\operatorname{Ker} p = W_1$, $\operatorname{Im} p = W_2$ となる射影 $p$ が、ただ 1 つある。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $\boldsymbol{v} = (\boldsymbol{v} - p(\boldsymbol{v})) + p(\boldsymbol{v})$ と分ける。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $p(\boldsymbol{v} - p(\boldsymbol{v})) = p(\boldsymbol{v}) - p(p(\boldsymbol{v})) = \boldsymbol{0}$ なので、$\boldsymbol{v} - p(\boldsymbol{v}) \in \operatorname{Ker} p$ である。よって $V = \operatorname{Ker} p + \operatorname{Im} p$ となる。$\boldsymbol{w} \in \operatorname{Ker} p \cap \operatorname{Im} p$ とすると、$\boldsymbol{w} = p(\boldsymbol{v})$ と書けて、$\boldsymbol{0} = p(\boldsymbol{w}) = p(p(\boldsymbol{v})) = p(\boldsymbol{v}) = \boldsymbol{w}$ である。定理 3.16 により、直和である。</p>
+  <p>
+    (2) $\boldsymbol{v} = \boldsymbol{w}_1 + \boldsymbol{w}_2$（$\boldsymbol{w}_i \in W_i$）とただ 1 通りに書けるので、$p(\boldsymbol{v}) = \boldsymbol{w}_2$ と定める。分け方が 1 通りであることから、$p$ は線形である。$p(\boldsymbol{w}_2) = \boldsymbol{w}_2$ なので $p \circ p = p$ である。核が $W_1$ で像が $W_2$ であることも分かる。また、そのような射影では、$\boldsymbol{w}_2 = p(\boldsymbol{v}')$ と書けることから $p(\boldsymbol{w}_2) = p(p(\boldsymbol{v}')) = \boldsymbol{w}_2$ となる。$p(\boldsymbol{w}_1) = \boldsymbol{0}$ と合わせて、$p(\boldsymbol{v}) = \boldsymbol{w}_2$ と決まってしまうので、ただ 1 つである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 236" width="600" role="img" aria-label="同じ直線への、方向の違う 2 つの射影"><rect class="panel" x="10" y="10" width="280" height="216" stroke-width="1"/><line class="c1" x1="12.8" y1="200.4" x2="286.4" y2="109.2" stroke-width="3"/><line class="c2" x1="110" y1="222" x2="110" y2="13.2" stroke-width="3"/><line class="c2" x1="203.6" y1="52.8" x2="203.6" y2="126.8" stroke-width="1.8"/><path d="M203.6 136.8L198.6 126.8L208.6 126.8Z" class="f2"/><line class="line" x1="110" y1="168" x2="197.294" y2="60.5611" stroke-width="2.4"/><path d="M203.6 52.8L201.2 63.7L193.4 57.4Z" style="fill:var(--text)"/><circle class="line" cx="203.6" cy="136.8" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="110" cy="168" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="211.6" y="48.8" font-size="18" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">v</text><text x="211.6" y="162.8" font-size="16" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">p(v)</text><text x="24" y="222.12" font-size="15" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">Im p</text><text x="102" y="32" font-size="15" text-anchor="end" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">Ker p</text><rect class="panel" x="310" y="10" width="280" height="216" stroke-width="1"/><line class="c1" x1="312.8" y1="200.4" x2="586.4" y2="109.2" stroke-width="3"/><line class="c2" x1="312.8" y1="70.8" x2="464" y2="222" stroke-width="3"/><line class="c2" x1="503.6" y1="52.8" x2="559.529" y2="108.729" stroke-width="1.8"/><path d="M566.6 115.8L556.0 112.3L563.1 105.2Z" class="f2"/><line class="line" x1="410" y1="168" x2="497.294" y2="60.5611" stroke-width="2.4"/><path d="M503.6 52.8L501.2 63.7L493.4 57.4Z" style="fill:var(--text)"/><circle class="line" cx="566.6" cy="115.8" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="410" cy="168" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="511.6" y="48.8" font-size="18" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">v</text><text x="562.6" y="141.8" font-size="16" text-anchor="middle" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">p(v)</text><text x="324" y="222.12" font-size="15" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">Im p</text><text x="358.8" y="102.8" font-size="15" text-anchor="start" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">Ker p</text></svg></div>
+  <figcaption>
+    <b>図 5.5</b>同じ直線 $\operatorname{Im} p$ への 2 つの射影。茶色の直線 $\operatorname{Ker} p$ の方向から光を当てたときの影が $p(\boldsymbol{v})$ である。光の向きが違えば、影も違う。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-projection">
+  <p class="box-title"><span class="box-kind">例 5.19</span>射影になる場合と、直和にならない場合</p>
+  <p>
+    <strong>偶関数の部分。</strong>関数 $f$ に $\frac{1}{2}(f(x) + f(-x))$ を対応させる写像は、射影である。偶関数の偶関数の部分は、それ自身だからである。像は偶関数の全体、核は奇関数の全体で、例 3.17 の直和分解が得られる。</p>
+  <p>
+    <strong>直和にならない例。</strong>$\mathbb{R}^2$ の線形変換 $f(x, y) = (y, 0)$ では、核も像も $x$ 軸である。次元の和は $1 + 1 = 2$ だが、和空間は $x$ 軸だけで、平面全体にならない。$f \circ f = 0$ となることが原因で、このような変換が、第 10 章のジョルダン標準形の主役になる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>次元定理により、$V = \operatorname{Ker} f \oplus \operatorname{Im} f$ である</p>
+  <p>
+    正しくない。まず、$f : V \to W$ の像は $W$ の部分空間で、一般には $V$ の中にない。$V = W$ であっても、例 5.19 の $f(x, y) = (y, 0)$ のように、核と像が重なることがある。次元定理が述べているのは、次元の数の等式だけである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>線形独立なベクトルを線形写像で写しても、線形独立である</p>
+  <p>
+    $f$ が単射なら正しいが、一般には正しくない。0 を返すだけの写像は、すべてを $\boldsymbol{0}$ に写す。逆に、写った先が線形独立なら、元のベクトルは線形独立である。$\sum c_i\boldsymbol{v}_i = \boldsymbol{0}$ を写せば $\sum c_if(\boldsymbol{v}_i) = \boldsymbol{0}$ となるからである。むだは、写すと増えることはあっても、減ることはない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>同型な空間は、どんな性質も共通である</p>
+  <p>
+    正しくない。共通なのは、和とスカラー倍で述べられる性質だけである。$P_3$ と、$2 \times 2$ 行列の全体と、$\mathbb{R}^4$ は同型だが、行列には積があり、多項式には代入がある。同型写像は、それらを知らない。「同じ」とは、いつも<strong>何について同じなのか</strong>とともに言うべき言葉である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>次元が等しければ、線形写像は全単射である</p>
+  <p>
+    正しくない。定理 5.10 は、単射と全射の<strong>どちらか一方が成り立てば</strong>もう一方も成り立つ、という定理である。$\dim V = \dim W$ でも、どちらも成り立たない写像はいくらでもある。定理 5.15 が保証するのは、同型写像が<strong>少なくとも 1 つある</strong>ことだけである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の写像は線形か。(d) と (e) は、実数係数の多項式の全体の上の写像である。</p>
+  <ol type="a">
+    <li>$f(x, y) = (x + y, 2x)$</li>
+    <li>$f(x, y) = (x, y + 1)$</li>
+    <li>$f(x, y) = (xy, 0)$</li>
+    <li>$p(x) \mapsto x^2p'(x)$</li>
+    <li>$p(x) \mapsto p(x^2)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>線形であるのは、(a), (d), (e) である。</p>
+      <p>
+        (b) は、$f(0, 0) = (0, 1) \ne (0, 0)$ なので線形でない。(c) は、$f(1, 1) = (1, 0)$ だが $f(2, 2) = (4, 0)$ なので線形でない。</p>
+      <p>
+        (d) は、「微分する」と「$x^2$ を掛ける」という 2 つの線形写像の合成である。(e) は、$(p + q)(x^2) = p(x^2) + q(x^2)$ などから線形である。$x^2$ が現れても、$p$ については線形である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$f : \mathbb{R}^3 \to \mathbb{R}^3$ を $f(x, y, z) = (x - y, y - z, z - x)$ と定める。核と像を求め、次元定理が成り立っていることを確かめよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>核は $x = y = z$ を満たすものの全体、つまり $\operatorname{span}\{(1, 1, 1)\}$ で、1 次元である。</p>
+      <p>
+        像のベクトル $(a, b, c)$ は、$a + b + c = 0$ を満たす。よって、像は 2 次元の平面 $a + b + c = 0$ に含まれる。一方、$f(1, 0, 0) = (1, 0, -1)$ と $f(0, 1, 0) = (-1, 1, 0)$ は線形独立なので、像は 2 次元以上である。よって、像はこの平面に一致する。$1 + 2 = 3$ で、次元定理が成り立っている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>線形写像 $f : \mathbb{R}^2 \to \mathbb{R}^3$ が、$f(1, 1) = (1, 0, 2)$, $f(1, -1) = (3, 2, 0)$ を満たすとする。$f(x, y)$ を求めよ。また、$f$ は単射か。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $(1, 1)$, $(1, -1)$ は $\mathbb{R}^2$ の基底なので、$f$ はただ 1 つに決まる（定理 5.4）。$\boldsymbol{e}_1 = \frac{1}{2}\{(1, 1) + (1, -1)\}$, $\boldsymbol{e}_2 = \frac{1}{2}\{(1, 1) - (1, -1)\}$ より、</p>
+      $$f(\boldsymbol{e}_1) = (2, 1, 1), \quad f(\boldsymbol{e}_2) = (-1, -1, 1)$$
+      <p>
+        となる。よって $f(x, y) = (2x - y,\ x - y,\ x + y)$ である。$f(\boldsymbol{e}_1)$ と $f(\boldsymbol{e}_2)$ は線形独立なので、像は 2 次元である。次元定理により核は 0 次元で、$f$ は単射である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$U$, $V$, $W$ を有限次元のベクトル空間、$f : U \to V$ と $g : V \to W$ を線形写像とする。次を示せ。</p>
+  $$\dim \operatorname{Ker}(g \circ f) \le \dim \operatorname{Ker} f + \dim \operatorname{Ker} g$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$N = \operatorname{Ker}(g \circ f)$ とし、$f$ を $N$ に制限した線形写像を $h : N \to V$ とする。$\boldsymbol{u} \in N$ なら $g(f(\boldsymbol{u})) = \boldsymbol{0}$ なので、$\operatorname{Im} h \subset \operatorname{Ker} g$ である。また、$\operatorname{Ker} h \subset \operatorname{Ker} f$ である。$h$ に次元定理を使うと、</p>
+      $$\dim N = \dim \operatorname{Ker} h + \dim \operatorname{Im} h \le \dim \operatorname{Ker} f + \dim \operatorname{Ker} g$$
+      <p>となる。<span class="qed">∎</span></p>
+      <p>
+        1884 年のシルヴェスターの「退化次数」の法則の一部である。制限した写像に次元定理を使う、という工夫は応用が広い。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>次数が $n$ 以下の実数係数の多項式の空間 $P_n$ の線形変換 $f$ を、$f(q) = q - q'$ と定める。</p>
+  <ol type="a">
+    <li>$f$ は同型写像であることを示せ。</li>
+    <li>$f$ の逆写像を、微分を使って表せ。</li>
+    <li>$q - q' = x^2$ を満たす多項式 $q$ を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $q \ne 0$ なら、$q'$ の次数は $q$ の次数より小さいか、$q' = 0$ なので、$q - q' \ne 0$ である。よって $\operatorname{Ker} f = \{0\}$ で、$f$ は単射である。定理 5.10 により、$f$ は同型写像である。<span class="qed">∎</span>
+      </p>
+      <p>(b) 微分を $D$ と書くと、$P_n$ では $D^{n+1} = 0$ である。第 2 章の問 7 と同じ計算で、</p>
+      $$(I - D)(I + D + D^2 + \dots + D^n) = I - D^{n+1} = I$$
+      <p>となる。ただし、$I$ は恒等写像、積は合成を表す。逆写像は、$p \mapsto p + p' + p'' + \dots + p^{(n)}$ である。</p>
+      <p>(c) $p = x^2$ を代入して、$q = x^2 + 2x + 2$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>例 5.11 の方法で、$1^2 + 2^2 + \dots + n^2$ の公式を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $q(x + 1) - q(x) = x^2$ となる 3 次以下の $q$ がある。定数は自由に選べるので、$q(x) = ax^3 + bx^2 + cx$ とおく。左辺は $a(3x^2 + 3x + 1) + b(2x + 1) + c$ なので、係数を比べて、</p>
+      $$3a = 1, \quad 3a + 2b = 0, \quad a + b + c = 0$$
+      <p>
+        である。$a = \frac{1}{3}$, $b = -\frac{1}{2}$, $c = \frac{1}{6}$ となり、$q(x) = \frac{1}{6}x(x - 1)(2x - 1)$ である。$q(1) = 0$ なので、求める和は、</p>
+      $$q(n + 1) = \frac{1}{6}n(n + 1)(2n + 1)$$
+      <p>である。存在がすでに保証されているので、安心して未知の係数をおくことができる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$p$ をベクトル空間 $V$ の射影とし、$I$ を恒等写像とする。</p>
+  <ol type="a">
+    <li>$I - p$ も射影であることを示し、その核と像を、$p$ の核と像で表せ。</li>
+    <li>$\mathbb{R}^2$ で、像が直線 $y = x$、核が $x$ 軸である射影を表す行列を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $(I - p) \circ (I - p) = I - p - p + p \circ p = I - p$ なので、射影である。$(I - p)(\boldsymbol{v}) = \boldsymbol{0}$ は $\boldsymbol{v} = p(\boldsymbol{v})$ と同じで、これは $\boldsymbol{v} \in \operatorname{Im} p$ と同値である。よって $\operatorname{Ker}(I - p) = \operatorname{Im} p$ である。$p$ と $I - p$ の役割を入れ替えると、$\operatorname{Im}(I - p) = \operatorname{Ker} p$ が分かる。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $(x, y) = (x - y, 0) + (y, y)$ と分けると、$p(x, y) = (y, y)$ である。行列は次のようになる。2 乗しても変わらないことを確かめてみよう。</p>
+      $$\begin{pmatrix} 0 & 1 \\ 0 & 1 \end{pmatrix}$$
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$V$ を $n$ 次元のベクトル空間、$f$ をその線形変換とし、$f$ を $i$ 回合成したものを $f^i$ と書く。</p>
+  <ol type="a">
+    <li>$\operatorname{Ker} f \subset \operatorname{Ker} f^2 \subset \operatorname{Ker} f^3 \subset \cdots$ であり、途中で 1 度等号が成り立てば、そのあとはすべて等しいことを示せ。</li>
+    <li>$\operatorname{Ker} f^n = \operatorname{Ker} f^{2n}$ であることを示せ。</li>
+    <li>$V = \operatorname{Ker} f^n \oplus \operatorname{Im} f^n$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $f^i(\boldsymbol{v}) = \boldsymbol{0}$ なら $f^{i+1}(\boldsymbol{v}) = f(\boldsymbol{0}) = \boldsymbol{0}$ なので、包含が成り立つ。$\operatorname{Ker} f^i = \operatorname{Ker} f^{i+1}$ とする。$f^{i+2}(\boldsymbol{v}) = \boldsymbol{0}$ なら、$f(\boldsymbol{v}) \in \operatorname{Ker} f^{i+1} = \operatorname{Ker} f^i$ なので、$f^{i+1}(\boldsymbol{v}) = \boldsymbol{0}$ である。よって $\operatorname{Ker} f^{i+2} = \operatorname{Ker} f^{i+1}$ となり、以下同じである。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $\{\boldsymbol{0}\} \subset \operatorname{Ker} f \subset \dots \subset \operatorname{Ker} f^{n+1}$ の $n + 1$ 個の包含が、すべて真の包含なら、次元が 1 ずつ以上増えるので、$\dim \operatorname{Ker} f^{n+1} \ge n + 1$ となり、矛盾する。よって、どこかで等号が成り立ち、(a) により $\operatorname{Ker} f^n$ から先はすべて等しい（$f$ が単射なら、すべて $\{\boldsymbol{0}\}$ で等しい）。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) $\boldsymbol{v} \in \operatorname{Ker} f^n \cap \operatorname{Im} f^n$ とし、$\boldsymbol{v} = f^n(\boldsymbol{u})$ と書く。$f^{2n}(\boldsymbol{u}) = f^n(\boldsymbol{v}) = \boldsymbol{0}$ なので、(b) により $\boldsymbol{u} \in \operatorname{Ker} f^n$、つまり $\boldsymbol{v} = \boldsymbol{0}$ である。よって和は直和で、次元は、次元定理により $\dim \operatorname{Ker} f^n + \dim \operatorname{Im} f^n = n$ である。定理 4.14 により、$V$ 全体に一致する。<span class="qed">∎</span>
+      </p>
+      <p>
+        $f$ そのものでは核と像が重なることがあっても、十分な回数だけ繰り返せば、きれいに分かれる。$\operatorname{Ker} f^n$ の上では、$f$ は何回か続けると 0 になり、$\operatorname{Im} f^n$ の上では、$f$ は同型写像になる。第 10 章では、この分解を使って、すべての行列の形を決める。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>次を示せ。</p>
+  <ol type="a">
+    <li>$\dim V = n$, $\dim W = m$ なら、$\dim \operatorname{Hom}(V, W) = mn$ である。</li>
+    <li>$M$ を $K$ の要素を成分とする $n \times n$ 行列の全体とする。どんな線形写像 $\varphi : M \to K$ も、ある $A \in M$ によって $\varphi(X) = \operatorname{tr}(AX)$ と書ける。</li>
+    <li>(b) で、さらに、すべての $X, Y \in M$ について $\varphi(XY) = \varphi(YX)$ が成り立つなら、$\varphi$ はトレースのスカラー倍である。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $V$ の基底 $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ を決める。$f$ に $(f(\boldsymbol{v}_1), \dots, f(\boldsymbol{v}_n))$ を対応させる写像は線形で、定理 5.4 により、$W$ のベクトルを $n$ 個並べたものの全体への全単射である。後者の次元は $mn$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $A$ に、写像 $X \mapsto \operatorname{tr}(AX)$ を対応させる写像 $T : M \to \operatorname{Hom}(M, K)$ を考える。$T$ は線形で、(a) により両辺の次元はどちらも $n^2$ である。だから、単射であることを示せばよい。$(i, j)$ 成分だけが 1 の行列を $E_{ij}$ とすると、$\operatorname{tr}(AE_{ij}) = a_{ji}$ である。すべての $X$ で $\operatorname{tr}(AX) = 0$ なら、$A$ の成分はすべて 0 となる。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) $\varphi(X) = \operatorname{tr}(AX)$ とする。第 2 章の問 10 (a) により、$\operatorname{tr}(AYX) = \operatorname{tr}(XAY)$ なので、仮定は $\operatorname{tr}(AXY) = \operatorname{tr}(XAY)$ となる。移項すると $\operatorname{tr}((AX - XA)Y) = 0$ である。これがすべての $Y$ で成り立つので、(b) の単射性により $AX = XA$ である。これがすべての $X$ で成り立つ $A$ は $cI$ に限る（第 2 章の問 5 と同じ議論を $E_{ij}$ について行う）。よって $\varphi(X) = c\operatorname{tr} X$ である。<span class="qed">∎</span>
+      </p>
+      <p>(b) も、「単射を示して、次元を数えて、全射を得る」論法である。(c) は、トレースが特別な量である理由を示している。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p>
+    <span class="ex-no">問 10</span>実数列の全体を $S$ とし、$S$ の線形変換 $L$, $R$ を次のように定める。</p>
+  $$\begin{aligned} L(x_1, x_2, x_3, \dots) &= (x_2, x_3, x_4, \dots) \\ R(x_1, x_2, x_3, \dots) &= (0, x_1, x_2, \dots) \end{aligned}$$
+  <ol type="a">
+    <li>$L \circ R = I$ だが、$R \circ L \ne I$ であることを示せ。有限次元の空間 $V$ の線形変換 $f$, $g$ では、$f \circ g = I$ なら $g \circ f = I$ であることを示せ。</li>
+    <li>$T = L^2 - L - I$ とする。$T$ の核を求め、$T$ が全射であることを示せ。</li>
+    <li>$x_{n+2} = x_{n+1} + x_n + 1$ を満たす数列をすべて求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 右にずらしてから左にずらせば、元に戻る。左にずらすと $x_1$ が失われるので、$R(L(1, 0, 0, \dots)) = (0, 0, 0, \dots)$ となり、$R \circ L \ne I$ である。有限次元では、$f \circ g = I$ なら、$g(\boldsymbol{v}) = \boldsymbol{0}$ のとき $\boldsymbol{v} = f(g(\boldsymbol{v})) = \boldsymbol{0}$ なので $g$ は単射、定理 5.10 により全単射である。$f \circ g = I$ に右から $g^{-1}$ を合成すると $f = g^{-1}$ となり、$g \circ f = I$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $T(x)$ の第 $n$ 項は $x_{n+2} - x_{n+1} - x_n$ である。核は、漸化式 $x_{n+2} = x_{n+1} + x_n$ を満たす数列の全体で、第 3 章の問 7 の 2 次元の空間である。$T(x) = b$ は、$x_{n+2} = x_{n+1} + x_n + b_n$ と同じだから、$x_1$, $x_2$ を勝手に決めれば、順に解が定まる。よって、$T$ は全射である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (c) すべての項が $-1$ の数列は、$-1 = -1 - 1 + 1$ なので解の 1 つである。定理 5.6 (3) により、すべての解は、</p>
+      $$x_n = -1 + s\alpha^n + t\beta^n \quad \left(\alpha, \beta = \frac{1 \pm \sqrt{5}}{2}\right)$$
+      <p>
+        である。$s$, $t$ は任意の実数である。$T$ は、核が 2 次元あるのに全射である。$S$ は無限次元なので、つぶれても足りなくならないのである。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>線形写像は、和とスカラー倍を保つ写像である。行列、微分、積分、代入、数列のずらしは、どれも線形写像である。基底の行き先だけで決まる。</li>
+    <li>核は $\boldsymbol{0}$ に写るものの全体、像は写った先の全体である。単射であることは、核が $\{\boldsymbol{0}\}$ であることと同値である。</li>
+    <li>次元定理: $\dim V = \dim(\operatorname{Ker} f) + \dim(\operatorname{Im} f)$</li>
+    <li>有限次元で次元が等しい空間の間では、単射と全射は同値である。一意性から存在が得られる。</li>
+    <li>有限次元のベクトル空間は、次元が等しければ同型である。基底を選ぶことは、$K^n$ との同型写像を選ぶことである。</li>
+    <li>射影 $p$ は、空間を $\operatorname{Ker} p \oplus \operatorname{Im} p$ に分ける。</li>
+  </ul>
+</div>
+
+<p>
+  基底を選べば、どんな有限次元の空間も $K^n$ に移せる。すると、線形写像は行列に移るはずである。だが、基底の選び方を変えれば、行列も変わる。次の章では、1 つの線形写像を表す行列たちがどう結びついているかを調べ、「見やすい行列になる基底を選ぶ」という、この科目の後半を貫く考え方に進む。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="04-basis.html">第 4 章 基底と次元</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 6 章 表現行列と基底の取り替え（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var LA = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  pair: function (p) { return "(" + LA.num(p[0]) + ", " + LA.num(p[1]) + ")"; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return '<circle class="f' + n + '" cx="' + x0 + '" cy="' + y0 + '" r="5"/>';
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  },
+  line: function (x1, y1, x2, y2, cls, w, extra) {
+    return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"' + (extra || "") + "/>";
+  }
+};
+
+/* ---- 図 5.1: 消える方向と、届く範囲 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var U = 21, CY = 150, L0 = 145, R0 = 455, HW = 140;
+  function sp(t) { return /^[x0]/.test(t) ? " " + t : t; }
+  /* 方向 v の、枠に収まる直線 */
+  function ray(cx, p, v, cls, w, extra) {
+    var t = [-1e9, 1e9];
+    [0, 1].forEach(function (i) {
+      if (!v[i]) return;
+      var a = (-HW / U - p[i]) / v[i], b = (HW / U - p[i]) / v[i];
+      t[0] = Math.max(t[0], Math.min(a, b)); t[1] = Math.min(t[1], Math.max(a, b));
+    });
+    return LA.line(cx + (p[0] + t[0] * v[0]) * U, CY - (p[1] + t[0] * v[1]) * U, cx + (p[0] + t[1] * v[0]) * U, CY - (p[1] + t[1] * v[1]) * U, cls, w, extra);
+  }
+  function name(v) { return v[1] === 0 ? "x 軸" : v[0] === 0 ? "y 軸" : "直線 y = " + { "1": "x", "-1": "−x" }[v[1] / v[0]] ; }
+  function nameOf(v) { var k = v[0] ? v[1] / v[0] : 0; return v[0] && Math.abs(k) !== 1 && k !== 0 ? "直線 y = " + LA.num(k) + "x" : name(v); }
+  function dot(cx, p, cls, r) { return '<circle ' + (cls ? 'class="' + cls + '"' : 'style="fill:var(--text)"') + ' cx="' + (cx + p[0] * U) + '" cy="' + (CY - p[1] * U) + '" r="' + r + '"/>'; }
+  function label(cx, p, t) {
+    var right = p[0] > 3;
+    return '<text x="' + (cx + p[0] * U + (right ? -10 : 10)) + '" y="' + (CY - p[1] * U + (p[1] > 5 ? 20 : -10)) + '" font-size="17" text-anchor="' + (right ? "end" : "start") + '" style="font-weight:700;font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">' + t + "</text>";
+  }
+  function draw() {
+    var m = $("fold-m").value.split(",").map(Number), x = [Number($("fold-x").value) / 2, Number($("fold-y").value) / 2];
+    var y = [m[0] * x[0] + m[1] * x[1], m[2] * x[0] + m[3] * x[1]], det = m[0] * m[3] - m[1] * m[2], h = "", i;
+    var zero = m.every(function (v) { return v === 0; }), r = det ? 2 : zero ? 0 : 1, ker, im;
+    if (r === 1) { ker = m[0] || m[1] ? [-m[1], m[0]] : [-m[3], m[2]]; im = m[0] || m[2] ? [m[0], m[2]] : [m[1], m[3]]; }
+    [L0, R0].forEach(function (cx) {
+      h += '<rect class="panel" x="' + (cx - HW) + '" y="' + (CY - HW) + '" width="' + 2 * HW + '" height="' + 2 * HW + '" stroke-width="1"/>';
+      if (cx === L0 && r === 0) h += '<rect class="f2" opacity="0.28" x="' + (cx - HW) + '" y="' + (CY - HW) + '" width="' + 2 * HW + '" height="' + 2 * HW + '"/>';
+      if (cx === R0 && r === 2) h += '<rect class="f1" opacity="0.22" x="' + (cx - HW) + '" y="' + (CY - HW) + '" width="' + 2 * HW + '" height="' + 2 * HW + '"/>';
+      for (i = -6; i <= 6; i++) h += LA.line(cx + i * U, CY - HW, cx + i * U, CY + HW, "line-muted", i ? 0.25 : 0.8) + LA.line(cx - HW, CY - i * U, cx + HW, CY - i * U, "line-muted", i ? 0.25 : 0.8);
+    });
+    h += '<text x="300" y="146" font-size="22" text-anchor="middle">→</text>';
+    if (r === 1) h += ray(L0, [0, 0], ker, "c2", 4.5) + ray(L0, x, ker, "line", 1.6, ' stroke-dasharray="6 5"') + ray(R0, [0, 0], im, "c1", 4.5);
+    if (r === 2) h += dot(L0, [0, 0], "f2", 6);
+    if (r === 0) h += dot(R0, [0, 0], "f1", 9);
+    h += dot(L0, x, "", 5.5) + label(L0, x, "x") + dot(R0, y, "", 5.5) + label(R0, y, "f(x)");
+    $("fold-svg").innerHTML = h;
+    $("fold-x-out").textContent = LA.num(x[0]); $("fold-y-out").textContent = LA.num(x[1]);
+    $("fold-verdict").textContent = LA.pair(x) + " は " + LA.pair(y) + " に写る。消える部分は" + (r === 2 ? "原点だけ" : r === 1 ? sp(nameOf(ker)) : "平面全体") + "（" + (2 - r) + " 次元）、届く範囲は" +
+      (r === 2 ? "平面全体" : r === 1 ? sp(nameOf(im)) : "原点だけ") + "（" + r + " 次元）で、" + (2 - r) + " + " + r + " = 2 である。";
+  }
+  $("fold-m").addEventListener("change", draw);
+  ["fold-x", "fold-y"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 5.2: 多項式を写す ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var K = ["a", "b", "c", "d"], W = 280, H = 240, XR = 2, YR = 7;
+  /* 係数は低い次数から並べる。f: 写し方、ker・im: 名前と次元 */
+  var F = {
+    D: { f: function (p) { return [p[1], 2 * p[2], 3 * p[3], 0]; }, ker: ["定数の全体", 1], im: ["次数が 2 以下の多項式の全体", 3] },
+    DD: { f: function (p) { return [2 * p[2], 6 * p[3], 0, 0]; }, ker: ["次数が 1 以下の多項式の全体", 2], im: ["次数が 1 以下の多項式の全体", 2] },
+    diff: { f: function (p) { return [p[1] + p[2] + p[3], 2 * p[2] + 3 * p[3], 3 * p[3], 0]; }, ker: ["定数の全体", 1], im: ["次数が 2 以下の多項式の全体", 3] },
+    shift: { f: function (p) { return [p[0] + p[1] + p[2] + p[3], p[1] + 2 * p[2] + 3 * p[3], p[2] + 3 * p[3], p[3]]; }, ker: [" 0 だけ", 0], im: ["全体", 4] },
+    euler: { f: function (p) { return [0, p[1], 2 * p[2], 3 * p[3]]; }, ker: ["定数の全体", 1], im: ["定数項が 0 の多項式の全体", 3] },
+    ev: { f: function (p) { return [p[0] + p[1] + p[2] + p[3], 0, 0, 0]; }, ker: ["x = 1 で 0 になる多項式の全体", 3], im: ["定数の全体", 1] },
+    even: { f: function (p) { return [p[0], 0, p[2], 0]; }, ker: ["奇関数の全体", 2], im: ["偶関数の全体", 2] }
+  };
+  function text(p) {
+    var s = "", i, m;
+    for (i = 3; i >= 0; i--) {
+      if (!p[i]) continue;
+      m = Math.abs(p[i]);
+      s += (s ? (p[i] < 0 ? " − " : " + ") : p[i] < 0 ? "−" : "") + (m === 1 && i ? "" : m) + ["", "x", "x²", "x³"][i];
+    }
+    return s || "0";
+  }
+  function panel(x0, p, cls) {
+    var pts = [], i, x, sx = W / (2 * XR), sy = H / (2 * YR), cx = W / 2, cy = H / 2;
+    for (i = 0; i <= 160; i++) { x = -XR + i * XR / 80; pts.push((cx + x * sx).toFixed(1) + " " + (cy - (p[0] + x * (p[1] + x * (p[2] + x * p[3]))) * sy).toFixed(1)); }
+    var g = '<rect class="panel" x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" stroke-width="1"/>' + LA.line(0, cy, W, cy, "line-muted", 0.9) + LA.line(cx, 0, cx, H, "line-muted", 0.9);
+    [-1, 1].forEach(function (k) { g += LA.line(cx + k * sx, cy - 4, cx + k * sx, cy + 4, "line-muted", 1) + '<text x="' + (cx + k * sx) + '" y="' + (cy + 18) + '" font-size="13" text-anchor="middle">' + LA.num(k) + "</text>"; });
+    [-5, 5].forEach(function (k) { g += LA.line(cx - 4, cy - k * sy, cx + 4, cy - k * sy, "line-muted", 1) + '<text x="' + (cx - 8) + '" y="' + (cy - k * sy + 5) + '" font-size="13" text-anchor="end">' + LA.num(k) + "</text>"; });
+    return '<svg x="' + x0 + '" y="10" width="' + W + '" height="' + H + '" overflow="hidden">' + g + '<path class="' + cls + '" fill="none" stroke-width="3" d="M' + pts.join("L") + '"/></svg>';
+  }
+  function draw() {
+    var p = K.map(function (k) { return Number($("poly-" + k).value); }), T = F[$("poly-f").value], q = T.f(p), zero = q.every(function (v) { return !v; });
+    $("poly-svg").innerHTML = panel(5, p, "line") + panel(315, q, "c1") + '<text x="300" y="136" font-size="22" text-anchor="middle">→</text>';
+    K.forEach(function (k, i) { $("poly-" + k + "-out").textContent = LA.num(p[i]); });
+    $("poly-verdict").textContent = text(p) + " は " + text(q) + " に写る。" + (zero ? "この多項式は核に入っている。" : "") + "核は" + T.ker[0] + "（" + T.ker[1] + " 次元）、像は" + T.im[0] + "（" + T.im[1] + " 次元）で、" + T.ker[1] + " + " + T.im[1] + " = 4 である。";
+  }
+  $("poly-f").addEventListener("change", draw);
+  K.forEach(function (k) { $("poly-" + k).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
