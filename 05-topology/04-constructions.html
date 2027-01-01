@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第4章 部分空間、直積、商空間 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="紙の帯の両端を貼ると、円柱になる。半分ひねって貼ると、メビウスの帯になる。この章では、すでにある空間から新しい空間を作る 3 つの方法、つまり一部を切り取る、2 つを掛け合わせる、点と点を貼り合わせる方法を学ぶ。">
+<link rel="canonical" href="https://math.kittttttan.info/05-topology/04-constructions.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第4章 部分空間、直積、商空間 | 数学ノート">
+<meta property="og:description" content="紙の帯の両端を貼ると、円柱になる。半分ひねって貼ると、メビウスの帯になる。この章では、すでにある空間から新しい空間を作る 3 つの方法、つまり一部を切り取る、2 つを掛け合わせる、点と点を貼り合わせる方法を学ぶ。">
+<meta property="og:url" content="https://math.kittttttan.info/05-topology/04-constructions.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #glue .row span,
+  #walk .row span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    width: 100%;
+  }
+  #walk input,
+  #glue input {
+    flex: 1 1 220px;
+    max-width: 400px;
+    accent-color: var(--accent);
+  }
+  #walk-svg,
+  #glue-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">位相空間</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 貼り合わせた紙の上では、何が起きるか</a></li>
+  <li><a href="#history">2 歴史: 貼り合わせる人、掛け合わせる人</a></li>
+  <li><a href="#subspace">3 切り取る: 部分空間</a></li>
+  <li><a href="#product">4 掛け合わせる: 直積空間</a></li>
+  <li><a href="#quotient">5 貼り合わせる: 商空間</a></li>
+  <li><a href="#surfaces">6 正方形から作る曲面</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">位相空間 第 4 章</p>
+  <h1>部分空間、直積、商空間</h1>
+  <p class="subtitle">切り取る、掛け合わせる、貼り合わせる</p>
+  <p class="lead">
+    紙の帯の両端を貼ると、円柱になる。半分ひねって貼ると、メビウスの帯になる。この章では、すでにある空間から新しい空間を作る 3 つの方法、つまり一部を切り取る、2 つを掛け合わせる、点と点を貼り合わせる方法を学ぶ。できた空間の開集合をどう決めるべきかは、「どの写像を連続にしたいか」から決まる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>部分空間の開集合と、もとの空間の開集合を区別できる</li>
+      <li>直積空間への写像が連続かどうかを、成分ごとに調べられる</li>
+      <li>無限個の直積で、有限個の成分だけを制限する理由を説明できる</li>
+      <li>商空間からの写像が連続であることを、もとの空間の上で確かめられる</li>
+      <li>正方形の辺を貼り合わせてできる空間が、どんな図形と同相かを証明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 貼り合わせた紙の上では、何が起きるか</h2>
+
+<p>
+  画面の右端から出ていくと左端から現れ、上端から出ていくと下端から現れるゲームがある。画面は平らな長方形だが、その中を動く者にとって、世界に端はない。この世界は、どんな形をしているのだろうか。</p>
+<p>
+  次の図は、正方形の紙の辺を、いろいろな決まりで貼り合わせたものである。同じ色の辺どうしを、矢印の向きがそろうように貼る。紙を実際に曲げる必要はない。「右の辺のこの点と、左の辺のあの点は同じ点である」と決めるだけで、世界の形が決まる。</p>
+
+<div class="widget" id="walk">
+  <p class="widget-title"><span class="tag">図 4.1 操作できます</span>貼り合わせた紙の上を歩く</p>
+  <p class="note">旗を持って、まっすぐに進む。薄い旗は出発したときの位置と向きを表す。貼り方を替えて、1 周したときの旗の向きを比べてみよう。</p>
+  <div class="row two">
+    <span><label for="walk-g">貼り方 </label><select id="walk-g">
+      <option value="cyl">円柱</option>
+      <option value="mob" selected>メビウスの帯</option>
+      <option value="tor">トーラス</option>
+      <option value="kle">クラインの壺</option>
+      <option value="pro">射影平面</option>
+    </select></span>
+    <span><label for="walk-d">進む向き </label><select id="walk-d">
+      <option value="r" selected>右へ</option>
+      <option value="u">上へ</option>
+    </select></span>
+    <span><label for="walk-s">進んだ距離 <output id="walk-s-out" for="walk-s"></output></label><input type="range" id="walk-s" min="0" max="2" step="0.05" value="0.5"></span>
+  </div>
+  <svg id="walk-svg" viewBox="0 0 600 290" role="img" aria-label="辺を貼り合わせた正方形の上を進む旗"></svg>
+  <p class="verdict" id="walk-verdict" role="status"></p>
+</div>
+
+<p>
+  メビウスの帯を右へ 1 周すると、旗は鏡に映したように裏返って戻ってくる。円柱では、そのようなことは起きない。貼り方の違いは、中を歩くだけで分かるのである。</p>
+<p>
+  では、「貼り合わせた紙」は、数学ではどのような対象だろうか。点の集合は、「集合と写像」の商集合で表せる。残る問題は、<strong>その上の開集合をどう決めるか</strong>である。この章では、切り取る、掛け合わせる、貼り合わせるという 3 つの操作のそれぞれについて、この問いに答える。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 貼り合わせる人、掛け合わせる人</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1858 年</time>
+    リスティングとメビウスが、ほぼ同じ時期に、互いに独立に、ひねって貼った帯の性質を発見する。帯にはメビウスの名が付いた。</li>
+  <li>
+    <time>1882 年</time>
+    クラインが、のちに「クラインの壺」と呼ばれる、縁がなく、表と裏の区別もない曲面を示す。</li>
+  <li>
+    <time>1895 年</time>
+    ポアンカレが、論文「位置解析」で、多面体の面を 2 つずつ組にして同一視し、3 次元の図形を作る。最初の例は、立方体の向かい合う面を貼り合わせたものである。同じ論文で、ひねって貼った紙の帯を、誰もが知っている例として挙げている。</li>
+  <li>
+    <time>1923 年</time>
+    ティーツェが、位相空間の直積に位相を定める。今では「箱位相」と呼ばれる。</li>
+  <li>
+    <time>1926 年ごろ</time>
+    モスクワの学生チホノフが、無限個の空間の直積に、箱位相とは違う位相を定める。1930 年に、これを使った論文を発表する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>「大きすぎる」近傍への不信</p>
+  <p>
+    チホノフの直積位相では、無限個ある座標のうち、有限個だけを制限した集合を、点の近傍とする。残りの座標は、まったく自由に動いてよい。先輩の数学者アレクサンドロフは、この定義を初めて聞いたとき、強い不信を抱いたと回想している。有限個の座標でしか全体と区別できないような巨大な近傍が、直積の本質をとらえられるとは思えなかったのである。</p>
+  <p>
+    しかし、正しかったのはチホノフのほうだった。この位相でこそ、「成分ごとに連続なら連続」という性質が無限個の直積でも保たれ、コンパクト性についての大定理も成り立つ。チホノフがこの仕事をしたのは、大学を卒業する 1927 年より前のことだった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="subspace"><span class="sec-no">3</span>切り取る: 部分空間</h2>
+
+<p>
+  距離空間 $X$ の部分集合 $A$ には、距離を制限して、部分距離空間としての位相を入れた。その開集合は、$X$ の開集合 $U$ によって $U \cap A$ と書けるものだった（定理 1.17）。この言い方には距離が現れないので、そのまま定義にできる。</p>
+
+<div class="box def" id="def-sub">
+  <p class="box-title"><span class="box-kind">定義 4.1</span>相対位相、部分空間</p>
+  <p>$X$ を位相空間、$A \subset X$ とする。$X$ の開集合 $U$ によって $U \cap A$ と表せる集合の全体は、$A$ の位相になる。これを<span class="term">相対位相</span>といい、相対位相を入れた $A$ を、$X$ の<span class="term">部分空間</span>という。</p>
+</div>
+
+<p>
+  位相になることは、$\emptyset = \emptyset \cap A$、$A = X \cap A$ と、次の 2 つの等式から分かる。</p>
+$$\begin{gathered} \bigcup_{\lambda} (U_\lambda \cap A) = \Bigl(\bigcup_{\lambda} U_\lambda\Bigr) \cap A \\ (U \cap A) \cap (V \cap A) = (U \cap V) \cap A \end{gathered}$$
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 500 200" width="500" role="img" aria-label="平面の曲線 A と、平面の開集合 U の共通部分"><rect class="panel" x="10" y="10" width="480" height="180" stroke-width="1"/><ellipse class="c2" cx="235" cy="100" rx="98" ry="62" stroke-width="2.2" stroke-dasharray="6 5" style="fill:var(--shade-2)"/><path class="line-muted" stroke-width="2.2" stroke-linejoin="round" d="M40.0 118.0L44.0 114.7L48.0 111.5L52.0 108.2L56.0 105.0L60.0 101.9L64.0 98.9L68.0 95.9L72.0 93.1L76.0 90.4L80.0 87.9L84.0 85.5L88.0 83.2L92.0 81.2L96.0 79.3L100.0 77.6L104.0 76.1L108.0 74.9L112.0 73.9L116.0 73.0L120.0 72.5L124.0 72.1L128.0 72.0L132.0 72.1L136.0 72.5L140.0 73.1L144.0 73.9L148.0 74.9L152.0 76.2L156.0 77.6L160.0 79.3L164.0 81.2L168.0 83.3L172.0 85.5L176.0 87.9L180.0 90.5L184.0 93.2L188.0 96.0L192.0 98.9L196.0 102.0L200.0 105.1L204.0 108.3L208.0 111.5L212.0 114.8L216.0 118.1L220.0 121.3L224.0 124.6L228.0 127.8L232.0 131.0L236.0 134.1L240.0 137.2L244.0 140.1L248.0 142.9L252.0 145.6L256.0 148.2L260.0 150.6L264.0 152.8L268.0 154.9L272.0 156.7L276.0 158.4L280.0 159.9L284.0 161.1L288.0 162.2L292.0 163.0L296.0 163.5L300.0 163.9L304.0 164.0L308.0 163.9L312.0 163.5L316.0 162.9L320.0 162.1L324.0 161.1L328.0 159.8L332.0 158.3L336.0 156.6L340.0 154.8L344.0 152.7L348.0 150.5L352.0 148.0L356.0 145.5L360.0 142.8L364.0 140.0L368.0 137.0L372.0 134.0L376.0 130.9L380.0 127.7L384.0 124.4L388.0 121.2L392.0 117.9L396.0 114.6L400.0 111.3L404.0 108.1L408.0 104.9L412.0 101.8L416.0 98.8L420.0 95.8L424.0 93.0L428.0 90.3L432.0 87.8L436.0 85.4L440.0 83.1L444.0 81.1L448.0 79.2L452.0 77.6L456.0 76.1L460.0 74.9" style="fill:none"/><path class="c1" stroke-width="5" stroke-linejoin="round" d="M148.0 74.9L152.0 76.2L156.0 77.6L160.0 79.3L164.0 81.2L168.0 83.3L172.0 85.5L176.0 87.9L180.0 90.5L184.0 93.2L188.0 96.0L192.0 98.9L196.0 102.0L200.0 105.1L204.0 108.3L208.0 111.5L212.0 114.8L216.0 118.1L220.0 121.3L224.0 124.6L228.0 127.8L232.0 131.0L236.0 134.1L240.0 137.2L244.0 140.1L248.0 142.9L252.0 145.6L256.0 148.2L260.0 150.6L264.0 152.8L268.0 154.9L272.0 156.7" style="fill:none"/><text x="446" y="100" font-size="17" text-anchor="middle" style="font-style:italic">A</text><text x="335" y="56" font-size="17" text-anchor="middle" style="font-style:italic">U</text><text x="232" y="82" font-size="16" text-anchor="middle" style="font-style:italic">U ∩ A</text></svg></div>
+  <figcaption>
+    <b>図 4.2</b>平面の中の曲線 $A$ と、平面の開集合 $U$。$A$ の上に太く示した $U \cap A$ は、$A$ の開集合である。平面の開集合ではない。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-sub">
+  <p class="box-title"><span class="box-kind">例 4.2</span>どの空間の開集合か</p>
+  <ul>
+    <li>$\left[0, \frac{1}{2}\right)$ は、$\mathbb{R}$ の開集合ではないが、部分空間 $[0, 1]$ の開集合である。$\left(-1, \frac{1}{2}\right) \cap [0, 1]$ と書けるからである。</li>
+    <li>$\mathbb{R}$ の部分空間 $\mathbb{Z}$ は、離散位相をもつ。どの整数 $n$ についても、$\{n\} = \left(n - \frac{1}{2}, n + \frac{1}{2}\right) \cap \mathbb{Z}$ が開集合だからである。</li>
+    <li>$\mathbb{R}$ の部分空間 $\{0\} \cup \left\{1, \frac{1}{2}, \frac{1}{3}, \dots\right\}$ では、各 $\left\{\frac{1}{n}\right\}$ は開集合だが、$\{0\}$ は開集合でない。0 を含む開区間は、$\frac{1}{n}$ を必ず含むからである。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-sub">
+  <p class="box-title"><span class="box-kind">定理 4.3</span>部分空間の性質</p>
+  <p>$A$ を位相空間 $X$ の部分空間とし、$i : A \to X$, $i(a) = a$ とする。</p>
+  <ul>
+    <li>(1) $i$ は連続である。また、写像 $f : Z \to A$ が連続であることは、$i \circ f : Z \to X$ が連続であることと同値である。</li>
+    <li>(2) $f : X \to Y$ が連続なら、制限 $f|_A : A \to Y$ も連続である。</li>
+    <li>(3) $A$ の閉集合は、$X$ の閉集合 $F$ によって $F \cap A$ と表せる集合である。</li>
+    <li>(4) $A$ が $X$ の開集合なら、$A$ の開集合は $X$ の開集合でもある。$A$ が $X$ の閉集合なら、$A$ の閉集合は $X$ の閉集合でもある。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $X$ の開集合 $U$ について、$i^{-1}(U) = U \cap A$ は $A$ の開集合なので、$i$ は連続である。$f$ が連続なら、合成 $i \circ f$ も連続である。逆に、$i \circ f$ が連続とする。$A$ の開集合は $U \cap A = i^{-1}(U)$ の形で、$f^{-1}(i^{-1}(U)) = (i \circ f)^{-1}(U)$ は $Z$ の開集合である。よって $f$ は連続である。</p>
+  <p>(2) $f|_A = f \circ i$ なので、(1) から従う。</p>
+  <p>(3) $A \setminus (U \cap A) = (X \setminus U) \cap A$ だからである。</p>
+  <p>(4) $U$ も $A$ も $X$ の開集合なら、$U \cap A$ も $X$ の開集合である。閉集合についても同じである。<span class="qed">∎</span></p>
+</div>
+
+<p>次の定理は、場合分けで定めた写像が連続かどうかを調べるときに、いつも使う。</p>
+
+<div class="box thm" id="thm-paste">
+  <p class="box-title"><span class="box-kind">定理 4.4</span>連続写像のつなぎ合わせ</p>
+  <p>$X = A \cup B$ で、$A$ と $B$ はともに $X$ の閉集合とする。写像 $f : X \to Y$ の制限 $f|_A$ と $f|_B$ がどちらも連続なら、$f$ は連続である。$A$ と $B$ がともに開集合のときも、同じことが成り立つ。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$F$ を $Y$ の閉集合とすると、$f^{-1}(F) = (f|_A)^{-1}(F) \cup (f|_B)^{-1}(F)$ である。右辺の 2 つは、それぞれ $A$, $B$ の閉集合なので、定理 4.3 (4) により $X$ の閉集合である。よって、その和集合も閉集合で、定理 3.2 により $f$ は連続である。開集合の場合は、「閉」を「開」に替えればよい。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  閉集合でも開集合でもない部分に分けると、成り立たない。$\mathbb{R} = (-\infty, 0) \cup [0, \infty)$ と分け、左で 0、右で 1 とすると、それぞれの上では定数なのに、全体では連続でない。</p>
+
+<!-- ================================================================ -->
+<h2 id="product"><span class="sec-no">4</span>掛け合わせる: 直積空間</h2>
+
+<p>
+  円柱の側面の点は、円周の上の位置と高さの組で決まる。円柱は、円周と線分の直積である。2 つの空間の直積 $X \times Y$ では、「$x$ の近くで、しかも $y$ の近く」を近いとみなすのが自然だろう。</p>
+
+<div class="box def" id="def-prod">
+  <p class="box-title"><span class="box-kind">定義 4.5</span>直積位相</p>
+  <p>$X$, $Y$ を位相空間とする。$X$ の開集合 $U$ と $Y$ の開集合 $V$ によって $U \times V$ と表せる集合の全体を開基とする位相を、$X \times Y$ の<span class="term">直積位相</span>という。直積位相を入れた $X \times Y$ を<span class="term">直積空間</span>という。</p>
+</div>
+
+<p>
+  開基になることは、定理 2.15 で確かめられる。$(U_1 \times V_1) \cap (U_2 \times V_2) = (U_1 \cap U_2) \times (V_1 \cap V_2)$ だからである。言い換えると、$W \subset X \times Y$ が開集合であるとは、$W$ のどの点 $(x, y)$ についても、$(x, y) \in U \times V \subset W$ となる開集合 $U$, $V$ があることである。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 520 270" width="520" role="img" aria-label="長方形の開集合 U × V と、長方形でない開集合 W"><rect class="panel" x="10" y="10" width="500" height="250" stroke-width="1"/><line class="line" x1="60" y1="230" x2="470" y2="230" stroke-width="1.6"/><line class="line" x1="60" y1="230" x2="60" y2="26" stroke-width="1.6"/><text x="484" y="235" font-size="17" text-anchor="start" style="font-style:italic">X</text><text x="40" y="40" font-size="17" text-anchor="middle" style="font-style:italic">Y</text><rect class="c1" x="100" y="70" width="110" height="80" stroke-width="2.2" stroke-dasharray="6 5" style="fill:var(--shade)"/><text x="155" y="116" font-size="16" text-anchor="middle" style="font-style:italic">U × V</text><line class="c1" x1="100" y1="230" x2="210" y2="230" stroke-width="5"/><line class="c1" x1="60" y1="70" x2="60" y2="150" stroke-width="5"/><text x="155" y="252" font-size="16" text-anchor="middle" style="font-style:italic">U</text><text x="40" y="116" font-size="16" text-anchor="middle" style="font-style:italic">V</text><line class="line-muted" x1="100" y1="150" x2="100" y2="230" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="210" y1="150" x2="210" y2="230" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="60" y1="70" x2="100" y2="70" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="60" y1="150" x2="100" y2="150" stroke-width="1" stroke-dasharray="3 4"/><ellipse class="c2" cx="360" cy="118" rx="88" ry="76" stroke-width="2.2" stroke-dasharray="6 5" style="fill:var(--shade-2)"/><rect class="c1" x="326" y="70" width="44" height="34" stroke-width="1.8" stroke-dasharray="4 3" style="fill:var(--surface)"/><circle cx="354" cy="84" r="3.5" style="fill:var(--text)"/><rect class="c1" x="378" y="122" width="36" height="38" stroke-width="1.8" stroke-dasharray="4 3" style="fill:var(--surface)"/><circle cx="402" cy="138" r="3.5" style="fill:var(--text)"/><text x="318" y="140" font-size="17" text-anchor="middle" style="font-style:italic">W</text></svg></div>
+  <figcaption>
+    <b>図 4.3</b>直積空間の開集合。$U \times V$ は長方形の形をした開集合である。開集合 $W$ は長方形とは限らないが、どの点のまわりにも、$W$ に含まれる長方形がある。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-prod">
+  <p class="box-title"><span class="box-kind">例 4.6</span>直積空間の例</p>
+  <ul>
+    <li>$\mathbb{R} \times \mathbb{R}$ の直積位相は、$\mathbb{R}^2$ のふつうの位相と同じである。$d_\infty$ の開球は、開区間どうしの直積、つまり正方形であり、$d_\infty$ とユークリッド距離は同値だからである。同じように、$\mathbb{R}^m \times \mathbb{R}^n$ は $\mathbb{R}^{m+n}$ と同じ空間である。</li>
+    <li>$S^1 \times [0, 1]$ は円柱の側面である。$S^1 \times S^1$ を<span class="term">トーラス</span>という。</li>
+    <li>$A \subset X$, $B \subset Y$ のとき、部分空間どうしの直積としての $A \times B$ と、$X \times Y$ の部分空間としての $A \times B$ は、同じ位相をもつ。どちらも $(U \cap A) \times (V \cap B) = (U \times V) \cap (A \times B)$ の全体を開基とするからである。よって、$S^1 \times S^1$ は $\mathbb{R}^4$ の部分空間とみてよい。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-prod">
+  <p class="box-title"><span class="box-kind">定理 4.7</span>射影と、直積への写像</p>
+  <p>$p : X \times Y \to X$, $p(x, y) = x$ と、$q : X \times Y \to Y$, $q(x, y) = y$ を射影とする。</p>
+  <ul>
+    <li>(1) $p$ と $q$ は連続で、開集合を開集合に写す。</li>
+    <li>(2) 写像 $f : Z \to X \times Y$, $f(z) = (f_1(z), f_2(z))$ が連続であることは、$f_1$ と $f_2$ がともに連続であることと同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $X$ の開集合 $U$ について、$p^{-1}(U) = U \times Y$ は開集合なので、$p$ は連続である。$W$ を $X \times Y$ の開集合とし、$x \in p(W)$ とする。$(x, y) \in W$ となる $y$ があり、$(x, y) \in U \times V \subset W$ となる開集合 $U$, $V$ がある。$x \in U \subset p(W)$ なので、$p(W)$ は開集合である。$q$ についても同じである。</p>
+  <p>
+    (2) $f$ が連続なら、$f_1 = p \circ f$ と $f_2 = q \circ f$ は連続である。逆に、$f_1$ と $f_2$ が連続なら、$f^{-1}(U \times V) = f_1^{-1}(U) \cap f_2^{-1}(V)$ は開集合である。開基に属する集合の逆像が開集合なので、$f$ は連続である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<h3>無限個の直積</h3>
+
+<p>
+  無限個の空間 $X_1, X_2, X_3, \dots$ の直積 $\prod_n X_n$ は、各成分が $x_n \in X_n$ である点列 $(x_1, x_2, \dots)$ の全体である。ここで、$U_1 \times U_2 \times U_3 \times \cdots$ の形の集合をすべて開集合とすると（箱位相）、困ったことが起きる。</p>
+
+<div class="box ex" id="ex-box">
+  <p class="box-title"><span class="box-kind">例 4.8</span>箱位相では、成分が連続でも連続にならない</p>
+  <p>$f : \mathbb{R} \to \mathbb{R} \times \mathbb{R} \times \cdots$ を $f(t) = (t, t, t, \dots)$ とする。どの成分も恒等写像で、連続である。ところが、箱位相の開集合</p>
+  $$W = (-1, 1) \times \left(-\tfrac{1}{2}, \tfrac{1}{2}\right) \times \left(-\tfrac{1}{3}, \tfrac{1}{3}\right) \times \cdots$$
+  <p>の逆像は、すべての $n$ で $|t| \lt \frac{1}{n}$ となる $t$ の全体、つまり $\{0\}$ であり、開集合でない。$f$ は箱位相については連続でない。</p>
+</div>
+
+<p>
+  原因は、無限個の条件を一度に課したことにある。開集合の共通部分が開集合になるのは、有限個のときだけだった。そこで、条件を課す成分を有限個に限る。</p>
+
+<div class="box def" id="def-inf">
+  <p class="box-title"><span class="box-kind">定義 4.9</span>無限個の直積位相</p>
+  <p>位相空間の族 $(X_\lambda)_{\lambda \in \Lambda}$ の直積 $\prod_\lambda X_\lambda$ の<span class="term">直積位相</span>とは、各 $X_\lambda$ の開集合 $U_\lambda$ を、<strong>有限個の $\lambda$ を除いて $U_\lambda = X_\lambda$ となるように</strong>選んだときの、$\prod_\lambda U_\lambda$ の全体を開基とする位相である。</p>
+</div>
+
+<p>添え字の集合 $\Lambda$ が有限なら、「有限個を除いて」は何の制限にもならず、定義 4.5 と一致する。</p>
+
+<div class="box thm" id="thm-inf">
+  <p class="box-title"><span class="box-kind">定理 4.10</span>直積位相の性質</p>
+  <p>$X = \prod_\lambda X_\lambda$ に直積位相を入れ、$p_\lambda : X \to X_\lambda$ を射影とする。</p>
+  <ul>
+    <li>(1) 写像 $f : Z \to X$ が連続であることは、すべての成分 $p_\lambda \circ f$ が連続であることと同値である。</li>
+    <li>(2) $X$ の点列 $(x^{(k)})$ が $x$ に収束することは、すべての $\lambda$ について、第 $\lambda$ 成分が $x$ の第 $\lambda$ 成分に収束することと同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $p_\lambda^{-1}(U)$ は、第 $\lambda$ 成分だけを $U$ に制限した集合なので、$X$ の開集合である。よって $p_\lambda$ は連続で、$f$ が連続なら $p_\lambda \circ f$ も連続である。逆に、すべての成分が連続とする。$\prod_\lambda U_\lambda$ を開基に属する集合とし、制限のある添え字を $\lambda_1, \dots, \lambda_m$ とすると、次の式が成り立つ。</p>
+  $$f^{-1}\Bigl(\prod_\lambda U_\lambda\Bigr) = \bigcap_{j=1}^{m} (p_{\lambda_j} \circ f)^{-1}(U_{\lambda_j})$$
+  <p>これは有限個の開集合の共通部分なので、開集合である。よって $f$ は連続である。</p>
+  <p>
+    (2) $x^{(k)} \to x$ なら、連続写像 $p_\lambda$ で写しても収束する。逆に、すべての成分が収束するとし、$x$ を含む開集合をとる。その中に、$x$ を含む $\prod_\lambda U_\lambda$ の形の集合がとれる。制限のある有限個の添え字 $\lambda_j$ のそれぞれについて、ある番号 $K_j$ から先の第 $\lambda_j$ 成分は $U_{\lambda_j}$ に属する。$K_1, \dots, K_m$ の最大値から先では、$x^{(k)} \in \prod_\lambda U_\lambda$ となる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  区間 $[a, b]$ 上の実数値関数は、各点 $t$ に実数 $f(t)$ を割り当てるものなので、$\mathbb{R}$ を $t \in [a, b]$ の個数だけ掛け合わせた直積の点とみることができる。(2) により、<strong>この直積位相での収束は、関数の各点収束にほかならない</strong>。距離では表せない各点収束を、位相は表せるのである。距離で表せない理由は、あとの章で道具がそろってから示す。</p>
+
+<!-- ================================================================ -->
+<h2 id="quotient"><span class="sec-no">5</span>貼り合わせる: 商空間</h2>
+
+<p>
+  位相空間 $X$ の上に同値関係 $\sim$ があるとき、同値な点を 1 点とみなした集合が、商集合 $X/{\sim}$ だった。$\pi : X \to X/{\sim}$ を自然な射影とする。貼り合わせただけなら、近い点は近いままのはずである。つまり、$\pi$ は連続であってほしい。そのためには、$\pi^{-1}(W)$ が開集合となる $W$ だけを開集合にしなければならない。その条件を満たすものを、すべて開集合にする。</p>
+
+<div class="box def" id="def-quot">
+  <p class="box-title"><span class="box-kind">定義 4.11</span>商位相、商空間</p>
+  <p>$X/{\sim}$ の部分集合 $W$ を、$\pi^{-1}(W)$ が $X$ の開集合であるときに開集合と定める。これを<span class="term">商位相</span>といい、商位相を入れた $X/{\sim}$ を<span class="term">商空間</span>という。</p>
+</div>
+
+<p>
+  逆像は和集合や共通部分と交換できるので、これは位相である。作り方から、$\pi$ を連続にする位相のうちで、いちばん細かい。また、$W$ が閉集合であることは、$\pi^{-1}(W)$ が $X$ の閉集合であることと同値である。</p>
+<p>線分 $[0, 1]$ の両端 0 と 1 だけを同一視した空間で、開集合がどうなるかを見てみよう。</p>
+
+<div class="widget" id="glue">
+  <p class="widget-title"><span class="tag">図 4.4 操作できます</span>貼り合わせた点のまわりの開集合</p>
+  <p class="note">左は線分 $[0, 1]$、右は両端を貼り合わせた空間である。茶色の点は、両端の 2 点と、それらが貼り合わされた 1 点を表す。左の集合 $S$（青）を写した像 $\pi(S)$ は、開集合だろうか。</p>
+  <div class="row two">
+    <span><label for="glue-s">S </label><select id="glue-s">
+      <option value="left" selected>左の端だけを含む [0, r&#41;</option>
+      <option value="both">両端を含む [0, r&#41; ∪ &#40;1 − r, 1]</option>
+      <option value="mid">端を含まない &#40;0.5 − r, 0.5 + r&#41;</option>
+    </select></span>
+    <span><label for="glue-r">r = <output id="glue-r-out" for="glue-r"></output></label><input type="range" id="glue-r" min="0.05" max="0.45" step="0.05" value="0.2"></span>
+  </div>
+  <svg id="glue-svg" viewBox="0 0 600 240" role="img" aria-label="線分の部分集合と、両端を貼り合わせた空間での像"></svg>
+  <p class="verdict" id="glue-verdict" role="status"></p>
+</div>
+
+<p>
+  貼り合わせた点を含む開集合は、もとの線分では、<strong>両方の端のまわりを含んでいなければならない</strong>。だから、1 に近づく点は、貼り合わせた点に近づく。前の章の図 3.1 で起きた「端と端に離れている」という問題が、これで消える。</p>
+
+<div class="box thm" id="thm-quot">
+  <p class="box-title"><span class="box-kind">定理 4.12</span>商空間からの写像</p>
+  <p>写像 $f : X \to Y$ が、$x \sim x'$ ならば $f(x) = f(x')$ を満たすとし、$\bar{f} : X/{\sim} \to Y$ を、$\bar{f}([x]) = f(x)$ で定まる写像とする（「集合と写像」の定理 3.13）。$f$ が連続であることと、$\bar{f}$ が連続であることは同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\bar{f} \circ \pi = f$ なので、$\bar{f}$ が連続なら $f$ も連続である。逆に、$f$ が連続とし、$V$ を $Y$ の開集合とする。$\pi^{-1}(\bar{f}^{-1}(V)) = f^{-1}(V)$ は $X$ の開集合なので、商位相の定義により、$\bar{f}^{-1}(V)$ は開集合である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  ここまでの 3 つの位相には、共通の仕組みがある。部分空間と直積では「そこへの写像」の連続性が、商空間では「そこからの写像」の連続性が、もとの空間の上で判定できる。そうなるように、位相を決めたのである。</p>
+<p>
+  次に、貼り合わせた空間が、見慣れた図形と同相であることを示す道具を用意する。</p>
+
+<div class="box thm" id="thm-ident">
+  <p class="box-title"><span class="box-kind">定理 4.13</span>貼り合わせた空間の正体を突き止める</p>
+  <p>$f : X \to Y$ を連続な全射とし、$x \sim x'$ であることと $f(x) = f(x')$ であることが同値とする。次のどちらかが成り立てば、$\bar{f} : X/{\sim} \to Y$ は同相写像である。</p>
+  <ul>
+    <li>(1) $f$ は、開集合を開集合に写す。または、閉集合を閉集合に写す。</li>
+    <li>(2) $X$ は $\mathbb{R}^n$ の有界閉集合で、$Y$ は $\mathbb{R}^m$ の部分空間である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 逆写像が連続であることを、$\bar{f}$ が開集合（または閉集合）を保つことから示す。(2) は (1) に帰着する。</p>
+  <p>
+    <span class="proof-head">証明</span>仮定と定理 4.12 により、$\bar{f}$ は連続な全単射である。</p>
+  <p>
+    (1) $f$ が開集合を開集合に写すとする。$W$ を $X/{\sim}$ の開集合とすると、$\bar{f}(W) = f(\pi^{-1}(W))$ は $Y$ の開集合である。よって、$\bar{f}$ の逆写像は連続である。閉集合の場合も、定理 3.2 (2) を使えば同じである。</p>
+  <p>
+    (2) $F$ を $X$ の空でない閉集合とする。$X$ は $\mathbb{R}^n$ の閉集合なので、定理 4.3 (4) により、$F$ は $\mathbb{R}^n$ の有界閉集合である。「解析 II」の定理 2.14 (1) により、その像 $f(F)$ は $\mathbb{R}^m$ の有界閉集合であり、したがって $Y$ の閉集合である。$f$ は閉集合を閉集合に写すので、(1) が使える。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-circle">
+  <p class="box-title"><span class="box-kind">例 4.14</span>線分の両端を貼ると、円周になる</p>
+  <p>
+    $X = [0, 1]$ とし、0 と 1 だけを同一視する。$f(t) = (\cos 2\pi t, \sin 2\pi t)$ は $[0, 1]$ から $S^1$ への連続な全射で、$f(t) = f(t')$ となるのは、$t = t'$ か、$\{t, t'\} = \{0, 1\}$ のときだけである。$[0, 1]$ は有界閉集合なので、定理 4.13 (2) により、$[0, 1]/{\sim} \cong S^1$ である。</p>
+  <p>前の章の $[0, 1) \to S^1$ では、定義域が閉集合でないので、この定理は使えない。実際、同相写像ではなかった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="surfaces"><span class="sec-no">6</span>正方形から作る曲面</h2>
+
+<p>
+  $Q = [0, 1] \times [0, 1]$ を正方形の紙とする。辺の上の点を、次の規則で同一視する。ほかの点は、自分自身とだけ同値とする。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 664 172" width="664" role="img" aria-label="円柱、メビウスの帯、トーラス、クラインの壺、射影平面の貼り合わせ方"><rect class="panel" x="10" y="10" width="644" height="152" stroke-width="1"/><rect x="36" y="36" width="80" height="80" style="fill:var(--shade);stroke:none"/><line class="line-muted" x1="36" y1="36" x2="116" y2="36" stroke-width="1.6"/><line class="line-muted" x1="36" y1="116" x2="116" y2="116" stroke-width="1.6"/><line class="c2" x1="36" y1="36" x2="36" y2="116" stroke-width="3"/><line class="c2" x1="116" y1="36" x2="116" y2="116" stroke-width="3"/><path class="c2" d="M42 82L36 71L30 82" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><path class="c2" d="M122 82L116 71L110 82" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><text x="76" y="148" font-size="15" text-anchor="middle">円柱</text><rect x="164" y="36" width="80" height="80" style="fill:var(--shade);stroke:none"/><line class="line-muted" x1="164" y1="36" x2="244" y2="36" stroke-width="1.6"/><line class="line-muted" x1="164" y1="116" x2="244" y2="116" stroke-width="1.6"/><line class="c2" x1="164" y1="36" x2="164" y2="116" stroke-width="3"/><line class="c2" x1="244" y1="36" x2="244" y2="116" stroke-width="3"/><path class="c2" d="M170 82L164 71L158 82" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><path class="c2" d="M238 70L244 81L250 70" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><text x="204" y="148" font-size="15" text-anchor="middle">メビウスの帯</text><rect x="292" y="36" width="80" height="80" style="fill:var(--shade);stroke:none"/><line class="c1" x1="292" y1="36" x2="372" y2="36" stroke-width="3"/><line class="c1" x1="292" y1="116" x2="372" y2="116" stroke-width="3"/><line class="c2" x1="292" y1="36" x2="292" y2="116" stroke-width="3"/><line class="c2" x1="372" y1="36" x2="372" y2="116" stroke-width="3"/><path class="c2" d="M298 82L292 71L286 82" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><path class="c2" d="M378 82L372 71L366 82" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><path class="c1" d="M326 110L337 116L326 122" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><path class="c1" d="M326 30L337 36L326 42" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><text x="332" y="148" font-size="15" text-anchor="middle">トーラス</text><rect x="420" y="36" width="80" height="80" style="fill:var(--shade);stroke:none"/><line class="c1" x1="420" y1="36" x2="500" y2="36" stroke-width="3"/><line class="c1" x1="420" y1="116" x2="500" y2="116" stroke-width="3"/><line class="c2" x1="420" y1="36" x2="420" y2="116" stroke-width="3"/><line class="c2" x1="500" y1="36" x2="500" y2="116" stroke-width="3"/><path class="c2" d="M426 82L420 71L414 82" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><path class="c2" d="M494 70L500 81L506 70" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><path class="c1" d="M454 110L465 116L454 122" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><path class="c1" d="M454 30L465 36L454 42" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><text x="460" y="148" font-size="15" text-anchor="middle">クラインの壺</text><rect x="548" y="36" width="80" height="80" style="fill:var(--shade);stroke:none"/><line class="c1" x1="548" y1="36" x2="628" y2="36" stroke-width="3"/><line class="c1" x1="548" y1="116" x2="628" y2="116" stroke-width="3"/><line class="c2" x1="548" y1="36" x2="548" y2="116" stroke-width="3"/><line class="c2" x1="628" y1="36" x2="628" y2="116" stroke-width="3"/><path class="c2" d="M554 82L548 71L542 82" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><path class="c2" d="M622 70L628 81L634 70" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><path class="c1" d="M582 110L593 116L582 122" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><path class="c1" d="M594 42L583 36L594 30" stroke-width="2.6" stroke-linejoin="round" style="fill:none"/><text x="588" y="148" font-size="15" text-anchor="middle">射影平面</text></svg></div>
+  <figcaption>
+    <b>図 4.5</b>正方形の辺の貼り合わせ方。同じ色の辺を、矢印の向きがそろうように貼る。灰色の辺は貼らずに残り、できた曲面の縁になる。</figcaption>
+</figure>
+
+<table class="plain">
+  <thead>
+    <tr><th>名前</th><th>左右の辺</th><th>上下の辺</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>円柱</td><td>$(0, y) \sim (1, y)$</td><td>貼らない</td></tr>
+    <tr><td>メビウスの帯</td><td>$(0, y) \sim (1, 1 - y)$</td><td>貼らない</td></tr>
+    <tr><td>トーラス</td><td>$(0, y) \sim (1, y)$</td><td>$(x, 0) \sim (x, 1)$</td></tr>
+    <tr><td>クラインの壺</td><td>$(0, y) \sim (1, 1 - y)$</td><td>$(x, 0) \sim (x, 1)$</td></tr>
+    <tr><td>射影平面</td><td>$(0, y) \sim (1, 1 - y)$</td><td>$(x, 0) \sim (1 - x, 1)$</td></tr>
+  </tbody>
+</table>
+
+<div class="box thm" id="thm-torus">
+  <p class="box-title"><span class="box-kind">定理 4.15</span>トーラスの 3 つの姿</p>
+  <p>次の 3 つの空間は、どの 2 つも同相である。</p>
+  <ul>
+    <li>(1) 正方形 $Q$ の、左右の辺と上下の辺を、向きをそろえて貼り合わせた商空間</li>
+    <li>(2) 直積空間 $S^1 \times S^1$</li>
+    <li>(3) $xz$ 平面の、中心 $(2, 0, 0)$、半径 1 の円周を、$z$ 軸のまわりに 1 回転させた、ドーナツの表面 $T \subset \mathbb{R}^3$</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $Q$ から (2) と (3) への連続な全射を作り、同じ点に写るのが貼り合わせた点どうしであることを確かめて、定理 4.13 (2) を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>$Q$ は $\mathbb{R}^2$ の有界閉集合である。$(1) \cong (2)$ を示すため、$f : Q \to S^1 \times S^1 \subset \mathbb{R}^4$ を次のように定める。</p>
+  $$f(s, t) = (\cos 2\pi s,\ \sin 2\pi s,\ \cos 2\pi t,\ \sin 2\pi t)$$
+  <p>
+    $f$ は連続な全射で、$f(s, t) = f(s', t')$ となるのは、$s - s'$ と $t - t'$ がともに整数のときである。$Q$ の中では、それは貼り合わせの規則で同一視した点どうし（4 つの角は、すべて 1 点になる）にほかならない。定理 4.13 (2) により、商空間は $S^1 \times S^1$ と同相である。</p>
+  <p>$(1) \cong (3)$ を示すには、次の $g : Q \to T$ を使う。</p>
+  $$\begin{aligned} g(s, t) = (&(2 + \cos 2\pi t)\cos 2\pi s, \\ &(2 + \cos 2\pi t)\sin 2\pi s,\ \sin 2\pi t) \end{aligned}$$
+  <p>
+    $T$ の点 $(x, y, z)$ について、$\sqrt{x^2 + y^2} = 2 + \cos 2\pi t$ は正なので、$\cos 2\pi t$ と $\sin 2\pi t$ が決まり、さらに $\cos 2\pi s$ と $\sin 2\pi s$ も決まる。よって、$g(s, t) = g(s', t')$ となるのも、$s - s'$ と $t - t'$ がともに整数のときである。同じ定理により、商空間は $T$ と同相である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  第 1 節のゲームの世界は、トーラスだった。ドーナツの表面は曲がっているが、正方形の世界は平らである。位相は、その違いを気にしない。</p>
+
+<div class="box ex" id="ex-mobius">
+  <p class="box-title"><span class="box-kind">例 4.16</span>空間の中のメビウスの帯</p>
+  <p>$(x, y) \in Q$ に対し、$v = 2y - 1$ とおき、$h : Q \to \mathbb{R}^3$ を次のように定める。</p>
+  $$\begin{aligned} h(x, y) = (&(2 + v\cos \pi x)\cos 2\pi x, \\ &(2 + v\cos \pi x)\sin 2\pi x,\ v\sin \pi x) \end{aligned}$$
+  <p>
+    $x$ が 0 から 1 まで進むと、幅 2 の線分が $z$ 軸のまわりを 1 周しながら、半回転だけ傾く。$2 + v\cos \pi x \gt 0$ なので、像の点から、$x$ は 0 と 1 の違いを除いて決まり、$v\cos \pi x$ と $v\sin \pi x$ も決まるので、$v$ も決まる。$x = 0$ では $(2 + v, 0, 0)$、$x = 1$ では $(2 - v, 0, 0)$ だから、同じ点に写るのは $(0, y)$ と $(1, 1 - y)$ だけである。定理 4.13 (2) により、メビウスの帯は、図 4.6 の曲面と同相である。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 590 240" width="590" role="img" aria-label="トーラスとメビウスの帯"><rect class="panel" x="10" y="10" width="570" height="220" stroke-width="1"/><g class="line-muted" stroke-width="0.8" stroke-linejoin="round" style="fill:var(--surface)"><path d="M160 108L150 109L147 111L160 110Z"/><path d="M170 109L160 108L160 110L173 111Z"/><path d="M150 109L140 111L134 114L147 111Z"/><path d="M180 111L170 109L173 111L186 114Z"/><path d="M140 111L132 114L123 118L134 114Z"/><path d="M188 114L180 111L186 114L197 118Z"/><path d="M160 31L138 33L142 40L160 39Z"/><path d="M182 33L160 31L160 39L178 40Z"/><path d="M138 33L117 37L125 44L142 40Z"/><path d="M203 37L182 33L178 40L195 44Z"/><path d="M89 49L70 60L82 54L98 45Z"/><path d="M250 60L231 49L222 45L238 54Z"/><path d="M160 95L151 96L150 109L160 108Z"/><path d="M169 96L160 95L160 108L170 109Z"/><path d="M151 96L143 98L140 111L150 109Z"/><path d="M177 98L169 96L170 109L180 111Z"/><path d="M117 37L98 45L110 50L125 44Z"/><path d="M222 45L203 37L195 44L210 50Z"/><path d="M143 98L135 101L132 114L140 111Z"/><path d="M185 101L177 98L180 111L188 114Z"/><path d="M160 39L142 40L147 57L160 56Z"/><path d="M178 40L160 39L160 56L173 57Z"/><path d="M135 101L129 105L125 118L132 114Z"/><path d="M191 105L185 101L188 114L195 118Z"/><path d="M142 40L125 44L134 59L147 57Z"/><path d="M195 44L178 40L173 57L186 59Z"/><path d="M70 60L57 74L70 66L82 54Z"/><path d="M263 74L250 60L238 54L250 66Z"/><path d="M160 76L150 77L151 96L160 95Z"/><path d="M170 77L160 76L160 95L169 96Z"/><path d="M98 45L82 54L97 58L110 50Z"/><path d="M238 54L222 45L210 50L223 58Z"/><path d="M150 77L140 79L143 98L151 96Z"/><path d="M180 79L170 77L169 96L177 98Z"/><path d="M160 56L147 57L150 77L160 76Z"/><path d="M173 57L160 56L160 76L170 77Z"/><path d="M129 105L124 109L119 124L125 118Z"/><path d="M196 109L191 105L195 118L201 124Z"/><path d="M125 44L110 50L123 64L134 59Z"/><path d="M210 50L195 44L186 59L197 64Z"/><path d="M140 79L132 82L135 101L143 98Z"/><path d="M188 82L180 79L177 98L185 101Z"/><path d="M147 57L134 59L140 79L150 77Z"/><path d="M186 59L173 57L170 77L180 79Z"/><path d="M134 59L123 64L132 82L140 79Z"/><path d="M197 64L186 59L180 79L188 82Z"/><path d="M132 82L125 87L129 105L135 101Z"/><path d="M195 87L188 82L185 101L191 105Z"/><path d="M124 109L121 115L116 130L119 124Z"/><path d="M199 115L196 109L201 124L204 130Z"/><path d="M110 50L97 58L113 70L123 64Z"/><path d="M223 58L210 50L197 64L207 70Z"/><path d="M82 54L70 66L88 67L97 58Z"/><path d="M250 66L238 54L223 58L232 67Z"/><path d="M123 64L113 70L125 87L132 82Z"/><path d="M207 70L197 64L188 82L195 87Z"/><path d="M125 87L119 92L124 109L129 105Z"/><path d="M201 92L195 87L191 105L196 109Z"/><path d="M57 74L48 89L63 79L70 66Z"/><path d="M272 89L263 74L250 66L257 79Z"/><path d="M97 58L88 67L106 77L113 70Z"/><path d="M232 67L223 58L207 70L214 77Z"/><path d="M113 70L106 77L119 92L125 87Z"/><path d="M214 77L207 70L195 87L201 92Z"/><path d="M119 92L116 98L121 115L124 109Z"/><path d="M204 98L201 92L196 109L199 115Z"/><path d="M43 104L40 120L45 104L48 89Z"/><path d="M280 120L277 104L272 89L275 104Z"/><path d="M70 66L63 79L82 78L88 67Z"/><path d="M257 79L250 66L232 67L238 78Z"/><path d="M116 98L115 104L120 120L121 115Z"/><path d="M205 104L204 98L199 115L200 120Z"/><path d="M106 77L102 84L116 98L119 92Z"/><path d="M218 84L214 77L201 92L204 98Z"/><path d="M88 67L82 78L102 84L106 77Z"/><path d="M238 78L232 67L214 77L218 84Z"/><path d="M48 89L45 104L60 93L63 79Z"/><path d="M275 104L272 89L257 79L260 93Z"/><path d="M115 104L116 110L121 125L120 120Z"/><path d="M204 110L205 104L200 120L199 125Z"/><path d="M102 84L100 93L115 104L116 98Z"/><path d="M220 93L218 84L204 98L205 104Z"/><path d="M63 79L60 93L80 88L82 78Z"/><path d="M260 93L257 79L238 78L240 88Z"/><path d="M40 120L43 136L48 120L45 104Z"/><path d="M277 136L280 120L275 104L272 120Z"/><path d="M82 78L80 88L100 93L102 84Z"/><path d="M240 88L238 78L218 84L220 93Z"/><path d="M100 93L102 101L116 110L115 104Z"/><path d="M218 101L220 93L205 104L204 110Z"/><path d="M48 151L57 166L52 152L43 136Z"/><path d="M263 166L272 151L277 136L268 152Z"/><path d="M45 104L48 120L63 106L60 93Z"/><path d="M272 120L275 104L260 93L257 106Z"/><path d="M80 88L82 99L102 101L100 93Z"/><path d="M238 99L240 88L220 93L218 101Z"/><path d="M102 101L106 109L119 116L116 110Z"/><path d="M214 109L218 101L204 110L201 116Z"/><path d="M60 93L63 106L82 99L80 88Z"/><path d="M257 106L260 93L240 88L238 99Z"/><path d="M43 136L52 152L57 135L48 120Z"/><path d="M268 152L277 136L272 120L263 135Z"/><path d="M106 109L113 116L125 122L119 116Z"/><path d="M207 116L214 109L201 116L195 122Z"/><path d="M232 110L238 99L218 101L214 109Z"/><path d="M82 99L88 110L106 109L102 101Z"/><path d="M57 166L70 180L66 166L52 152Z"/><path d="M250 180L263 166L268 152L254 166Z"/><path d="M48 120L57 135L70 119L63 106Z"/><path d="M263 135L272 120L257 106L250 119Z"/><path d="M113 116L123 122L132 126L125 122Z"/><path d="M197 122L207 116L195 122L188 126Z"/><path d="M63 106L70 119L88 110L82 99Z"/><path d="M250 119L257 106L238 99L232 110Z"/><path d="M88 110L97 119L113 116L106 109Z"/><path d="M223 119L232 110L214 109L207 116Z"/><path d="M98 195L117 203L110 199L89 191Z"/><path d="M203 203L222 195L231 191L210 199Z"/><path d="M52 152L66 166L70 148L57 135Z"/><path d="M254 166L268 152L263 135L250 148Z"/><path d="M70 180L89 191L85 178L66 166Z"/><path d="M231 191L250 180L254 166L235 178Z"/><path d="M70 119L82 131L97 119L88 110Z"/><path d="M238 131L250 119L232 110L223 119Z"/><path d="M57 135L70 148L82 131L70 119Z"/><path d="M250 148L263 135L250 119L238 131Z"/><path d="M97 119L110 127L123 122L113 116Z"/><path d="M210 127L223 119L207 116L197 122Z"/><path d="M117 203L138 207L134 205L110 199Z"/><path d="M182 207L203 203L210 199L186 205Z"/><path d="M138 207L160 209L160 206L134 205Z"/><path d="M160 209L182 207L186 205L160 206Z"/><path d="M110 127L125 133L134 126L123 122Z"/><path d="M195 133L210 127L197 122L186 126Z"/><path d="M66 166L85 178L89 159L70 148Z"/><path d="M235 178L254 166L250 148L231 159Z"/><path d="M89 191L110 199L108 187L85 178Z"/><path d="M210 199L231 191L235 178L212 187Z"/><path d="M82 131L98 141L110 127L97 119Z"/><path d="M222 141L238 131L223 119L210 127Z"/><path d="M125 133L142 136L147 129L134 126Z"/><path d="M178 136L195 133L186 126L173 129Z"/><path d="M231 159L250 148L238 131L222 141Z"/><path d="M70 148L89 159L98 141L82 131Z"/><path d="M142 136L160 138L160 130L147 129Z"/><path d="M160 138L178 136L173 129L160 130Z"/><path d="M110 199L134 205L133 192L108 187Z"/><path d="M186 205L210 199L212 187L187 192Z"/><path d="M203 148L222 141L210 127L195 133Z"/><path d="M98 141L117 148L125 133L110 127Z"/><path d="M212 187L235 178L231 159L210 168Z"/><path d="M85 178L108 187L110 168L89 159Z"/><path d="M134 205L160 206L160 194L133 192Z"/><path d="M160 206L186 205L187 192L160 194Z"/><path d="M210 168L231 159L222 141L203 148Z"/><path d="M89 159L110 168L117 148L98 141Z"/><path d="M117 148L138 153L142 136L125 133Z"/><path d="M182 153L203 148L195 133L178 136Z"/><path d="M108 187L133 192L134 173L110 168Z"/><path d="M187 192L212 187L210 168L186 173Z"/><path d="M138 153L160 154L160 138L142 136Z"/><path d="M160 154L182 153L178 136L160 138Z"/><path d="M110 168L134 173L138 153L117 148Z"/><path d="M186 173L210 168L203 148L182 153Z"/><path d="M133 192L160 194L160 175L134 173Z"/><path d="M160 194L187 192L186 173L160 175Z"/><path d="M134 173L160 175L160 154L138 153Z"/><path d="M160 175L186 173L182 153L160 154Z"/></g><path class="c1" stroke-width="3" stroke-linejoin="round" d="M40.0 120.0L40.2 124.6L40.9 129.3L42.1 133.8L43.8 138.4L45.9 142.8L48.4 147.2L51.4 151.5L54.8 155.6L58.7 159.6L62.9 163.4L67.5 167.1L72.5 170.6L77.9 173.9L83.5 176.9L89.5 179.8L95.7 182.4L102.2 184.7L108.9 186.8L115.8 188.7L122.9 190.3L130.2 191.6L137.5 192.6L145.0 193.3L152.5 193.7L160.0 193.9L167.5 193.7L175.0 193.3L182.5 192.6L189.8 191.6L197.1 190.3L204.2 188.7L211.1 186.8L217.8 184.7L224.3 182.4L230.5 179.8L236.5 176.9L242.1 173.9L247.5 170.6L252.5 167.1L257.1 163.4L261.3 159.6L265.2 155.6L268.6 151.5L271.6 147.2L274.1 142.8L276.2 138.4L277.9 133.8L279.1 129.3L279.8 124.6" style="fill:none"/><path class="c2" stroke-width="3" stroke-linejoin="round" d="M160.0 209.2L160.0 209.1L160.0 208.8L160.0 208.3L160.0 207.7L160.0 206.9L160.0 206.0L160.0 205.0L160.0 203.8L160.0 202.4L160.0 200.9L160.0 199.3L160.0 197.6L160.0 195.8L160.0 193.9L160.0 191.9L160.0 189.7L160.0 187.5L160.0 185.3L160.0 182.9L160.0 180.5L160.0 178.1L160.0 175.6L160.0 173.2L160.0 170.6L160.0 168.1L160.0 165.6L160.0 163.1L160.0 160.7L160.0 158.2L160.0 155.8L160.0 153.5L160.0 151.2L160.0 149.0L160.0 146.9L160.0 144.8L160.0 142.9L160.0 141.1L160.0 139.3L160.0 137.7L160.0 136.2L160.0 134.9L160.0 133.7L160.0 132.6L160.0 131.7L160.0 130.9L160.0 130.2L160.0 129.8L160.0 129.4L160.0 129.3" style="fill:none"/><g class="line-muted" stroke-width="0.8" stroke-linejoin="round" style="fill:var(--surface)"><path d="M417 101L403 101L404 87L417 86Z"/><path d="M430 102L417 101L417 86L430 87Z"/><path d="M403 101L389 102L392 89L404 87Z"/><path d="M442 105L430 102L430 87L442 88Z"/><path d="M453 108L442 105L442 88L454 91Z"/><path d="M389 102L376 104L379 92L392 89Z"/><path d="M462 112L453 108L454 91L464 94Z"/><path d="M376 104L363 108L368 96L379 92Z"/><path d="M430 87L417 86L417 71L430 71Z"/><path d="M442 88L430 87L430 71L443 71Z"/><path d="M417 86L404 87L405 73L417 71Z"/><path d="M454 91L442 88L443 71L455 73Z"/><path d="M470 116L462 112L464 94L473 98Z"/><path d="M404 87L392 89L394 76L405 73Z"/><path d="M363 108L351 113L358 102L368 96Z"/><path d="M464 94L454 91L455 73L466 76Z"/><path d="M392 89L379 92L383 80L394 76Z"/><path d="M476 121L470 116L473 98L481 103Z"/><path d="M473 98L464 94L466 76L477 80Z"/><path d="M443 71L430 71L430 55L443 55Z"/><path d="M430 71L417 71L418 57L430 55Z"/><path d="M455 73L443 71L443 55L456 56Z"/><path d="M379 92L368 96L373 85L383 80Z"/><path d="M351 113L340 119L349 108L358 102Z"/><path d="M417 71L405 73L406 59L418 57Z"/><path d="M466 76L455 73L456 56L468 58Z"/><path d="M481 103L473 98L477 80L487 85Z"/><path d="M480 126L476 121L481 103L487 108Z"/><path d="M405 73L394 76L396 63L406 59Z"/><path d="M477 80L466 76L468 58L481 62Z"/><path d="M368 96L358 102L365 91L373 85Z"/><path d="M394 76L383 80L387 68L396 63Z"/><path d="M456 56L443 55L443 38L457 38Z"/><path d="M443 55L430 55L430 39L443 38Z"/><path d="M340 119L332 126L343 115L349 108Z"/><path d="M487 108L481 103L487 85L495 91Z"/><path d="M468 58L456 56L457 38L471 40Z"/><path d="M487 85L477 80L481 62L492 67Z"/><path d="M430 55L418 57L418 42L430 39Z"/><path d="M483 130L480 126L487 108L492 114Z"/><path d="M481 62L468 58L471 40L484 44Z"/><path d="M358 102L349 108L359 98L365 91Z"/><path d="M418 57L406 59L407 46L418 42Z"/><path d="M383 80L373 85L379 74L387 68Z"/><path d="M495 91L487 85L492 67L502 74Z"/><path d="M492 67L481 62L484 44L497 49Z"/><path d="M492 114L487 108L495 91L501 98Z"/><path d="M406 59L396 63L398 51L407 46Z"/><path d="M484 135L483 130L492 114L495 120Z"/><path d="M373 85L365 91L373 80L379 74Z"/><path d="M332 126L325 134L338 123L343 115Z"/><path d="M349 108L343 115L354 105L359 98Z"/><path d="M396 63L387 68L390 56L398 51Z"/><path d="M502 74L492 67L497 49L509 56Z"/><path d="M501 98L495 91L502 74L511 81Z"/><path d="M495 120L492 114L501 98L506 105Z"/><path d="M483 139L484 135L495 120L496 126Z"/><path d="M365 91L359 98L368 87L373 80Z"/><path d="M387 68L379 74L384 63L390 56Z"/><path d="M511 81L502 74L509 56L520 65Z"/><path d="M343 115L338 123L351 112L354 105Z"/><path d="M506 105L501 98L511 81L517 90Z"/><path d="M325 134L322 142L336 131L338 123Z"/><path d="M496 126L495 120L506 105L509 112Z"/><path d="M379 74L373 80L380 70L384 63Z"/><path d="M359 98L354 105L365 94L368 87Z"/><path d="M482 142L483 139L496 126L496 131Z"/><path d="M517 90L511 81L520 65L528 75Z"/><path d="M509 112L506 105L517 90L522 99Z"/><path d="M373 80L368 87L377 77L380 70Z"/><path d="M338 123L336 131L350 120L351 112Z"/><path d="M496 131L496 126L509 112L510 120Z"/><path d="M479 145L482 142L496 131L494 136Z"/><path d="M354 105L351 112L364 102L365 94Z"/><path d="M322 142L321 151L336 139L336 131Z"/><path d="M368 87L365 94L376 84L377 77Z"/><path d="M522 99L517 90L528 75L535 86Z"/><path d="M475 148L479 145L494 136L491 141Z"/><path d="M510 120L509 112L522 99L524 109Z"/><path d="M351 112L350 120L364 109L364 102Z"/><path d="M494 136L496 131L510 120L509 128Z"/><path d="M336 131L336 139L351 128L350 120Z"/><path d="M365 94L364 102L377 91L376 84Z"/><path d="M471 149L475 148L491 141L486 146Z"/><path d="M524 109L522 99L535 86L538 98Z"/><path d="M321 151L323 160L339 148L336 139Z"/><path d="M350 120L351 128L366 116L364 109Z"/><path d="M491 141L494 136L509 128L506 135Z"/><path d="M509 128L510 120L524 109L524 119Z"/><path d="M364 102L364 109L378 98L377 91Z"/><path d="M336 139L339 148L354 135L351 128Z"/><path d="M466 150L471 149L486 146L480 150Z"/><path d="M364 109L366 116L381 104L378 98Z"/><path d="M351 128L354 135L369 123L366 116Z"/><path d="M486 146L491 141L506 135L501 142Z"/><path d="M524 119L524 109L538 98L539 110Z"/><path d="M460 151L466 150L480 150L474 153Z"/><path d="M506 135L509 128L524 119L521 129Z"/><path d="M323 160L328 168L344 155L339 148Z"/><path d="M366 116L369 123L385 111L381 104Z"/><path d="M339 148L344 155L359 142L354 135Z"/><path d="M455 151L460 151L474 153L466 155Z"/><path d="M354 135L359 142L374 129L369 123Z"/><path d="M480 150L486 146L501 142L495 149Z"/><path d="M369 123L374 129L389 116L385 111Z"/><path d="M449 150L455 151L466 155L457 157Z"/><path d="M501 142L506 135L521 129L516 139Z"/><path d="M521 129L524 119L539 110L537 123Z"/><path d="M374 129L380 135L394 122L389 116Z"/><path d="M359 142L365 149L380 135L374 129Z"/><path d="M443 149L449 150L457 157L449 158Z"/><path d="M344 155L351 163L365 149L359 142Z"/><path d="M474 153L480 150L495 149L487 155Z"/><path d="M328 168L336 176L351 163L344 155Z"/><path d="M380 135L386 141L400 127L394 122Z"/><path d="M436 147L443 149L449 158L439 158Z"/><path d="M386 141L394 146L405 131L400 127Z"/><path d="M430 145L436 147L439 158L430 157Z"/><path d="M365 149L373 155L386 141L380 135Z"/><path d="M394 146L403 150L411 135L405 131Z"/><path d="M495 149L501 142L516 139L509 148Z"/><path d="M421 155L430 157L430 145L424 142Z"/><path d="M466 155L474 153L487 155L477 160Z"/><path d="M403 150L411 153L417 139L411 135Z"/><path d="M411 153L421 155L424 142L417 139Z"/><path d="M516 139L521 129L537 123L532 135Z"/><path d="M351 163L360 169L373 155L365 149Z"/><path d="M373 155L383 160L394 146L386 141Z"/><path d="M457 157L466 155L477 160L466 164Z"/><path d="M336 176L347 183L360 169L351 163Z"/><path d="M487 155L495 149L509 148L500 157Z"/><path d="M383 160L394 164L403 150L394 146Z"/><path d="M449 158L457 157L466 164L455 167Z"/><path d="M360 169L372 174L383 160L373 155Z"/><path d="M394 164L405 167L411 153L403 150Z"/><path d="M509 148L516 139L532 135L524 148Z"/><path d="M439 158L449 158L455 167L443 169Z"/><path d="M405 167L417 169L421 155L411 153Z"/><path d="M430 157L439 158L443 169L430 169Z"/><path d="M417 169L430 169L430 157L421 155Z"/><path d="M477 160L487 155L500 157L488 164Z"/><path d="M347 183L361 189L372 174L360 169Z"/><path d="M372 174L385 178L394 164L383 160Z"/><path d="M466 164L477 160L488 164L475 171Z"/><path d="M500 157L509 148L524 148L513 159Z"/><path d="M385 178L399 181L405 167L394 164Z"/><path d="M455 167L466 164L475 171L461 176Z"/><path d="M361 189L376 193L385 178L372 174Z"/><path d="M399 181L414 182L417 169L405 167Z"/><path d="M443 169L455 167L461 176L446 180Z"/><path d="M414 182L430 182L430 169L417 169Z"/><path d="M430 169L443 169L446 180L430 182Z"/><path d="M488 164L500 157L513 159L499 169Z"/><path d="M376 193L393 195L399 181L385 178Z"/><path d="M475 171L488 164L499 169L484 178Z"/><path d="M393 195L411 195L414 182L399 181Z"/><path d="M461 176L475 171L484 178L467 185Z"/><path d="M411 195L430 194L430 182L414 182Z"/><path d="M446 180L461 176L467 185L449 190Z"/><path d="M430 182L446 180L449 190L430 194Z"/></g><path class="c2" stroke-width="3.4" stroke-linejoin="round" d="M430.0 144.6L430.0 193.9" style="fill:none"/></svg></div>
+  <figcaption>
+    <b>図 4.6</b>空間の中のトーラス（左）とメビウスの帯（右）。濃い線は、正方形の辺を貼り合わせたところである。色は図 4.5 の辺の色に対応する。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-proj">
+  <p class="box-title"><span class="box-kind">例 4.17</span>射影平面は、原点を通る直線の集まりである</p>
+  <p>
+    球面 $S^2$ の上で、正反対の 2 点 $\boldsymbol{x}$ と $-\boldsymbol{x}$ を同一視した商空間を $P$ とする。$\mathbb{R}^3$ の原点を通る直線は、球面と正反対の 2 点で交わるので、$P$ の点は、原点を通る直線の 1 本 1 本とみることができる。$P$ が、正方形 $Q$ から作った射影平面と同相であることを示そう。</p>
+  <p>$\varphi : S^2 \to \mathbb{R}^6$ を次のように定める。</p>
+  $$\varphi(x, y, z) = (x^2, y^2, z^2, xy, yz, zx)$$
+  <p>
+    $\varphi(\boldsymbol{x}) = \varphi(\boldsymbol{x}')$ となるのは、$\boldsymbol{x}' = \pm\boldsymbol{x}$ のときだけである。2 乗から各座標の大きさが、積から符号の関係が決まるからである。$S^2$ は有界閉集合なので、$P \cong \varphi(S^2)$ である。</p>
+  <p>
+    次に、$Q$ を、中心を保って円板 $D$ に写し（例 3.9）、それを上半球に $(x, y) \mapsto \left(x, y, \sqrt{1 - x^2 - y^2}\right)$ と写してから、$\varphi$ で写す。正反対の 2 点のうち少なくとも一方は上半球にあるので、この合成写像の像も $\varphi(S^2)$ である。同じ点に写るのは、球面の赤道の上の、正反対の 2 点だけである。それは $Q$ の周の上の、中心について対称な 2 点に対応し、射影平面の貼り合わせの規則と一致する。再び定理 4.13 (2) により、$Q$ の商空間も $\varphi(S^2)$ と同相である。</p>
+</div>
+
+<p>
+  クラインの壺と射影平面は、$\mathbb{R}^3$ の中の図形とは同相にならない。無理に模型を作ると、自分自身と交わってしまう。その証明は、この教材の今の段階では手が届かないので、結果だけを述べておく。しかし、空間の中に置けなくても、商空間としては、ほかの曲面とまったく同じように存在する。<strong>図形は、どこかに置かれていなくても図形である</strong>。この見方は、「多様体」を考えるときの出発点になる。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>部分空間 $A$ の開集合は、もとの空間の開集合である</p>
+  <p>
+    正しくない。$A$ 自身は、いつでも $A$ の開集合である。$A = [0, 1]$ なら、$A$ は $A$ の開集合だが、$\mathbb{R}$ の開集合ではない。正しいのは、$A$ がもとの空間の開集合であるときだけである（定理 4.3 (4)）。「開集合」という言葉は、どの空間の中で言っているのかとセットで使う。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>直積空間の開集合は、$U \times V$ の形をしている</p>
+  <p>
+    正しくない。開円板 $\{x^2 + y^2 \lt 1\}$ は $\mathbb{R}^2$ の開集合だが、$U \times V$ の形ではない。もしそうなら、$\left(\frac{9}{10}, 0\right)$ と $\left(0, \frac{9}{10}\right)$ を含むので、$\left(\frac{9}{10}, \frac{9}{10}\right)$ も含むことになってしまう。$U \times V$ の全体は開基であり、開集合はその和集合である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>自然な射影 $\pi$ は、開集合を開集合に写す</p>
+  <p>
+    正しくない。直積の射影とは違い、商空間への射影は、そうとは限らない。$[0, 1]$ の両端を貼り合わせる $\pi$ では、$\left[0, \frac{1}{2}\right)$ は $[0, 1]$ の開集合だが、その像は開集合でない（図 4.4）。像を引き戻すと $\left[0, \frac{1}{2}\right) \cup \{1\}$ となり、1 のまわりが欠けているからである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>距離空間を貼り合わせれば、点を見分けられる空間になる</p>
+  <p>
+    正しくない。$\mathbb{R}$ の上で、$x - y$ が有理数のときに $x \sim y$ とする。$W$ を商空間の空でない開集合とすると、$\pi^{-1}(W)$ はある開区間を含み、有理数だけずらしても変わらない。どの実数も、有理数だけずらしてその開区間に入れられるので、$\pi^{-1}(W) = \mathbb{R}$ である。つまり、<strong>商空間の位相は密着位相</strong>で、無限個の点があるのに、開集合ではどの 2 点も区別できない。貼り合わせ方が乱暴だと、よい性質は失われる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$A = [0, 1) \cup \{2\}$ を $\mathbb{R}$ の部分空間とする。次の集合は、$A$ の開集合か。また、$A$ の閉集合か。</p>
+  <ol type="a">
+    <li>$\{2\}$</li>
+    <li>$[0, 1)$</li>
+    <li>$\left[\frac{1}{2}, 1\right)$</li>
+    <li>$\{0\}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $(1, 3) \cap A = \{2\}$ なので開集合である。$\{2\}$ は $\mathbb{R}$ の閉集合なので、$A$ の閉集合でもある。</p>
+      <p>(b) $\{2\}$ の補集合なので、(a) により、開集合であり、閉集合でもある。</p>
+      <p>(c) $\left[\frac{1}{2}, 1\right] \cap A$ と書けるので閉集合である。$\frac{1}{2}$ を含む開区間は $\frac{1}{2}$ より小さい $A$ の点を含むので、開集合ではない。</p>
+      <p>(d) 閉集合である。0 を含む開区間は、0 より大きい $A$ の点を含むので、開集合ではない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の写像は連続か。理由も述べよ。</p>
+  <ol type="a">
+    <li>$f : \mathbb{R} \to S^1 \times \mathbb{R}$, $f(t) = ((\cos t, \sin t), t)$</li>
+    <li>$X$ を位相空間とするとき、$g : X \to X \times X$, $g(x) = (x, x)$</li>
+    <li>$X$, $Y$ を位相空間とするとき、$h : X \times Y \to Y \times X$, $h(x, y) = (y, x)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>どれも連続である。定理 4.7 (2) により、成分ごとに調べればよい。</p>
+      <p>(a) 第 1 成分は、$\mathbb{R}^2$ への写像として連続で、像が $S^1$ に入るので、定理 4.3 (1) により $S^1$ への写像として連続である。第 2 成分は恒等写像である。像は、円柱に巻きついたらせんである。</p>
+      <p>(b) どちらの成分も恒等写像である。</p>
+      <p>(c) 成分は 2 つの射影 $q$ と $p$ である。逆写像も同じ形なので、$h$ は同相写像で、$X \times Y \cong Y \times X$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>実数列の全体 $\mathbb{R} \times \mathbb{R} \times \cdots$ を考える。$e^{(k)}$ を、第 $k$ 成分が 1 で、ほかがすべて 0 の点とし、$u^{(k)} = \left(\frac{1}{k}, \frac{1}{k}, \frac{1}{k}, \dots\right)$ とする。</p>
+  <ol type="a">
+    <li>直積位相で、$k \to \infty$ のとき、$e^{(k)}$ と $u^{(k)}$ はそれぞれ収束するか。</li>
+    <li>箱位相で、$u^{(k)}$ は $(0, 0, 0, \dots)$ に収束するか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) どちらも $(0, 0, 0, \dots)$ に収束する。定理 4.10 (2) により、成分ごとに見ればよい。$e^{(k)}$ の第 $n$ 成分は、$k \gt n$ なら 0 である。1 がどこまでも右へ逃げていくので、どの成分から見ても、いつかは 0 になる。</p>
+      <p>
+        (b) 収束しない。例 4.8 の開集合 $W$ は原点を含むが、$u^{(k)}$ の第 $k$ 成分 $\frac{1}{k}$ は $\left(-\frac{1}{k}, \frac{1}{k}\right)$ に属さないので、どの $k$ についても $u^{(k)} \notin W$ である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$X$, $Y$ を位相空間、$A \subset X$, $B \subset Y$ とする。</p>
+  <ol type="a">
+    <li>$\overline{A \times B} = \overline{A} \times \overline{B}$ を示せ。</li>
+    <li>$A$ と $B$ が閉集合なら、$A \times B$ は $X \times Y$ の閉集合であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $(x, y) \in \overline{A \times B}$ であるとは、$(x, y)$ を含むどの開集合も $A \times B$ と交わることである。開集合としては、$U \times V$ の形のものだけを調べれば十分である。$(U \times V) \cap (A \times B) = (U \cap A) \times (V \cap B)$ が空でないことは、$U \cap A$ と $V \cap B$ がともに空でないことと同値である。よって、条件は「$x$ を含むどの $U$ も $A$ と交わり、$y$ を含むどの $V$ も $B$ と交わる」、つまり $x \in \overline{A}$ かつ $y \in \overline{B}$ となる。</p>
+      <p>(b) (a) により、$\overline{A \times B} = \overline{A} \times \overline{B} = A \times B$ である。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>射影 $p : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$, $p(x, y) = x$ は、閉集合を閉集合に写すとは限らないことを、例を挙げて示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        双曲線 $H = \{(x, y) \mid xy = 1\}$ は、連続関数 $xy$ による閉集合 $\{1\}$ の逆像なので、閉集合である。しかし、$p(H) = \mathbb{R} \setminus \{0\}$ は閉集合でない。$x$ が 0 に近づくとき、双曲線の上の点は、$y$ の方向の無限遠へ逃げてしまうのである。$y$ の動く範囲が有界閉集合なら、このようなことは起きない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>位相空間 $X$ について、次の 2 つは同値であることを示せ。</p>
+  <ul>
+    <li>(1) $X$ の違う 2 点 $x, y$ は、$x \in U$, $y \in V$, $U \cap V = \emptyset$ となる開集合 $U, V$ で分けられる。</li>
+    <li>(2) 対角線 $\Delta = \{(x, x) \mid x \in X\}$ は、$X \times X$ の閉集合である。</li>
+  </ul>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$U \cap V = \emptyset$ であることは、$(U \times V) \cap \Delta = \emptyset$ と同値である。$(x, x) \in U \times V$ となるのは、$x \in U \cap V$ のときだからである。</p>
+      <p>
+        (2) は、$\Delta$ の補集合が開集合であること、つまり、$x \ne y$ となるどの $(x, y)$ についても、$(x, y) \in U \times V \subset (X \times X) \setminus \Delta$ となる開集合 $U, V$ があることである。初めに述べたことにより、これは (1) と同じ条件である。<span class="qed">∎</span>
+      </p>
+      <p>(1) の性質をもつ空間をハウスドルフ空間という。次の章の主役である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$\mathbb{R}$ の上で、$x - y$ が整数のときに $x \sim y$ とし、商空間を $\mathbb{R}/\mathbb{Z}$ と書く。</p>
+  <ol type="a">
+    <li>$f : \mathbb{R} \to S^1$, $f(t) = (\cos 2\pi t, \sin 2\pi t)$ は、開集合を開集合に写すことを示せ。</li>
+    <li>$\mathbb{R}/\mathbb{Z} \cong S^1$ を示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) どの開集合も、長さが $\frac{1}{2}$ より小さい開区間の和集合なので、そのような開区間 $(a - r, a + r)$ の像が開集合であることを示せばよい。$r \lt \frac{1}{4}$ とする。$f(t)$ と $f(a)$ の内積は $\cos 2\pi(t - a)$ なので、像は次の集合である。</p>
+      $$\{\boldsymbol{u} \in S^1 \mid \boldsymbol{u} \cdot f(a) \gt \cos 2\pi r\}$$
+      <p>これは、連続関数 $\boldsymbol{u} \mapsto \boldsymbol{u} \cdot f(a)$ による開集合の逆像なので、$S^1$ の開集合である。</p>
+      <p>(b) $f$ は連続な全射で、$f(x) = f(y)$ となるのは $x - y$ が整数のときである。(a) と定理 4.13 (1) により、$\bar{f} : \mathbb{R}/\mathbb{Z} \to S^1$ は同相写像である。<span class="qed">∎</span></p>
+      <p>「集合と写像」の第 3 章で見た、直線を円周に巻きつける全単射は、同相写像でもあった。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（円板の縁を 1 点につぶすと、球面になる）円板 $D = \{\boldsymbol{x} \in \mathbb{R}^2 \mid \|\boldsymbol{x}\| \le 1\}$ の、縁の点をすべて同一視した商空間は、$S^2$ と同相であることを示せ。（ヒント: 中心を北極に、縁を南極に写す。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$r = \|\boldsymbol{x}\|$ とおき、$f : D \to S^2$ を次のように定める。</p>
+      $$f(\boldsymbol{x}) = \left(\frac{\sin \pi r}{r}\,\boldsymbol{x},\ \cos \pi r\right) \quad (\boldsymbol{x} \ne \boldsymbol{0}), \qquad f(\boldsymbol{0}) = (0, 0, 1)$$
+      <p>
+        第 1 成分の長さは $\sin \pi r$ なので、像は球面に入る。$\boldsymbol{0}$ 以外では明らかに連続で、$r \to 0$ のとき、第 1 成分の長さは 0 に、第 2 成分は 1 に近づくので、$\boldsymbol{0}$ でも連続である。</p>
+      <p>
+        球面の点の高さ $z$ から、$\cos \pi r = z$ となる $r \in [0, 1]$ がただ 1 つ決まる。$0 \lt r \lt 1$ なら、$\sin \pi r \gt 0$ なので、$\boldsymbol{x}$ の向きも決まる。$r = 0$ なら $\boldsymbol{x} = \boldsymbol{0}$ である。$r = 1$ なら、縁の点はすべて南極 $(0, 0, -1)$ に写る。よって、$f$ は全射で、同じ点に写るのは、縁の点どうしだけである。$D$ は有界閉集合なので、定理 4.13 (2) により、商空間は $S^2$ と同相である。<span class="qed">∎</span>
+      </p>
+      <p>丸い布の縁をひもで絞ると、袋になる。口を完全に閉じたものが、球面である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（メビウスの帯を、真ん中で切る）メビウスの帯から、真ん中の線 $y = \frac{1}{2}$ を取り除いた空間を $M$ とする。$M$ は、$S^1 \times (0, 1]$ と同相であることを示せ。（ヒント: $v = 2y - 1$ とし、$v \gt 0$ の部分と $v \lt 0$ の部分を、円周の半分ずつに対応させる。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$v$ を使うと、$M$ は、$Q' = \{(x, v) \mid 0 \le x \le 1,\ 0 \lt |v| \le 1\}$ で $(0, v)$ と $(1, -v)$ を同一視した空間である（$M$ の位相が、$Q'$ からの商位相と一致することは、取り除いた線がメビウスの帯の閉集合であることから分かる）。$S^1$ を、$[0, 1]$ の両端を貼り合わせた空間とみて、その点を $[s]$ と書く。$f : Q' \to S^1 \times (0, 1]$ を次のように定める。</p>
+      $$f(x, v) = \begin{cases} \left(\left[\frac{x}{2}\right], v\right) & (v \gt 0) \\ \left(\left[\frac{x + 1}{2}\right], -v\right) & (v \lt 0) \end{cases}$$
+      <p>
+        $v \gt 0$ の部分と $v \lt 0$ の部分は、どちらも $Q'$ の開集合なので、定理 4.4 により $f$ は連続である。$v \gt 0$ のとき、次の 2 つが成り立ち、$f$ は貼り合わせた点を同じ点に写す。</p>
+      $$\begin{gathered} f(0, v) = ([0], v) = ([1], v) = f(1, -v) \\ f(1, v) = \left(\left[\tfrac{1}{2}\right], v\right) = f(0, -v) \end{gathered}$$
+      <p>
+        ほかに同じ点に写る点はなく、$f$ は全射なので、$\bar{f} : M \to S^1 \times (0, 1]$ は連続な全単射である。</p>
+      <p>
+        逆写像は、$([s], w)$ を、$0 \le s \le \frac{1}{2}$ なら $(2s, w)$ の同値類に、$\frac{1}{2} \le s \le 1$ なら $(2s - 1, -w)$ の同値類に写す。$S^1 \times (0, 1]$ は、この 2 つの範囲に対応する 2 つの閉集合の和集合で、それぞれの上で逆写像は連続である。よって、定理 4.4 により全体で連続である。<span class="qed">∎</span>
+      </p>
+      <p>
+        紙のメビウスの帯を真ん中で切ると、2 つに分かれずに、長さが 2 倍の、ひねりのある 1 本の帯になる。その帯は、切り口の側の縁を除けば、円柱と同相である。切った帯はひねれているが、前の章の誤解 3 のとおり、空間の中での置かれ方は同相とは関係がない。はさみと紙で確かめてみるとよい。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（可算個の直積は、距離で表せる）実数列の全体 $\mathbb{R} \times \mathbb{R} \times \cdots$ の 2 点 $x = (x_n)$, $y = (y_n)$ に対し、次のように定める。</p>
+  $$d(x, y) = \sup_{n} \frac{\min\{|x_n - y_n|, 1\}}{n}$$
+  <ol type="a">
+    <li>$d$ は距離であることを示せ。</li>
+    <li>$d$ の定める位相は、直積位相と一致することを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\rho(s, t) = \min\{|s - t|, 1\}$ とおく。$d(x, y) \ge 0$ と対称性は明らかで、$d(x, y) = 0$ ならすべての $n$ で $x_n = y_n$ である。三角不等式を示す。$|s - t| \le |s - u| + |u - t|$ であり、右辺のどちらかが 1 以上なら $\rho(s, u) + \rho(u, t) \ge 1 \ge \rho(s, t)$、どちらも 1 より小さければ $\rho(s, t) \le |s - t| \le \rho(s, u) + \rho(u, t)$ である。よって、どの $n$ についても次の式が成り立つ。</p>
+      $$\frac{\rho(x_n, y_n)}{n} \le \frac{\rho(x_n, z_n)}{n} + \frac{\rho(z_n, y_n)}{n} \le d(x, z) + d(z, y)$$
+      <p>左辺の上限をとれば、三角不等式が得られる。</p>
+      <p>
+        (b) まず、開球 $B(x, \varepsilon)$ の中に、$x$ を含む直積位相の開集合があることを示す。$\frac{1}{N} \lt \frac{\varepsilon}{2}$ となる $N$ をとり、次の集合を考える。</p>
+      $$U = \left\{y \mid |y_n - x_n| \lt \tfrac{\varepsilon}{2}\ (n = 1, \dots, N)\right\}$$
+      <p>
+        $U$ は、有限個の成分だけを制限しているので、直積位相の開集合である。$y \in U$ とすると、$n \le N$ では $\frac{\rho(x_n, y_n)}{n} \lt \frac{\varepsilon}{2}$、$n \gt N$ では $\frac{\rho(x_n, y_n)}{n} \le \frac{1}{n} \lt \frac{\varepsilon}{2}$ なので、$d(x, y) \le \frac{\varepsilon}{2} \lt \varepsilon$ である。</p>
+      <p>
+        逆に、$x$ を含む、直積位相の開基に属する集合をとる。制限のある成分は有限個なので、ある番号 $N$ と、$0 \lt \delta \lt 1$ があって、$n \le N$ で $|y_n - x_n| \lt \delta$ なら $y$ はその集合に属する。$d(x, y) \lt \frac{\delta}{N}$ なら、$n \le N$ について $\rho(x_n, y_n) \lt \frac{n\delta}{N} \le \delta \lt 1$ となり、$|x_n - y_n| \lt \delta$ である。よって、開球 $B\left(x, \frac{\delta}{N}\right)$ はその集合に含まれる。</p>
+      <p>
+        どちらの位相の開集合も、そのどの点のまわりにも他方の開集合を含むので、2 つの位相は一致する。<span class="qed">∎</span>
+      </p>
+      <p>(b) の前半で効いているのは、番号 $n$ の大きい成分を $\frac{1}{n}$ 倍して軽くしたことである。成分が非可算個あると、この方法は使えない。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>部分空間 $A$ の開集合は、もとの空間の開集合 $U$ による $U \cap A$ である。もとの空間の開集合とは限らない。</li>
+    <li>直積空間の開集合は、$U \times V$ の形の集合の和集合である。直積への写像は、成分ごとに連続なら連続である。</li>
+    <li>無限個の直積では、有限個の成分だけを制限する。そのとき、収束は成分ごとの収束と一致する。</li>
+    <li>商空間の開集合は、自然な射影で引き戻すと開集合になる集合である。商空間からの写像の連続性は、もとの空間の上で調べられる。</li>
+    <li>有界閉集合からの連続な全射で、同じ点に写る点どうしを貼り合わせると、像と同相な空間ができる。円周、トーラス、メビウスの帯は、線分や正方形から作れる。</li>
+  </ul>
+</div>
+
+<p>
+  誤解 4 では、貼り合わせ方によって、点を区別できない空間ができた。逆に、違う点を開集合で分けられる空間、さらに、交わらない閉集合を開集合で分けられる空間では、何ができるだろうか。次の章では、空間がどれだけ細かく「分けられる」かを段階に分け、分けられる空間の上には、連続関数が豊富にあることを示す。点列で位相を調べてよいのはどんな空間か、という宿題にも答える。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Johann Benedict Listing" および "August Ferdinand Möbius", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Listing/">Listing</a>、<a href="https://mathshistory.st-andrews.ac.uk/Biographies/Mobius/">Möbius</a><span class="supports">1858 年に、2 人がほぼ同時に、独立に帯の性質を発見したこと。</span></li>
+  <li>"Klein bottle", Wikipedia. <a href="https://en.wikipedia.org/wiki/Klein_bottle">en.wikipedia.org</a><span class="supports">クラインが 1882 年に初めて記述したこと。</span></li>
+  <li>H. Poincaré, "Papers on Topology: Analysis Situs and Its Five Supplements", J. Stillwell 訳 (2009). <a href="https://webhomes.maths.ed.ac.uk/~v1ranick/papers/poincare2009.pdf">webhomes.maths.ed.ac.uk</a><span class="supports">1895 年の論文の英訳で、多面体の面を組にして同一視する構成と、最初の例が立方体の向かい合う面の貼り合わせであること。紙の帯についての記述。</span></li>
+  <li>G. N. Rubiano O., "Construction of topologies, filters and uniformities for a product of sets", arXiv:1302.3665. <a href="https://arxiv.org/abs/1302.3665">arxiv.org</a><span class="supports">ティーツェが 1923 年に直積の位相を定めたこと、それが箱位相と呼ばれること、チホノフの位相との違い。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Andrey Nikolayevich Tikhonov", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Tikhonov/">mathshistory.st-andrews.ac.uk</a><span class="supports">1926 年までに直積位相を発見したこと、アレクサンドロフの回想、1927 年の卒業より前の仕事だったこと。</span></li>
+  <li>"Tychonoff's theorem", Wikipedia. <a href="https://en.wikipedia.org/wiki/Tychonoff%27s_theorem">en.wikipedia.org</a><span class="supports">1930 年の論文の書誌と、その内容。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="03-continuous.html">第 3 章 連続写像と同相</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 5 章 分離公理と可算公理（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; }
+};
+
+/* ---- 図 4.1: 貼り合わせた正方形の上を歩く ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var X0 = 200, Y0 = 245, Q = 200, SX = 0.3, SY = 0.7;
+  /* lr, tb: 1 は向きをそろえて貼る、-1 は逆向きに貼る、0 は貼らない */
+  var G = { cyl: [1, 0], mob: [-1, 0], tor: [1, 1], kle: [-1, 1], pro: [-1, -1] };
+  function px(x) { return X0 + Q * x; }
+  function py(y) { return Y0 - Q * y; }
+  function head(x, y, dx, dy, cls) {
+    return '<path class="' + cls + '" d="M' + (x - 8 * dx - 8 * dy) + " " + (y - 8 * dy - 8 * dx) + "L" + (x + 6 * dx) + " " + (y + 6 * dy) + "L" + (x - 8 * dx + 8 * dy) + " " + (y - 8 * dy + 8 * dx) + '" stroke-width="3" style="fill:none"/>';
+  }
+  /* 旗: (fx, fy) は、旗の左右と上下が裏返っているかどうか */
+  function flag(x, y, fx, fy, cls, op) {
+    var a = px(x), b = py(y), t = b - 30 * fy, f = function (v) { return v.toFixed(1); };
+    return '<g style="opacity:' + op + '"><path class="line" d="M' + f(a) + " " + f(b) + "L" + f(a) + " " + f(t) + '" stroke-width="2.2"/><path class="' + cls + '" d="M' + f(a) + " " + f(t) + "L" + f(a + 20 * fx) + " " + f(t + 8 * fy) + "L" + f(a) + " " + f(t + 16 * fy) + 'Z"/><circle cx="' + f(a) + '" cy="' + f(b) + '" r="4.5" style="fill:var(--text)"/></g>';
+  }
+  function draw() {
+    var g = G[$("walk-g").value], right = $("walk-d").value === "r", s = Number($("walk-s").value), glue = right ? g[0] : g[1];
+    var start = right ? SX : SY, pos = start + s, stop = false, lap, k, u, x, y, fx = 1, fy = 1, h, t, a, b, v;
+    if (!glue && pos >= 1) { pos = 1; stop = true; }
+    lap = stop ? 0 : Math.floor(pos + 1e-9);
+    u = pos - lap;
+    var odd = glue === -1 && lap % 2 === 1;
+    if (right) { x = u; y = odd ? 1 - SY : SY; fy = odd ? -1 : 1; } else { y = u; x = odd ? 1 - SX : SX; fx = odd ? -1 : 1; }
+    h = '<rect class="panel" x="10.5" y="10.5" width="579" height="269" stroke-width="1"/><rect x="' + X0 + '" y="' + (Y0 - Q) + '" width="' + Q + '" height="' + Q + '" style="fill:var(--shade);stroke:none"/>';
+    for (k = 0; k <= lap; k++) {
+      a = k === 0 ? start : 0; b = k === lap ? u : 1;
+      t = glue === -1 && k % 2 === 1 ? 1 - (right ? SY : SX) : (right ? SY : SX);
+      h += right ? FX.line(px(a).toFixed(1), py(t), px(b).toFixed(1), py(t), "line-muted", 1.8) : FX.line(px(t), py(a).toFixed(1), px(t), py(b).toFixed(1), "line-muted", 1.8);
+    }
+    h += FX.line(X0, Y0, X0, Y0 - Q, "c2", 3.4) + FX.line(X0 + Q, Y0, X0 + Q, Y0 - Q, "c2", 3.4) + head(X0, Y0 - Q / 2, 0, -1, "c2") + head(X0 + Q, Y0 - Q / 2, 0, -g[0], "c2");
+    v = g[1] ? "c1" : "line-muted";
+    h += FX.line(X0, Y0, X0 + Q, Y0, v, g[1] ? 3.4 : 1.8) + FX.line(X0, Y0 - Q, X0 + Q, Y0 - Q, v, g[1] ? 3.4 : 1.8);
+    if (g[1]) h += head(X0 + Q / 2, Y0, 1, 0, "c1") + head(X0 + Q / 2, Y0 - Q, g[1], 0, "c1");
+    h += flag(SX, SY, 1, 1, "f2", 0.35) + flag(x, y, fx, fy, "f2", 1);
+    $("walk-svg").innerHTML = h;
+    $("walk-s-out").textContent = s.toFixed(2);
+    $("walk-verdict").textContent = stop ? "縁に着いた。この辺は貼り合わせていないので、これより先へは進めない。"
+      : s === 0 ? "出発点にいる。"
+      : s === 2 || (s === 1 && glue === 1) ? s + " 周して、もとの位置に、もとの向きで戻った。"
+      : s === 1 ? "1 周した。旗は、出発したときと裏返しの向きになっている。"
+      : "貼り合わせた辺を " + lap + " 回越えた。旗は" + (odd ? "裏返しになっている。" : "もとの向きのままである。");
+  }
+  ["walk-g", "walk-d"].forEach(function (i) { $(i).addEventListener("change", draw); });
+  $("walk-s").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 4.4: 両端を貼り合わせた線分の開集合 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var A = 50, W = 250, Y = 120, CX = 450, R = 72;
+  function seg(t) { return [A + W * t, Y]; }
+  function cir(t) { return [CX + R * Math.cos(2 * Math.PI * t), Y - R * Math.sin(2 * Math.PI * t)]; }
+  function curve(f, a, b, cls, w) {
+    var d = "", i, p;
+    for (i = 0; i <= 40; i++) { p = f(a + (b - a) * i / 40); d += (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }
+    return '<path class="' + cls + '" d="' + d + '" stroke-width="' + w + '" style="fill:none"/>';
+  }
+  function dot(p, cls, open) { return '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" stroke-width="2"' + (open ? ' style="fill:var(--surface)"' : "") + "/>"; }
+  function draw() {
+    var k = $("glue-s").value, r = Number($("glue-r").value), h;
+    var I = k === "left" ? [[0, r]] : k === "both" ? [[0, r], [1 - r, 1]] : [[0.5 - r, 0.5 + r]];
+    var cut = k === "left" ? [r] : k === "both" ? [r, 1 - r] : [0.5 - r, 0.5 + r];
+    h = '<rect class="panel" x="10.5" y="10.5" width="579" height="219" stroke-width="1"/>' + curve(seg, 0, 1, "line-muted", 2) + curve(cir, 0, 1, "line-muted", 2);
+    I.forEach(function (q) { h += curve(seg, q[0], q[1], "c1", 6) + curve(cir, q[0], q[1], "c1", 6); });
+    cut.forEach(function (t) { h += dot(seg(t), "c1", true) + dot(cir(t), "c1", true); });
+    h += dot(seg(0), "f2") + dot(seg(1), "f2") + dot(cir(0), "f2");
+    h += FX.text(A, Y + 30, "0", 15) + FX.text(A + W, Y + 30, "1", 15) + FX.text(CX + R + 32, Y + 6, "0 = 1", 15);
+    h += FX.text(A + W / 2, 40, "S", 16) + FX.text(CX, 36, "π(S)", 16);
+    $("glue-svg").innerHTML = h;
+    $("glue-r-out").textContent = r.toFixed(2);
+    var v = $("glue-verdict");
+    v.className = "verdict " + (k === "left" ? "ng" : "ok");
+    v.textContent = k === "left" ? "π(S) は開集合でない。S は線分の開集合だが、π(S) を引き戻すと 1 が加わり、1 のまわりの点が欠けている。"
+      : k === "both" ? "π(S) は開集合である。引き戻すと S に戻り、0 と 1 の両方のまわりを含んでいる。" : "π(S) は開集合である。貼り合わせた点を含まないので、線分の中と変わらない。";
+  }
+  $("glue-s").addEventListener("change", draw);
+  $("glue-r").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
