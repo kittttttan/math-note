@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3章 全微分 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #zoom .two,
+  #slope .two { gap: 0.4rem 1.6rem; }
+  #zoom .two span,
+  #slope .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #zoom input[type="range"],
+  #slope input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #zoom output,
+  #slope output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #zoom-svg,
+  #slope-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">解析 II</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">解析 II 第 3 章</p>
+  <h1>全微分</h1>
+  <p class="subtitle">微分とは、線形写像で近似することである</p>
+  <p class="lead">
+    1 変数の微分は、グラフを接線で近似することだった。変数が増えると、接線は接平面に、傾きという 1 つの数は行列に変わる。この章では、微分を「1 点の近くで、関数をいちばんよく近似する線形写像」として定め直す。すると、合成関数の微分は行列の積になり、坂がいちばん急な向きは 1 つのベクトルで表せるようになる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>偏微分と全微分の違いを、例を挙げて説明できる</li>
+      <li>関数や写像のヤコビ行列を計算し、接平面の式を求められる</li>
+      <li>勾配を使って、いちばん急な向きと等高線の向きを求められる</li>
+      <li>連鎖律を、行列の積として使える</li>
+      <li>平均値の定理が多変数でどう変わるかを理解し、値の差を評価できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 拡大すると、何に見えるか</h2>
+
+<p>
+  なめらかな曲線は、1 点のまわりを拡大していくと、まっすぐな線に見える。その直線が接線だった。では、曲面を拡大すると、何に見えるだろうか。曲面を真上から見て、等高線で調べてみよう。</p>
+<p>
+  平らな斜面の等高線は、<strong>等しい間隔で並んだ平行線</strong>である。だから、曲面が拡大につれて平らな斜面に近づくなら、等高線は平行線に近づくはずである。</p>
+
+<div class="widget" id="zoom">
+  <p class="widget-title"><span class="tag">図 3.1 操作できます</span>1 点のまわりを拡大する</p>
+  <p class="note">左は、選んだ点（中央）のまわりの等高線である。高さも同じ倍率で拡大している。青は中央より高く、茶色は低い。右の棒は、平らな斜面とのずれの最大値を、窓の大きさで割ったものである。</p>
+  <div class="row">
+    <label for="zoom-f">関数と点</label>
+    <select id="zoom-f">
+      <option value="A">A: x² + xy、点 &#40;0.5, 0.5&#41;</option>
+      <option value="B">B: 2xy ÷ √&#40;x² + y²&#41;、原点</option>
+      <option value="C">C: √&#40;x² + y²&#41;、原点</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="zoom-k">倍率 <output id="zoom-k-out" for="zoom-k"></output></label><input type="range" id="zoom-k" min="0" max="8" step="1" value="0"></span>
+  </div>
+  <svg id="zoom-svg" viewBox="0 0 600 280" role="img" aria-label="左に等高線、右に平らな斜面とのずれを表す棒"></svg>
+  <p class="verdict" id="zoom-verdict" role="status"></p>
+</div>
+
+<p>
+  A の等高線は、拡大するにつれて平行線に近づく。B と C は、どれだけ拡大しても、まったく変わらない。原点では、平らな斜面で近似できないのである。とくに B は、$x$ 軸の上でも $y$ 軸の上でも値が 0 なので、2 つの軸の方向だけを見ると、平らに見えてしまう。</p>
+<p>
+  <strong>「拡大すると平らに見える」ことを、式でどう表せばよいだろうか。</strong>それが、この章の主題である。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 変数ごとの微分から、写像としての微分へ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1730〜40 年代</time>
+    クレロー、オイラー、ダランベールらが、地球の形や弦の振動を調べる中で、変数を 1 つずつ動かす微分を使い始める。</li>
+  <li>
+    <time>1786 年</time>
+    ルジャンドルが、偏微分の記号として $\partial$ を使う。しかし、すぐには広まらなかった。</li>
+  <li>
+    <time>1841 年</time>
+    ヤコビが、偏微分を並べた行列式の理論をまとめる。$\partial$ の記号も、ここから定着する。</li>
+  <li>
+    <time>1861 年</time>
+    ワイエルシュトラスが、ベルリンでの講義で、微分を「1 次式による近似と、それより小さい誤差」として説明する。</li>
+  <li>
+    <time>1893 年</time>
+    シュトルツが教科書で、多変数の関数の全微分可能性を、現在の形で定める。</li>
+  <li>
+    <time>1911 年</time>
+    フレシェが、関数を変数とする場合も含めて、微分を線形写像として定める。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>計算はできても、定義がなかった</p>
+  <p>
+    18 世紀の数学者は、偏微分を自在に使い、弦の振動や流体の方程式を立てて解いた。全微分 $df = \frac{\partial f}{\partial x}dx + \frac{\partial f}{\partial y}dy$ という式も、日常的に使われていた。だが、$dx$ や $dy$ は「無限に小さい量」とされ、この式がいつ正しいのかを問う人は少なかった。</p>
+  <p>
+    偏微分が計算できても、この式の意味する近似が成り立つとは限らない。その区別がはっきりと書かれたのは、19 世紀の終わりである。<strong>$dx$ と $dy$ を、無限に小さい量ではなく、変化のベクトルの成分と読む</strong>と、$df$ はベクトルに数を対応させる線形写像になる。これが、現在の見方である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="partial"><span class="sec-no">3</span>偏微分: 1 つの変数だけを動かす</h2>
+
+<p>
+  この章では、$U$ を $\mathbb{R}^n$ の開集合とする。$U$ のどの点のまわりにも余裕があるので、どの向きにも少しは動ける。$\mathbb{R}^n$ の標準基底を $\boldsymbol{e}_1, \dots, \boldsymbol{e}_n$ とする。</p>
+
+<div class="box def" id="def-partial">
+  <p class="box-title"><span class="box-kind">定義 3.1</span>偏微分係数、偏導関数</p>
+  <p>$f : U \to \mathbb{R}$, $\boldsymbol{a} \in U$ とする。次の極限が存在するとき、これを $f$ の $\boldsymbol{a}$ での、$x_i$ についての<span class="term">偏微分係数</span>という。</p>
+  $$\frac{\partial f}{\partial x_i}(\boldsymbol{a}) = \lim_{t \to 0} \frac{f(\boldsymbol{a} + t\boldsymbol{e}_i) - f(\boldsymbol{a})}{t}$$
+  <p>各点に偏微分係数を対応させる関数を、偏導関数という。$f_{x_i}$ とも書く。</p>
+</div>
+
+<p>ほかの変数を定数とみて、ふつうに微分すればよい。計算に新しいことはない。</p>
+
+<div class="box ex" id="ex-partial">
+  <p class="box-title"><span class="box-kind">例 3.2</span>偏微分の計算と、その限界</p>
+  <p>$f(x, y) = x^2y + \sin(xy)$ なら、次のようになる。</p>
+  $$\frac{\partial f}{\partial x} = 2xy + y\cos(xy), \quad \frac{\partial f}{\partial y} = x^2 + x\cos(xy)$$
+  <p>
+    一方、第 2 章の関数 $g(x, y) = \frac{2xy}{x^2 + y^2}$, $g(0, 0) = 0$ は、2 つの軸の上で恒等的に 0 なので、原点での偏微分係数は、どちらも 0 である。ところが、$g$ は原点で連続でさえない。<strong>偏微分は、軸に平行な方向しか見ていない</strong>からである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="total"><span class="sec-no">4</span>全微分: 線形写像で近似する</h2>
+
+<p>
+  1 変数の微分可能性は、$f(a + h) = f(a) + f'(a)h + r(h)$, $\frac{r(h)}{h} \to 0$ と言い換えられた（「解析 I」の定理 6.3）。$f'(a)h$ は、$h$ の線形写像である。この形なら、そのまま多変数に広げられる。</p>
+
+<div class="box def" id="def-total">
+  <p class="box-title"><span class="box-kind">定義 3.3</span>全微分可能、微分</p>
+  <p>$f : U \to \mathbb{R}^m$, $\boldsymbol{a} \in U$ とする。ある $m \times n$ 行列 $A$ があって、</p>
+  $$f(\boldsymbol{a} + \boldsymbol{h}) = f(\boldsymbol{a}) + A\boldsymbol{h} + \boldsymbol{r}(\boldsymbol{h}), \quad \lim_{\boldsymbol{h} \to \boldsymbol{0}} \frac{\|\boldsymbol{r}(\boldsymbol{h})\|}{\|\boldsymbol{h}\|} = 0$$
+  <p>となるとき、$f$ は $\boldsymbol{a}$ で<span class="term">全微分可能</span>である、または、単に微分可能であるという。線形写像 $\boldsymbol{h} \mapsto A\boldsymbol{h}$ を、$f$ の $\boldsymbol{a}$ での<span class="term">微分</span>といい、$Df(\boldsymbol{a})$ と書く。</p>
+</div>
+
+<p>
+  誤差 $\boldsymbol{r}(\boldsymbol{h})$ が 0 に近づくだけでは足りない。<strong>$\boldsymbol{h}$ の長さで割っても、0 に近づかなければならない</strong>。図 3.1 の右の棒は、この割合の最大値を表していた。</p>
+
+<div class="box thm" id="thm-jacobi">
+  <p class="box-title"><span class="box-kind">定理 3.4</span>微分は 1 つに決まり、偏微分係数で書ける</p>
+  <p>$f = (f_1, \dots, f_m)$ が $\boldsymbol{a}$ で全微分可能なら、次が成り立つ。</p>
+  <ul>
+    <li>(1) $f$ は $\boldsymbol{a}$ で連続である。</li>
+    <li>(2) すべての偏微分係数が存在し、定義 3.3 の $A$ は、次の行列に限られる。これを<span class="term">ヤコビ行列</span>という。</li>
+  </ul>
+  $$Df(\boldsymbol{a}) = \begin{pmatrix} \dfrac{\partial f_1}{\partial x_1}(\boldsymbol{a}) & \cdots & \dfrac{\partial f_1}{\partial x_n}(\boldsymbol{a}) \\[0.8em] \vdots & & \vdots \\[0.5em] \dfrac{\partial f_m}{\partial x_1}(\boldsymbol{a}) & \cdots & \dfrac{\partial f_m}{\partial x_n}(\boldsymbol{a}) \end{pmatrix}$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $\boldsymbol{h} \to \boldsymbol{0}$ のとき、$A\boldsymbol{h} \to \boldsymbol{0}$, $\boldsymbol{r}(\boldsymbol{h}) \to \boldsymbol{0}$ なので、$f(\boldsymbol{a} + \boldsymbol{h}) \to f(\boldsymbol{a})$ である。</p>
+  <p>
+    (2) $\boldsymbol{h} = t\boldsymbol{e}_i$ とすると、$\frac{f(\boldsymbol{a} + t\boldsymbol{e}_i) - f(\boldsymbol{a})}{t} = A\boldsymbol{e}_i + \frac{\boldsymbol{r}(t\boldsymbol{e}_i)}{t}$ である。$t \to 0$ とすると、右辺は $A\boldsymbol{e}_i$、つまり $A$ の第 $i$ 列に収束する。左辺を成分ごとに見れば、第 $j$ 成分の極限は $\frac{\partial f_j}{\partial x_i}(\boldsymbol{a})$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  「線形代数」で、行列の第 $i$ 列は $\boldsymbol{e}_i$ の行き先だと学んだ。ヤコビ行列の第 $i$ 列は、$x_i$ だけを動かしたときの、出力の変化の速度である。</p>
+<p>
+  $m = 1$, $n = 2$ のとき、$f(\boldsymbol{a} + \boldsymbol{h})$ を $f(\boldsymbol{a}) + Df(\boldsymbol{a})\boldsymbol{h}$ で置き換えると、グラフは平面になる。$\boldsymbol{a} = (a, b)$ での<span class="term">接平面</span>の式は、次のとおりである。</p>
+$$z = f(a, b) + \frac{\partial f}{\partial x}(a, b)(x - a) + \frac{\partial f}{\partial y}(a, b)(y - b)$$
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 500 308" width="500" role="img" aria-label="曲面と、1 点で接する平面"><path d="M197.5 58.0L224.5 49.2L208.0 46.8L181.0 55.6Z" style="fill:var(--surface)"/><path d="M197.5 58.0L224.5 49.2L208.0 46.8L181.0 55.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M224.5 49.2L251.5 44.4L235.0 42.0L208.0 46.8Z" style="fill:var(--surface)"/><path d="M224.5 49.2L251.5 44.4L235.0 42.0L208.0 46.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M181.0 55.6L208.0 46.8L191.5 47.8L164.5 56.6Z" style="fill:var(--surface)"/><path d="M181.0 55.6L208.0 46.8L191.5 47.8L164.5 56.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M251.5 44.4L278.5 43.5L262.0 41.1L235.0 42.0Z" style="fill:var(--surface)"/><path d="M251.5 44.4L278.5 43.5L262.0 41.1L235.0 42.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M208.0 46.8L235.0 42.0L218.5 43.0L191.5 47.8Z" style="fill:var(--surface)"/><path d="M208.0 46.8L235.0 42.0L218.5 43.0L191.5 47.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M164.5 56.6L191.5 47.8L175.0 52.1L148.0 60.9Z" style="fill:var(--surface)"/><path d="M164.5 56.6L191.5 47.8L175.0 52.1L148.0 60.9Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M278.5 43.5L305.5 46.6L289.0 44.2L262.0 41.1Z" style="fill:var(--surface)"/><path d="M278.5 43.5L305.5 46.6L289.0 44.2L262.0 41.1Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M235.0 42.0L262.0 41.1L245.5 42.1L218.5 43.0Z" style="fill:var(--surface)"/><path d="M235.0 42.0L262.0 41.1L245.5 42.1L218.5 43.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M191.5 47.8L218.5 43.0L202.0 47.2L175.0 52.1Z" style="fill:var(--surface)"/><path d="M191.5 47.8L218.5 43.0L202.0 47.2L175.0 52.1Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M305.5 46.6L332.5 53.6L316.0 51.2L289.0 44.2Z" style="fill:var(--surface)"/><path d="M305.5 46.6L332.5 53.6L316.0 51.2L289.0 44.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M148.0 60.9L175.0 52.1L158.5 59.7L131.5 68.5Z" style="fill:var(--surface)"/><path d="M148.0 60.9L175.0 52.1L158.5 59.7L131.5 68.5Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M262.0 41.1L289.0 44.2L272.5 45.2L245.5 42.1Z" style="fill:var(--surface)"/><path d="M262.0 41.1L289.0 44.2L272.5 45.2L245.5 42.1Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M218.5 43.0L245.5 42.1L229.0 46.4L202.0 47.2Z" style="fill:var(--surface)"/><path d="M218.5 43.0L245.5 42.1L229.0 46.4L202.0 47.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M332.5 53.6L359.5 64.6L343.0 62.2L316.0 51.2Z" style="fill:var(--surface)"/><path d="M332.5 53.6L359.5 64.6L343.0 62.2L316.0 51.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M175.0 52.1L202.0 47.2L185.5 54.8L158.5 59.7Z" style="fill:var(--surface)"/><path d="M175.0 52.1L202.0 47.2L185.5 54.8L158.5 59.7Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M289.0 44.2L316.0 51.2L299.5 52.2L272.5 45.2Z" style="fill:var(--surface)"/><path d="M289.0 44.2L316.0 51.2L299.5 52.2L272.5 45.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M131.5 68.5L158.5 59.7L142.0 70.6L115.0 79.4Z" style="fill:var(--surface)"/><path d="M131.5 68.5L158.5 59.7L142.0 70.6L115.0 79.4Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M245.5 42.1L272.5 45.2L256.0 49.4L229.0 46.4Z" style="fill:var(--surface)"/><path d="M245.5 42.1L272.5 45.2L256.0 49.4L229.0 46.4Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M359.5 64.6L386.5 79.5L370.0 77.1L343.0 62.2Z" style="fill:var(--surface)"/><path d="M359.5 64.6L386.5 79.5L370.0 77.1L343.0 62.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M202.0 47.2L229.0 46.4L212.5 54.0L185.5 54.8Z" style="fill:var(--surface)"/><path d="M202.0 47.2L229.0 46.4L212.5 54.0L185.5 54.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M316.0 51.2L343.0 62.2L326.5 63.2L299.5 52.2Z" style="fill:var(--surface)"/><path d="M316.0 51.2L343.0 62.2L326.5 63.2L299.5 52.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M158.5 59.7L185.5 54.8L169.0 65.8L142.0 70.6Z" style="fill:var(--surface)"/><path d="M158.5 59.7L185.5 54.8L169.0 65.8L142.0 70.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M272.5 45.2L299.5 52.2L283.0 56.5L256.0 49.4Z" style="fill:var(--surface)"/><path d="M272.5 45.2L299.5 52.2L283.0 56.5L256.0 49.4Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M115.0 79.4L142.0 70.6L125.5 84.9L98.5 93.7Z" style="fill:var(--surface)"/><path d="M115.0 79.4L142.0 70.6L125.5 84.9L98.5 93.7Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M386.5 79.5L413.5 98.4L397.0 96.0L370.0 77.1Z" style="fill:var(--surface)"/><path d="M386.5 79.5L413.5 98.4L397.0 96.0L370.0 77.1Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M229.0 46.4L256.0 49.4L239.5 57.0L212.5 54.0Z" style="fill:var(--surface)"/><path d="M229.0 46.4L256.0 49.4L239.5 57.0L212.5 54.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M343.0 62.2L370.0 77.1L353.5 78.1L326.5 63.2Z" style="fill:var(--surface)"/><path d="M343.0 62.2L370.0 77.1L353.5 78.1L326.5 63.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M185.5 54.8L212.5 54.0L196.0 64.9L169.0 65.8Z" style="fill:var(--surface)"/><path d="M185.5 54.8L212.5 54.0L196.0 64.9L169.0 65.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M299.5 52.2L326.5 63.2L310.0 67.4L283.0 56.5Z" style="fill:var(--surface)"/><path d="M299.5 52.2L326.5 63.2L310.0 67.4L283.0 56.5Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M142.0 70.6L169.0 65.8L152.5 80.0L125.5 84.9Z" style="fill:var(--surface)"/><path d="M142.0 70.6L169.0 65.8L152.5 80.0L125.5 84.9Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M413.5 98.4L440.5 121.2L424.0 118.8L397.0 96.0Z" style="fill:var(--surface)"/><path d="M413.5 98.4L440.5 121.2L424.0 118.8L397.0 96.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M256.0 49.4L283.0 56.5L266.5 64.1L239.5 57.0Z" style="fill:var(--surface)"/><path d="M256.0 49.4L283.0 56.5L266.5 64.1L239.5 57.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M98.5 93.7L125.5 84.9L109.0 102.5L82.0 111.3Z" style="fill:var(--surface)"/><path d="M98.5 93.7L125.5 84.9L109.0 102.5L82.0 111.3Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M370.0 77.1L397.0 96.0L380.5 97.0L353.5 78.1Z" style="fill:var(--surface)"/><path d="M370.0 77.1L397.0 96.0L380.5 97.0L353.5 78.1Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M212.5 54.0L239.5 57.0L223.0 68.0L196.0 64.9Z" style="fill:var(--surface)"/><path d="M212.5 54.0L239.5 57.0L223.0 68.0L196.0 64.9Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M326.5 63.2L353.5 78.1L337.0 82.4L310.0 67.4Z" style="fill:var(--surface)"/><path d="M326.5 63.2L353.5 78.1L337.0 82.4L310.0 67.4Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M169.0 65.8L196.0 64.9L179.5 79.2L152.5 80.0Z" style="fill:var(--surface)"/><path d="M169.0 65.8L196.0 64.9L179.5 79.2L152.5 80.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M440.5 121.2L467.5 148.0L451.0 145.6L424.0 118.8Z" style="fill:var(--surface)"/><path d="M440.5 121.2L467.5 148.0L451.0 145.6L424.0 118.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M283.0 56.5L310.0 67.4L293.5 75.0L266.5 64.1Z" style="fill:var(--surface)"/><path d="M283.0 56.5L310.0 67.4L293.5 75.0L266.5 64.1Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M125.5 84.9L152.5 80.0L136.0 97.6L109.0 102.5Z" style="fill:var(--surface)"/><path d="M125.5 84.9L152.5 80.0L136.0 97.6L109.0 102.5Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M397.0 96.0L424.0 118.8L407.5 119.8L380.5 97.0Z" style="fill:var(--surface)"/><path d="M397.0 96.0L424.0 118.8L407.5 119.8L380.5 97.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.5 57.0L266.5 64.1L250.0 75.0L223.0 68.0Z" style="fill:var(--surface)"/><path d="M239.5 57.0L266.5 64.1L250.0 75.0L223.0 68.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M82.0 111.3L109.0 102.5L92.5 123.4L65.5 132.2Z" style="fill:var(--surface)"/><path d="M82.0 111.3L109.0 102.5L92.5 123.4L65.5 132.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M353.5 78.1L380.5 97.0L364.0 101.2L337.0 82.4Z" style="fill:var(--surface)"/><path d="M353.5 78.1L380.5 97.0L364.0 101.2L337.0 82.4Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M196.0 64.9L223.0 68.0L206.5 82.2L179.5 79.2Z" style="fill:var(--surface)"/><path d="M196.0 64.9L223.0 68.0L206.5 82.2L179.5 79.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M310.0 67.4L337.0 82.4L320.5 90.0L293.5 75.0Z" style="fill:var(--surface)"/><path d="M310.0 67.4L337.0 82.4L320.5 90.0L293.5 75.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M152.5 80.0L179.5 79.2L163.0 96.8L136.0 97.6Z" style="fill:var(--surface)"/><path d="M152.5 80.0L179.5 79.2L163.0 96.8L136.0 97.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M424.0 118.8L451.0 145.6L434.5 146.6L407.5 119.8Z" style="fill:var(--surface)"/><path d="M424.0 118.8L451.0 145.6L434.5 146.6L407.5 119.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M266.5 64.1L293.5 75.0L277.0 86.0L250.0 75.0Z" style="fill:var(--surface)"/><path d="M266.5 64.1L293.5 75.0L277.0 86.0L250.0 75.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M109.0 102.5L136.0 97.6L119.5 118.6L92.5 123.4Z" style="fill:var(--surface)"/><path d="M109.0 102.5L136.0 97.6L119.5 118.6L92.5 123.4Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M380.5 97.0L407.5 119.8L391.0 124.1L364.0 101.2Z" style="fill:var(--surface)"/><path d="M380.5 97.0L407.5 119.8L391.0 124.1L364.0 101.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M223.0 68.0L250.0 75.0L233.5 89.3L206.5 82.2Z" style="fill:var(--surface)"/><path d="M223.0 68.0L250.0 75.0L233.5 89.3L206.5 82.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M337.0 82.4L364.0 101.2L347.5 108.8L320.5 90.0Z" style="fill:var(--surface)"/><path d="M337.0 82.4L364.0 101.2L347.5 108.8L320.5 90.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M65.5 132.2L92.5 123.4L76.0 147.6L49.0 156.4Z" style="fill:var(--surface)"/><path d="M65.5 132.2L92.5 123.4L76.0 147.6L49.0 156.4Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M179.5 79.2L206.5 82.2L190.0 99.8L163.0 96.8Z" style="fill:var(--surface)"/><path d="M179.5 79.2L206.5 82.2L190.0 99.8L163.0 96.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M293.5 75.0L320.5 90.0L304.0 100.9L277.0 86.0Z" style="fill:var(--surface)"/><path d="M293.5 75.0L320.5 90.0L304.0 100.9L277.0 86.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M136.0 97.6L163.0 96.8L146.5 117.7L119.5 118.6Z" style="fill:var(--surface)"/><path d="M136.0 97.6L163.0 96.8L146.5 117.7L119.5 118.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M407.5 119.8L434.5 146.6L418.0 150.9L391.0 124.1Z" style="fill:var(--surface)"/><path d="M407.5 119.8L434.5 146.6L418.0 150.9L391.0 124.1Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M250.0 75.0L277.0 86.0L260.5 100.2L233.5 89.3Z" style="fill:var(--surface)"/><path d="M250.0 75.0L277.0 86.0L260.5 100.2L233.5 89.3Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M364.0 101.2L391.0 124.1L374.5 131.7L347.5 108.8Z" style="fill:var(--surface)"/><path d="M364.0 101.2L391.0 124.1L374.5 131.7L347.5 108.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M92.5 123.4L119.5 118.6L103.0 142.8L76.0 147.6Z" style="fill:var(--surface)"/><path d="M92.5 123.4L119.5 118.6L103.0 142.8L76.0 147.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M206.5 82.2L233.5 89.3L217.0 106.9L190.0 99.8Z" style="fill:var(--surface)"/><path d="M206.5 82.2L233.5 89.3L217.0 106.9L190.0 99.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M49.0 156.4L76.0 147.6L59.5 175.2L32.5 184.0Z" style="fill:var(--surface)"/><path d="M49.0 156.4L76.0 147.6L59.5 175.2L32.5 184.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M320.5 90.0L347.5 108.8L331.0 119.8L304.0 100.9Z" style="fill:var(--surface)"/><path d="M320.5 90.0L347.5 108.8L331.0 119.8L304.0 100.9Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M163.0 96.8L190.0 99.8L173.5 120.8L146.5 117.7Z" style="fill:var(--surface)"/><path d="M163.0 96.8L190.0 99.8L173.5 120.8L146.5 117.7Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M277.0 86.0L304.0 100.9L287.5 115.2L260.5 100.2Z" style="fill:var(--surface)"/><path d="M277.0 86.0L304.0 100.9L287.5 115.2L260.5 100.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M391.0 124.1L418.0 150.9L401.5 158.5L374.5 131.7Z" style="fill:var(--surface)"/><path d="M391.0 124.1L418.0 150.9L401.5 158.5L374.5 131.7Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M119.5 118.6L146.5 117.7L130.0 141.9L103.0 142.8Z" style="fill:var(--surface)"/><path d="M119.5 118.6L146.5 117.7L130.0 141.9L103.0 142.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M233.5 89.3L260.5 100.2L244.0 117.8L217.0 106.9Z" style="fill:var(--surface)"/><path d="M233.5 89.3L260.5 100.2L244.0 117.8L217.0 106.9Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M76.0 147.6L103.0 142.8L86.5 170.4L59.5 175.2Z" style="fill:var(--surface)"/><path d="M76.0 147.6L103.0 142.8L86.5 170.4L59.5 175.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M347.5 108.8L374.5 131.7L358.0 142.6L331.0 119.8Z" style="fill:var(--surface)"/><path d="M347.5 108.8L374.5 131.7L358.0 142.6L331.0 119.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M190.0 99.8L217.0 106.9L200.5 127.8L173.5 120.8Z" style="fill:var(--surface)"/><path d="M190.0 99.8L217.0 106.9L200.5 127.8L173.5 120.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M304.0 100.9L331.0 119.8L314.5 134.0L287.5 115.2Z" style="fill:var(--surface)"/><path d="M304.0 100.9L331.0 119.8L314.5 134.0L287.5 115.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M146.5 117.7L173.5 120.8L157.0 145.0L130.0 141.9Z" style="fill:var(--surface)"/><path d="M146.5 117.7L173.5 120.8L157.0 145.0L130.0 141.9Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M260.5 100.2L287.5 115.2L271.0 132.8L244.0 117.8Z" style="fill:var(--surface)"/><path d="M260.5 100.2L287.5 115.2L271.0 132.8L244.0 117.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M103.0 142.8L130.0 141.9L113.5 169.5L86.5 170.4Z" style="fill:var(--surface)"/><path d="M103.0 142.8L130.0 141.9L113.5 169.5L86.5 170.4Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M374.5 131.7L401.5 158.5L385.0 169.4L358.0 142.6Z" style="fill:var(--surface)"/><path d="M374.5 131.7L401.5 158.5L385.0 169.4L358.0 142.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M217.0 106.9L244.0 117.8L227.5 138.8L200.5 127.8Z" style="fill:var(--surface)"/><path d="M217.0 106.9L244.0 117.8L227.5 138.8L200.5 127.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M331.0 119.8L358.0 142.6L341.5 156.9L314.5 134.0Z" style="fill:var(--surface)"/><path d="M331.0 119.8L358.0 142.6L341.5 156.9L314.5 134.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M173.5 120.8L200.5 127.8L184.0 152.0L157.0 145.0Z" style="fill:var(--surface)"/><path d="M173.5 120.8L200.5 127.8L184.0 152.0L157.0 145.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M287.5 115.2L314.5 134.0L298.0 151.6L271.0 132.8Z" style="fill:var(--surface)"/><path d="M287.5 115.2L314.5 134.0L298.0 151.6L271.0 132.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M130.0 141.9L157.0 145.0L140.5 172.6L113.5 169.5Z" style="fill:var(--surface)"/><path d="M130.0 141.9L157.0 145.0L140.5 172.6L113.5 169.5Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M244.0 117.8L271.0 132.8L254.5 153.7L227.5 138.8Z" style="fill:var(--surface)"/><path d="M244.0 117.8L271.0 132.8L254.5 153.7L227.5 138.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M358.0 142.6L385.0 169.4L368.5 183.7L341.5 156.9Z" style="fill:var(--surface)"/><path d="M358.0 142.6L385.0 169.4L368.5 183.7L341.5 156.9Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M200.5 127.8L227.5 138.8L211.0 163.0L184.0 152.0Z" style="fill:var(--surface)"/><path d="M200.5 127.8L227.5 138.8L211.0 163.0L184.0 152.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M314.5 134.0L341.5 156.9L325.0 174.5L298.0 151.6Z" style="fill:var(--surface)"/><path d="M314.5 134.0L341.5 156.9L325.0 174.5L298.0 151.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M157.0 145.0L184.0 152.0L167.5 179.6L140.5 172.6Z" style="fill:var(--surface)"/><path d="M157.0 145.0L184.0 152.0L167.5 179.6L140.5 172.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M271.0 132.8L298.0 151.6L281.5 172.6L254.5 153.7Z" style="fill:var(--surface)"/><path d="M271.0 132.8L298.0 151.6L281.5 172.6L254.5 153.7Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M227.5 138.8L254.5 153.7L238.0 177.9L211.0 163.0Z" style="fill:var(--surface)"/><path d="M227.5 138.8L254.5 153.7L238.0 177.9L211.0 163.0Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M341.5 156.9L368.5 183.7L352.0 201.3L325.0 174.5Z" style="fill:var(--surface)"/><path d="M341.5 156.9L368.5 183.7L352.0 201.3L325.0 174.5Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M184.0 152.0L211.0 163.0L194.5 190.6L167.5 179.6Z" style="fill:var(--surface)"/><path d="M184.0 152.0L211.0 163.0L194.5 190.6L167.5 179.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M298.0 151.6L325.0 174.5L308.5 195.4L281.5 172.6Z" style="fill:var(--surface)"/><path d="M298.0 151.6L325.0 174.5L308.5 195.4L281.5 172.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M254.5 153.7L281.5 172.6L265.0 196.8L238.0 177.9Z" style="fill:var(--surface)"/><path d="M254.5 153.7L281.5 172.6L265.0 196.8L238.0 177.9Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M211.0 163.0L238.0 177.9L221.5 205.5L194.5 190.6Z" style="fill:var(--surface)"/><path d="M211.0 163.0L238.0 177.9L221.5 205.5L194.5 190.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M325.0 174.5L352.0 201.3L335.5 222.2L308.5 195.4Z" style="fill:var(--surface)"/><path d="M325.0 174.5L352.0 201.3L335.5 222.2L308.5 195.4Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M281.5 172.6L308.5 195.4L292.0 219.6L265.0 196.8Z" style="fill:var(--surface)"/><path d="M281.5 172.6L308.5 195.4L292.0 219.6L265.0 196.8Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M238.0 177.9L265.0 196.8L248.5 224.4L221.5 205.5Z" style="fill:var(--surface)"/><path d="M238.0 177.9L265.0 196.8L248.5 224.4L221.5 205.5Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M308.5 195.4L335.5 222.2L319.0 246.4L292.0 219.6Z" style="fill:var(--surface)"/><path d="M308.5 195.4L335.5 222.2L319.0 246.4L292.0 219.6Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M265.0 196.8L292.0 219.6L275.5 247.2L248.5 224.4Z" style="fill:var(--surface)"/><path d="M265.0 196.8L292.0 219.6L275.5 247.2L248.5 224.4Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M292.0 219.6L319.0 246.4L302.5 274.0L275.5 247.2Z" style="fill:var(--surface)"/><path d="M292.0 219.6L319.0 246.4L302.5 274.0L275.5 247.2Z" style="fill:var(--accent);fill-opacity:0.28;stroke:var(--accent)" stroke-width="0.8"/><path d="M231.2 39.3L366.2 114.0L283.8 210.3L148.8 135.6Z" style="fill:var(--accent-2);fill-opacity:0.38;stroke:var(--accent-2)" stroke-width="1.4"/><line class="c2" x1="190" y1="87.482" x2="325" y2="162.122" stroke-width="3"/><line class="c2" x1="298.75" y1="76.662" x2="216.25" y2="172.942" stroke-width="3"/><circle class="line" cx="257.5" cy="124.802" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="333" y="168.122" font-size="14" text-anchor="start" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">x の方向</text><text x="208.25" y="188.942" font-size="14" text-anchor="end" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">y の方向</text></svg></div>
+  <figcaption>
+    <b>図 3.2</b>曲面（青）と、1 点での接平面（茶色）。太い 2 本の線は、接点を通り、$x$ だけ、$y$ だけを動かしたときの接線である。その傾きが、2 つの偏微分係数である。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-total">
+  <p class="box-title"><span class="box-kind">例 3.5</span>図 3.1 の答え合わせ</p>
+  <p>
+    <strong>A.</strong> $f(x, y) = x^2 + xy$ とする。$\boldsymbol{a} = (a, b)$, $\boldsymbol{h} = (h, k)$ とすると、</p>
+  $$f(a + h, b + k) = f(a, b) + (2a + b)h + ak + (h^2 + hk)$$
+  <p>
+    である。$|h^2 + hk| \le 2\|\boldsymbol{h}\|^2$ なので、$\|\boldsymbol{h}\|$ で割っても 0 に近づく。よって、全微分可能で、$Df(a, b) = (2a + b \ \ a)$ である。</p>
+  <p>
+    <strong>B.</strong> $f(x, y) = \frac{2xy}{\sqrt{x^2 + y^2}}$, $f(0, 0) = 0$ とする。$|f(x, y)| \le \sqrt{x^2 + y^2}$ なので、原点で連続である。偏微分係数はどちらも 0 なので、全微分可能なら $A = O$ でなければならない。しかし、$\boldsymbol{h} = (t, t)$, $t \gt 0$ のとき、$\frac{f(t, t)}{\|\boldsymbol{h}\|} = \frac{\sqrt{2}t}{\sqrt{2}t} = 1$ で、0 に近づかない。全微分可能ではない。</p>
+  <p>
+    <strong>C.</strong> $f(x, y) = \sqrt{x^2 + y^2}$ は、$x$ 軸の上で $|x|$ なので、原点で偏微分係数をもたない。全微分可能ではない。グラフは円錐で、原点はその頂点である。</p>
+</div>
+
+<p>毎回、誤差を調べるのは大変である。幸い、偏導関数が連続かどうかを見るだけで済むことが多い。</p>
+
+<div class="box thm" id="thm-c1">
+  <p class="box-title"><span class="box-kind">定理 3.6</span>偏導関数が連続なら、全微分可能である</p>
+  <p>
+    $f : U \to \mathbb{R}^m$ のすべての成分の偏導関数が $U$ 上で存在し、どれも連続なら、$f$ は $U$ のすべての点で全微分可能である。このような $f$ を、<span class="term">$C^1$ 級</span>であるという。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $\boldsymbol{a}$ から $\boldsymbol{a} + \boldsymbol{h}$ まで、軸に平行な線分を順にたどる。線分ごとに 1 変数の平均値の定理を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>成分ごとに示せばよいので、$m = 1$ とする。$\boldsymbol{h} = (h_1, \dots, h_n)$ とし、$\boldsymbol{p}_i = \boldsymbol{a} + h_1\boldsymbol{e}_1 + \dots + h_i\boldsymbol{e}_i$, $\boldsymbol{p}_0 = \boldsymbol{a}$ とおく。$\|\boldsymbol{h}\|$ が十分小さければ、どの線分も $U$ に含まれる。$\boldsymbol{p}_{i-1}$ から $\boldsymbol{p}_i$ までは $x_i$ だけが $h_i$ 動くので、平均値の定理により、この線分上のある点 $\boldsymbol{c}_i$ について $f(\boldsymbol{p}_i) - f(\boldsymbol{p}_{i-1}) = \frac{\partial f}{\partial x_i}(\boldsymbol{c}_i)h_i$ である。足し合わせると、</p>
+  $$\begin{aligned} &f(\boldsymbol{a} + \boldsymbol{h}) - f(\boldsymbol{a}) - \sum_{i=1}^{n} \frac{\partial f}{\partial x_i}(\boldsymbol{a})h_i \\ &\quad = \sum_{i=1}^{n} \left(\frac{\partial f}{\partial x_i}(\boldsymbol{c}_i) - \frac{\partial f}{\partial x_i}(\boldsymbol{a})\right)h_i \end{aligned}$$
+  <p>
+    となる。$|h_i| \le \|\boldsymbol{h}\|$ なので、右辺を $\|\boldsymbol{h}\|$ で割ったものの絶対値は、かっこの中の絶対値の和以下である。$\boldsymbol{h} \to \boldsymbol{0}$ のとき $\boldsymbol{c}_i \to \boldsymbol{a}$ で、偏導関数は連続だから、0 に収束する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  多項式、分母が 0 でない分数式、それらと $\sin$ や $e^x$ を合成した関数は、どれも $C^1$ 級である。全微分可能かどうかを定義に戻って調べるのは、$\sqrt{x^2 + y^2}$ の原点のように、式の形が崩れる点だけでよい。</p>
+
+<div class="box ex" id="ex-error">
+  <p class="box-title"><span class="box-kind">例 3.7</span>測定の誤差は、どう伝わるか</p>
+  <p>
+    縦 $x$、横 $y$ の長方形の面積 $S = xy$ では、$\Delta S \approx y\Delta x + x\Delta y$ である。両辺を $S$ で割ると、</p>
+  $$\frac{\Delta S}{S} \approx \frac{\Delta x}{x} + \frac{\Delta y}{y}$$
+  <p>
+    となる。縦を 1 %、横を 2 % 長く測り違えると、面積はおよそ 3 % 大きくなる。正確には $1.01 \times 1.02 = 1.0302$ 倍で、差の 0.02 % が、誤差 $r(\boldsymbol{h})$ にあたる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="gradient"><span class="sec-no">5</span>勾配: いちばん急な向き</h2>
+
+<p>偏微分は、軸に平行な方向の変化だけを見る。ほかの方向にも動いてみよう。</p>
+
+<div class="box def" id="def-gradient">
+  <p class="box-title"><span class="box-kind">定義 3.8</span>方向微分、勾配</p>
+  <p>$f : U \to \mathbb{R}$, $\boldsymbol{a} \in U$ とする。</p>
+  <ul>
+    <li>(1) 長さ 1 のベクトル $\boldsymbol{v}$ について、$\displaystyle D_{\boldsymbol{v}}f(\boldsymbol{a}) = \lim_{t \to 0} \frac{f(\boldsymbol{a} + t\boldsymbol{v}) - f(\boldsymbol{a})}{t}$ が存在するとき、これを $\boldsymbol{v}$ 方向の<span class="term">方向微分係数</span>という。</li>
+    <li>(2) 偏微分係数を並べたベクトル $\nabla f(\boldsymbol{a}) = \left(\frac{\partial f}{\partial x_1}(\boldsymbol{a}), \dots, \frac{\partial f}{\partial x_n}(\boldsymbol{a})\right)$ を、$f$ の $\boldsymbol{a}$ での<span class="term">勾配</span>という。</li>
+  </ul>
+</div>
+
+<p>
+  ヤコビ行列 $Df(\boldsymbol{a})$ は 1 行 $n$ 列の行列で、$\nabla f(\boldsymbol{a})$ はそれを縦に並べ直したものである。だから、$Df(\boldsymbol{a})\boldsymbol{h} = \nabla f(\boldsymbol{a}) \cdot \boldsymbol{h}$ と、内積で書ける。</p>
+
+<div class="box thm" id="thm-gradient">
+  <p class="box-title"><span class="box-kind">定理 3.9</span>勾配の意味</p>
+  <p>$f$ が $\boldsymbol{a}$ で全微分可能なら、長さ 1 のどんな $\boldsymbol{v}$ についても、次が成り立つ。</p>
+  $$D_{\boldsymbol{v}}f(\boldsymbol{a}) = \nabla f(\boldsymbol{a}) \cdot \boldsymbol{v} = \|\nabla f(\boldsymbol{a})\|\cos\varphi$$
+  <p>
+    $\varphi$ は $\nabla f(\boldsymbol{a})$ と $\boldsymbol{v}$ のなす角である。とくに、$\nabla f(\boldsymbol{a}) \ne \boldsymbol{0}$ なら、方向微分係数は、勾配の向きで最大値 $\|\nabla f(\boldsymbol{a})\|$ をとり、勾配と直交する向きで 0 になる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\boldsymbol{h} = t\boldsymbol{v}$ とすると、$\|\boldsymbol{h}\| = |t|$ なので、$\frac{f(\boldsymbol{a} + t\boldsymbol{v}) - f(\boldsymbol{a})}{t} = \nabla f(\boldsymbol{a}) \cdot \boldsymbol{v} + \frac{r(t\boldsymbol{v})}{t}$ で、最後の項は 0 に収束する。残りは、内積と角の関係（「線形代数」の定義 9.4）から分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="widget" id="slope">
+  <p class="widget-title"><span class="tag">図 3.3 操作できます</span>どの向きに歩くと、どれだけ登るか</p>
+  <p class="note">$f(x, y) = \frac{x^2}{4} + y^2$ の等高線である。太い等高線は、選んだ点を通る。茶色の矢印は勾配（長さは半分に縮めた）、青の矢印は歩く向き $\boldsymbol{v}$ を表す。右は、向きと方向微分係数の関係である。</p>
+  <div class="row two">
+    <span><label for="slope-x">x = <output id="slope-x-out" for="slope-x"></output></label><input type="range" id="slope-x" min="-2" max="2" step="0.5" value="1"></span>
+    <span><label for="slope-y">y = <output id="slope-y-out" for="slope-y"></output></label><input type="range" id="slope-y" min="-1" max="1" step="0.5" value="0.5"></span>
+  </div>
+  <div class="row two">
+    <span><label for="slope-t">歩く向き <output id="slope-t-out" for="slope-t"></output></label><input type="range" id="slope-t" min="0" max="345" step="15" value="0"></span>
+  </div>
+  <svg id="slope-svg" viewBox="0 0 600 280" role="img" aria-label="左に等高線と勾配の矢印、右に向きごとの方向微分係数のグラフ"></svg>
+  <p class="verdict" id="slope-verdict" role="status"></p>
+</div>
+
+<p>
+  勾配は、座標の方向に注目して計算したのに、できあがったベクトルは、座標によらない意味をもつ。<strong>向きは最も急に登る向き、長さはその傾き</strong>である。どの点でも、勾配は等高線と直交している。その理由は、次の節の例 3.11 で示す。</p>
+
+<!-- ================================================================ -->
+<h2 id="chain"><span class="sec-no">6</span>連鎖律: 合成は、行列の積</h2>
+
+<p>
+  1 変数では $(g \circ f)' = g'(f(x))f'(x)$ だった。多変数の連鎖律には、偏微分がいくつも並んだ、覚えにくい公式があるように見える。しかし、微分を線形写像とみれば、主張は 1 行で済む。</p>
+
+<div class="box thm" id="thm-chain">
+  <p class="box-title"><span class="box-kind">定理 3.10</span>連鎖律</p>
+  <p>
+    $U \subset \mathbb{R}^n$, $V \subset \mathbb{R}^m$ を開集合とし、$f : U \to V$ は $\boldsymbol{a}$ で、$g : V \to \mathbb{R}^l$ は $\boldsymbol{b} = f(\boldsymbol{a})$ で全微分可能とする。このとき、$g \circ f$ は $\boldsymbol{a}$ で全微分可能で、次が成り立つ。右辺は行列の積である。</p>
+  $$D(g \circ f)(\boldsymbol{a}) = Dg(\boldsymbol{b})\,Df(\boldsymbol{a})$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $f$ の近似式を $g$ の近似式に代入する。残った誤差が、$\|\boldsymbol{h}\|$ で割っても 0 に近づくことを確かめる。</p>
+  <p>
+    <span class="proof-head">証明</span>$A = Df(\boldsymbol{a})$, $B = Dg(\boldsymbol{b})$ とする。$\boldsymbol{k} = f(\boldsymbol{a} + \boldsymbol{h}) - f(\boldsymbol{a})$ とおくと、</p>
+  $$\boldsymbol{k} = A\boldsymbol{h} + \boldsymbol{r}(\boldsymbol{h}), \quad g(\boldsymbol{b} + \boldsymbol{k}) = g(\boldsymbol{b}) + B\boldsymbol{k} + \boldsymbol{s}(\boldsymbol{k})$$
+  <p>で、$\frac{\|\boldsymbol{r}(\boldsymbol{h})\|}{\|\boldsymbol{h}\|} \to 0$, $\frac{\|\boldsymbol{s}(\boldsymbol{k})\|}{\|\boldsymbol{k}\|} \to 0$ である。代入すると、</p>
+  $$g(f(\boldsymbol{a} + \boldsymbol{h})) = g(\boldsymbol{b}) + BA\boldsymbol{h} + B\boldsymbol{r}(\boldsymbol{h}) + \boldsymbol{s}(\boldsymbol{k})$$
+  <p>
+    となる。第 2 章の例 2.15 の作用素ノルムを使うと、$\|B\boldsymbol{r}(\boldsymbol{h})\| \le \|B\|\,\|\boldsymbol{r}(\boldsymbol{h})\|$ なので、$\|\boldsymbol{h}\|$ で割ると 0 に近づく。</p>
+  <p>
+    $\boldsymbol{s}(\boldsymbol{k})$ について考える。$\|\boldsymbol{h}\|$ が小さければ $\|\boldsymbol{r}(\boldsymbol{h})\| \le \|\boldsymbol{h}\|$ なので、$\|\boldsymbol{k}\| \le (\|A\| + 1)\|\boldsymbol{h}\|$ である。$\varepsilon \gt 0$ に対し、$\boldsymbol{k}$ が十分小さければ $\|\boldsymbol{s}(\boldsymbol{k})\| \le \varepsilon\|\boldsymbol{k}\|$ である（$\boldsymbol{k} = \boldsymbol{0}$ でも正しい）。$\boldsymbol{h} \to \boldsymbol{0}$ なら $\boldsymbol{k} \to \boldsymbol{0}$ なので、$\boldsymbol{h}$ が十分小さければ $\|\boldsymbol{s}(\boldsymbol{k})\| \le \varepsilon(\|A\| + 1)\|\boldsymbol{h}\|$ となる。$\varepsilon$ は任意なので、これも $\|\boldsymbol{h}\|$ で割ると 0 に近づく。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  写像の合成が行列の積になるという「線形代数」の事実が、曲がった写像でも、1 点の近くではそのまま成り立つ。成分で書くと、$\boldsymbol{y} = f(\boldsymbol{x})$, $z = g(\boldsymbol{y})$ のとき、次の見慣れた公式になる。</p>
+$$\frac{\partial z}{\partial x_i} = \frac{\partial z}{\partial y_1}\frac{\partial y_1}{\partial x_i} + \dots + \frac{\partial z}{\partial y_m}\frac{\partial y_m}{\partial x_i}$$
+
+<div class="box ex" id="ex-curve">
+  <p class="box-title"><span class="box-kind">例 3.11</span>曲線に沿った変化と、等高線</p>
+  <p>
+    点が $\boldsymbol{c}(t)$ と動くとき、$f(\boldsymbol{c}(t))$ の変化の速さは、連鎖律により
+  </p>
+  $$\frac{d}{dt}f(\boldsymbol{c}(t)) = \nabla f(\boldsymbol{c}(t)) \cdot \boldsymbol{c}'(t)$$
+  <p>
+    である。$\boldsymbol{c}(t)$ が $f$ の等高線の上を動くなら、$f(\boldsymbol{c}(t))$ は一定なので、左辺は 0 である。よって、<strong>勾配は、等高線の速度ベクトルと直交する</strong>。3 変数なら、勾配は、$f$ が一定の曲面に垂直なベクトルになる。たとえば、球面 $x^2 + y^2 + z^2 = 1$ の点 $(a, b, c)$ では、勾配は $2(a, b, c)$ で、確かに球面に垂直である。</p>
+</div>
+
+<div class="box ex" id="ex-polar">
+  <p class="box-title"><span class="box-kind">例 3.12</span>極座標への書き換え</p>
+  <p>$\Phi(r, \theta) = (r\cos\theta, r\sin\theta)$ のヤコビ行列は、次のとおりである。</p>
+  $$D\Phi(r, \theta) = \begin{pmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta \end{pmatrix}$$
+  <p>$z = f(x, y)$ を $r$ と $\theta$ の関数とみると、$(f_x \ \ f_y)$ にこの行列を右から掛けて、</p>
+  $$\frac{\partial z}{\partial r} = f_x\cos\theta + f_y\sin\theta, \quad \frac{\partial z}{\partial \theta} = -rf_x\sin\theta + rf_y\cos\theta$$
+  <p>
+    となる。また、ヤコビ行列の行列式は $r$ である。「線形代数」で見たように、行列式は面積の倍率なので、$\Phi$ は、小さな図形の面積をおよそ $r$ 倍にする。これが、第 8 章で積分の変数変換を支える。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 520 250" width="520" role="img" aria-label="極座標の写像が、長方形の格子を扇形の格子に写す"><rect class="panel" x="20" y="10" width="190" height="230" stroke-width="1"/><line class="line-muted" x1="30" y1="215" x2="30" y2="27.5" stroke-width="0.8"/><line class="line-muted" x1="55" y1="215" x2="55" y2="27.5" stroke-width="0.8"/><line class="line-muted" x1="80" y1="215" x2="80" y2="27.5" stroke-width="0.8"/><line class="line-muted" x1="105" y1="215" x2="105" y2="27.5" stroke-width="0.8"/><line class="line-muted" x1="130" y1="215" x2="130" y2="27.5" stroke-width="0.8"/><line class="line-muted" x1="155" y1="215" x2="155" y2="27.5" stroke-width="0.8"/><line class="line-muted" x1="180" y1="215" x2="180" y2="27.5" stroke-width="0.8"/><line class="line-muted" x1="30" y1="215" x2="180" y2="215" stroke-width="0.8"/><line class="line-muted" x1="30" y1="177.5" x2="180" y2="177.5" stroke-width="0.8"/><line class="line-muted" x1="30" y1="140" x2="180" y2="140" stroke-width="0.8"/><line class="line-muted" x1="30" y1="102.5" x2="180" y2="102.5" stroke-width="0.8"/><line class="line-muted" x1="30" y1="65" x2="180" y2="65" stroke-width="0.8"/><line class="line-muted" x1="30" y1="27.5" x2="180" y2="27.5" stroke-width="0.8"/><rect class="f1" x="80" y="65" width="25" height="37.5" style="fill-opacity:.6"/><text x="192" y="220" font-size="16" text-anchor="middle" style="font-style:italic">θ</text><text x="40" y="24.5" font-size="16" text-anchor="middle" style="font-style:italic">r</text><line class="line" x1="222" y1="125" x2="252" y2="125" stroke-width="2"/><path d="M262.0 125.0L252.0 130.0L252.0 120.0Z" style="fill:var(--text)"/><text x="242" y="112" font-size="17" text-anchor="middle" style="font-style:italic">Φ</text><rect class="panel" x="272" y="10" width="238" height="230" stroke-width="1"/><line class="line-muted" x1="285" y1="225" x2="492.5" y2="225" stroke-width="0.8"/><line class="line-muted" x1="285" y1="225" x2="486.049" y2="173.664" stroke-width="0.8"/><line class="line-muted" x1="285" y1="225" x2="467.098" y2="125.519" stroke-width="0.8"/><line class="line-muted" x1="285" y1="225" x2="436.825" y2="83.56" stroke-width="0.8"/><line class="line-muted" x1="285" y1="225" x2="397.113" y2="50.3948" stroke-width="0.8"/><line class="line-muted" x1="285" y1="225" x2="350.429" y2="28.0857" stroke-width="0.8"/><line class="line-muted" x1="285" y1="225" x2="299.678" y2="18.0198" stroke-width="0.8"/><path class="line-muted" fill="none" stroke-width="0.8" d="M326.5 225.0L326.4 222.9L326.3 220.9L326.0 218.8L325.7 216.8L325.2 214.7L324.6 212.7L324.0 210.8L323.2 208.8L322.4 206.9L321.4 205.1L320.4 203.3L319.3 201.6L318.0 199.9L316.7 198.3L315.4 196.7L313.9 195.2L312.4 193.8L310.8 192.5L309.1 191.2L307.4 190.1L305.6 189.0L303.8 188.0L302.0 187.1L300.0 186.3L298.1 185.6L296.1 185.0L294.1 184.5L292.1 184.1L290.0 183.8L287.9 183.6"/><path class="line-muted" fill="none" stroke-width="0.8" d="M368.0 225.0L367.9 220.9L367.6 216.7L367.1 212.6L366.3 208.5L365.4 204.5L364.3 200.5L363.0 196.5L361.4 192.7L359.7 188.9L357.8 185.2L355.8 181.6L353.5 178.1L351.1 174.8L348.5 171.5L345.7 168.4L342.8 165.5L339.8 162.6L336.6 160.0L333.3 157.5L329.8 155.2L326.3 153.0L322.6 151.0L318.9 149.2L315.1 147.6L311.2 146.2L307.2 145.0L303.2 144.0L299.1 143.2L295.0 142.6L290.9 142.2"/><path class="line-muted" fill="none" stroke-width="0.8" d="M409.5 225.0L409.3 218.8L408.9 212.6L408.1 206.4L407.0 200.3L405.6 194.2L403.9 188.2L402.0 182.3L399.7 176.5L397.1 170.8L394.3 165.3L391.1 159.9L387.8 154.7L384.1 149.7L380.2 144.8L376.1 140.1L371.7 135.7L367.2 131.5L362.4 127.5L357.4 123.7L352.3 120.2L346.9 117.0L341.5 114.0L335.9 111.4L330.1 109.0L324.3 106.9L318.3 105.0L312.3 103.5L306.2 102.3L300.0 101.4L293.8 100.8"/><path class="line-muted" fill="none" stroke-width="0.8" d="M451.0 225.0L450.8 216.7L450.2 208.4L449.1 200.2L447.7 192.0L445.8 183.9L443.6 175.9L440.9 168.1L437.9 160.4L434.5 152.8L430.7 145.4L426.5 138.2L422.0 131.3L417.1 124.5L412.0 118.1L406.5 111.8L400.7 105.9L394.6 100.3L388.2 95.0L381.6 90.0L374.7 85.3L367.6 81.0L360.3 77.1L352.8 73.5L345.2 70.3L337.3 67.5L329.4 65.0L321.4 63.0L313.2 61.4L305.0 60.2L296.7 59.4"/><path class="line-muted" fill="none" stroke-width="0.8" d="M492.5 225.0L492.2 214.6L491.5 204.3L490.2 194.0L488.4 183.8L486.0 173.7L483.2 163.7L479.9 153.8L476.1 144.2L471.8 134.7L467.1 125.5L461.9 116.5L456.3 107.8L450.2 99.4L443.7 91.3L436.8 83.6L429.6 76.1L421.9 69.1L414.0 62.5L405.7 56.2L397.1 50.4L388.2 45.0L379.1 40.1L369.8 35.6L360.2 31.6L350.4 28.1L340.5 25.1L330.4 22.5L320.3 20.5L310.0 19.0L299.7 18.0"/><path d="M394.3 165.3L397.9 163.3L401.5 161.3L405.2 159.3L408.8 157.4L412.5 155.4L416.1 153.4L419.8 151.4L423.4 149.4L427.0 147.4L430.7 145.4L430.7 145.4L428.6 141.8L426.5 138.2L424.3 134.7L422.0 131.3L419.6 127.9L417.1 124.5L414.6 121.3L412.0 118.1L409.3 114.9L406.5 111.8L406.5 111.8L403.4 114.7L400.4 117.5L397.4 120.3L394.3 123.2L391.3 126.0L388.2 128.8L385.2 131.6L382.2 134.5L379.1 137.3L376.1 140.1L376.1 140.1L378.2 142.4L380.2 144.8L382.2 147.2L384.1 149.7L386.0 152.2L387.8 154.7L389.5 157.3L391.1 159.9L392.7 162.6L394.3 165.3Z" class="f1" style="fill-opacity:.6"/><path class="c2" fill="none" stroke-width="2.6" d="M394.3 165.3L430.7 145.4L415.8 118.1L379.3 138.0Z"/></svg></div>
+  <figcaption>
+    <b>図 3.4</b>極座標の写像 $\Phi$ は、格子を曲げる。しかし、小さな長方形（左の青）の像は、微分 $D\Phi$ による像（茶色の平行四辺形）と、ほとんど重なる。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="meanvalue"><span class="sec-no">7</span>平均値の定理は、どう変わるか</h2>
+
+<p>
+  1 変数の平均値の定理は、微分の情報から値の差を知るための道具だった。多変数でも、2 点を結ぶ線分の上だけを見れば、1 変数の問題になる。</p>
+
+<div class="box thm" id="thm-mvt">
+  <p class="box-title"><span class="box-kind">定理 3.13</span>平均値の定理</p>
+  <p>$f : U \to \mathbb{R}$ は全微分可能で、$\boldsymbol{a}$ と $\boldsymbol{b}$ を結ぶ線分が $U$ に含まれるとする。この線分上に、次を満たす点 $\boldsymbol{c}$ がある。</p>
+  $$f(\boldsymbol{b}) - f(\boldsymbol{a}) = \nabla f(\boldsymbol{c}) \cdot (\boldsymbol{b} - \boldsymbol{a})$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$g(t) = f(\boldsymbol{a} + t(\boldsymbol{b} - \boldsymbol{a}))$ に、1 変数の平均値の定理を使う。$g(1) - g(0) = g'(t_0)$ となる $t_0$ があり、例 3.11 により $g'(t_0) = \nabla f(\boldsymbol{c}) \cdot (\boldsymbol{b} - \boldsymbol{a})$, $\boldsymbol{c} = \boldsymbol{a} + t_0(\boldsymbol{b} - \boldsymbol{a})$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  ところが、値がベクトルになると、等式は成り立たなくなる。円周を 1 周する $f(t) = (\cos t, \sin t)$ では、$f(2\pi) - f(0) = \boldsymbol{0}$ だが、速度 $f'(t) = (-\sin t, \cos t)$ は、決して $\boldsymbol{0}$ にならない。成分ごとには平均値の定理が使えるが、等式が成り立つ時刻 $t$ が、成分によって違うからである。それでも、<strong>大きさの評価</strong>は生き残る。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 300 260" width="300" role="img" aria-label="円周の上の 8 点での速度ベクトル"><rect class="panel" x="10" y="10" width="280" height="240" stroke-width="1"/><circle class="c1" fill="none" stroke-width="2.6" cx="150" cy="130" r="75"/><line class="c2" x1="225" y1="130" x2="225" y2="98" stroke-width="2.4"/><path d="M225.0 88.0L230.0 98.0L220.0 98.0Z" class="f2"/><line class="c2" x1="203.033" y1="76.967" x2="180.406" y2="54.3396" stroke-width="2.4"/><path d="M173.3 47.3L183.9 50.8L176.9 57.9Z" class="f2"/><line class="c2" x1="150" y1="55" x2="118" y2="55" stroke-width="2.4"/><path d="M108.0 55.0L118.0 50.0L118.0 60.0Z" class="f2"/><line class="c2" x1="96.967" y1="76.967" x2="74.3396" y2="99.5944" stroke-width="2.4"/><path d="M67.3 106.7L70.8 96.1L77.9 103.1Z" class="f2"/><line class="c2" x1="75" y1="130" x2="75" y2="162" stroke-width="2.4"/><path d="M75.0 172.0L70.0 162.0L80.0 162.0Z" class="f2"/><line class="c2" x1="96.967" y1="183.033" x2="119.594" y2="205.66" stroke-width="2.4"/><path d="M126.7 212.7L116.1 209.2L123.1 202.1Z" class="f2"/><line class="c2" x1="150" y1="205" x2="182" y2="205" stroke-width="2.4"/><path d="M192.0 205.0L182.0 210.0L182.0 200.0Z" class="f2"/><line class="c2" x1="203.033" y1="183.033" x2="225.66" y2="160.406" stroke-width="2.4"/><path d="M232.7 153.3L229.2 163.9L222.1 156.9Z" class="f2"/><circle class="line" cx="225" cy="130" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="214" y="135" font-size="12" text-anchor="end">出発点 = 到着点</text></svg></div>
+  <figcaption>
+    <b>図 3.5</b>円周を 1 周すると、変位は $\boldsymbol{0}$ である。しかし、途中のどの瞬間にも、速度（茶色）は $\boldsymbol{0}$ でない。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-mvi">
+  <p class="box-title"><span class="box-kind">定理 3.14</span>平均値の不等式</p>
+  <p>
+    $f : U \to \mathbb{R}^m$ は全微分可能で、$\boldsymbol{a}$ と $\boldsymbol{b}$ を結ぶ線分が $U$ に含まれるとする。この線分上で、つねに $\|Df(\boldsymbol{x})\| \le M$（作用素ノルム）なら、次が成り立つ。</p>
+  $$\|f(\boldsymbol{b}) - f(\boldsymbol{a})\| \le M\|\boldsymbol{b} - \boldsymbol{a}\|$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 変位の方向 $\boldsymbol{u}$ との内積をとって、実数値の関数に直す。</p>
+  <p>
+    <span class="proof-head">証明</span>$\boldsymbol{u} = f(\boldsymbol{b}) - f(\boldsymbol{a})$ とする。$\boldsymbol{u} = \boldsymbol{0}$ なら明らかである。$\boldsymbol{u} \ne \boldsymbol{0}$ のとき、$g(t) = \boldsymbol{u} \cdot f(\boldsymbol{a} + t(\boldsymbol{b} - \boldsymbol{a}))$ とすると、$g(1) - g(0) = \|\boldsymbol{u}\|^2$ である。1 変数の平均値の定理と連鎖律により、線分上のある点 $\boldsymbol{c}$ について、</p>
+  $$\|\boldsymbol{u}\|^2 = \boldsymbol{u} \cdot Df(\boldsymbol{c})(\boldsymbol{b} - \boldsymbol{a}) \le \|\boldsymbol{u}\|\,M\|\boldsymbol{b} - \boldsymbol{a}\|$$
+  <p>となる。最後に、シュワルツの不等式を使った。両辺を $\|\boldsymbol{u}\|$ で割ればよい。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex" id="ex-constant">
+  <p class="box-title"><span class="box-kind">例 3.15</span>微分が 0 なら、定数か</p>
+  <p>
+    $U$ が弧状連結な開集合で、すべての点で $Df = O$ なら、$f$ は定数である。$f(\boldsymbol{a}) = \boldsymbol{\alpha}$ とし、$f = \boldsymbol{\alpha}$ となる点の全体を $S$ とする。$S$ の点のまわりの開球では、定理 3.14（$M = 0$）により $f = \boldsymbol{\alpha}$ である。$S$ に属さない点 $\boldsymbol{p}$ のまわりの開球でも、$f$ は $f(\boldsymbol{p})$ に等しい定数なので、$S$ の点はない。</p>
+  <p>
+    $S$ に属さない点 $\boldsymbol{b}$ があるとし、$\boldsymbol{a}$ から $\boldsymbol{b}$ への道 $\boldsymbol{c}(t)$ をとる。$S$ の点で 0、それ以外で 1 となる関数は、いま見たことから $U$ 上で連続である。これは道の両端で 0 と 1 をとるのに、途中の値をとらない。中間値の定理に反する。よって、$S = U$ である。</p>
+  <p>$U$ が離れた 2 つの円板なら、円板ごとに違う定数をとれる。つながっているという仮定は、外せない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>偏微分できるなら、全微分できる</p>
+  <p>正しくない。例 3.2 の $g$ は、原点で偏微分係数をもつのに、連続ですらない。図 3.1 の B は、連続で、偏微分係数ももつが、全微分可能ではない。偏微分係数は、接平面の<strong>候補</strong>を与えるだけである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>すべての方向に微分できるなら、全微分できる</p>
+  <p>
+    正しくない。第 2 章の B で、原点での値を 0 とする。$\boldsymbol{v} = (p, q)$, $q \ne 0$ の方向の方向微分係数は $\lim \frac{1}{t} \cdot \frac{2t^3p^2q}{t^4p^4 + t^2q^2} = \frac{2p^2}{q}$ で、$q = 0$ なら 0 である。すべての方向に微分できるのに、放物線に沿って近づくと 1 になるので、連続でさえない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>全微分可能なら、偏導関数は連続である</p>
+  <p>
+    正しくない。定理 3.6 の逆は成り立たない。1 変数でも、$x \ne 0$ で $x^2\sin\frac{1}{x}$、$x = 0$ で 0 とした関数は、すべての点で微分可能だが、導関数は 0 で連続でない（「解析 I」の例 6.9）。「$C^1$ 級」は、「微分可能」よりも強い条件である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$\frac{\partial z}{\partial x}$ は、$x$ だけで決まる</p>
+  <p>
+    正しくない。<strong>何を固定するか</strong>によって変わる。$z = x + y$ で、$y$ を固定すれば $\frac{\partial z}{\partial x} = 1$ である。しかし、$u = x - y$ とおき、$z$ を $x$ と $u$ の関数とみれば、$z = 2x - u$ なので、$\frac{\partial z}{\partial x} = 2$ である。熱力学で、固定する量を添え字で書くのは、このためである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の写像のヤコビ行列を求めよ。(b) では、その行列式も求めよ。</p>
+  <ol type="a">
+    <li>$f(x, y, z) = (xyz, \ x^2 + z)$</li>
+    <li>$f(x, y) = (e^x\cos y, \ e^x\sin y)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 3 変数で 2 つの値をもつので、2 行 3 列である。</p>
+      $$Df = \begin{pmatrix} yz & xz & xy \\ 2x & 0 & 1 \end{pmatrix}$$
+      <p>(b) 次のとおりで、行列式は $e^{2x}(\cos^2 y + \sin^2 y) = e^{2x}$ である。</p>
+      $$Df = \begin{pmatrix} e^x\cos y & -e^x\sin y \\ e^x\sin y & e^x\cos y \end{pmatrix}$$
+      <p>どの点でも、ヤコビ行列は、回転を $e^x$ 倍したものである。小さな図形の形を変えず、向きと大きさだけを変える。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>曲面 $z = x^2 + y^2$ の、点 $(1, 2, 5)$ での接平面の式を求めよ。また、それを使って $1.01^2 + 1.98^2$ の近似値を求め、正しい値と比べよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        偏導関数は $2x$, $2y$ で、点 $(1, 2)$ での値は 2 と 4 である。接平面は $z = 5 + 2(x - 1) + 4(y - 2)$、つまり $z = 2x + 4y - 5$ である。</p>
+      <p>
+        $x = 1.01$, $y = 1.98$ とすると、$5 + 0.02 - 0.08 = 4.94$ である。正しい値は $1.0201 + 3.9204 = 4.9405$ で、差は $0.0005 = 0.01^2 + 0.02^2$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$f(x, y) = x^2 - xy + y^2$ とし、点 $(1, 2)$ で考える。</p>
+  <ol type="a">
+    <li>最も急に増加する向き（長さ 1 のベクトル）と、その向きの方向微分係数を求めよ。</li>
+    <li>方向微分係数が 0 になる向きを求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$\nabla f = (2x - y, \ 2y - x)$ で、点 $(1, 2)$ では $(0, 3)$ である。</p>
+      <p>(a) 向きは $(0, 1)$ で、方向微分係数は 3 である。</p>
+      <p>(b) 勾配と直交する向きなので、$(1, 0)$ と $(-1, 0)$ である。この点で、等高線は $x$ 軸に平行である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$f(x, y) = \dfrac{x^2y}{x^2 + y^2}$, $f(0, 0) = 0$ とする。</p>
+  <ol type="a">
+    <li>$f$ は原点で連続で、すべての方向の方向微分係数をもつことを示せ。</li>
+    <li>$f$ は原点で全微分可能でないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $|f(x, y)| \le |y|$ なので、原点で連続である。$\boldsymbol{v} = (p, q)$ を長さ 1 のベクトルとすると、$f(tp, tq) = tp^2q$ なので、方向微分係数は $p^2q$ である。</p>
+      <p>
+        (b) $(p, q) = (1, 0)$ と $(0, 1)$ のとき 0 なので、$\nabla f(0, 0) = \boldsymbol{0}$ である。全微分可能なら、定理 3.9 により、どの方向の方向微分係数も 0 でなければならない。しかし、$p = q = \frac{1}{\sqrt{2}}$ のとき $p^2q = \frac{1}{2\sqrt{2}} \ne 0$ である。<span class="qed">∎</span>
+      </p>
+      <p>全微分可能なら、方向微分係数は $(p, q)$ の 1 次式になる。$p^2q$ は 1 次式ではない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$z = f(x, y)$ は全微分可能とする。極座標 $x = r\cos\theta$, $y = r\sin\theta$（$r \gt 0$）について、次を示せ。</p>
+  $$\left(\frac{\partial z}{\partial x}\right)^2 + \left(\frac{\partial z}{\partial y}\right)^2 = \left(\frac{\partial z}{\partial r}\right)^2 + \frac{1}{r^2}\left(\frac{\partial z}{\partial \theta}\right)^2$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>例 3.12 により、$z_r = f_x\cos\theta + f_y\sin\theta$, $\frac{1}{r}z_\theta = -f_x\sin\theta + f_y\cos\theta$ である。2 乗して足すと、$f_xf_y$ の項は打ち消し合い、$\cos^2\theta + \sin^2\theta = 1$ により $f_x^2 + f_y^2$ が残る。<span class="qed">∎</span>
+      </p>
+      <p>左辺は勾配の長さの 2 乗である。$\left(z_r, \frac{1}{r}z_\theta\right)$ は、勾配を、動径方向とそれに直交する方向の正規直交基底で表した座標なので、長さが変わらない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>（オイラーの定理）$f$ は $\mathbb{R}^n$ から原点を除いた集合の上で全微分可能で、すべての $t \gt 0$ について $f(t\boldsymbol{x}) = t^kf(\boldsymbol{x})$ を満たすとする（$k$ 次の同次関数という）。$\boldsymbol{x} \cdot \nabla f(\boldsymbol{x}) = kf(\boldsymbol{x})$ を示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$\boldsymbol{x}$ を固定し、$f(t\boldsymbol{x}) = t^kf(\boldsymbol{x})$ の両辺を $t$ で微分する。左辺は、例 3.11 により $\nabla f(t\boldsymbol{x}) \cdot \boldsymbol{x}$、右辺は $kt^{k-1}f(\boldsymbol{x})$ である。$t = 1$ とすればよい。<span class="qed">∎</span>
+      </p>
+      <p>例: $f = x^2 + xy$ は 2 次の同次関数で、$x(2x + y) + y \cdot x = 2(x^2 + xy)$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$A$ を $m \times n$ 行列、$\boldsymbol{b} \in \mathbb{R}^m$ とし、$f(\boldsymbol{x}) = \|A\boldsymbol{x} - \boldsymbol{b}\|^2$ とする。</p>
+  <ol type="a">
+    <li>$\nabla f(\boldsymbol{x}) = 2A^{\mathsf{T}}(A\boldsymbol{x} - \boldsymbol{b})$ を示せ。</li>
+    <li>$f$ が $\boldsymbol{x}$ で最小になるなら、$A^{\mathsf{T}}A\boldsymbol{x} = A^{\mathsf{T}}\boldsymbol{b}$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p><span class="proof-head">証明</span>(a) $\boldsymbol{y} = A\boldsymbol{x} - \boldsymbol{b}$ とおくと、次のようになる。</p>
+      $$f(\boldsymbol{x} + \boldsymbol{h}) = \|\boldsymbol{y} + A\boldsymbol{h}\|^2 = \|\boldsymbol{y}\|^2 + 2\boldsymbol{y} \cdot A\boldsymbol{h} + \|A\boldsymbol{h}\|^2$$
+      <p>
+        $\|A\boldsymbol{h}\|^2 \le \|A\|^2\|\boldsymbol{h}\|^2$ なので、最後の項は誤差である。転置は内積の反対側へ移せるので、$2\boldsymbol{y} \cdot A\boldsymbol{h} = 2A^{\mathsf{T}}\boldsymbol{y} \cdot \boldsymbol{h}$ である。</p>
+      <p>
+        (b) 最小になる点では、どの座標の方向に動かしても最小なので、1 変数の極値の定理により、すべての偏微分係数が 0 である。(a) により、$A^{\mathsf{T}}(A\boldsymbol{x} - \boldsymbol{b}) = \boldsymbol{0}$ となる。<span class="qed">∎</span>
+      </p>
+      <p>「線形代数」第 9 章で、正射影を使って導いた正規方程式が、微分からも出てくる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$n \times n$ の実数の行列の全体を $\mathbb{R}^{n^2}$ とみなす。次の写像の $X$ での微分が、示された線形写像であることを確かめよ。</p>
+  <ol type="a">
+    <li>$f(X) = X^2$ では、$H \mapsto XH + HX$</li>
+    <li>$X = I$ での $f(X) = X^{-1}$ では、$H \mapsto -H$</li>
+    <li>$X = I$ での $f(X) = \det X$ では、$H \mapsto \operatorname{tr} H$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $\|H\|$ で作用素ノルムを表すと、$\|AB\| \le \|A\|\,\|B\|$ である。第 2 章の問 7 により、どのノルムで誤差を測っても、結論は同じである。</p>
+      <p>(a) $(X + H)^2 = X^2 + XH + HX + H^2$ で、$\|H^2\| \le \|H\|^2$ なので、$H^2$ は誤差である。</p>
+      <p>
+        (b) $\|H\| \le \frac{1}{2}$ とする。$\|(I + H)\boldsymbol{x}\| \ge \|\boldsymbol{x}\| - \|H\boldsymbol{x}\| \ge \frac{1}{2}\|\boldsymbol{x}\|$ なので、$I + H$ は正則で、$\|(I + H)^{-1}\| \le 2$ である。$(I + H)(I - H) = I - H^2$ の左から $(I + H)^{-1}$ を掛けると、$(I + H)^{-1} = I - H + (I + H)^{-1}H^2$ となる。最後の項のノルムは $2\|H\|^2$ 以下なので、誤差である。</p>
+      <p>
+        (c) $\det(I + H)$ を、行列式の公式で展開する。対角成分の積 $(1 + h_{11})\cdots(1 + h_{nn})$ からは、$1 + \operatorname{tr} H$ と、$h_{ij}$ の 2 次以上の項が出る。ほかの並べ替えの項は、対角線の外の成分を 2 つ以上含むので、どれも 2 次以上である。よって、$\det(I + H) = 1 + \operatorname{tr} H + (\text{2 次以上の項})$ である。</p>
+      <p>「線形代数」第 10 章の問 6 の「トレースは体積の増える速さ」が、微分として正確に言い表せた。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（積分記号の中での微分）$f(x, t)$ と $\dfrac{\partial f}{\partial x}(x, t)$ は、$c \le x \le d$, $a \le t \le b$ で連続とする。</p>
+  <ol type="a">
+    <li>$F(x) = \displaystyle\int_a^b f(x, t)\,dt$ について、$F'(x) = \displaystyle\int_a^b \frac{\partial f}{\partial x}(x, t)\,dt$ を示せ。</li>
+    <li>$x \ge 0$ で $P(x) = \left(\displaystyle\int_0^x e^{-t^2}dt\right)^2$, $Q(x) = \displaystyle\int_0^1 \frac{e^{-x^2(1 + t^2)}}{1 + t^2}\,dt$ とする。$P(x) + Q(x)$ は定数であることを示し、$\displaystyle\int_0^{\infty} e^{-t^2}dt$ を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $h \ne 0$ とする。$x$ についての平均値の定理により、$\frac{f(x + h, t) - f(x, t)}{h} = f_x(x + sh, t)$ となる $0 \lt s \lt 1$ がある（$s$ は $t$ による）。$f_x$ は、有界な閉集合の上で連続なので一様連続である。よって、$\varepsilon \gt 0$ に対し、$|h|$ が十分小さければ、すべての $t$ で $|f_x(x + sh, t) - f_x(x, t)| \lt \varepsilon$ である。したがって、</p>
+      $$\left|\frac{F(x + h) - F(x)}{h} - \int_a^b f_x(x, t)\,dt\right| \le \varepsilon(b - a)$$
+      <p>となる（$f_x(x + sh, t)$ は、左の差の割合に等しいので、$t$ の連続関数である）。</p>
+      <p>(b) 合成関数の微分と基本定理により $P'(x) = 2e^{-x^2}\int_0^x e^{-t^2}dt$ である。(a) により、</p>
+      $$Q'(x) = \int_0^1 -2xe^{-x^2(1 + t^2)}dt = -2e^{-x^2}\int_0^1 xe^{-x^2t^2}dt$$
+      <p>
+        で、$u = xt$ と置換すると、$Q'(x) = -2e^{-x^2}\int_0^x e^{-u^2}du = -P'(x)$ となる。よって、$P + Q$ は定数で、$x = 0$ での値は $\int_0^1 \frac{dt}{1 + t^2} = \frac{\pi}{4}$ である。$0 \le Q(x) \le e^{-x^2} \to 0$ なので、$x \to \infty$ とすると $P(x) \to \frac{\pi}{4}$ となり、$\int_0^{\infty} e^{-t^2}dt = \frac{\sqrt{\pi}}{2}$ である。<span class="qed">∎</span>
+      </p>
+      <p>「解析 I」で値だけを予告した積分が求まった。第 8 章では、極座標を使って、もっと自然に求める。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>$f : \mathbb{R}^n \to \mathbb{R}^n$ は全微分可能で、ある $0 \le q \lt 1$ について、すべての $\boldsymbol{x}$ で $\|Df(\boldsymbol{x}) - I\| \le q$ とする。次を示せ。とくに、$f$ は単射である。</p>
+  $$(1 - q)\|\boldsymbol{x} - \boldsymbol{y}\| \le \|f(\boldsymbol{x}) - f(\boldsymbol{y})\| \le (1 + q)\|\boldsymbol{x} - \boldsymbol{y}\|$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$g(\boldsymbol{x}) = f(\boldsymbol{x}) - \boldsymbol{x}$ とすると、$Dg = Df - I$ なので、定理 3.14 により $\|g(\boldsymbol{x}) - g(\boldsymbol{y})\| \le q\|\boldsymbol{x} - \boldsymbol{y}\|$ である。$f(\boldsymbol{x}) - f(\boldsymbol{y}) = (\boldsymbol{x} - \boldsymbol{y}) + (g(\boldsymbol{x}) - g(\boldsymbol{y}))$ に三角不等式を使えば、両方の不等式が得られる。$f(\boldsymbol{x}) = f(\boldsymbol{y})$ なら、左の不等式により $\boldsymbol{x} = \boldsymbol{y}$ である。<span class="qed">∎</span>
+      </p>
+      <p>微分が恒等写像に近ければ、写像そのものも単射である。この考えが、第 5 章の逆関数定理の核心になる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>全微分可能とは、1 点の近くで、線形写像によって、$\|\boldsymbol{h}\|$ よりはるかに小さい誤差で近似できることである。</li>
+    <li>その線形写像を表すのがヤコビ行列で、成分は偏微分係数である。偏微分係数があっても、全微分可能とは限らない。</li>
+    <li>偏導関数がすべて連続なら、全微分可能である。</li>
+    <li>勾配は、最も急に増加する向きを指し、等高線と直交する。</li>
+    <li>合成写像の微分は、ヤコビ行列の積である。</li>
+  </ul>
+</div>
+
+<p>
+  1 次の近似は、曲面がどちらに傾いているかを教えてくれる。では、傾きがどの方向にも 0 の点では、何が起きているのだろうか。山頂かもしれないし、谷底かもしれない。そのどちらでもない、峠かもしれない。見分けるには、2 次の近似が必要になる。次の章では、そこに対称行列の固有値が現れる。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="02-limits.html">第 2 章 多変数の極限と連続</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 4 章 高階の微分と極値（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return "";
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  }
+};
+
+/* ---- 図 3.1: 1 点のまわりを拡大する ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var C = 140, U = 120, N = 48, GX = 345, GY = 235, GH = 190;
+  /* f: 関数、a: 点、e: 平らな斜面とのずれ ÷ 窓の大きさ（単位円板での最大値） */
+  var F = {
+    A: { a: [0.5, 0.5], f: function (x, y) { return x * x + x * y; }, e: function (h) { return h * (1 + Math.SQRT2) / 2; } },
+    B: { a: [0, 0], f: function (x, y) { var r = Math.sqrt(x * x + y * y); return r ? 2 * x * y / r : 0; }, e: function () { return 1; } },
+    C: { a: [0, 0], f: function (x, y) { return Math.sqrt(x * x + y * y); }, e: null }
+  };
+  /* 格子の各辺での交点をつないで、高さ c の等高線を作る */
+  function contour(v, c) {
+    var s = "", i, j, p, q, t, P, E = [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]];
+    for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
+      P = [];
+      E.forEach(function (e) {
+        p = v[i + e[0]][j + e[1]] - c; q = v[i + e[2]][j + e[3]] - c;
+        if ((p < 0) !== (q < 0)) { t = p / (p - q); P.push((C - U + (i + e[0] + t * (e[2] - e[0])) * 2 * U / N).toFixed(1) + " " + (C + U - (j + e[1] + t * (e[3] - e[1])) * 2 * U / N).toFixed(1)); }
+      });
+      if (P.length > 1) s += "M" + P[0] + "L" + P[1];
+      if (P.length > 3) s += "M" + P[2] + "L" + P[3];
+    }
+    return s;
+  }
+  function draw() {
+    var q = F[$("zoom-f").value], k = Number($("zoom-k").value), h = Math.pow(2, -k), v = [], i, j, c, d, g, e, m;
+    for (i = 0; i <= N; i++) { v.push([]); for (j = 0; j <= N; j++) v[i].push((q.f(q.a[0] + h * (2 * i / N - 1), q.a[1] + h * (2 * j / N - 1)) - q.f(q.a[0], q.a[1])) / h); }
+    g = '<rect class="panel" x="20" y="20" width="240" height="240" stroke-width="1"/>';
+    for (c = -16; c <= 16; c++) {
+      d = contour(v, c / 4 + 1e-7);
+      if (d) g += '<path class="' + (c > 0 ? "c1" : c < 0 ? "c2" : "line") + '" data-c="' + c / 4 + '" fill="none" stroke-width="' + (c ? 1.6 : 2.6) + '" d="' + d + '"/>';
+    }
+    g += '<circle class="line" cx="' + C + '" cy="' + C + '" r="5" stroke-width="2" style="fill:var(--bg)"/>';
+    g += FX.text(GX + 112, 26, "ずれ ÷ 窓の大きさ", 15);
+    if (q.e) {
+      g += FX.line(GX, GY, GX + 225, GY, "line-muted", 1);
+      for (i = 0; i <= 8; i++) {
+        e = q.e(Math.pow(2, -i));
+        g += '<rect class="f1" x="' + (GX + i * 25 + 3) + '" y="' + (GY - e * GH / 1.3).toFixed(1) + '" width="19" height="' + (e * GH / 1.3).toFixed(1) + '" style="fill-opacity:' + (i === k ? 1 : 0.3) + '"/>';
+        g += FX.text(GX + i * 25 + 12, GY + 20, String(Math.pow(2, i)), 12);
+      }
+      g += FX.text(GX + 112, GY + 40, "倍率", 14);
+    } else g += FX.text(GX + 112, 140, "比べる斜面がない", 16);
+    $("zoom-svg").innerHTML = g;
+    $("zoom-k-out").textContent = Math.pow(2, k) + " 倍";
+    if (q.e) {
+      e = q.e(h);
+      m = "ずれ ÷ 窓の大きさ は " + (e < 0.1 ? e.toFixed(4) : FX.num(e)) + " である。" + (q === F.A ? "倍率を 2 倍にするたびに半分になり、0 に近づく。この点で全微分可能である。" : "いくら拡大しても変わらない。原点で全微分可能ではない。");
+    } else m = "円錐の頂点である。偏微分係数が存在しないので、接平面の候補もない。原点で全微分可能ではない。";
+    $("zoom-verdict").textContent = m;
+  }
+  $("zoom-f").addEventListener("change", draw);
+  $("zoom-k").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 3.3: どの向きに歩くと、どれだけ登るか ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var U = 62, X = function (x) { return 205 + U * x; }, Y = function (y) { return 140 - U * y; }, GX = 440, GW = 145, GY = 130, GU = 42;
+  function draw() {
+    var x = Number($("slope-x").value), y = Number($("slope-y").value), t = Number($("slope-t").value), a = t * Math.PI / 180, gx = x / 2, gy = 2 * y, L = Math.sqrt(gx * gx + gy * gy), D = gx * Math.cos(a) + gy * Math.sin(a), h, i, s, c, m;
+    h = '<svg x="10" y="10" width="390" height="260" viewBox="10 10 390 260"><rect class="panel" x="10.5" y="10.5" width="389" height="259" stroke-width="1"/>';
+    for (i = 1; i <= 24; i++) { c = Math.sqrt(i / 4); h += '<ellipse class="line-muted" cx="' + X(0) + '" cy="' + Y(0) + '" rx="' + (2 * c * U).toFixed(1) + '" ry="' + (c * U).toFixed(1) + '" fill="none" stroke-width="0.9"/>'; }
+    c = Math.sqrt(x * x / 4 + y * y);
+    if (c) h += '<ellipse class="line" cx="' + X(0) + '" cy="' + Y(0) + '" rx="' + (2 * c * U).toFixed(1) + '" ry="' + (c * U).toFixed(1) + '" fill="none" stroke-width="2.4"/>';
+    h += FX.arrow(X(x), Y(y), X(x + gx / 2), Y(y + gy / 2), 2) + FX.arrow(X(x), Y(y), X(x + Math.cos(a)), Y(y + Math.sin(a)), 1) + '<circle class="line" cx="' + X(x) + '" cy="' + Y(y) + '" r="4.5" stroke-width="2" style="fill:var(--bg)"/></svg>';
+    h += '<rect class="panel" x="' + GX + '" y="30" width="' + GW + '" height="200" stroke-width="1"/>' + FX.line(GX, GY, GX + GW, GY, "line-muted", 1);
+    for (s = "", i = 0; i <= 72; i++) s += (i ? "L" : "M") + (GX + GW * i / 72).toFixed(1) + " " + (GY - GU * (gx * Math.cos(i * Math.PI / 36) + gy * Math.sin(i * Math.PI / 36))).toFixed(1);
+    h += '<path class="line" fill="none" stroke-width="2" d="' + s + '"/><circle class="f1" cx="' + (GX + GW * t / 360).toFixed(1) + '" cy="' + (GY - GU * D).toFixed(1) + '" r="5.5"/>';
+    [2, 1, 0, -1, -2].forEach(function (v) { h += FX.text(GX - 6, GY - GU * v + 5, FX.num(v), 13, "end"); });
+    h += FX.text(GX, 248, "0°", 13) + FX.text(GX + GW / 2, 248, "180°", 13) + FX.text(GX + GW, 248, "360°", 13) + FX.text(GX + GW / 2, 270, "歩く向き", 14);
+    $("slope-svg").innerHTML = h;
+    $("slope-x-out").textContent = FX.num(x);
+    $("slope-y-out").textContent = FX.num(y);
+    $("slope-t-out").textContent = t + "°";
+    if (!L) m = "勾配は (0, 0) なので、方向微分係数はどの向きでも 0 である。ここは谷底である。";
+    else {
+      c = Math.acos(Math.max(-1, Math.min(1, D / L))) * 180 / Math.PI;
+      m = "勾配は (" + FX.num(gx) + ", " + FX.num(gy) + ") で、長さは " + FX.num(L) + " である。歩く向きとのなす角は " + FX.num(Math.round(c)) + "° で、方向微分係数は " + FX.num(D) + " である。" + (Math.abs(D) < 1e-9 ? "等高線に沿う向きなので、登りも下りもしない。" : D > 0 ? "登りになる。" : "下りになる。");
+    }
+    $("slope-verdict").textContent = m;
+  }
+  ["slope-x", "slope-y", "slope-t"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
