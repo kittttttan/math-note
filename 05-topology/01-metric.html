@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1章 距離空間 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="「解析 II」では、平面や空間の点どうしの距離を使って、極限と連続を定めた。使った性質は、実はごくわずかしかない。この章では、その性質だけを取り出して「距離」を定義し直す。">
+<link rel="canonical" href="https://math.kittttttan.info/05-topology/01-metric.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第1章 距離空間 | 数学ノート">
+<meta property="og:description" content="「解析 II」では、平面や空間の点どうしの距離を使って、極限と連続を定めた。使った性質は、実はごくわずかしかない。この章では、その性質だけを取り出して「距離」を定義し直す。">
+<meta property="og:url" content="https://math.kittttttan.info/05-topology/01-metric.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #gap .two,
+  #shape .two { gap: 0.4rem 1.6rem; }
+  #gap .two span,
+  #shape .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #gap input[type="range"],
+  #shape input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #gap output,
+  #shape output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #gap-svg,
+  #shape-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">位相空間</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 2 つの関数は、どれくらい近いか</a></li>
+  <li><a href="#history">2 歴史: 点とは限らないものの、近さ</a></li>
+  <li><a href="#metric">3 距離の公理</a></li>
+  <li><a href="#balls">4 開球の形</a></li>
+  <li><a href="#convergence">5 点列の収束</a></li>
+  <li><a href="#opensets">6 開集合と閉集合</a></li>
+  <li><a href="#equivalent">7 距離が違っても、変わらないもの</a></li>
+  <li><a href="#pitfalls">8 よくある誤解と反例</a></li>
+  <li><a href="#exercises">9 演習</a></li>
+  <li><a href="#summary">10 まとめ</a></li>
+  <li><a href="#refs">11 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">位相空間 第 1 章</p>
+  <h1>距離空間</h1>
+  <p class="subtitle">関数や文字列のあいだにも、距離を考える</p>
+  <p class="lead">
+    「解析 II」では、平面や空間の点どうしの距離を使って、極限と連続を定めた。使った性質は、実はごくわずかしかない。この章では、その性質だけを取り出して「距離」を定義し直す。すると、関数と関数、文字列と文字列のあいだにも距離を考えられ、収束や開集合の議論がそのまま通用する。最後に、測り方を変えても変わらないものは何かを調べ、距離のいらない世界への入口に立つ。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>与えられた関数が距離の公理を満たすかどうかを、証明または反例で判定できる</li>
+      <li>数の組、文字列、関数など、いろいろなものの集まりを距離空間として扱える</li>
+      <li>点列の収束、開集合、閉集合を、距離だけを使って述べられる</li>
+      <li>全体の空間を変えると、開集合かどうかが変わることを説明できる</li>
+      <li>2 つの距離が同じ開集合を定めるかどうかを判定できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 2 つの関数は、どれくらい近いか</h2>
+
+<p>
+  平面の 2 点がどれくらい近いかは、定規を当てれば分かる。では、2 つの関数のグラフは、どれくらい近いだろうか。たとえば、1 日の気温の変化を予想した曲線と、実際の気温の曲線があるとする。予想がどれくらい当たったかを、1 つの数で表したい。</p>
+<p>
+  次の図では、関数 $f$ のグラフの一部に山を足して、$g$ のグラフを作る。近さの測り方として、<strong>いちばん離れたところのずれ</strong>と、<strong>2 つのグラフにはさまれた部分の面積</strong>の 2 つを考える。</p>
+
+<div class="widget" id="gap">
+  <p class="widget-title"><span class="tag">図 1.1 操作できます</span>近さを、2 通りの方法で測る</p>
+  <p class="note">灰色が $f$、青が $g$ のグラフである。茶色の縦線は、いちばん離れたところのずれ、茶色に塗った部分は、2 つのグラフにはさまれた部分を表す。</p>
+  <div class="row two">
+    <span><label for="gap-h">山の高さ <output id="gap-h-out" for="gap-h"></output></label><input type="range" id="gap-h" min="0" max="1" step="0.1" value="0.5"></span>
+    <span><label for="gap-w">山の幅 <output id="gap-w-out" for="gap-w"></output></label><input type="range" id="gap-w" min="0.02" max="1" step="0.02" value="0.5"></span>
+  </div>
+  <svg id="gap-svg" viewBox="0 0 600 290" role="img" aria-label="関数 f と、山を足した関数 g のグラフ"></svg>
+  <p class="verdict" id="gap-verdict" role="status"></p>
+</div>
+
+<p>
+  高さを 1 のままにして幅を縮めると、面積はいくらでも 0 に近づく。面積で測れば、$g$ は $f$ に近づいている。ところが、いちばん離れたところのずれは、いつまでも 1 である。<strong>近づいているかどうかが、測り方によって変わる。</strong>どちらかが間違っているわけではない。1 日の平均が知りたいなら面積のほうが、一瞬でも危険な温度を超えては困るなら最大のずれのほうが、目的に合っている。</p>
+<p>
+  そもそも、どんな測り方なら「距離」と呼んでよいのだろうか。そして、どの測り方を選んでも変わらないことと、測り方によって変わることは、どう見分けるのだろうか。この章では、この 2 つの問いに答える。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 点とは限らないものの、近さ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1880 年代</time>
+    ヴォルテラが、数ではなく、1 つの関数の値の全体によって決まる量を研究し、1887 年から一連の論文を発表する。</li>
+  <li>
+    <time>1897 年</time>
+    ヘンゼルが、関数のべき級数展開をもとに、$p$ 進数という新しい数を考え出す。今の言葉でいえば、整数の近さを、差が素数 $p$ で何回割れるかで測る考え方である。</li>
+  <li>
+    <time>1906 年</time>
+    フレシェが、学位論文「関数解析のいくつかの点について」で、要素が何であるかを問わない集合に近さを導入し、極限の理論を組み立てる。距離空間の考え方の始まりである。</li>
+  <li>
+    <time>1914 年</time>
+    ハウスドルフが『集合論の基礎』で、距離空間と位相空間の理論をまとめる。「距離空間」という名前は、ハウスドルフによる。</li>
+  <li>
+    <time>1950 年</time>
+    ハミングが、誤りを見つけて訂正する符号についての論文を発表する。のちに「ハミング距離」と呼ばれる文字列の距離は、符号の理論の基本の言葉になる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>先生は、アダマールだった</p>
+  <p>
+    フレシェは、パリのリセ・ビュフォンで、アダマールに数学を教わった。アダマールはすぐにフレシェの才能を見抜き、個別に指導した。ボルドーに移ってからも、問題を出し続けたという。フレシェは、のちにアダマールのもとで学位論文を書いた。</p>
+  <p>
+    その論文は、ヴォルテラとアダマールの考えから出発している。2 人は、関数を変数とする関数を研究していた。フレシェは、そこから一歩進んで、変数が点でも、線でも、関数でも、曲面でもかまわない理論を目指した。<strong>何が並んでいるかを忘れて、近さの性質だけに注目する。</strong>この抽象化によって、1 つの証明が、数にも関数にも同時に使えるようになった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="metric"><span class="sec-no">3</span>距離の公理</h2>
+
+<p>
+  「解析 II」第 2 章の証明を読み返すと、2 点の距離 $\|\boldsymbol{x} - \boldsymbol{y}\|$ について使った性質は、次の 3 つだけである。距離は 0 以上で、0 になるのは同じ点のときだけであること。どちらから測っても同じであること。そして、三角不等式である。これを定義にする。</p>
+
+<div class="box def" id="def-metric">
+  <p class="box-title"><span class="box-kind">定義 1.1</span>距離、距離空間</p>
+  <p>$X$ を集合とする。写像 $d : X \times X \to \mathbb{R}$ が、すべての $x, y, z \in X$ について次の 3 つを満たすとき、$d$ を $X$ 上の<span class="term">距離</span>という。</p>
+  <ul>
+    <li>(1) $d(x, y) \ge 0$ である。また、$d(x, y) = 0$ となるのは、$x = y$ のとき、そのときに限る。</li>
+    <li>(2) $d(x, y) = d(y, x)$</li>
+    <li>(3) $d(x, z) \le d(x, y) + d(y, z)$（<span class="term">三角不等式</span>）</li>
+  </ul>
+  <p>距離を 1 つ定めた集合を<span class="term">距離空間</span>といい、$(X, d)$ と書く。$X$ の要素を点という。</p>
+</div>
+
+<p>
+  三角不等式は、「寄り道をしても、近くはならない」と読める。(1) と (2) は確かめやすいことが多く、証明の中心はいつも (3) になる。</p>
+
+<div class="box ex" id="ex-rn">
+  <p class="box-title"><span class="box-kind">例 1.2</span>$\mathbb{R}^n$ の 3 つの距離</p>
+  <p>$\boldsymbol{x} = (x_1, \dots, x_n)$, $\boldsymbol{y} = (y_1, \dots, y_n)$ に対して、次のように定める。</p>
+  $$\begin{aligned} d_2(\boldsymbol{x}, \boldsymbol{y}) &= \sqrt{(x_1 - y_1)^2 + \dots + (x_n - y_n)^2} \\ d_1(\boldsymbol{x}, \boldsymbol{y}) &= |x_1 - y_1| + \dots + |x_n - y_n| \\ d_\infty(\boldsymbol{x}, \boldsymbol{y}) &= \max\{|x_1 - y_1|, \dots, |x_n - y_n|\} \end{aligned}$$
+  <p>
+    どれも距離である。(1) と (2) は明らかなので、三角不等式を確かめる。$d_2$ は「線形代数」の定理 9.3 そのものである。$d_1$ と $d_\infty$ では、座標ごとの不等式 $|x_i - z_i| \le |x_i - y_i| + |y_i - z_i|$ を使う。これを $i$ について足すと、$d_1$ の三角不等式になる。また、右辺は $d_\infty(\boldsymbol{x}, \boldsymbol{y}) + d_\infty(\boldsymbol{y}, \boldsymbol{z})$ 以下なので、左辺の最大値をとると、$d_\infty$ の三角不等式になる。</p>
+  <p>$n = 1$ なら、3 つとも $|x - y|$ に等しい。$d_2$ を<span class="term">ユークリッド距離</span>という。断りがなければ、$\mathbb{R}^n$ の距離は $d_2$ とする。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 460 260" width="460" role="img" aria-label="碁盤の目の上の 2 点 A、B と、まっすぐな線と、角を曲がる道"><rect class="panel" x="10" y="10" width="440" height="240" stroke-width="1"/><line class="line-muted" x1="45" y1="240" x2="45" y2="40" stroke-width="0.6"/><line class="line-muted" x1="95" y1="240" x2="95" y2="40" stroke-width="0.6"/><line class="line-muted" x1="145" y1="240" x2="145" y2="40" stroke-width="0.6"/><line class="line-muted" x1="195" y1="240" x2="195" y2="40" stroke-width="0.6"/><line class="line-muted" x1="245" y1="240" x2="245" y2="40" stroke-width="0.6"/><line class="line-muted" x1="295" y1="240" x2="295" y2="40" stroke-width="0.6"/><line class="line-muted" x1="345" y1="240" x2="345" y2="40" stroke-width="0.6"/><line class="line-muted" x1="395" y1="240" x2="395" y2="40" stroke-width="0.6"/><line class="line-muted" x1="30" y1="215" x2="410" y2="215" stroke-width="0.6"/><line class="line-muted" x1="30" y1="165" x2="410" y2="165" stroke-width="0.6"/><line class="line-muted" x1="30" y1="115" x2="410" y2="115" stroke-width="0.6"/><line class="line-muted" x1="30" y1="65" x2="410" y2="65" stroke-width="0.6"/><path class="c2" fill="none" stroke-width="3.4" stroke-linejoin="round" d="M95.0 215.0L295.0 215.0L295.0 65.0"/><line class="c1" x1="95" y1="215" x2="295" y2="65" stroke-width="3.2"/><circle cx="95" cy="215" r="5" style="fill:var(--text)"/><circle cx="295" cy="65" r="5" style="fill:var(--text)"/><text x="79" y="221" font-size="17" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:5px">A</text><text x="312" y="67" font-size="17" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:5px">B</text><text x="195" y="237" font-size="16" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:5px">4</text><text x="311" y="145" font-size="16" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:5px">3</text><text x="182.5" y="125.5" font-size="16" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:5px">5</text></svg></div>
+  <figcaption>
+    <b>図 1.2</b>A から B までの 3 つの距離。$d_2$ は、まっすぐ飛んだときの長さ 5 である（青）。$d_1$ は、碁盤の目の道を歩いたときの長さ $4 + 3 = 7$ である（茶色）。$d_\infty$ は、横と縦のうち長いほうの 4 である。</figcaption>
+</figure>
+
+<p>次の例のように、点の並び方をまったく気にしない距離もある。役に立たないように見えるが、思い込みを正す反例として、これから何度も登場する。</p>
+
+<div class="box ex" id="ex-discrete">
+  <p class="box-title"><span class="box-kind">例 1.3</span>離散距離</p>
+  <p>どんな集合 $X$ にも、次の距離が定まる。</p>
+  $$d(x, y) = \begin{cases} 0 & (x = y) \\ 1 & (x \ne y) \end{cases}$$
+  <p>
+    三角不等式が破れるとすれば、左辺が 1 で右辺が 0 のときだけである。右辺が 0 なら $x = y = z$ なので、左辺も 0 である。よって、破れることはない。これを<span class="term">離散距離</span>という。違う点どうしは、すべて同じだけ離れている。</p>
+</div>
+
+<div class="box ex" id="ex-hamming">
+  <p class="box-title"><span class="box-kind">例 1.4</span>文字列の距離</p>
+  <p>
+    0 と 1 を $n$ 個並べた文字列の全体を $\{0, 1\}^n$ とする。2 つの文字列について、文字が食い違う場所の個数を $d_H(x, y)$ とする。たとえば $d_H(10110, 11100) = 2$ である。</p>
+  <p>
+    $x$ と $z$ の第 $i$ 文字が違えば、$y$ の第 $i$ 文字は、少なくともどちらか一方と違う。よって、$x$ と $z$ が食い違う場所は、$x$ と $y$ が食い違う場所か、$y$ と $z$ が食い違う場所に含まれる。個数を比べると、三角不等式が分かる。これを<span class="term">ハミング距離</span>という。通信の途中で $k$ 文字が化けると、受け取る文字列は、もとの文字列から距離 $k$ だけ離れる（問 7）。</p>
+</div>
+
+<div class="box ex" id="ex-function">
+  <p class="box-title"><span class="box-kind">例 1.5</span>関数の空間</p>
+  <p>閉区間 $[a, b]$ 上の実数値連続関数の全体を、$C[a, b]$ と書く。図 1.1 の 2 つの測り方は、次のように書ける。</p>
+  $$\begin{aligned} d_\infty(f, g) &= \max_{a \le x \le b} |f(x) - g(x)| \\ d_1(f, g) &= \int_a^b |f(x) - g(x)|\,dx \end{aligned}$$
+  <p>
+    $|f - g|$ は閉区間上の連続関数なので、最大値も積分もある。三角不等式は、どちらも $|f(x) - h(x)| \le |f(x) - g(x)| + |g(x) - h(x)|$ から、例 1.2 と同じように分かる。</p>
+  <p>
+    注意がいるのは、$d_1(f, g) = 0$ なら $f = g$ となることである。対偶を示す。ある $c$ で $f(c) \ne g(c)$ とし、$\eta = |f(c) - g(c)| \gt 0$ とおく。$|f - g|$ は連続なので、$c$ を含む長さ $l \gt 0$ のある小区間の上で $|f - g| \ge \frac{\eta}{2}$ である。よって $d_1(f, g) \ge \frac{\eta l}{2} \gt 0$ となる。</p>
+</div>
+
+<p>
+  例 1.5 の最後の議論で、連続であることを使った。不連続な関数も許すと、1 点だけで値の違う 2 つの関数のあいだの面積は 0 になり、公理 (1) が壊れる。この困難をどう乗り越えるかは、「測度とルベーグ積分」の大切な話題である。</p>
+
+<div class="box def" id="def-subspace">
+  <p class="box-title"><span class="box-kind">定義 1.6</span>部分距離空間</p>
+  <p>$(X, d)$ を距離空間、$A$ を $X$ の部分集合とする。$A$ の 2 点の距離を、$X$ での距離 $d$ でそのまま測ると、$A$ も距離空間になる。これを $X$ の<span class="term">部分距離空間</span>という。</p>
+</div>
+
+<p>公理は「すべての点について」という形なので、点を減らしても成り立ち続ける。これで、区間、円周、有理数の全体など、$\mathbb{R}^n$ のどんな部分集合も距離空間になった。</p>
+
+<div class="box ex" id="ex-railway">
+  <p class="box-title"><span class="box-kind">例 1.7</span>鉄道の距離</p>
+  <p>
+    すべての線路が首都 $\boldsymbol{0}$ から放射状に延びている国を考える。同じ路線の上の 2 つの町は、まっすぐ行き来できる。違う路線の町へ行くには、首都で乗り換えなければならない。路線を $\boldsymbol{0}$ を通る直線とみると、移動の道のりは、次のようになる。</p>
+  $$d(\boldsymbol{x}, \boldsymbol{y}) = \begin{cases} \|\boldsymbol{x} - \boldsymbol{y}\| & (\text{同じ路線の上にある}) \\ \|\boldsymbol{x}\| + \|\boldsymbol{y}\| & (\text{それ以外}) \end{cases}$$
+  <p>
+    これは $\mathbb{R}^2$ 上の距離である。三角不等式を確かめよう。まず、どの場合も $d(\boldsymbol{x}, \boldsymbol{y}) \ge \|\boldsymbol{x} - \boldsymbol{y}\|$ である。$\boldsymbol{x}$ と $\boldsymbol{z}$ が同じ直線の上にあれば、次のようになる。</p>
+  $$\begin{aligned} d(\boldsymbol{x}, \boldsymbol{z}) = \|\boldsymbol{x} - \boldsymbol{z}\| &\le \|\boldsymbol{x} - \boldsymbol{y}\| + \|\boldsymbol{y} - \boldsymbol{z}\| \\ &\le d(\boldsymbol{x}, \boldsymbol{y}) + d(\boldsymbol{y}, \boldsymbol{z}) \end{aligned}$$
+  <p>
+    同じ直線の上になければ、$\boldsymbol{y} = \boldsymbol{0}$ のときは等号が成り立つ。$\boldsymbol{y} \ne \boldsymbol{0}$ なら、$\boldsymbol{y}$ は、$\boldsymbol{x}$ か $\boldsymbol{z}$ の少なくとも一方と、違う直線の上にある。$\boldsymbol{x}$ と違う直線の上にあるとすると、</p>
+  $$\begin{aligned} d(\boldsymbol{x}, \boldsymbol{y}) + d(\boldsymbol{y}, \boldsymbol{z}) &\ge \|\boldsymbol{x}\| + \|\boldsymbol{y}\| + \|\boldsymbol{y} - \boldsymbol{z}\| \\ &\ge \|\boldsymbol{x}\| + \|\boldsymbol{z}\| = d(\boldsymbol{x}, \boldsymbol{z}) \end{aligned}$$
+  <p>となる。$\boldsymbol{z}$ と違う直線の上にあるときも同じである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="balls"><span class="sec-no">4</span>開球の形</h2>
+
+<div class="box def" id="def-ball">
+  <p class="box-title"><span class="box-kind">定義 1.8</span>開球</p>
+  <p>距離空間 $(X, d)$ の点 $a$ と $r \gt 0$ に対して、$a$ からの距離が $r$ より小さい点の全体を、$a$ を中心とする半径 $r$ の<span class="term">開球</span>という。</p>
+  $$B(a, r) = \{x \in X \mid d(x, a) \lt r\}$$
+  <p>距離の違いを明らかにしたいときは、$B_d(a, r)$ と書く。</p>
+</div>
+
+<p>「球」という名前だが、丸いとは限らない。同じ平面でも、距離を替えると開球の形は大きく変わる。</p>
+
+<div class="widget" id="shape">
+  <p class="widget-title"><span class="tag">図 1.3 操作できます</span>開球は、どんな形をしているか</p>
+  <p class="note">平面に距離を 1 つ定め、点 $a$ を中心とする半径 $r$ の開球を青で描く。破線の縁は、開球に含まれない。小さな丸は原点である。</p>
+  <div class="row">
+    <label for="shape-d">距離</label>
+    <select id="shape-d">
+      <option value="two">ユークリッド距離</option>
+      <option value="one">差の絶対値の和</option>
+      <option value="max">差の絶対値の最大値</option>
+      <option value="rail">鉄道の距離</option>
+      <option value="disc">離散距離</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="shape-x">a の x 座標 <output id="shape-x-out" for="shape-x"></output></label><input type="range" id="shape-x" min="-2" max="2" step="0.5" value="1.5"></span>
+    <span><label for="shape-y">a の y 座標 <output id="shape-y-out" for="shape-y"></output></label><input type="range" id="shape-y" min="-1" max="1" step="0.5" value="1"></span>
+    <span><label for="shape-r">半径 r <output id="shape-r-out" for="shape-r"></output></label><input type="range" id="shape-r" min="0.25" max="3" step="0.25" value="1.5"></span>
+  </div>
+  <svg id="shape-svg" viewBox="0 0 600 340" role="img" aria-label="選んだ距離での開球の形"></svg>
+  <p class="verdict" id="shape-verdict" role="status"></p>
+</div>
+
+<p>
+  鉄道の距離では、半径が小さいうちは、開球は線路の上の線分でしかない。隣の路線の町は、地図の上でどんなに近くても、遠い。半径が首都までの距離を超えると、余った分だけ首都のまわりに円板が広がる。離散距離では、半径が 1 以下なら中心だけ、1 より大きければ平面の全体である。</p>
+<p>
+  関数の空間では、開球の 1 つの「点」が 1 つの関数なので、そのままでは絵に描けない。代わりに、開球に属する関数のグラフがどこを通れるかを描いてみよう。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 540 260" width="540" role="img" aria-label="関数 f のまわりの帯。g は帯に収まり、h はとがった部分がはみ出す"><rect class="panel" x="10" y="10" width="520" height="240" stroke-width="1"/><path style="fill:var(--muted);fill-opacity:.2" d="M50 66.4L54 66.3L58 66.2L62 66.4L66 66.6L70 66.9L74 67.2L78 67.6L82 68.0L86 68.5L90 68.9L94 69.2L98 69.5L102 69.8L106 70.0L110 70.0L114 70.0L118 69.9L122 69.8L126 69.5L130 69.1L134 68.7L138 68.2L142 67.7L146 67.2L150 66.6L154 66.1L158 65.6L162 65.1L166 64.7L170 64.4L174 64.3L178 64.3L182 64.4L186 64.8L190 65.3L194 66.0L198 67.0L202 68.2L206 69.6L210 71.3L214 73.2L218 75.3L222 77.7L226 80.3L230 83.0L234 86.0L238 89.0L242 92.3L246 95.6L250 99.0L254 102.5L258 105.9L262 109.4L266 112.8L270 116.2L274 119.4L278 122.5L282 125.5L286 128.3L290 130.8L294 133.1L298 135.2L302 137.0L306 138.6L310 139.8L314 140.8L318 141.4L322 141.8L326 141.9L330 141.7L334 141.3L338 140.6L342 139.7L346 138.5L350 137.2L354 135.8L358 134.1L362 132.4L366 130.6L370 128.7L374 126.8L378 124.9L382 123.0L386 121.2L390 119.4L394 117.7L398 116.0L402 114.5L406 113.1L410 111.7L414 110.5L418 109.5L422 108.5L426 107.7L430 106.9L434 106.3L438 105.7L442 105.2L446 104.8L450 104.3L454 103.9L458 103.5L462 103.0L466 102.5L470 101.9L474 101.2L478 100.4L482 99.5L486 98.5L490 97.3L490 165.3L486 166.5L482 167.5L478 168.4L474 169.2L470 169.9L466 170.5L462 171.0L458 171.5L454 171.9L450 172.3L446 172.8L442 173.2L438 173.7L434 174.3L430 174.9L426 175.7L422 176.5L418 177.5L414 178.5L410 179.7L406 181.1L402 182.5L398 184.0L394 185.7L390 187.4L386 189.2L382 191.0L378 192.9L374 194.8L370 196.7L366 198.6L362 200.4L358 202.1L354 203.8L350 205.2L346 206.5L342 207.7L338 208.6L334 209.3L330 209.7L326 209.9L322 209.8L318 209.4L314 208.8L310 207.8L306 206.6L302 205.0L298 203.2L294 201.1L290 198.8L286 196.3L282 193.5L278 190.5L274 187.4L270 184.2L266 180.8L262 177.4L258 173.9L254 170.5L250 167.0L246 163.6L242 160.3L238 157.0L234 154.0L230 151.0L226 148.3L222 145.7L218 143.3L214 141.2L210 139.3L206 137.6L202 136.2L198 135.0L194 134.0L190 133.3L186 132.8L182 132.4L178 132.3L174 132.3L170 132.4L166 132.7L162 133.1L158 133.6L154 134.1L150 134.6L146 135.2L142 135.7L138 136.2L134 136.7L130 137.1L126 137.5L122 137.8L118 137.9L114 138.0L110 138.0L106 138.0L102 137.8L98 137.5L94 137.2L90 136.9L86 136.5L82 136.0L78 135.6L74 135.2L70 134.9L66 134.6L62 134.4L58 134.2L54 134.3L50 134.4Z"/><path class="line-muted" fill="none" stroke-width="1.2" stroke-linejoin="round" d="M50.0 66.4L54.0 66.3L58.0 66.2L62.0 66.4L66.0 66.6L70.0 66.9L74.0 67.2L78.0 67.6L82.0 68.0L86.0 68.5L90.0 68.9L94.0 69.2L98.0 69.5L102.0 69.8L106.0 70.0L110.0 70.0L114.0 70.0L118.0 69.9L122.0 69.8L126.0 69.5L130.0 69.1L134.0 68.7L138.0 68.2L142.0 67.7L146.0 67.2L150.0 66.6L154.0 66.1L158.0 65.6L162.0 65.1L166.0 64.7L170.0 64.4L174.0 64.3L178.0 64.3L182.0 64.4L186.0 64.8L190.0 65.3L194.0 66.0L198.0 67.0L202.0 68.2L206.0 69.6L210.0 71.3L214.0 73.2L218.0 75.3L222.0 77.7L226.0 80.3L230.0 83.0L234.0 86.0L238.0 89.0L242.0 92.3L246.0 95.6L250.0 99.0L254.0 102.5L258.0 105.9L262.0 109.4L266.0 112.8L270.0 116.2L274.0 119.4L278.0 122.5L282.0 125.5L286.0 128.3L290.0 130.8L294.0 133.1L298.0 135.2L302.0 137.0L306.0 138.6L310.0 139.8L314.0 140.8L318.0 141.4L322.0 141.8L326.0 141.9L330.0 141.7L334.0 141.3L338.0 140.6L342.0 139.7L346.0 138.5L350.0 137.2L354.0 135.8L358.0 134.1L362.0 132.4L366.0 130.6L370.0 128.7L374.0 126.8L378.0 124.9L382.0 123.0L386.0 121.2L390.0 119.4L394.0 117.7L398.0 116.0L402.0 114.5L406.0 113.1L410.0 111.7L414.0 110.5L418.0 109.5L422.0 108.5L426.0 107.7L430.0 106.9L434.0 106.3L438.0 105.7L442.0 105.2L446.0 104.8L450.0 104.3L454.0 103.9L458.0 103.5L462.0 103.0L466.0 102.5L470.0 101.9L474.0 101.2L478.0 100.4L482.0 99.5L486.0 98.5L490.0 97.3" stroke-dasharray="6 5"/><path class="line-muted" fill="none" stroke-width="1.2" stroke-linejoin="round" d="M50.0 134.4L54.0 134.3L58.0 134.2L62.0 134.4L66.0 134.6L70.0 134.9L74.0 135.2L78.0 135.6L82.0 136.0L86.0 136.5L90.0 136.9L94.0 137.2L98.0 137.5L102.0 137.8L106.0 138.0L110.0 138.0L114.0 138.0L118.0 137.9L122.0 137.8L126.0 137.5L130.0 137.1L134.0 136.7L138.0 136.2L142.0 135.7L146.0 135.2L150.0 134.6L154.0 134.1L158.0 133.6L162.0 133.1L166.0 132.7L170.0 132.4L174.0 132.3L178.0 132.3L182.0 132.4L186.0 132.8L190.0 133.3L194.0 134.0L198.0 135.0L202.0 136.2L206.0 137.6L210.0 139.3L214.0 141.2L218.0 143.3L222.0 145.7L226.0 148.3L230.0 151.0L234.0 154.0L238.0 157.0L242.0 160.3L246.0 163.6L250.0 167.0L254.0 170.5L258.0 173.9L262.0 177.4L266.0 180.8L270.0 184.2L274.0 187.4L278.0 190.5L282.0 193.5L286.0 196.3L290.0 198.8L294.0 201.1L298.0 203.2L302.0 205.0L306.0 206.6L310.0 207.8L314.0 208.8L318.0 209.4L322.0 209.8L326.0 209.9L330.0 209.7L334.0 209.3L338.0 208.6L342.0 207.7L346.0 206.5L350.0 205.2L354.0 203.8L358.0 202.1L362.0 200.4L366.0 198.6L370.0 196.7L374.0 194.8L378.0 192.9L382.0 191.0L386.0 189.2L390.0 187.4L394.0 185.7L398.0 184.0L402.0 182.5L406.0 181.1L410.0 179.7L414.0 178.5L418.0 177.5L422.0 176.5L426.0 175.7L430.0 174.9L434.0 174.3L438.0 173.7L442.0 173.2L446.0 172.8L450.0 172.3L454.0 171.9L458.0 171.5L462.0 171.0L466.0 170.5L470.0 169.9L474.0 169.2L478.0 168.4L482.0 167.5L486.0 166.5L490.0 165.3" stroke-dasharray="6 5"/><path class="line" fill="none" stroke-width="2.2" stroke-linejoin="round" d="M50.0 100.4L54.0 100.3L58.0 100.2L62.0 100.4L66.0 100.6L70.0 100.9L74.0 101.2L78.0 101.6L82.0 102.0L86.0 102.5L90.0 102.9L94.0 103.2L98.0 103.5L102.0 103.8L106.0 104.0L110.0 104.0L114.0 104.0L118.0 103.9L122.0 103.8L126.0 103.5L130.0 103.1L134.0 102.7L138.0 102.2L142.0 101.7L146.0 101.2L150.0 100.6L154.0 100.1L158.0 99.6L162.0 99.1L166.0 98.7L170.0 98.4L174.0 98.3L178.0 98.3L182.0 98.4L186.0 98.8L190.0 99.3L194.0 100.0L198.0 101.0L202.0 102.2L206.0 103.6L210.0 105.3L214.0 107.2L218.0 109.3L222.0 111.7L226.0 114.3L230.0 117.0L234.0 120.0L238.0 123.0L242.0 126.3L246.0 129.6L250.0 133.0L254.0 136.5L258.0 139.9L262.0 143.4L266.0 146.8L270.0 150.2L274.0 153.4L278.0 156.5L282.0 159.5L286.0 162.3L290.0 164.8L294.0 167.1L298.0 169.2L302.0 171.0L306.0 172.6L310.0 173.8L314.0 174.8L318.0 175.4L322.0 175.8L326.0 175.9L330.0 175.7L334.0 175.3L338.0 174.6L342.0 173.7L346.0 172.5L350.0 171.2L354.0 169.8L358.0 168.1L362.0 166.4L366.0 164.6L370.0 162.7L374.0 160.8L378.0 158.9L382.0 157.0L386.0 155.2L390.0 153.4L394.0 151.7L398.0 150.0L402.0 148.5L406.0 147.1L410.0 145.7L414.0 144.5L418.0 143.5L422.0 142.5L426.0 141.7L430.0 140.9L434.0 140.3L438.0 139.7L442.0 139.2L446.0 138.8L450.0 138.3L454.0 137.9L458.0 137.5L462.0 137.0L466.0 136.5L470.0 135.9L474.0 135.2L478.0 134.4L482.0 133.5L486.0 132.5L490.0 131.3"/><path class="c1" fill="none" stroke-width="2.6" stroke-linejoin="round" d="M50.0 104.2L54.0 99.6L58.0 95.2L62.0 91.2L66.0 87.7L70.0 85.1L74.0 83.4L78.0 82.8L82.0 83.2L86.0 84.6L90.0 87.0L94.0 90.2L98.0 94.1L102.0 98.5L106.0 103.0L110.0 107.6L114.0 111.8L118.0 115.6L122.0 118.6L126.0 120.7L130.0 121.7L134.0 121.7L138.0 120.6L142.0 118.4L146.0 115.3L150.0 111.4L154.0 106.9L158.0 102.0L162.0 97.1L166.0 92.4L170.0 88.1L174.0 84.5L178.0 81.8L182.0 80.2L186.0 79.8L190.0 80.6L194.0 82.7L198.0 85.9L202.0 90.2L206.0 95.4L210.0 101.3L214.0 107.6L218.0 114.2L222.0 120.7L226.0 126.9L230.0 132.6L234.0 137.7L238.0 141.9L242.0 145.2L246.0 147.6L250.0 149.0L254.0 149.7L258.0 149.6L262.0 149.0L266.0 148.0L270.0 146.9L274.0 145.9L278.0 145.1L282.0 144.9L286.0 145.2L290.0 146.3L294.0 148.1L298.0 150.8L302.0 154.2L306.0 158.3L310.0 162.9L314.0 167.7L318.0 172.7L322.0 177.5L326.0 182.0L330.0 185.8L334.0 188.9L338.0 190.9L342.0 191.8L346.0 191.5L350.0 190.0L354.0 187.2L358.0 183.4L362.0 178.6L366.0 173.1L370.0 167.0L374.0 160.7L378.0 154.3L382.0 148.3L386.0 142.7L390.0 137.9L394.0 134.0L398.0 131.2L402.0 129.5L406.0 129.0L410.0 129.6L414.0 131.2L418.0 133.6L422.0 136.7L426.0 140.3L430.0 144.0L434.0 147.6L438.0 151.0L442.0 153.7L446.0 155.7L450.0 156.8L454.0 156.9L458.0 155.9L462.0 153.9L466.0 150.9L470.0 147.0L474.0 142.5L478.0 137.4L482.0 132.0L486.0 126.6L490.0 121.4"/><path class="c2" fill="none" stroke-width="2.6" stroke-linejoin="round" d="M50.0 104.4L54.0 104.3L58.0 104.2L62.0 104.4L66.0 104.6L70.0 104.9L74.0 105.2L78.0 105.6L82.0 106.0L86.0 106.5L90.0 106.9L94.0 107.2L98.0 107.5L102.0 107.8L106.0 108.0L110.0 108.0L114.0 108.0L118.0 107.9L122.0 107.8L126.0 107.5L130.0 107.1L134.0 106.7L138.0 106.2L142.0 105.7L146.0 105.2L150.0 104.6L154.0 104.1L158.0 103.6L162.0 103.1L166.0 102.7L170.0 102.4L174.0 102.3L178.0 102.3L182.0 102.4L186.0 102.8L190.0 103.3L194.0 104.0L198.0 105.0L202.0 106.2L206.0 107.6L210.0 109.3L214.0 111.2L218.0 113.3L222.0 115.7L226.0 118.3L230.0 121.0L234.0 124.0L238.0 127.0L242.0 130.3L246.0 133.6L250.0 137.0L254.0 140.5L258.0 143.9L262.0 147.4L266.0 150.8L270.0 154.2L274.0 157.4L278.0 160.5L282.0 163.5L286.0 166.3L290.0 168.8L294.0 171.1L298.0 173.2L302.0 175.0L306.0 176.6L310.0 177.8L314.0 178.8L318.0 179.4L321.0 179.7L322.0 169.8L326.0 129.9L330.0 89.7L330.0 89.7L334.0 129.3L338.0 168.6L339.0 178.4L342.0 177.7L346.0 176.5L350.0 175.2L354.0 173.8L358.0 172.1L362.0 170.4L366.0 168.6L370.0 166.7L374.0 164.8L378.0 162.9L382.0 161.0L386.0 159.2L390.0 157.4L394.0 155.7L398.0 154.0L402.0 152.5L406.0 151.1L410.0 149.7L414.0 148.5L418.0 147.5L422.0 146.5L426.0 145.7L430.0 144.9L434.0 144.3L438.0 143.7L442.0 143.2L446.0 142.8L450.0 142.3L454.0 141.9L458.0 141.5L462.0 141.0L466.0 140.5L470.0 139.9L474.0 139.2L478.0 138.4L482.0 137.5L486.0 136.5L490.0 135.3"/><line class="line" x1="38" y1="66.4491" x2="38" y2="100.449" stroke-width="1.4"/><line class="line" x1="34" y1="66.4491" x2="42" y2="66.4491" stroke-width="1.4"/><line class="line" x1="34" y1="100.449" x2="42" y2="100.449" stroke-width="1.4"/><text x="27" y="88.4491" font-size="16" text-anchor="middle">ε</text><text x="502" y="136.279" font-size="17" text-anchor="middle" style="font-style:italic">f</text><text x="214" y="157.582" font-size="17" text-anchor="middle" style="font-style:italic">g</text><line class="line-muted" x1="206" y1="143.582" x2="199" y2="91.9302" stroke-width="1"/><text x="350" y="75" font-size="17" text-anchor="middle" style="font-style:italic">h</text><line class="line-muted" x1="50" y1="225" x2="490" y2="225" stroke-width="1"/><text x="50" y="243" font-size="16" text-anchor="middle" style="font-style:italic">a</text><text x="490" y="243" font-size="16" text-anchor="middle" style="font-style:italic">b</text></svg></div>
+  <figcaption>
+    <b>図 1.4</b>$C[a, b]$ の、$f$ を中心とする開球。$d_\infty$ での $B(f, \varepsilon)$ は、グラフ全体が灰色の帯に収まる連続関数の集まりである。青の $g$ は属し、茶色の $h$ は属さない。$d_1$ で測ると、$h$ は、とがった部分が十分に細ければ、$f$ のすぐ近くにある。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="convergence"><span class="sec-no">5</span>点列の収束</h2>
+
+<div class="box def" id="def-conv">
+  <p class="box-title"><span class="box-kind">定義 1.9</span>点列の収束</p>
+  <p>距離空間 $(X, d)$ の点列 $(x_n)$ が点 $a \in X$ に<span class="term">収束</span>するとは、$d(x_n, a) \to 0$ となることである。このとき、$x_n \to a$ と書き、$a$ を $(x_n)$ の極限という。</p>
+</div>
+
+<p>点列の収束を、0 に近づく数列の問題に直している。開球の言葉では、どんな $\varepsilon \gt 0$ についても、ある番号から先の $x_n$ がすべて $B(a, \varepsilon)$ に入る、ということである。</p>
+
+<div class="box thm" id="thm-limit">
+  <p class="box-title"><span class="box-kind">定理 1.10</span>極限の基本性質</p>
+  <p>距離空間 $(X, d)$ で、次が成り立つ。</p>
+  <ul>
+    <li>(1) 点列の極限は、あるとすればただ 1 つである。</li>
+    <li>(2) $x_n \to a$, $y_n \to b$ なら、$d(x_n, y_n) \to d(a, b)$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: どちらも、三角不等式で、知りたい距離を 0 に近づく距離の和で抑える。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $x_n \to a$ かつ $x_n \to b$ とする。すべての $n$ で $0 \le d(a, b) \le d(a, x_n) + d(x_n, b)$ であり、右辺は 0 に収束する。よって $d(a, b) = 0$ で、公理 (1) により $a = b$ である。</p>
+  <p>(2) 三角不等式を 2 回使うと、次の 2 つが得られる。</p>
+  $$\begin{aligned} d(x_n, y_n) &\le d(x_n, a) + d(a, b) + d(b, y_n) \\ d(a, b) &\le d(a, x_n) + d(x_n, y_n) + d(y_n, b) \end{aligned}$$
+  <p>合わせると $|d(x_n, y_n) - d(a, b)| \le d(x_n, a) + d(y_n, b)$ となり、右辺は 0 に収束する。<span class="qed">∎</span></p>
+</div>
+
+<p>(1) の証明では、3 つの公理がすべて使われている。どれか 1 つでも欠けると、この証明は通らない。</p>
+
+<div class="box ex" id="ex-conv">
+  <p class="box-title"><span class="box-kind">例 1.11</span>収束の意味は、距離で決まる</p>
+  <ul>
+    <li><strong>$\mathbb{R}^n$ と $d_2$。</strong>「解析 II」の定義 2.1 の収束と同じである。</li>
+    <li><strong>離散距離。</strong>$x_n \to a$ なら、ある番号から先では $d(x_n, a) \lt 1$、つまり $x_n = a$ である。収束する点列は、途中から動かなくなる点列だけである。数直線に離散距離を入れると、$\frac{1}{n}$ は 0 に収束しない。</li>
+    <li><strong>$C[a, b]$ と $d_\infty$。</strong>$d_\infty(f_n, f) \to 0$ は、$f_n$ が $f$ に一様収束することである。</li>
+    <li>
+      <strong>$C[0, 1]$ と $d_1$。</strong>$0$ から $\frac{1}{n}$ までに高さ 1 の三角形の山があり、ほかでは 0 である関数を $f_n$ とする。$d_1(f_n, 0) = \frac{1}{2n} \to 0$ なので、$d_1$ では 0 に収束する。一方、$d_\infty(f_n, 0) = 1$ なので、$d_\infty$ では 0 に収束しない。</li>
+  </ul>
+</div>
+
+<p>
+  一様収束は、関数の空間という距離空間での、ただの点列の収束だった。「解析 II」第 1 章で関数の列として苦労して扱ったものが、ここでは 1 つの点の動きに見える。なお、$[a, b]$ 上の連続関数の<strong>各点収束</strong>は、どんな距離をとっても、その距離での収束として表すことができない。その理由は、あとの章で明らかになる。</p>
+
+<!-- ================================================================ -->
+<h2 id="opensets"><span class="sec-no">6</span>開集合と閉集合</h2>
+
+<div class="box def" id="def-open">
+  <p class="box-title"><span class="box-kind">定義 1.12</span>開集合、閉集合</p>
+  <p>$(X, d)$ を距離空間とする。</p>
+  <ul>
+    <li>(1) $X$ の部分集合 $U$ が<span class="term">開集合</span>であるとは、どの $a \in U$ についても、ある $r \gt 0$ があって $B(a, r) \subset U$ となることである。</li>
+    <li>(2) $X$ の部分集合 $F$ が<span class="term">閉集合</span>であるとは、補集合 $X \setminus F$ が開集合であることである。</li>
+  </ul>
+</div>
+
+<p>$\mathbb{R}^n$ での定義と、同じ形である。証明も、長さ $\|\boldsymbol{x} - \boldsymbol{y}\|$ を $d(x, y)$ に置き換えるだけで済む。3 つの定理を、まとめて確かめておこう。</p>
+
+<div class="box thm" id="thm-ball">
+  <p class="box-title"><span class="box-kind">定理 1.13</span>開球は開集合である</p>
+  <p>距離空間の開球 $B(a, r)$ は開集合である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$x \in B(a, r)$ とし、$s = r - d(x, a)$ とおく。$s \gt 0$ である。$y \in B(x, s)$ なら、</p>
+  $$d(y, a) \le d(y, x) + d(x, a) \lt s + d(x, a) = r$$
+  <p>なので、$y \in B(a, r)$ である。よって $B(x, s) \subset B(a, r)$ となる。<span class="qed">∎</span></p>
+</div>
+
+<div class="box thm" id="thm-axioms">
+  <p class="box-title"><span class="box-kind">定理 1.14</span>開集合の 3 つの性質</p>
+  <p>距離空間 $X$ の開集合について、次が成り立つ。</p>
+  <ul>
+    <li>(1) 空集合 $\emptyset$ と全体 $X$ は、開集合である。</li>
+    <li>(2) 開集合をいくつ合わせても（無限個でも）、和集合は開集合である。</li>
+    <li>(3) 有限個の開集合の共通部分は、開集合である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $\emptyset$ には点がないので、確かめることがない。どんな開球も $X$ に含まれるので、$X$ も開集合である。</p>
+  <p>(2) 和集合の点 $a$ は、どれかの開集合 $U$ に属する。$B(a, r) \subset U$ となる開球は、和集合にも含まれる。</p>
+  <p>
+    (3) $a \in U_1 \cap \dots \cap U_m$ とし、$B(a, r_i) \subset U_i$ となる $r_i \gt 0$ をとる。$r_1, \dots, r_m$ のうち最小のものを $r$ とすると、$r \gt 0$ で、$B(a, r) \subset U_1 \cap \dots \cap U_m$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>補集合をとれば、ド・モルガンの法則により、閉集合についての性質が得られる。$\emptyset$ と $X$ は閉集合である。閉集合の共通部分は、無限個でも閉集合である。有限個の閉集合の和集合は、閉集合である。</p>
+
+<div class="box thm" id="thm-closed">
+  <p class="box-title"><span class="box-kind">定理 1.15</span>閉集合は、極限をとっても外に出ない集合である</p>
+  <p>距離空間 $X$ の部分集合 $F$ が閉集合であることは、$F$ の点からなる点列が $a \in X$ に収束すれば必ず $a \in F$ となることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$F$ を閉集合とし、$F$ の点列 $(x_n)$ が $a \notin F$ に収束したとする。補集合は開集合なので、ある $r \gt 0$ について $B(a, r)$ は $F$ の点を含まない。ところが、$n$ が大きければ $x_n \in B(a, r)$ なので、矛盾する。</p>
+  <p>
+    $F$ が閉集合でないとする。補集合は開集合でないので、補集合の点 $a$ で、どの開球 $B(a, r)$ も $F$ の点を含むものがある。各 $n$ について、$B\left(a, \frac{1}{n}\right)$ に属する $F$ の点 $x_n$ を選ぶ。$x_n \to a$ だが、$a \notin F$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-open">
+  <p class="box-title"><span class="box-kind">例 1.16</span>いろいろな開集合と閉集合</p>
+  <ul>
+    <li>どの距離空間でも、1 点だけの集合 $\{a\}$ は閉集合である。そこから作れる点列は $a, a, a, \dots$ だけで、極限は $a$ だからである。</li>
+    <li>離散距離では、$B(a, 1) = \{a\}$ なので、1 点だけの集合は開集合でもある。定理 1.14 (2) により、<strong>どんな部分集合も開集合で、したがって閉集合でもある</strong>。</li>
+    <li>$C[a, b]$ の中で、すべての $x$ で $f(x) \ge 0$ となる $f$ の全体は、$d_\infty$ について閉集合である。$f_n \ge 0$ で $f_n$ が $f$ に一様収束するなら、どの $x$ でも $f(x) = \lim f_n(x) \ge 0$ となるからである。</li>
+  </ul>
+</div>
+
+<h3>どの空間の中で見るか</h3>
+
+<p>
+  開集合の定義に現れる開球は、$X$ の点だけでできている。だから、全体の空間 $X$ を変えると、開集合かどうかも変わる。たとえば $X = [0, 1)$ を、数直線の部分距離空間とする。$X$ の中では、$B\left(0, \frac{1}{2}\right) = \left[0, \frac{1}{2}\right)$ である。0 の左側には点がないので、これが 0 のまわりの開球であり、開集合である。もちろん、$\mathbb{R}$ の中では開集合でない。</p>
+
+<div class="box thm" id="thm-sub">
+  <p class="box-title"><span class="box-kind">定理 1.17</span>部分距離空間の開集合</p>
+  <p>$A$ を距離空間 $X$ の部分距離空間とする。$V \subset A$ が $A$ の開集合であることは、$X$ のある開集合 $U$ について $V = U \cap A$ となることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $A$ での開球は、$X$ での開球と $A$ の共通部分である。$V$ を開球の和集合として書き、それぞれの開球を $X$ の開球に広げる。</p>
+  <p>
+    <span class="proof-head">証明</span>$X$ での開球を $B(a, r)$ と書く。$a \in A$ なら、$A$ での開球は $B(a, r) \cap A$ である。</p>
+  <p>
+    $V = U \cap A$ で、$U$ が $X$ の開集合とする。$a \in V$ なら、ある $r \gt 0$ について $B(a, r) \subset U$ なので、$B(a, r) \cap A \subset U \cap A = V$ である。よって、$V$ は $A$ の開集合である。</p>
+  <p>
+    逆に、$V$ が $A$ の開集合とする。各 $a \in V$ について、$B(a, r_a) \cap A \subset V$ となる $r_a \gt 0$ を選び、$B(a, r_a)$ をすべての $a \in V$ について合わせた和集合を $U$ とする。定理 1.13 と定理 1.14 (2) により、$U$ は $X$ の開集合である。作り方から $U \cap A \subset V$ である。また、$V$ の点 $a$ は $B(a, r_a)$ と $A$ の両方に属するので、$V \subset U \cap A$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="equivalent"><span class="sec-no">7</span>距離が違っても、変わらないもの</h2>
+
+<p>
+  平面の開球は、$d_2$ では円板、$d_1$ ではひし形、$d_\infty$ では正方形だった。形は違うのに、点列の収束の意味は 3 つとも同じである。どの距離で測っても、「すべての座標が収束すること」になるからである。距離が違うのに同じになっているものは、何だろうか。</p>
+
+<div class="box def" id="def-equiv">
+  <p class="box-title"><span class="box-kind">定義 1.18</span>同値な距離</p>
+  <p>集合 $X$ 上の 2 つの距離 $d$, $d'$ が<span class="term">同値</span>であるとは、$d$ についての開集合の全体と、$d'$ についての開集合の全体が一致することである。</p>
+</div>
+
+<div class="box thm" id="thm-equiv">
+  <p class="box-title"><span class="box-kind">定理 1.19</span>同値な距離の判定</p>
+  <p>$X$ 上の 2 つの距離 $d$, $d'$ について、次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) $d$ と $d'$ は同値である。</li>
+    <li>(2) どの点列 $(x_n)$ と点 $a$ についても、$d$ で $x_n \to a$ となることと、$d'$ で $x_n \to a$ となることは同値である。</li>
+    <li>(3) どの点 $a$ と $\varepsilon \gt 0$ についても、ある $\delta \gt 0$ があって、$B_d(a, \delta) \subset B_{d'}(a, \varepsilon)$ かつ $B_{d'}(a, \delta) \subset B_d(a, \varepsilon)$ となる。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) ⇒ (3) ⇒ (2) ⇒ (1) の順に示す。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>(1) ⇒ (3)。</strong>$B_{d'}(a, \varepsilon)$ は、$d'$ についての開集合なので、(1) により $d$ についても開集合である。$a$ はこれに属するので、ある $\delta_1 \gt 0$ について $B_d(a, \delta_1) \subset B_{d'}(a, \varepsilon)$ となる。$d$ と $d'$ を入れ替えて $\delta_2$ をとり、小さいほうを $\delta$ とすればよい。</p>
+  <p>
+    <strong>(3) ⇒ (2)。</strong>$d$ で $x_n \to a$ とする。$\varepsilon \gt 0$ に対して (3) の $\delta$ をとると、ある番号から先では $x_n \in B_d(a, \delta) \subset B_{d'}(a, \varepsilon)$ となる。よって、$d'$ でも $x_n \to a$ である。逆も同じである。</p>
+  <p>
+    <strong>(2) ⇒ (1)。</strong>定理 1.15 により、閉集合かどうかは、どの点列がどこに収束するかだけで決まる。よって、$d$ と $d'$ の閉集合は一致し、補集合をとれば、開集合も一致する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-equiv">
+  <p class="box-title"><span class="box-kind">例 1.20</span>同値な距離と、同値でない距離</p>
+  <p>
+    <strong>$\mathbb{R}^n$ の $d_1$, $d_2$, $d_\infty$ は、どの 2 つも同値である。</strong>次の不等式が成り立つからである。</p>
+  $$d_\infty(\boldsymbol{x}, \boldsymbol{y}) \le d_2(\boldsymbol{x}, \boldsymbol{y}) \le d_1(\boldsymbol{x}, \boldsymbol{y}) \le n\,d_\infty(\boldsymbol{x}, \boldsymbol{y})$$
+  <p>1 つの距離で $d(\boldsymbol{x}_k, \boldsymbol{a}) \to 0$ なら、ほかの 2 つでもそうなるので、定理 1.19 の (2) が成り立つ。</p>
+  <p>
+    <strong>$C[0, 1]$ の $d_\infty$ と $d_1$ は、同値でない。</strong>$d_1(f, g) \le d_\infty(f, g)$ なので、$d_\infty$ で収束すれば $d_1$ でも収束する。しかし、例 1.11 の細くなる山は、$d_1$ では 0 に収束し、$d_\infty$ では収束しない。</p>
+  <p>
+    <strong>$\mathbb{R}$ のふつうの距離と離散距離は、同値でない。</strong>離散距離では、$\{0\}$ が開集合になる。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 380 350" width="380" role="img" aria-label="同じ中心をもつ、ひし形、円、正方形、大きなひし形の入れ子"><rect class="panel" x="10" y="10" width="360" height="330" stroke-width="1"/><path class="c2" fill="none" stroke-width="2.2" stroke-linejoin="round" d="M340.0 175.0L190.0 25.0L40.0 175.0L190.0 325.0Z" stroke-dasharray="6 5"/><rect x="115" y="100" width="150" height="150" class="line-muted" stroke-width="2.4"/><circle class="c1" cx="190" cy="175" r="75" stroke-width="2.6" style="fill:var(--shade)"/><path class="c2" fill="none" stroke-width="2.6" stroke-linejoin="round" d="M265.0 175.0L190.0 100.0L115.0 175.0L190.0 250.0Z" style="fill:var(--shade-2)"/><circle cx="190" cy="175" r="4" style="fill:var(--text)"/></svg></div>
+  <figcaption>
+    <b>図 1.5</b>平面の、同じ点を中心とする開球。内側から順に、$d_1$ の半径 $r$（茶色のひし形）、$d_2$ の半径 $r$（青の円）、$d_\infty$ の半径 $r$（灰色の正方形）、$d_1$ の半径 $2r$（茶色の破線）である。どの形の中にも、ほかの形の小さな開球が入る。</figcaption>
+</figure>
+
+<p>
+  同値な距離は、数としての距離は違っていても、同じ点列を収束させ、同じ集合を開集合と呼ぶ。そうであれば、収束や連続を論じるのに、距離の値そのものは必要以上の情報だったことになる。<strong>本当に必要なのは、どの集合が開集合か、ということだけである。</strong>それなら、距離を忘れて、開集合から出発してはどうだろうか。定理 1.14 の 3 つの性質が、そのときの公理になる。これが、次の章の主題である。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>差の 2 乗も、近さを表すのだから距離である</p>
+  <p>
+    正しくない。$\mathbb{R}$ で $d(x, y) = (x - y)^2$ とすると、$d(0, 2) = 4$ だが、$d(0, 1) + d(1, 2) = 2$ である。寄り道をしたほうが近くなり、三角不等式が破れる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>半径の大きい開球は、半径の小さい開球に含まれることはない</p>
+  <p>
+    同じ集合になる場合を除いても、正しくない。$X = [-3, 3]$ を数直線の部分距離空間とする。$B(0, 3.5)$ は $X$ の全体である。一方、$B(2, 4) = (-2, 3]$ である。半径 4 の開球が、半径 3.5 の開球の中に、すき間を残して収まっている。$X$ の外には点がないからである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$d(x, a) \le r$ となる点の全体は、開球 $B(a, r)$ に極限の点を付け加えたものである</p>
+  <p>
+    $\mathbb{R}^n$ では正しいが、一般には正しくない。2 点以上の集合に離散距離を入れて $r = 1$ とすると、$d(x, a) \le 1$ となる点の全体は $X$ である。しかし、$B(a, 1) = \{a\}$ は、それだけで閉集合であり、極限をとっても増えない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$d(x_n, x_{n+1}) \to 0$ なら、点列 $(x_n)$ は収束する</p>
+  <p>
+    正しくない。$\mathbb{R}$ で $x_n = \sqrt{n}$ とすると、$\sqrt{n + 1} - \sqrt{n} = \frac{1}{\sqrt{n + 1} + \sqrt{n}} \to 0$ だが、$x_n$ はいくらでも大きくなる。さらに、距離空間によっては、コーシー列であっても収束しないことがある。有理数の全体 $\mathbb{Q}$ では、$\sqrt{2}$ に近づく有理数の列がそうである。この問題は、第 8 章で扱う。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の $d$ は、$\mathbb{R}$ 上の距離か。距離なら証明し、そうでなければ、どの公理が破れるかを例で示せ。</p>
+  <ol type="a">
+    <li>$d(x, y) = |x^2 - y^2|$</li>
+    <li>$d(x, y) = |x^3 - y^3|$</li>
+    <li>$d(x, y) = \sqrt{|x - y|}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 距離でない。$d(1, -1) = 0$ だが、$1 \ne -1$ なので、公理 (1) が破れる。</p>
+      <p>
+        (b) 距離である。$x \mapsto x^3$ は単射なので、$|x^3 - y^3| = 0$ なら $x = y$ である。三角不等式は、3 つの実数 $x^3, y^3, z^3$ についての、ふつうの三角不等式である。</p>
+      <p>
+        (c) 距離である。(1) と (2) は明らかである。$s, t \ge 0$ なら、$(\sqrt{s} + \sqrt{t})^2 = s + t + 2\sqrt{st} \ge s + t$ なので、$\sqrt{s + t} \le \sqrt{s} + \sqrt{t}$ である。よって、次が成り立つ。</p>
+      $$\begin{aligned} \sqrt{|x - z|} &\le \sqrt{|x - y| + |y - z|} \\ &\le \sqrt{|x - y|} + \sqrt{|y - z|} \end{aligned}$$
+      <p>(b) と同じ考え方で、単射 $\varphi : X \to \mathbb{R}$ があれば、いつでも $|\varphi(x) - \varphi(y)|$ は $X$ 上の距離になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の距離を求めよ。</p>
+  <ol type="a">
+    <li>$\mathbb{R}^2$ の 2 点 $(1, 2)$, $(6, -10)$ の、$d_1$, $d_2$, $d_\infty$</li>
+    <li>文字列 $1100101$ と $1010111$ のハミング距離</li>
+    <li>$C[0, 1]$ の 2 つの関数 $f(x) = x$, $g(x) = x^2$ の、$d_\infty$ と $d_1$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 座標の差は 5 と 12 なので、$d_1 = 17$, $d_2 = 13$, $d_\infty = 12$ である。</p>
+      <p>(b) 第 2、第 3、第 6 の文字が違うので、3 である。</p>
+      <p>
+        (c) $0 \le x \le 1$ で $x - x^2 = \frac{1}{4} - \left(x - \frac{1}{2}\right)^2 \ge 0$ である。最大値は $x = \frac{1}{2}$ での $\frac{1}{4}$ なので、$d_\infty = \frac{1}{4}$ である。$d_1 = \int_0^1 (x - x^2)\,dx = \frac{1}{2} - \frac{1}{3} = \frac{1}{6}$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>数直線の部分距離空間について答えよ。</p>
+  <ol type="a">
+    <li>$\mathbb{Z}$ で、$B(0, 1)$ と $B(0, 2.5)$ を求めよ。また、$\mathbb{Z}$ の部分集合はすべて $\mathbb{Z}$ の開集合であることを示せ。</li>
+    <li>$X = [0, 1] \cup [2, 3]$ で、$[0, 1]$ は開集合か、閉集合か。</li>
+    <li>$\mathbb{Q}$ で、$-\sqrt{2} \lt x \lt \sqrt{2}$ となる有理数 $x$ の全体は、開集合か、閉集合か。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) $B(0, 1) = \{0\}$、$B(0, 2.5) = \{-2, -1, 0, 1, 2\}$ である。どの整数 $a$ についても $B(a, 1) = \{a\}$ なので、部分集合 $U$ が $a$ を含めば、$B(a, 1) \subset U$ となる。よって、$U$ は開集合である。</p>
+      <p>
+        (b) 開集合であり、閉集合でもある。$a \in [0, 1]$ なら、$X$ の中での $B(a, 1)$ は $[0, 1]$ に含まれるので、開集合である。同じ理由で $[2, 3]$ も開集合なので、その補集合である $[0, 1]$ は閉集合である。</p>
+      <p>
+        (c) 開集合であり、閉集合でもある。$\mathbb{R}$ の開集合 $(-\sqrt{2}, \sqrt{2})$ と $\mathbb{Q}$ の共通部分なので、定理 1.17 により $\mathbb{Q}$ の開集合である。補集合は、$x \lt -\sqrt{2}$ または $x \gt \sqrt{2}$ となる有理数の全体で、$\sqrt{2}$ も $-\sqrt{2}$ も有理数でないので、これも $\mathbb{R}$ の開集合と $\mathbb{Q}$ の共通部分である。</p>
+      <p>全体でも空でもないのに、開かつ閉である集合がある。これは、空間が「つながっていない」ことの目印である。第 7 章で、これを定義に使う。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$d$ が集合 $X$ 上の距離なら、次の $d'$ も距離であり、$d$ と同値であることを示せ。</p>
+  $$d'(x, y) = \frac{d(x, y)}{1 + d(x, y)}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$t \ge 0$ で $\varphi(t) = \frac{t}{1 + t} = 1 - \frac{1}{1 + t}$ とする。$\varphi$ は増加関数で、$\varphi(0) = 0$ である。$d' = \varphi(d)$ なので、(1) と (2) は明らかである。$s, t \ge 0$ なら、</p>
+      $$\begin{aligned} \varphi(s + t) &= \frac{s}{1 + s + t} + \frac{t}{1 + s + t} \\ &\le \frac{s}{1 + s} + \frac{t}{1 + t} = \varphi(s) + \varphi(t) \end{aligned}$$
+      <p>である。$s = d(x, y)$, $t = d(y, z)$ とすると、$\varphi$ が増加関数であることと合わせて、次のように三角不等式が分かる。</p>
+      $$\begin{aligned} d'(x, z) = \varphi(d(x, z)) &\le \varphi(s + t) \\ &\le d'(x, y) + d'(y, z) \end{aligned}$$
+      <p>
+        同値であることは、点列で調べる。$d(x_n, a) \to 0$ なら、$0 \le d'(x_n, a) \le d(x_n, a)$ なので、$d'(x_n, a) \to 0$ である。逆に、$u = d'(x_n, a)$ とおくと $u \lt 1$ で、$d(x_n, a) = \frac{u}{1 - u}$ なので、$u \to 0$ なら $d(x_n, a) \to 0$ である。定理 1.19 により、$d$ と $d'$ は同値である。<span class="qed">∎</span>
+      </p>
+      <p>$d'$ の値は、いつも 1 より小さい。どんな距離も、開集合を変えずに、有界な距離に取り替えられる。つまり、<strong>「有界」は、開集合だけでは決まらない性質である</strong>。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$X$ を有限集合とする。$X$ 上のどんな距離も、離散距離と同値であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>離散距離では、すべての部分集合が開集合である。よって、$X$ 上の距離 $d$ についても、すべての部分集合が開集合であることを示せばよい。$a \in X$ とする。$X$ が $a$ だけからなるなら、明らかである。そうでなければ、$a$ 以外の点は有限個なので、$a$ からの距離の最小値 $r$ があり、$r \gt 0$ である。$B(a, r) = \{a\}$ なので、$\{a\}$ は開集合である。どんな部分集合も 1 点の集合の和集合なので、定理 1.14 (2) により開集合である。<span class="qed">∎</span>
+      </p>
+      <p>有限個の点に、離散距離と本質的に違う「近さ」を与えることは、距離を使うかぎりできない。次の章では、距離を使わずに、それを実現する。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>平面 $\mathbb{R}^2$ に、例 1.7 の鉄道の距離 $d$ を入れる。</p>
+  <ol type="a">
+    <li>点列 $\boldsymbol{x}_n = \left(1, \frac{1}{n}\right)$ は、$d$ で $(1, 0)$ に収束するか。</li>
+    <li>$d$ で収束する点列は、$d_2$ でも同じ点に収束することを示せ。</li>
+    <li>$\{(x, 0) \mid 1 \lt x \lt 2\}$ は、$d$ についての開集合であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 収束しない。$\boldsymbol{x}_n$ と $(1, 0)$ は、原点を通る違う直線の上にある。よって $d(\boldsymbol{x}_n, (1, 0)) = \sqrt{1 + \frac{1}{n^2}} + 1 \gt 2$ である。</p>
+      <p>(b) $d_2(\boldsymbol{x}, \boldsymbol{y}) \le d(\boldsymbol{x}, \boldsymbol{y})$ なので、$d(\boldsymbol{x}_n, \boldsymbol{a}) \to 0$ なら $d_2(\boldsymbol{x}_n, \boldsymbol{a}) \to 0$ である。</p>
+      <p>
+        (c) この集合の点 $\boldsymbol{a} = (x, 0)$ に対して、$r = \min\{x - 1, 2 - x\}$ とすると、$0 \lt r \lt 1$ である。$\boldsymbol{a}$ と違う直線の上の点までの距離は、$\|\boldsymbol{a}\| = x \gt 1$ より大きいので、そのような点は $B(\boldsymbol{a}, r)$ に属さない。よって、$B(\boldsymbol{a}, r)$ は $x$ 軸の上の開区間 $(x - r, x + r)$ で、この集合に含まれる。</p>
+      <p>$d_2$ では、この集合は開集合でない。よって、$d$ と $d_2$ は同値でない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（誤り訂正符号）0 と 1 の長さ 5 の文字列のうち、次の 4 つだけを「正しい語」と決めて通信に使う。</p>
+  $$00000, \quad 01011, \quad 10101, \quad 11110$$
+  <ol type="a">
+    <li>正しい語どうしのハミング距離は、どれも 3 以上であることを確かめよ。</li>
+    <li>通信の途中で、どれか 1 文字が化けても、もとの語がただ 1 つに決まることを示せ。</li>
+    <li>11011 を受け取った。化けたのが 1 文字以下だとして、もとの語を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 00000 と、ほかの 3 つとの距離は、1 の個数なので、順に 3, 3, 4 である。01011 と 10101 の距離は 4、01011 と 11110 の距離は 3、10101 と 11110 の距離は 3 である。</p>
+      <p>
+        (b) 受け取った文字列を $y$ とする。$d_H(x, y) \le 1$ かつ $d_H(x', y) \le 1$ となる正しい語 $x, x'$ があれば、三角不等式により $d_H(x, x') \le 2$ である。(a) により、違う語の距離は 3 以上なので、$x = x'$ である。</p>
+      <p>(c) 01011 との距離が 1 である。(b) により、もとの語は 01011 に決まる。</p>
+      <p>正しい語を中心とする半径 1.5 の開球が、互いに交わらないことを使っている。よい符号を作ることは、文字列の空間に、できるだけ多くの球を重ならないように詰める問題である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（無限個の座標をもつ空間）実数列 $x = (x_1, x_2, \dots)$ で、$\sum_{i=1}^{\infty} x_i^2$ が収束するものの全体を $\ell^2$ と書く。</p>
+  <ol type="a">
+    <li>$x, y \in \ell^2$ なら $\sum_{i=1}^{\infty} (x_i - y_i)^2$ は収束することを示せ。また、$d(x, y) = \sqrt{\sum_{i=1}^{\infty} (x_i - y_i)^2}$ は $\ell^2$ 上の距離であることを示せ。</li>
+    <li>第 $n$ 項だけが 1 で、ほかが 0 の数列を $e_n$ とする。点列 $e_1, e_2, e_3, \dots$ は、収束する部分列をもたないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $(s - t)^2 \le 2s^2 + 2t^2$ なので、比較判定法により $\sum (x_i - y_i)^2$ は収束する。距離の公理 (1) と (2) は明らかである。三角不等式は、はじめの $N$ 項だけなら、$\mathbb{R}^N$ の三角不等式である。</p>
+      $$\begin{aligned} \sqrt{\sum_{i=1}^{N} (x_i - z_i)^2} &\le \sqrt{\sum_{i=1}^{N} (x_i - y_i)^2} + \sqrt{\sum_{i=1}^{N} (y_i - z_i)^2} \\ &\le d(x, y) + d(y, z) \end{aligned}$$
+      <p>右辺は $N$ によらないので、$N \to \infty$ とすればよい。</p>
+      <p>
+        (b) $m \ne n$ なら $d(e_m, e_n) = \sqrt{2}$ である。部分列が $a$ に収束したとすると、部分列の中の十分先の違う 2 項 $e_m$, $e_n$ について $d(e_m, a) \lt \frac{1}{2}$, $d(e_n, a) \lt \frac{1}{2}$ となる。三角不等式により $d(e_m, e_n) \lt 1$ となり、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>
+        点列 $(e_n)$ は、どれも原点からの距離が 1 なので有界である。$\mathbb{R}^n$ で成り立ったボルツァーノ・ワイエルシュトラスの定理が、ここでは成り立たない。有界な閉集合の上で最大値の定理が使えるのは、座標が有限個だからだったのである。代わりに何を仮定すればよいかは、第 6 章で考える。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（2 進距離）0 でない整数 $m$ が 2 でちょうど $k$ 回割り切れるとき、$|m|_2 = 2^{-k}$ とし、$|0|_2 = 0$ とする。たとえば $|12|_2 = \frac{1}{4}$ である。整数 $x, y$ に対して $d(x, y) = |x - y|_2$ とする。</p>
+  <ol type="a">
+    <li>$d(x, z) \le \max\{d(x, y), d(y, z)\}$ を示せ。とくに、$d$ は $\mathbb{Z}$ 上の距離である。</li>
+    <li>$x_n = 1 + 2 + 4 + \dots + 2^{n-1}$ とする。点列 $(x_n)$ は $-1$ に収束することを示せ。</li>
+    <li>$b \in B(a, r)$ なら $B(b, r) = B(a, r)$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $x$, $y$, $z$ の中に等しいものがあれば明らかなので、どれも違うとする。$x - y$ が $2^k$ で、$y - z$ が $2^l$ でちょうど割り切れるとし、$j$ を $k$ と $l$ の小さいほうとする。$x - z = (x - y) + (y - z)$ は $2^j$ で割り切れるので、次が成り立つ。</p>
+      $$|x - z|_2 \le 2^{-j} = \max\{2^{-k}, 2^{-l}\}$$
+      <p>最大値は和以下なので、三角不等式が従う。(1) と (2) は明らかである。</p>
+      <p>(b) $x_n = 2^n - 1$ なので、$d(x_n, -1) = |2^n|_2 = 2^{-n} \to 0$ である。</p>
+      <p>
+        (c) $x \in B(a, r)$ なら、$d(x, b) \le \max\{d(x, a), d(a, b)\} \lt r$ なので、$x \in B(b, r)$ である。$a \in B(b, r)$ でもあるので、$a$ と $b$ を入れ替えれば、逆の包含も分かる。<span class="qed">∎</span>
+      </p>
+      <p>(b) は、この距離では $1 + 2 + 4 + 8 + \cdots = -1$ が正しいことを意味する。(c) は、開球のどの点も、その開球の中心であることを意味する。2 を素数 $p$ に替え、収束すべき点列の行き先を補うと、ヘンゼルの $p$ 進整数になる。整数論の重要な道具である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>$C[0, 1]$ の中で、すべての $x \in [0, 1]$ で $f(x) \gt 0$ となる $f$ の全体を $P$ とする。</p>
+  <ol type="a">
+    <li>$P$ は、$d_\infty$ について開集合であることを示せ。</li>
+    <li>$P$ は、$d_1$ について開集合でないことを示せ。</li>
+    <li>$C[0, 1]$ の代わりに、開区間 $(0, 1)$ 上の有界な連続関数の全体を考え、$d_\infty(f, g) = \sup |f(x) - g(x)|$ とする。(a) は成り立つか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f \in P$ とする。最大値の定理（最小値のほう）により、$f$ は $[0, 1]$ 上で最小値 $m$ をとり、$m \gt 0$ である。$g \in B(f, m)$ なら、どの $x$ でも $g(x) \gt f(x) - m \ge 0$ なので、$g \in P$ である。よって $B(f, m) \subset P$ となる。</p>
+      <p>
+        (b) 恒等的に 1 である関数 $f \in P$ を考える。$0$ から $\frac{1}{n}$ までに高さ 2 の三角形の山があり、ほかでは 0 である関数を $h_n$ とし、$g_n = f - h_n$ とする。山の頂上では $g_n = -1$ なので、$g_n \notin P$ である。一方、$d_1(f, g_n) = \frac{1}{n}$ なので、$f$ を中心とするどんな開球も、ある $g_n$ を含む。よって、$P$ は開集合でない。</p>
+      <p>
+        (c) 成り立たない。$f(x) = x$ は、$(0, 1)$ 上ですべての値が正である。$r \gt 0$ に対し、$g(x) = x - \frac{r}{2}$ とすると、$d_\infty(f, g) = \frac{r}{2} \lt r$ だが、0 に近い $x$ で $g(x) \lt 0$ である。よって、どんな開球 $B(f, r)$ も $P$ に含まれない。<span class="qed">∎</span>
+      </p>
+      <p>(a) で決め手になったのは、閉区間の上で最小値があることである。定義域の性質が、関数の空間の開集合の性質に現れている。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>距離とは、0 になるのが同じ点のときだけで、対称で、三角不等式を満たすものである。数の組、文字列、関数など、どんな集合の上にも考えられる。</li>
+    <li>点列の収束、開球、開集合、閉集合は、距離だけを使って定められる。「解析 II」の証明が、ほとんどそのまま通用する。</li>
+    <li>$C[a, b]$ で、最大のずれを距離とすると、収束は一様収束になる。</li>
+    <li>開集合かどうかは、全体の空間と距離によって変わる。部分距離空間 $A$ の開集合は、$X$ の開集合と $A$ の共通部分である。</li>
+    <li>同じ開集合を定める距離は、同じ点列を収束させる。$\mathbb{R}^n$ の $d_1$, $d_2$, $d_\infty$ は同値だが、$C[0, 1]$ の $d_1$ と $d_\infty$ は同値でない。</li>
+  </ul>
+</div>
+
+<p>
+  距離は、近さを数で表す道具だった。しかし、収束や開集合にとって大切なのは、数そのものではなかった。次の章では、数で測ることをやめ、「どの集合が開いているか」だけを指定した空間を考える。距離では決して作れない空間が、有限個の点の上にも現れる。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Maurice Fréchet", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Frechet/">mathshistory.st-andrews.ac.uk</a><span class="supports">1906 年の学位論文の題と内容、ヴォルテラとアダマールの影響、リセ・ビュフォンでのアダマールの指導、「距離空間」の名前がハウスドルフによること。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Felix Hausdorff", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Hausdorff/">mathshistory.st-andrews.ac.uk</a><span class="supports">1914 年の『集合論の基礎』と、距離空間と位相空間の理論。</span></li>
+  <li>"Metric space", Wikipedia (English), History の節. <a href="https://en.wikipedia.org/wiki/Metric_space">en.wikipedia.org</a><span class="supports">「距離空間」という言葉が 1914 年のハウスドルフによること。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Vito Volterra", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Volterra/">mathshistory.st-andrews.ac.uk</a><span class="supports">関数の値の全体によって決まる量の着想（1883 年）と、1887 年からの一連の論文。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Kurt Hensel", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Hensel/">mathshistory.st-andrews.ac.uk</a><span class="supports">べき級数展開の方法から、1897 年に p 進数を考え出したこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Richard Wesley Hamming", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Hamming/">mathshistory.st-andrews.ac.uk</a><span class="supports">1950 年の論文と、「ハミング距離」が符号理論の標準の用語であること。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の科目</small>
+    <a href="../04-analysis2/10-stokes.html">解析 II 第 10 章 面積分とベクトル解析の定理</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 2 章 位相空間（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return String(Math.round(v * 1000) / 1000 || 0).replace("-", "−"); },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; }
+};
+
+/* ---- 図 1.1: 近さを、2 通りの方法で測る ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var X = function (x) { return 50 + 500 * x; }, Y = function (y) { return 255 - 125 * y; };
+  var f = function (x) { return 0.5 + 0.22 * Math.sin(2 * Math.PI * x + 0.4); };
+  function draw() {
+    var h = Number($("gap-h").value), w = Number($("gap-w").value), up = "", low = "", i, x, s;
+    var g = function (x) { return f(x) + h * Math.max(0, 1 - Math.abs(x - 0.5) / (w / 2)); };
+    /* 山の頂上とふもとで折れ曲がるので、その 3 点を必ず含める */
+    var xs = [0.5 - w / 2, 0.5, 0.5 + w / 2];
+    for (i = 0; i <= 200; i++) xs.push(i / 200);
+    xs.sort(function (a, b) { return a - b; });
+    var path = function (fn, list) { return list.map(function (x) { return X(x).toFixed(1) + " " + Y(fn(x)).toFixed(1); }).join("L"); };
+    up = path(g, xs);
+    low = path(f, xs.slice().reverse());
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="269" stroke-width="1"/>' + FX.line(50, 255, 550, 255, "line-muted", 1);
+    s += FX.text(50, 273, "0", 14) + FX.text(550, 273, "1", 14);
+    s += '<path d="M' + up + "L" + low + 'Z" style="fill:var(--shade-2)"/>';
+    s += '<path class="line-muted" stroke-width="2.4" d="M' + path(f, xs) + '"/><path class="c1" fill="none" stroke-width="2.6" stroke-linejoin="round" d="M' + up + '"/>';
+    if (h > 0) s += '<line id="gap-bar" class="c2" x1="' + X(0.5) + '" y1="' + Y(f(0.5)).toFixed(1) + '" x2="' + X(0.5) + '" y2="' + Y(g(0.5)).toFixed(1) + '" stroke-width="3.5"/>';
+    $("gap-svg").innerHTML = s + FX.text(532, Y(f(0.96)) + 24, "f", 17) + FX.text(X(0.5) + 16, Y(g(0.5)) + 2, "g", 17);
+    $("gap-h-out").textContent = FX.num(h);
+    $("gap-w-out").textContent = FX.num(w);
+    $("gap-verdict").textContent = "いちばん離れたところのずれは " + FX.num(h) + "、はさまれた部分の面積は " + FX.num(h * w / 2) + " である。" + (h === 0 ? "f と g は同じ関数である。" : "");
+  }
+  ["gap-h", "gap-w"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 1.3: 開球は、どんな形をしているか ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var U = 40, X = function (x) { return 300 + U * x; }, Y = function (y) { return 170 - U * y; };
+  var P = function (x, y) { return X(x).toFixed(1) + " " + Y(y).toFixed(1); };
+  function draw() {
+    var k = $("shape-d").value, a = Number($("shape-x").value), b = Number($("shape-y").value), r = Number($("shape-r").value);
+    var n = Math.sqrt(a * a + b * b), d0, s, t = "", m;
+    var region = 'style="fill:var(--shade)" stroke-width="2.2" stroke-dasharray="6 5"';
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="319" stroke-width="1"/>';
+    s += '<svg x="11" y="11" width="578" height="318" viewBox="11 11 578 318">' + FX.line(11, 170, 589, 170, "line-muted", 0.7) + FX.line(300, 11, 300, 329, "line-muted", 0.7);
+    if (k === "rail") for (var i = 1; i < 12; i++) if (i !== 6) s += '<line class="line-muted" stroke-width="0.5" x1="' + X(-9 * Math.cos(i * Math.PI / 12)) + '" y1="' + Y(-9 * Math.sin(i * Math.PI / 12)) + '" x2="' + X(9 * Math.cos(i * Math.PI / 12)) + '" y2="' + Y(9 * Math.sin(i * Math.PI / 12)) + '"/>';
+    if (k === "two") {
+      d0 = n; m = "中心が a、半径が " + FX.num(r) + " の円板である。";
+      t = '<circle class="c1 ball" cx="' + X(a) + '" cy="' + Y(b) + '" r="' + U * r + '" ' + region + "/>";
+    } else if (k === "one") {
+      d0 = Math.abs(a) + Math.abs(b); m = "対角線の長さが " + FX.num(2 * r) + " のひし形である。";
+      t = '<path class="c1 ball" d="M' + P(a + r, b) + "L" + P(a, b + r) + "L" + P(a - r, b) + "L" + P(a, b - r) + 'Z" ' + region + "/>";
+    } else if (k === "max") {
+      d0 = Math.max(Math.abs(a), Math.abs(b)); m = "1 辺の長さが " + FX.num(2 * r) + " の正方形である。";
+      t = '<path class="c1 ball" d="M' + P(a + r, b + r) + "L" + P(a - r, b + r) + "L" + P(a - r, b - r) + "L" + P(a + r, b - r) + 'Z" ' + region + "/>";
+    } else if (k === "disc") {
+      d0 = n > 0 ? 1 : 0;
+      if (r > 1) { m = "平面の全体である。どの点も、a からの距離は 1 以下だからである。"; t = '<rect class="ball" x="11" y="11" width="578" height="318" style="fill:var(--shade)"/>'; }
+      else m = "中心の a だけである。ほかの点は、すべて距離が 1 だからである。";
+    } else {
+      d0 = n;
+      if (n === 0) { m = "a が首都にあるので、半径 " + FX.num(r) + " の円板である。"; t = '<circle class="c1 ball" cx="300" cy="170" r="' + U * r + '" ' + region + "/>"; }
+      else {
+        var ux = a / n, uy = b / n, end = Math.min(r, n);
+        if (r > n) t = '<circle class="c1 ball" cx="300" cy="170" r="' + (U * (r - n)).toFixed(2) + '" ' + region + "/>";
+        t += '<path class="c1 rail" fill="none" stroke-width="4.5" d="M' + P(a + ux * r, b + uy * r) + "L" + P(a - ux * end, b - uy * end) + '"/>';
+        [1, -1].forEach(function (q) { if (q === 1 || r <= n) t += '<circle class="c1" cx="' + X(a + q * ux * r).toFixed(1) + '" cy="' + Y(b + q * uy * r).toFixed(1) + '" r="4" stroke-width="2" style="fill:var(--surface)"/>'; });
+        m = r <= n ? "a を通る路線の上の、長さ " + FX.num(2 * r) + " の線分（両端を除く）である。" : "a を通る路線の上の線分と、首都を中心とする半径 " + FX.num(r - n) + " の円板を合わせたものである。";
+      }
+    }
+    s += t + "</svg>";
+    s += '<circle class="line" cx="300" cy="170" r="3.5" stroke-width="1.6" style="fill:var(--surface)"/><circle class="f2" cx="' + X(a) + '" cy="' + Y(b) + '" r="5"/>' + FX.text(X(a) - (n ? 18 * b / n * (a < 0 ? -1 : 1) : -13), Y(b) + 5 - (n ? 18 * Math.abs(a) / n : 14), "a", 17);
+    $("shape-svg").innerHTML = s;
+    $("shape-x-out").textContent = FX.num(a);
+    $("shape-y-out").textContent = FX.num(b);
+    $("shape-r-out").textContent = FX.num(r);
+    $("shape-verdict").textContent = m + "a から原点までの距離は " + FX.num(d0) + " なので、原点は開球に" + (d0 < r ? "入る。" : "入らない。");
+  }
+  $("shape-d").addEventListener("change", draw);
+  ["shape-x", "shape-y", "shape-r"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
