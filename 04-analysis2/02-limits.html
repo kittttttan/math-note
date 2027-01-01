@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第2章 多変数の極限と連続 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #way .two,
+  #ball .two { gap: 0.4rem 1.6rem; }
+  #way .two span,
+  #ball .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #way input[type="range"],
+  #ball input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #way output,
+  #ball output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #way-svg,
+  #ball-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">解析 II</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">解析 II 第 2 章</p>
+  <h1>多変数の極限と連続</h1>
+  <p class="subtitle">平面では、近づき方が無数にある</p>
+  <p class="lead">
+    変数が 2 つになると、点に近づく道は無数にある。どの直線に沿って近づいても同じ値になるのに、極限が存在しないことさえある。この章では、点どうしの距離を使って、極限と連続をもう一度定める。そして、区間に代わる舞台として開集合と閉集合を用意し、最大値の定理と中間値の定理を、変数がいくつあっても使える形にする。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>多変数の関数の極限が存在するかどうかを、根拠をもって判定できる</li>
+      <li>集合が開集合か、閉集合か、どちらでもないかを見分けられる</li>
+      <li>連続性を、点列、不等式、開集合の 3 通りで言い表せる</li>
+      <li>有界な閉集合の上で最大値の定理を使い、解の存在を示せる</li>
+      <li>「つながっている」ことを使って、中間値の定理を平面に広げられる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: どの道から近づいても、同じ値になるか</h2>
+
+<p>
+  数直線の上で点 $a$ に近づく方法は、実質的に右からと左からしかない。両方の極限が一致すれば、極限があると言えた。平面ではどうだろうか。原点に近づく直線は無数にある。曲がりながら近づくこともできる。</p>
+<p>
+  次の図の 3 つの関数は、どれも原点では定義されていない。原点での値をうまく決めて、連続な関数にできるものはどれだろうか。</p>
+
+<div class="widget" id="way">
+  <p class="widget-title"><span class="tag">図 2.1 操作できます</span>道に沿って、原点に近づく</p>
+  <p class="note">左は平面で、青は関数の値が正、茶色は負、色の濃さは絶対値の大きさを表す。右は、選んだ道の上での関数の値である。「近づける」を右へ動かすと、点が原点に近づく。</p>
+  <div class="row">
+    <label for="way-f">関数</label>
+    <select id="way-f">
+      <option value="A">A: 2xy ÷ &#40;x² + y²&#41;</option>
+      <option value="B">B: 2x²y ÷ &#40;x⁴ + y²&#41;</option>
+      <option value="C">C: 2x²y ÷ &#40;x² + y²&#41;</option>
+    </select>
+    <label for="way-p">道</label>
+    <select id="way-p">
+      <option value="line">直線 y = mx</option>
+      <option value="para">放物線 y = mx²</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="way-m">m = <output id="way-m-out" for="way-m"></output></label><input type="range" id="way-m" min="-3" max="3" step="0.5" value="1"></span>
+    <span><label for="way-k">近づける</label><input type="range" id="way-k" min="0" max="30" step="1" value="3"></span>
+  </div>
+  <svg id="way-svg" viewBox="0 0 600 280" role="img" aria-label="左に関数の値を色で表した平面と道、右に道の上での関数の値"><g id="way-heat"></g><g id="way-main"></g></svg>
+  <p class="verdict" id="way-verdict" role="status"></p>
+</div>
+
+<p>
+  A は、直線の傾きを変えるだけで、近づく先の値が変わる。B では、どの直線に沿っても 0 に近づくので、安心したくなる。だが、放物線に沿って近づくと、違う値が現れる。C は、どの道でも 0 に近づくように見える。しかし、<strong>道は無数にあるので、1 本ずつ調べても、調べつくすことはできない</strong>。</p>
+<p>「どの道でも」を一度に扱う方法が必要である。その鍵は、道ではなく、<strong>距離</strong>にある。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 変数ごとに見るだけでは足りない</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1821 年</time>
+    コーシーが『解析教程』で、それぞれの変数について連続な関数は、全体としても連続であると述べる。これは誤りだった。</li>
+  <li>
+    <time>1870 年代</time>
+    ハイネやトーメが、変数ごとには連続でも、全体としては連続でない関数があることを指摘する。</li>
+  <li>
+    <time>1884 年</time>
+    ペアノが、師ジェノッキの講義をもとにした教科書で、どの直線の上でも連続なのに、連続でない関数の例を示す。</li>
+  <li>
+    <time>1880 年代</time>
+    カントールが、点の集合の理論の中で、極限をとっても外に出ない集合として、閉集合を定める。</li>
+  <li>
+    <time>1890 年</time>
+    ペアノが、正方形のすべての点を通る連続な曲線を作る。</li>
+  <li>
+    <time>1906 年</time>
+    フレシェが、数や点だけでなく、関数などの集まりにも「距離」を考え、極限の理論を一般化する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>反例を作る名人</p>
+  <p>
+    ペアノは、自然数の公理や論理の記号でも知られている。1884 年の教科書は、病気がちだったジェノッキの講義を、若い助手のペアノがまとめたものだった。ところが、そこには、定評のある教科書の誤りを指摘する注や反例が数多く加えられていた。ジェノッキは、自分はこの本に関わっていないと、わざわざ雑誌に発表している。</p>
+  <p>
+    反例は、あら探しのためのものではない。<strong>どの仮定が本当に必要なのかを教えてくれる。</strong>「直線ごとに見る」「変数ごとに見る」という自然な方法がうまくいかないと分かったからこそ、距離を使った、どの向きも区別しない定義が定着した。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="points"><span class="sec-no">3</span>距離と、点の列</h2>
+
+<p>
+  $\mathbb{R}^n$ の点 $\boldsymbol{x} = (x_1, \dots, x_n)$ を、ベクトルとみなす。長さは $\|\boldsymbol{x}\| = \sqrt{x_1^2 + \dots + x_n^2}$ で、2 点の距離は $\|\boldsymbol{x} - \boldsymbol{y}\|$ である。「線形代数」の定理 9.3 により、三角不等式 $\|\boldsymbol{x} + \boldsymbol{y}\| \le \|\boldsymbol{x}\| + \|\boldsymbol{y}\|$ が成り立つ。「解析 I」の議論の多くは、絶対値を長さに置き換えるだけで、そのまま通用する。</p>
+
+<div class="box def" id="def-seq">
+  <p class="box-title"><span class="box-kind">定義 2.1</span>点列の収束、開球</p>
+  <ul>
+    <li>(1) $\mathbb{R}^n$ の点列 $(\boldsymbol{x}_k)$ が $\boldsymbol{a}$ に<span class="term">収束</span>するとは、$\|\boldsymbol{x}_k - \boldsymbol{a}\| \to 0$ となることである。</li>
+    <li>(2) $r \gt 0$ のとき、$\boldsymbol{a}$ からの距離が $r$ より小さい点の全体を $B(\boldsymbol{a}, r)$ と書き、$\boldsymbol{a}$ を中心とする半径 $r$ の<span class="term">開球</span>という。</li>
+  </ul>
+</div>
+
+<p>$n = 1$ なら開球は開区間、$n = 2$ なら縁を含まない円板である。</p>
+
+<div class="box thm" id="thm-coord">
+  <p class="box-title"><span class="box-kind">定理 2.2</span>点列の収束は、座標ごとに調べればよい</p>
+  <p>$\boldsymbol{x}_k \to \boldsymbol{a}$ であることは、すべての $i$ について、$\boldsymbol{x}_k$ の第 $i$ 座標が $\boldsymbol{a}$ の第 $i$ 座標に収束することと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\boldsymbol{y} = (y_1, \dots, y_n)$ について、次の不等式が成り立つ。</p>
+  $$|y_i| \le \|\boldsymbol{y}\| \le |y_1| + \dots + |y_n|$$
+  <p>$\boldsymbol{y} = \boldsymbol{x}_k - \boldsymbol{a}$ とすると、左の不等式から「ならば」が、右の不等式から逆が分かる。<span class="qed">∎</span></p>
+</div>
+
+<div class="box thm" id="thm-bw">
+  <p class="box-title"><span class="box-kind">定理 2.3</span>$\mathbb{R}^n$ の完備性と、収束する部分列</p>
+  <ul>
+    <li>(1) $\mathbb{R}^n$ のコーシー列（$k, l \to \infty$ で $\|\boldsymbol{x}_k - \boldsymbol{x}_l\| \to 0$ となる点列）は、収束する。</li>
+    <li>(2) $\mathbb{R}^n$ の有界な点列は、収束する部分列をもつ（ボルツァーノ・ワイエルシュトラスの定理）。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (2) は、第 1 座標が収束する部分列を選び、その中から第 2 座標も収束するものを選ぶ。これを $n$ 回繰り返す。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 座標ごとにコーシー列なので、「解析 I」の定理 3.9 により、どの座標も収束する。定理 2.2 を使えばよい。</p>
+  <p>
+    (2) 第 1 座標の数列は有界なので、収束する部分列がある（「解析 I」の定理 3.5）。点列をその部分列に置き換える。次に、その第 2 座標の数列から収束する部分列を選ぶ。部分列をとっても、第 1 座標は収束したままである。これを第 $n$ 座標まで続けると、すべての座標が収束する部分列が得られる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="opensets"><span class="sec-no">4</span>開集合と閉集合</h2>
+
+<p>
+  1 変数では、開区間と閉区間の区別が大切だった。平面の集合は、区間よりはるかに多様な形をしている。そこで、形ではなく、「まわりに余裕があるか」「極限をとっても外に出ないか」という性質で区別する。</p>
+
+<div class="box def" id="def-open">
+  <p class="box-title"><span class="box-kind">定義 2.4</span>内点、境界点、開集合、閉集合</p>
+  <p>$D$ を $\mathbb{R}^n$ の部分集合とする。</p>
+  <ul>
+    <li>(1) ある $r \gt 0$ について $B(\boldsymbol{a}, r) \subset D$ となる点 $\boldsymbol{a}$ を、$D$ の<span class="term">内点</span>という。</li>
+    <li>(2) どんな $r \gt 0$ についても、$B(\boldsymbol{a}, r)$ が $D$ の点と $D$ 以外の点の両方を含むとき、$\boldsymbol{a}$ を $D$ の<span class="term">境界点</span>という。</li>
+    <li>(3) すべての点が内点である集合を、<span class="term">開集合</span>という。</li>
+    <li>(4) 補集合 $\mathbb{R}^n \setminus D$ が開集合であるとき、$D$ を<span class="term">閉集合</span>という。</li>
+  </ul>
+</div>
+
+<div class="widget" id="ball">
+  <p class="widget-title"><span class="tag">図 2.2 操作できます</span>内点か、境界点か</p>
+  <p class="note">$D$ は、上半分の半円板 $x^2 + y^2 \le 1$, $y \gt 0$ である。弧は $D$ に含まれ（実線）、直径は含まれない（破線）。点 $(x, y)$ を動かして、まわりに円板がとれるかを調べる。</p>
+  <div class="row two">
+    <span><label for="ball-x">x = <output id="ball-x-out" for="ball-x"></output></label><input type="range" id="ball-x" min="-1.5" max="1.5" step="0.1" value="0.2"></span>
+    <span><label for="ball-y">y = <output id="ball-y-out" for="ball-y"></output></label><input type="range" id="ball-y" min="-0.5" max="1.4" step="0.1" value="0.4"></span>
+  </div>
+  <svg id="ball-svg" viewBox="0 0 600 300" role="img" aria-label="半円板と、選んだ点のまわりの円板"></svg>
+  <p class="verdict" id="ball-verdict" role="status"></p>
+</div>
+
+<div class="box ex" id="ex-open">
+  <p class="box-title"><span class="box-kind">例 2.5</span>開集合、閉集合、どちらでもない集合</p>
+  <ul>
+    <li>開球 $B(\boldsymbol{a}, r)$ は開集合である。$\boldsymbol{x} \in B(\boldsymbol{a}, r)$ なら、$s = r - \|\boldsymbol{x} - \boldsymbol{a}\| \gt 0$ として、三角不等式により $B(\boldsymbol{x}, s) \subset B(\boldsymbol{a}, r)$ となる。</li>
+    <li>縁を含む円板 $x^2 + y^2 \le 1$ や、1 点だけの集合は、閉集合である。</li>
+    <li>図 2.2 の $D$ は、どちらでもない。境界点 $(0, 1)$ を含むので開集合ではなく、境界点 $(0, 0)$ を含まないので閉集合ではない。</li>
+    <li>$\mathbb{R}^n$ の全体と空集合は、開集合でもあり、閉集合でもある。</li>
+  </ul>
+</div>
+
+<p>
+  境界点を 1 つも含まないのが開集合、境界点をすべて含むのが閉集合である。点は、内点、境界点、補集合の内点のどれか 1 つだけになるので、定義 2.4 からすぐに分かる。閉集合は、点列を使うと、次のように言い表せる。</p>
+
+<div class="box thm" id="thm-closed">
+  <p class="box-title"><span class="box-kind">定理 2.6</span>閉集合は、極限をとっても外に出ない集合である</p>
+  <p>$D$ が閉集合であることは、$D$ の点からなる点列が $\boldsymbol{a}$ に収束すれば必ず $\boldsymbol{a} \in D$ となることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$D$ を閉集合とし、$D$ の点列 $(\boldsymbol{x}_k)$ が $\boldsymbol{a} \notin D$ に収束したとする。補集合は開集合なので、ある $r \gt 0$ について、$B(\boldsymbol{a}, r)$ は $D$ の点を含まない。ところが、$k$ が大きければ $\boldsymbol{x}_k \in B(\boldsymbol{a}, r)$ なので、矛盾する。</p>
+  <p>
+    $D$ が閉集合でないとする。補集合に、内点でない点 $\boldsymbol{a}$ がある。どの自然数 $k$ についても、$B\left(\boldsymbol{a}, \frac{1}{k}\right)$ は $D$ の点 $\boldsymbol{x}_k$ を含む。$\boldsymbol{x}_k \to \boldsymbol{a}$ だが、$\boldsymbol{a} \notin D$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-union">
+  <p class="box-title"><span class="box-kind">定理 2.7</span>和集合と共通部分</p>
+  <ul>
+    <li>(1) 開集合をいくつ合わせても（無限個でも）、和集合は開集合である。有限個の開集合の共通部分は、開集合である。</li>
+    <li>(2) 閉集合がいくつあっても（無限個でも）、共通部分は閉集合である。有限個の閉集合の和集合は、閉集合である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 和集合の点 $\boldsymbol{a}$ は、どれかの開集合 $U$ に属する。$U$ に含まれる開球 $B(\boldsymbol{a}, r)$ は、和集合にも含まれる。$U_1, \dots, U_m$ の共通部分の点 $\boldsymbol{a}$ については、$B(\boldsymbol{a}, r_i) \subset U_i$ となる $r_1, \dots, r_m$ のうち最小のものを $r$ とすれば、$B(\boldsymbol{a}, r)$ は共通部分に含まれる。(2) は、補集合をとって (1) に直せばよい（ド・モルガンの法則）。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  共通部分が有限個でなければならないのは、無限個の $r_i$ の下限が 0 になりうるからである。実際、$B\left(\boldsymbol{0}, \frac{1}{k}\right)$ を $k = 1, 2, 3, \dots$ のすべてについて考えると、共通部分は 1 点 $\{\boldsymbol{0}\}$ で、開集合ではない。</p>
+
+<!-- ================================================================ -->
+<h2 id="limits"><span class="sec-no">5</span>極限と連続</h2>
+
+<div class="box def" id="def-limit">
+  <p class="box-title"><span class="box-kind">定義 2.8</span>極限、連続</p>
+  <p>$D \subset \mathbb{R}^n$ とし、$f : D \to \mathbb{R}^m$ とする。</p>
+  <ul>
+    <li>
+      (1) $\boldsymbol{a}$ のどんな近くにも、$\boldsymbol{a}$ 以外の $D$ の点があるとする。どんな $\varepsilon \gt 0$ に対しても、ある $\delta \gt 0$ があって、$\boldsymbol{x} \in D$, $0 \lt \|\boldsymbol{x} - \boldsymbol{a}\| \lt \delta$ なら $\|f(\boldsymbol{x}) - \boldsymbol{b}\| \lt \varepsilon$ となるとき、$\displaystyle\lim_{\boldsymbol{x} \to \boldsymbol{a}} f(\boldsymbol{x}) = \boldsymbol{b}$ と書く。</li>
+    <li>
+      (2) $\boldsymbol{a} \in D$ とする。どんな $\varepsilon \gt 0$ に対しても、ある $\delta \gt 0$ があって、$\boldsymbol{x} \in D$, $\|\boldsymbol{x} - \boldsymbol{a}\| \lt \delta$ なら $\|f(\boldsymbol{x}) - f(\boldsymbol{a})\| \lt \varepsilon$ となるとき、$f$ は $\boldsymbol{a}$ で<span class="term">連続</span>であるという。$D$ のすべての点で連続なとき、$f$ は $D$ 上で連続であるという。</li>
+  </ul>
+</div>
+
+<p>
+  1 変数の定義と、形はまったく同じである。条件に現れるのは $\boldsymbol{a}$ までの距離だけで、近づく向きや道は現れない。<strong>距離が $\delta$ より小さければ、どこにいても誤差は $\varepsilon$ より小さい</strong>。これが、無数の道を一度に扱う方法である。</p>
+
+<div class="box thm" id="thm-seqcont">
+  <p class="box-title"><span class="box-kind">定理 2.9</span>点列による言い換えと、計算法則</p>
+  <ul>
+    <li>(1) $f$ が $\boldsymbol{a} \in D$ で連続であることは、$\boldsymbol{a}$ に収束する $D$ のどんな点列 $(\boldsymbol{x}_k)$ についても $f(\boldsymbol{x}_k) \to f(\boldsymbol{a})$ となることと同値である。</li>
+    <li>(2) $f = (f_1, \dots, f_m)$ が連続であることは、すべての $f_i$ が連続であることと同値である。</li>
+    <li>(3) 実数値の連続関数の和、積、商（分母が 0 でないところ）は連続である。連続写像の合成は連続である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $f$ が連続で $\boldsymbol{x}_k \to \boldsymbol{a}$ なら、$\varepsilon$ に対する $\delta$ をとると、大きな $k$ で $\|\boldsymbol{x}_k - \boldsymbol{a}\| \lt \delta$ なので、$\|f(\boldsymbol{x}_k) - f(\boldsymbol{a})\| \lt \varepsilon$ となる。連続でなければ、ある $\varepsilon \gt 0$ について、どの $\delta = \frac{1}{k}$ でも条件を破る点 $\boldsymbol{x}_k$ がある。$\boldsymbol{x}_k \to \boldsymbol{a}$ だが、$f(\boldsymbol{x}_k)$ は $f(\boldsymbol{a})$ に収束しない。</p>
+  <p>(2) は、(1) と定理 2.2 から分かる。(3) は、(1) により、数列の極限の計算法則（「解析 I」の定理 2.6）に直せばよい。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  座標を取り出す関数 $(x, y) \mapsto x$ は連続なので、$x$ と $y$ の多項式や、それを $\sin$ や $e^x$ に入れたものは、すべて連続である。分母が 0 になる点だけを、注意して調べればよい。</p>
+
+<div class="box ex" id="ex-three">
+  <p class="box-title"><span class="box-kind">例 2.10</span>図 2.1 の答え合わせ</p>
+  <p>
+    <strong>A. 極限はない。</strong>直線 $y = mx$ の上では、値はいつも $\frac{2m}{1 + m^2}$ である。$m = 0$ では 0、$m = 1$ では 1 なので、1 つの値に近づかない。</p>
+  <p>
+    <strong>B. 極限はない。</strong>直線 $y = mx$（$m \ne 0$）の上では、$\frac{2mx^3}{x^4 + m^2x^2} = \frac{2mx}{x^2 + m^2} \to 0$ である。2 本の軸の上では、値は 0 である。つまり、どの直線に沿っても 0 に近づく。しかし、放物線 $y = x^2$ の上では、値はいつも 1 である。</p>
+  <p>
+    <strong>C. 極限は 0 である。</strong>$x^2 \le x^2 + y^2$ なので、</p>
+  $$\left|\frac{2x^2y}{x^2 + y^2}\right| \le 2|y| \le 2\sqrt{x^2 + y^2}$$
+  <p>となる。$\varepsilon$ に対して $\delta = \frac{\varepsilon}{2}$ とすればよい。原点での値を 0 と決めれば、連続になる。</p>
+</div>
+
+<p>
+  <strong>ないことを示すには、値の違う 2 本の道を見つければよい。あることを示すには、距離だけで決まる不等式を作る。</strong>後者には、極座標 $x = r\cos\theta$, $y = r\sin\theta$ が役に立つ。C は $2r\cos^2\theta\sin\theta$ となり、絶対値は $\theta$ によらず $2r$ 以下である。この「$\theta$ によらず」が大切である。B では、$\theta$ を固定すれば 0 に収束するが、その速さが $\theta$ によって際限なく遅くなる。前の章で見た、各点収束と一様収束の違いと、同じことが起きている。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 540 298" width="540" role="img" aria-label="原点のまわりで向きによって高さが変わる曲面"><path d="M247.0 29.6L239.3 10.6L263.5 17.8L265.1 37.0Z" style="fill:var(--surface)"/><path d="M247.0 29.6L239.3 10.6L263.5 17.8L265.1 37.0Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M265.1 37.0L263.5 17.8L287.9 30.9L283.4 49.9Z" style="fill:var(--surface)"/><path d="M265.1 37.0L263.5 17.8L287.9 30.9L283.4 49.9Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M229.2 28.3L215.6 9.8L239.3 10.6L247.0 29.6Z" style="fill:var(--surface)"/><path d="M229.2 28.3L215.6 9.8L239.3 10.6L247.0 29.6Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M283.4 49.9L287.9 30.9L311.9 49.2L301.5 67.6Z" style="fill:var(--surface)"/><path d="M283.4 49.9L287.9 30.9L311.9 49.2L301.5 67.6Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M212.1 33.3L192.8 15.5L215.6 9.8L229.2 28.3Z" style="fill:var(--surface)"/><path d="M212.1 33.3L192.8 15.5L215.6 9.8L229.2 28.3Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M301.5 67.6L311.9 49.2L335.3 71.3L319.0 88.9Z" style="fill:var(--surface)"/><path d="M301.5 67.6L311.9 49.2L335.3 71.3L319.0 88.9Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M196.0 44.4L171.3 27.7L192.8 15.5L212.1 33.3Z" style="fill:var(--surface)"/><path d="M196.0 44.4L171.3 27.7L192.8 15.5L212.1 33.3Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M319.0 88.9L335.3 71.3L357.5 96.0L335.6 112.5Z" style="fill:var(--surface)"/><path d="M319.0 88.9L335.3 71.3L357.5 96.0L335.6 112.5Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M181.1 60.9L151.5 45.6L171.3 27.7L196.0 44.4Z" style="fill:var(--surface)"/><path d="M181.1 60.9L151.5 45.6L171.3 27.7L196.0 44.4Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M335.6 112.5L357.5 96.0L378.2 121.8L351.2 136.9Z" style="fill:var(--surface)"/><path d="M335.6 112.5L357.5 96.0L378.2 121.8L351.2 136.9Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M167.8 81.9L133.8 68.2L151.5 45.6L181.1 60.9Z" style="fill:var(--surface)"/><path d="M167.8 81.9L133.8 68.2L151.5 45.6L181.1 60.9Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M351.2 136.9L378.2 121.8L397.1 147.3L365.3 160.8Z" style="fill:var(--surface)"/><path d="M351.2 136.9L378.2 121.8L397.1 147.3L365.3 160.8Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M254.6 48.6L247.0 29.6L265.1 37.0L266.8 56.1Z" style="fill:var(--surface)"/><path d="M254.6 48.6L247.0 29.6L265.1 37.0L266.8 56.1Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M266.8 56.1L265.1 37.0L283.4 49.9L278.9 68.9Z" style="fill:var(--surface)"/><path d="M266.8 56.1L265.1 37.0L283.4 49.9L278.9 68.9Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M242.8 46.9L229.2 28.3L247.0 29.6L254.6 48.6Z" style="fill:var(--surface)"/><path d="M242.8 46.9L229.2 28.3L247.0 29.6L254.6 48.6Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M278.9 68.9L283.4 49.9L301.5 67.6L291.0 86.1Z" style="fill:var(--surface)"/><path d="M278.9 68.9L283.4 49.9L301.5 67.6L291.0 86.1Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M231.4 51.1L212.1 33.3L229.2 28.3L242.8 46.9Z" style="fill:var(--surface)"/><path d="M231.4 51.1L212.1 33.3L229.2 28.3L242.8 46.9Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M291.0 86.1L301.5 67.6L319.0 88.9L302.6 106.5Z" style="fill:var(--surface)"/><path d="M291.0 86.1L301.5 67.6L319.0 88.9L302.6 106.5Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M156.2 106.4L118.3 94.5L133.8 68.2L167.8 81.9Z" style="fill:var(--surface)"/><path d="M156.2 106.4L118.3 94.5L133.8 68.2L167.8 81.9Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M365.3 160.8L397.1 147.3L413.8 171.1L377.8 182.6Z" style="fill:var(--surface)"/><path d="M365.3 160.8L397.1 147.3L413.8 171.1L377.8 182.6Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M220.6 61.1L196.0 44.4L212.1 33.3L231.4 51.1Z" style="fill:var(--surface)"/><path d="M220.6 61.1L196.0 44.4L212.1 33.3L231.4 51.1Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M302.6 106.5L319.0 88.9L335.6 112.5L313.8 129.0Z" style="fill:var(--surface)"/><path d="M302.6 106.5L319.0 88.9L335.6 112.5L313.8 129.0Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M210.8 76.2L181.1 60.9L196.0 44.4L220.6 61.1Z" style="fill:var(--surface)"/><path d="M210.8 76.2L181.1 60.9L196.0 44.4L220.6 61.1Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M313.8 129.0L335.6 112.5L351.2 136.9L324.1 152.0Z" style="fill:var(--surface)"/><path d="M313.8 129.0L335.6 112.5L351.2 136.9L324.1 152.0Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M146.6 132.8L105.5 123.0L118.3 94.5L156.2 106.4Z" style="fill:var(--surface)"/><path d="M146.6 132.8L105.5 123.0L118.3 94.5L156.2 106.4Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M377.8 182.6L413.8 171.1L428.0 191.9L388.5 201.3Z" style="fill:var(--surface)"/><path d="M377.8 182.6L413.8 171.1L428.0 191.9L388.5 201.3Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M201.9 95.6L167.8 81.9L181.1 60.9L210.8 76.2Z" style="fill:var(--surface)"/><path d="M201.9 95.6L167.8 81.9L181.1 60.9L210.8 76.2Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M324.1 152.0L351.2 136.9L365.3 160.8L333.5 174.2Z" style="fill:var(--surface)"/><path d="M324.1 152.0L351.2 136.9L365.3 160.8L333.5 174.2Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M194.2 118.2L156.2 106.4L167.8 81.9L201.9 95.6Z" style="fill:var(--surface)"/><path d="M194.2 118.2L156.2 106.4L167.8 81.9L201.9 95.6Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M333.5 174.2L365.3 160.8L377.8 182.6L341.9 194.1Z" style="fill:var(--surface)"/><path d="M333.5 174.2L365.3 160.8L377.8 182.6L341.9 194.1Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M139.1 159.6L95.5 152.1L105.5 123.0L146.6 132.8Z" style="fill:var(--surface)"/><path d="M139.1 159.6L95.5 152.1L105.5 123.0L146.6 132.8Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M388.5 201.3L428.0 191.9L439.6 208.7L397.2 215.9Z" style="fill:var(--surface)"/><path d="M388.5 201.3L428.0 191.9L439.6 208.7L397.2 215.9Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M262.3 67.6L254.6 48.6L266.8 56.1L268.4 75.3Z" style="fill:var(--surface)"/><path d="M262.3 67.6L254.6 48.6L266.8 56.1L268.4 75.3Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M268.4 75.3L266.8 56.1L278.9 68.9L274.5 87.9Z" style="fill:var(--surface)"/><path d="M268.4 75.3L266.8 56.1L278.9 68.9L274.5 87.9Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M256.4 65.4L242.8 46.9L254.6 48.6L262.3 67.6Z" style="fill:var(--surface)"/><path d="M256.4 65.4L242.8 46.9L254.6 48.6L262.3 67.6Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M274.5 87.9L278.9 68.9L291.0 86.1L280.5 104.5Z" style="fill:var(--surface)"/><path d="M274.5 87.9L278.9 68.9L291.0 86.1L280.5 104.5Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M250.7 68.9L231.4 51.1L242.8 46.9L256.4 65.4Z" style="fill:var(--surface)"/><path d="M250.7 68.9L231.4 51.1L242.8 46.9L256.4 65.4Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M280.5 104.5L291.0 86.1L302.6 106.5L286.3 124.2Z" style="fill:var(--surface)"/><path d="M280.5 104.5L291.0 86.1L302.6 106.5L286.3 124.2Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M187.8 142.5L146.6 132.8L156.2 106.4L194.2 118.2Z" style="fill:var(--surface)"/><path d="M187.8 142.5L146.6 132.8L156.2 106.4L194.2 118.2Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M341.9 194.1L377.8 182.6L388.5 201.3L349.0 210.7Z" style="fill:var(--surface)"/><path d="M341.9 194.1L377.8 182.6L388.5 201.3L349.0 210.7Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M245.3 77.8L220.6 61.1L231.4 51.1L250.7 68.9Z" style="fill:var(--surface)"/><path d="M245.3 77.8L220.6 61.1L231.4 51.1L250.7 68.9Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M286.3 124.2L302.6 106.5L313.8 129.0L291.9 145.5Z" style="fill:var(--surface)"/><path d="M286.3 124.2L302.6 106.5L313.8 129.0L291.9 145.5Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M240.4 91.5L210.8 76.2L220.6 61.1L245.3 77.8Z" style="fill:var(--surface)"/><path d="M240.4 91.5L210.8 76.2L220.6 61.1L245.3 77.8Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M291.9 145.5L313.8 129.0L324.1 152.0L297.1 167.1Z" style="fill:var(--surface)"/><path d="M291.9 145.5L313.8 129.0L324.1 152.0L297.1 167.1Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M133.8 185.6L88.5 180.4L95.5 152.1L139.1 159.6Z" style="fill:var(--surface)"/><path d="M133.8 185.6L88.5 180.4L95.5 152.1L139.1 159.6Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M235.9 109.3L201.9 95.6L210.8 76.2L240.4 91.5Z" style="fill:var(--surface)"/><path d="M235.9 109.3L201.9 95.6L210.8 76.2L240.4 91.5Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M182.7 167.2L139.1 159.6L146.6 132.8L187.8 142.5Z" style="fill:var(--surface)"/><path d="M182.7 167.2L139.1 159.6L146.6 132.8L187.8 142.5Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M297.1 167.1L324.1 152.0L333.5 174.2L301.8 187.6Z" style="fill:var(--surface)"/><path d="M297.1 167.1L324.1 152.0L333.5 174.2L301.8 187.6Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M397.2 215.9L439.6 208.7L448.2 220.9L403.6 225.7Z" style="fill:var(--surface)"/><path d="M397.2 215.9L439.6 208.7L448.2 220.9L403.6 225.7Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M349.0 210.7L388.5 201.3L397.2 215.9L354.8 223.0Z" style="fill:var(--surface)"/><path d="M349.0 210.7L388.5 201.3L397.2 215.9L354.8 223.0Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M232.1 130.0L194.2 118.2L201.9 95.6L235.9 109.3Z" style="fill:var(--surface)"/><path d="M232.1 130.0L194.2 118.2L201.9 95.6L235.9 109.3Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M301.8 187.6L333.5 174.2L341.9 194.1L305.9 205.6Z" style="fill:var(--surface)"/><path d="M301.8 187.6L333.5 174.2L341.9 194.1L305.9 205.6Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M228.9 152.3L187.8 142.5L194.2 118.2L232.1 130.0Z" style="fill:var(--surface)"/><path d="M228.9 152.3L187.8 142.5L194.2 118.2L232.1 130.0Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M179.2 190.7L133.8 185.6L139.1 159.6L182.7 167.2Z" style="fill:var(--surface)"/><path d="M179.2 190.7L133.8 185.6L139.1 159.6L182.7 167.2Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M305.9 205.6L341.9 194.1L349.0 210.7L309.5 220.1Z" style="fill:var(--surface)"/><path d="M305.9 205.6L341.9 194.1L349.0 210.7L309.5 220.1Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M354.8 223.0L397.2 215.9L403.6 225.7L359.1 230.5Z" style="fill:var(--surface)"/><path d="M354.8 223.0L397.2 215.9L403.6 225.7L359.1 230.5Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M130.9 209.1L84.5 206.4L88.5 180.4L133.8 185.6Z" style="fill:var(--surface)"/><path d="M130.9 209.1L84.5 206.4L88.5 180.4L133.8 185.6Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M226.4 174.7L182.7 167.2L187.8 142.5L228.9 152.3Z" style="fill:var(--surface)"/><path d="M226.4 174.7L182.7 167.2L187.8 142.5L228.9 152.3Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M309.5 220.1L349.0 210.7L354.8 223.0L312.4 230.2Z" style="fill:var(--surface)"/><path d="M309.5 220.1L349.0 210.7L354.8 223.0L312.4 230.2Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M403.6 225.7L448.2 220.9L453.8 228.1L407.8 230.4Z" style="fill:var(--surface)"/><path d="M403.6 225.7L448.2 220.9L453.8 228.1L407.8 230.4Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M269.4 85.1L262.3 67.6L268.4 75.3L269.9 92.9Z" style="fill:var(--surface)"/><path d="M269.4 85.1L262.3 67.6L268.4 75.3L269.9 92.9Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M269.9 92.9L268.4 75.3L274.5 87.9L270.4 105.3Z" style="fill:var(--surface)"/><path d="M269.9 92.9L268.4 75.3L274.5 87.9L270.4 105.3Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M268.9 82.5L256.4 65.4L262.3 67.6L269.4 85.1Z" style="fill:var(--surface)"/><path d="M268.9 82.5L256.4 65.4L262.3 67.6L269.4 85.1Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M270.4 105.3L274.5 87.9L280.5 104.5L270.8 121.5Z" style="fill:var(--surface)"/><path d="M270.4 105.3L274.5 87.9L280.5 104.5L270.8 121.5Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M268.5 85.2L250.7 68.9L256.4 65.4L268.9 82.5Z" style="fill:var(--surface)"/><path d="M268.5 85.2L250.7 68.9L256.4 65.4L268.9 82.5Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M177.3 211.8L130.9 209.1L133.8 185.6L179.2 190.7Z" style="fill:var(--surface)"/><path d="M177.3 211.8L130.9 209.1L133.8 185.6L179.2 190.7Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M270.8 121.5L280.5 104.5L286.3 124.2L271.3 140.4Z" style="fill:var(--surface)"/><path d="M270.8 121.5L280.5 104.5L286.3 124.2L271.3 140.4Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M224.6 195.9L179.2 190.7L182.7 167.2L226.4 174.7Z" style="fill:var(--surface)"/><path d="M224.6 195.9L179.2 190.7L182.7 167.2L226.4 174.7Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M268.0 93.1L245.3 77.8L250.7 68.9L268.5 85.2Z" style="fill:var(--surface)"/><path d="M268.0 93.1L245.3 77.8L250.7 68.9L268.5 85.2Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M271.3 140.4L286.3 124.2L291.9 145.5L271.8 160.7Z" style="fill:var(--surface)"/><path d="M271.3 140.4L286.3 124.2L291.9 145.5L271.8 160.7Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M312.4 230.2L354.8 223.0L359.1 230.5L314.5 235.2Z" style="fill:var(--surface)"/><path d="M312.4 230.2L354.8 223.0L359.1 230.5L314.5 235.2Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M359.1 230.5L403.6 225.7L407.8 230.4L361.9 232.7Z" style="fill:var(--surface)"/><path d="M359.1 230.5L403.6 225.7L407.8 230.4L361.9 232.7Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M267.6 105.6L240.4 91.5L245.3 77.8L268.0 93.1Z" style="fill:var(--surface)"/><path d="M267.6 105.6L240.4 91.5L245.3 77.8L268.0 93.1Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M271.8 160.7L291.9 145.5L297.1 167.1L272.2 181.0Z" style="fill:var(--surface)"/><path d="M271.8 160.7L291.9 145.5L297.1 167.1L272.2 181.0Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M267.3 121.9L235.9 109.3L240.4 91.5L267.6 105.6Z" style="fill:var(--surface)"/><path d="M267.3 121.9L235.9 109.3L240.4 91.5L267.6 105.6Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M272.2 181.0L297.1 167.1L301.8 187.6L272.5 199.9Z" style="fill:var(--surface)"/><path d="M272.2 181.0L297.1 167.1L301.8 187.6L272.5 199.9Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M267.0 140.9L232.1 130.0L235.9 109.3L267.3 121.9Z" style="fill:var(--surface)"/><path d="M267.0 140.9L232.1 130.0L235.9 109.3L267.3 121.9Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M272.5 199.9L301.8 187.6L305.9 205.6L272.9 216.2Z" style="fill:var(--surface)"/><path d="M272.5 199.9L301.8 187.6L305.9 205.6L272.9 216.2Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M223.6 214.5L177.3 211.8L179.2 190.7L224.6 195.9Z" style="fill:var(--surface)"/><path d="M223.6 214.5L177.3 211.8L179.2 190.7L224.6 195.9Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M266.7 161.2L228.9 152.3L232.1 130.0L267.0 140.9Z" style="fill:var(--surface)"/><path d="M266.7 161.2L228.9 152.3L232.1 130.0L267.0 140.9Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M272.9 216.2L305.9 205.6L309.5 220.1L273.2 228.8Z" style="fill:var(--surface)"/><path d="M272.9 216.2L305.9 205.6L309.5 220.1L273.2 228.8Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M314.5 235.2L359.1 230.5L361.9 232.7L315.9 235.0Z" style="fill:var(--surface)"/><path d="M314.5 235.2L359.1 230.5L361.9 232.7L315.9 235.0Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M130.3 229.0L83.8 228.8L84.5 206.4L130.9 209.1Z" style="fill:var(--surface)"/><path d="M130.3 229.0L83.8 228.8L84.5 206.4L130.9 209.1Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M266.5 181.6L226.4 174.7L228.9 152.3L266.7 161.2Z" style="fill:var(--surface)"/><path d="M266.5 181.6L226.4 174.7L228.9 152.3L266.7 161.2Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M273.2 228.8L309.5 220.1L312.4 230.2L273.4 236.8Z" style="fill:var(--surface)"/><path d="M273.2 228.8L309.5 220.1L312.4 230.2L273.4 236.8Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M407.8 230.4L453.8 228.1L456.2 230.3L409.7 230.1Z" style="fill:var(--surface)"/><path d="M407.8 230.4L453.8 228.1L456.2 230.3L409.7 230.1Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M176.9 229.2L130.3 229.0L130.9 209.1L177.3 211.8Z" style="fill:var(--surface)"/><path d="M176.9 229.2L130.3 229.0L130.9 209.1L177.3 211.8Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M266.4 200.6L224.6 195.9L226.4 174.7L266.5 181.6Z" style="fill:var(--surface)"/><path d="M266.4 200.6L224.6 195.9L226.4 174.7L266.5 181.6Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M273.4 236.8L312.4 230.2L314.5 235.2L273.6 239.6Z" style="fill:var(--surface)"/><path d="M273.4 236.8L312.4 230.2L314.5 235.2L273.6 239.6Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M361.9 232.7L407.8 230.4L409.7 230.1L363.1 229.9Z" style="fill:var(--surface)"/><path d="M361.9 232.7L407.8 230.4L409.7 230.1L363.1 229.9Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M223.4 229.4L176.9 229.2L177.3 211.8L223.6 214.5Z" style="fill:var(--surface)"/><path d="M223.4 229.4L176.9 229.2L177.3 211.8L223.6 214.5Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M266.3 216.9L223.6 214.5L224.6 195.9L266.4 200.6Z" style="fill:var(--surface)"/><path d="M266.3 216.9L223.6 214.5L224.6 195.9L266.4 200.6Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M273.6 239.6L314.5 235.2L315.9 235.0L273.7 237.2Z" style="fill:var(--surface)"/><path d="M273.6 239.6L314.5 235.2L315.9 235.0L273.7 237.2Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M315.9 235.0L361.9 232.7L363.1 229.9L316.6 229.7Z" style="fill:var(--surface)"/><path d="M315.9 235.0L361.9 232.7L363.1 229.9L316.6 229.7Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M266.3 229.5L223.4 229.4L223.6 214.5L266.3 216.9Z" style="fill:var(--surface)"/><path d="M266.3 229.5L223.4 229.4L223.6 214.5L266.3 216.9Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M273.7 237.2L315.9 235.0L316.6 229.7L273.7 229.6Z" style="fill:var(--surface)"/><path d="M273.7 237.2L315.9 235.0L316.6 229.7L273.7 229.6Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M266.3 237.5L224.1 239.7L223.4 229.4L266.3 229.5Z" style="fill:var(--surface)"/><path d="M266.3 237.5L224.1 239.7L223.4 229.4L266.3 229.5Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M273.7 229.6L316.6 229.7L316.4 219.8L273.7 217.4Z" style="fill:var(--surface)"/><path d="M273.7 229.6L316.6 229.7L316.4 219.8L273.7 217.4Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M224.1 239.7L178.1 242.0L176.9 229.2L223.4 229.4Z" style="fill:var(--surface)"/><path d="M224.1 239.7L178.1 242.0L176.9 229.2L223.4 229.4Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M266.4 240.4L225.5 244.8L224.1 239.7L266.3 237.5Z" style="fill:var(--surface)"/><path d="M266.4 240.4L225.5 244.8L224.1 239.7L266.3 237.5Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M273.7 217.4L316.4 219.8L315.4 206.1L273.6 201.4Z" style="fill:var(--surface)"/><path d="M273.7 217.4L316.4 219.8L315.4 206.1L273.6 201.4Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M316.6 229.7L363.1 229.9L362.7 222.5L316.4 219.8Z" style="fill:var(--surface)"/><path d="M316.6 229.7L363.1 229.9L362.7 222.5L316.4 219.8Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M178.1 242.0L132.2 244.3L130.3 229.0L176.9 229.2Z" style="fill:var(--surface)"/><path d="M178.1 242.0L132.2 244.3L130.3 229.0L176.9 229.2Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M266.6 237.9L227.6 244.5L225.5 244.8L266.4 240.4Z" style="fill:var(--surface)"/><path d="M266.6 237.9L227.6 244.5L225.5 244.8L266.4 240.4Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M273.6 201.4L315.4 206.1L313.6 189.7L273.5 182.8Z" style="fill:var(--surface)"/><path d="M273.6 201.4L315.4 206.1L313.6 189.7L273.5 182.8Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M363.1 229.9L409.7 230.1L409.1 225.2L362.7 222.5Z" style="fill:var(--surface)"/><path d="M363.1 229.9L409.7 230.1L409.1 225.2L362.7 222.5Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M132.2 244.3L86.2 246.6L83.8 228.8L130.3 229.0Z" style="fill:var(--surface)"/><path d="M132.2 244.3L86.2 246.6L83.8 228.8L130.3 229.0Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M266.8 230.3L230.5 239.0L227.6 244.5L266.6 237.9Z" style="fill:var(--surface)"/><path d="M266.8 230.3L230.5 239.0L227.6 244.5L266.6 237.9Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M273.5 182.8L313.6 189.7L311.1 171.8L273.3 162.8Z" style="fill:var(--surface)"/><path d="M273.5 182.8L313.6 189.7L311.1 171.8L273.3 162.8Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M409.7 230.1L456.2 230.3L455.5 227.9L409.1 225.2Z" style="fill:var(--surface)"/><path d="M409.7 230.1L456.2 230.3L455.5 227.9L409.1 225.2Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M225.5 244.8L180.9 249.5L178.1 242.0L224.1 239.7Z" style="fill:var(--surface)"/><path d="M225.5 244.8L180.9 249.5L178.1 242.0L224.1 239.7Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M267.1 218.1L234.1 228.7L230.5 239.0L266.8 230.3Z" style="fill:var(--surface)"/><path d="M267.1 218.1L234.1 228.7L230.5 239.0L266.8 230.3Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M273.3 162.8L311.1 171.8L307.9 153.6L273.0 142.8Z" style="fill:var(--surface)"/><path d="M273.3 162.8L311.1 171.8L307.9 153.6L273.0 142.8Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M316.4 219.8L362.7 222.5L360.8 211.3L315.4 206.1Z" style="fill:var(--surface)"/><path d="M316.4 219.8L362.7 222.5L360.8 211.3L315.4 206.1Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M267.5 202.1L238.2 214.4L234.1 228.7L267.1 218.1Z" style="fill:var(--surface)"/><path d="M267.5 202.1L238.2 214.4L234.1 228.7L267.1 218.1Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M273.0 142.8L307.9 153.6L304.1 136.7L272.7 124.1Z" style="fill:var(--surface)"/><path d="M273.0 142.8L307.9 153.6L304.1 136.7L272.7 124.1Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M267.8 183.4L242.9 197.3L238.2 214.4L267.5 202.1Z" style="fill:var(--surface)"/><path d="M267.8 183.4L242.9 197.3L238.2 214.4L267.5 202.1Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M272.7 124.1L304.1 136.7L299.6 122.2L272.4 108.1Z" style="fill:var(--surface)"/><path d="M272.7 124.1L304.1 136.7L299.6 122.2L272.4 108.1Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M268.2 163.3L248.1 178.5L242.9 197.3L267.8 183.4Z" style="fill:var(--surface)"/><path d="M268.2 163.3L248.1 178.5L242.9 197.3L267.8 183.4Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M272.4 108.1L299.6 122.2L294.7 111.1L272.0 95.8Z" style="fill:var(--surface)"/><path d="M272.4 108.1L299.6 122.2L294.7 111.1L272.0 95.8Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M180.9 249.5L136.4 254.3L132.2 244.3L178.1 242.0Z" style="fill:var(--surface)"/><path d="M180.9 249.5L136.4 254.3L132.2 244.3L178.1 242.0Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M227.6 244.5L185.2 251.7L180.9 249.5L225.5 244.8Z" style="fill:var(--surface)"/><path d="M227.6 244.5L185.2 251.7L180.9 249.5L225.5 244.8Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M268.7 143.2L253.7 159.4L248.1 178.5L268.2 163.3Z" style="fill:var(--surface)"/><path d="M268.7 143.2L253.7 159.4L248.1 178.5L268.2 163.3Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M272.0 95.8L294.7 111.1L289.3 104.4L271.5 88.1Z" style="fill:var(--surface)"/><path d="M272.0 95.8L294.7 111.1L289.3 104.4L271.5 88.1Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M315.4 206.1L360.8 211.3L357.3 197.2L313.6 189.7Z" style="fill:var(--surface)"/><path d="M315.4 206.1L360.8 211.3L357.3 197.2L313.6 189.7Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M269.2 124.5L259.5 141.5L253.7 159.4L268.7 143.2Z" style="fill:var(--surface)"/><path d="M269.2 124.5L259.5 141.5L253.7 159.4L268.7 143.2Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M362.7 222.5L409.1 225.2L406.2 216.4L360.8 211.3Z" style="fill:var(--surface)"/><path d="M362.7 222.5L409.1 225.2L406.2 216.4L360.8 211.3Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M271.5 88.1L289.3 104.4L283.6 102.6L271.1 85.5Z" style="fill:var(--surface)"/><path d="M271.5 88.1L289.3 104.4L283.6 102.6L271.1 85.5Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M269.6 108.4L265.5 125.8L259.5 141.5L269.2 124.5Z" style="fill:var(--surface)"/><path d="M269.6 108.4L265.5 125.8L259.5 141.5L269.2 124.5Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M271.1 85.5L283.6 102.6L277.7 105.7L270.6 88.2Z" style="fill:var(--surface)"/><path d="M271.1 85.5L283.6 102.6L277.7 105.7L270.6 88.2Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M270.1 96.0L271.6 113.6L265.5 125.8L269.6 108.4Z" style="fill:var(--surface)"/><path d="M270.1 96.0L271.6 113.6L265.5 125.8L269.6 108.4Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M270.6 88.2L277.7 105.7L271.6 113.6L270.1 96.0Z" style="fill:var(--surface)"/><path d="M270.6 88.2L277.7 105.7L271.6 113.6L270.1 96.0Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M136.4 254.3L91.8 259.1L86.2 246.6L132.2 244.3Z" style="fill:var(--surface)"/><path d="M136.4 254.3L91.8 259.1L86.2 246.6L132.2 244.3Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M230.5 239.0L191.0 248.4L185.2 251.7L227.6 244.5Z" style="fill:var(--surface)"/><path d="M230.5 239.0L191.0 248.4L185.2 251.7L227.6 244.5Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M313.6 189.7L357.3 197.2L352.2 181.5L311.1 171.8Z" style="fill:var(--surface)"/><path d="M313.6 189.7L357.3 197.2L352.2 181.5L311.1 171.8Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M409.1 225.2L455.5 227.9L451.5 221.6L406.2 216.4Z" style="fill:var(--surface)"/><path d="M409.1 225.2L455.5 227.9L451.5 221.6L406.2 216.4Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M185.2 251.7L142.8 258.8L136.4 254.3L180.9 249.5Z" style="fill:var(--surface)"/><path d="M185.2 251.7L142.8 258.8L136.4 254.3L180.9 249.5Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M234.1 228.7L198.1 240.2L191.0 248.4L230.5 239.0Z" style="fill:var(--surface)"/><path d="M234.1 228.7L198.1 240.2L191.0 248.4L230.5 239.0Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M360.8 211.3L406.2 216.4L400.9 204.7L357.3 197.2Z" style="fill:var(--surface)"/><path d="M360.8 211.3L406.2 216.4L400.9 204.7L357.3 197.2Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M311.1 171.8L352.2 181.5L345.8 165.5L307.9 153.6Z" style="fill:var(--surface)"/><path d="M311.1 171.8L352.2 181.5L345.8 165.5L307.9 153.6Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M238.2 214.4L206.5 227.8L198.1 240.2L234.1 228.7Z" style="fill:var(--surface)"/><path d="M238.2 214.4L206.5 227.8L198.1 240.2L234.1 228.7Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M307.9 153.6L345.8 165.5L338.1 150.4L304.1 136.7Z" style="fill:var(--surface)"/><path d="M307.9 153.6L345.8 165.5L338.1 150.4L304.1 136.7Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M191.0 248.4L151.5 257.8L142.8 258.8L185.2 251.7Z" style="fill:var(--surface)"/><path d="M191.0 248.4L151.5 257.8L142.8 258.8L185.2 251.7Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M142.8 258.8L100.4 266.0L91.8 259.1L136.4 254.3Z" style="fill:var(--surface)"/><path d="M142.8 258.8L100.4 266.0L91.8 259.1L136.4 254.3Z" style="fill:var(--accent-2);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M242.9 197.3L215.9 212.4L206.5 227.8L238.2 214.4Z" style="fill:var(--surface)"/><path d="M242.9 197.3L215.9 212.4L206.5 227.8L238.2 214.4Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M357.3 197.2L400.9 204.7L393.4 191.3L352.2 181.5Z" style="fill:var(--surface)"/><path d="M357.3 197.2L400.9 204.7L393.4 191.3L352.2 181.5Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M304.1 136.7L338.1 150.4L329.2 137.5L299.6 122.2Z" style="fill:var(--surface)"/><path d="M304.1 136.7L338.1 150.4L329.2 137.5L299.6 122.2Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M406.2 216.4L451.5 221.6L444.5 212.2L400.9 204.7Z" style="fill:var(--surface)"/><path d="M406.2 216.4L451.5 221.6L444.5 212.2L400.9 204.7Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M248.1 178.5L226.2 195.0L215.9 212.4L242.9 197.3Z" style="fill:var(--surface)"/><path d="M248.1 178.5L226.2 195.0L215.9 212.4L242.9 197.3Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M299.6 122.2L329.2 137.5L319.4 127.8L294.7 111.1Z" style="fill:var(--surface)"/><path d="M299.6 122.2L329.2 137.5L319.4 127.8L294.7 111.1Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M253.7 159.4L237.4 177.1L226.2 195.0L248.1 178.5Z" style="fill:var(--surface)"/><path d="M253.7 159.4L237.4 177.1L226.2 195.0L248.1 178.5Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M294.7 111.1L319.4 127.8L308.6 122.2L289.3 104.4Z" style="fill:var(--surface)"/><path d="M294.7 111.1L319.4 127.8L308.6 122.2L289.3 104.4Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M198.1 240.2L162.2 251.7L151.5 257.8L191.0 248.4Z" style="fill:var(--surface)"/><path d="M198.1 240.2L162.2 251.7L151.5 257.8L191.0 248.4Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M352.2 181.5L393.4 191.2L383.8 177.3L345.8 165.5Z" style="fill:var(--surface)"/><path d="M352.2 181.5L393.4 191.2L383.8 177.3L345.8 165.5Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M259.5 141.5L249.0 159.9L237.4 177.1L253.7 159.4Z" style="fill:var(--surface)"/><path d="M259.5 141.5L249.0 159.9L237.4 177.1L253.7 159.4Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M289.3 104.4L308.6 122.2L297.2 121.1L283.6 102.6Z" style="fill:var(--surface)"/><path d="M289.3 104.4L308.6 122.2L297.2 121.1L283.6 102.6Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M265.5 125.8L261.1 144.8L249.0 159.9L259.5 141.5Z" style="fill:var(--surface)"/><path d="M265.5 125.8L261.1 144.8L249.0 159.9L259.5 141.5Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M283.6 102.6L297.2 121.1L285.4 124.7L277.7 105.7Z" style="fill:var(--surface)"/><path d="M283.6 102.6L297.2 121.1L285.4 124.7L277.7 105.7Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M271.6 113.6L273.2 132.8L261.1 144.8L265.5 125.8Z" style="fill:var(--surface)"/><path d="M271.6 113.6L273.2 132.8L261.1 144.8L265.5 125.8Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M277.7 105.7L285.4 124.7L273.2 132.8L271.6 113.6Z" style="fill:var(--surface)"/><path d="M277.7 105.7L285.4 124.7L273.2 132.8L271.6 113.6Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M151.5 257.8L112.0 267.2L100.4 266.0L142.8 258.8Z" style="fill:var(--surface)"/><path d="M151.5 257.8L112.0 267.2L100.4 266.0L142.8 258.8Z" style="fill:var(--accent-2);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M400.9 204.7L444.5 212.2L434.5 201.0L393.4 191.3Z" style="fill:var(--surface)"/><path d="M400.9 204.7L444.5 212.2L434.5 201.0L393.4 191.3Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M206.5 227.8L174.7 241.2L162.2 251.7L198.1 240.2Z" style="fill:var(--surface)"/><path d="M206.5 227.8L174.7 241.2L162.2 251.7L198.1 240.2Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M345.8 165.5L383.8 177.3L372.2 164.1L338.1 150.4Z" style="fill:var(--surface)"/><path d="M345.8 165.5L383.8 177.3L372.2 164.1L338.1 150.4Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M215.9 212.4L188.8 227.4L174.7 241.2L206.5 227.8Z" style="fill:var(--surface)"/><path d="M215.9 212.4L188.8 227.4L174.7 241.2L206.5 227.8Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M338.1 150.4L372.2 164.1L358.9 152.8L329.2 137.5Z" style="fill:var(--surface)"/><path d="M338.1 150.4L372.2 164.1L358.9 152.8L329.2 137.5Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M162.2 251.7L126.2 263.2L112.0 267.2L151.5 257.8Z" style="fill:var(--surface)"/><path d="M162.2 251.7L126.2 263.2L112.0 267.2L151.5 257.8Z" style="fill:var(--accent-2);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M393.4 191.2L434.5 201.0L421.7 189.1L383.8 177.3Z" style="fill:var(--surface)"/><path d="M393.4 191.2L434.5 201.0L421.7 189.1L383.8 177.3Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M226.2 195.0L204.4 211.5L188.8 227.4L215.9 212.4Z" style="fill:var(--surface)"/><path d="M226.2 195.0L204.4 211.5L188.8 227.4L215.9 212.4Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M329.2 137.5L358.9 152.8L344.0 144.5L319.4 127.8Z" style="fill:var(--surface)"/><path d="M329.2 137.5L358.9 152.8L344.0 144.5L319.4 127.8Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M237.4 177.1L221.0 194.7L204.4 211.5L226.2 195.0Z" style="fill:var(--surface)"/><path d="M237.4 177.1L221.0 194.7L204.4 211.5L226.2 195.0Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M319.4 127.8L344.0 144.5L327.9 140.0L308.6 122.2Z" style="fill:var(--surface)"/><path d="M319.4 127.8L344.0 144.5L327.9 140.0L308.6 122.2Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M174.7 241.2L142.9 254.7L126.2 263.2L162.2 251.7Z" style="fill:var(--surface)"/><path d="M174.7 241.2L142.9 254.7L126.2 263.2L162.2 251.7Z" style="fill:var(--accent-2);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M383.8 177.3L421.7 189.1L406.2 177.8L372.2 164.1Z" style="fill:var(--surface)"/><path d="M383.8 177.3L421.7 189.1L406.2 177.8L372.2 164.1Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M249.0 159.9L238.5 178.4L221.0 194.7L237.4 177.1Z" style="fill:var(--surface)"/><path d="M249.0 159.9L238.5 178.4L221.0 194.7L237.4 177.1Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M308.6 122.2L327.9 140.0L310.8 139.7L297.2 121.1Z" style="fill:var(--surface)"/><path d="M308.6 122.2L327.9 140.0L310.8 139.7L297.2 121.1Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M261.1 144.8L256.6 163.8L238.5 178.4L249.0 159.9Z" style="fill:var(--surface)"/><path d="M261.1 144.8L256.6 163.8L238.5 178.4L249.0 159.9Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M297.2 121.1L310.8 139.7L293.0 143.7L285.4 124.7Z" style="fill:var(--surface)"/><path d="M297.2 121.1L310.8 139.7L293.0 143.7L285.4 124.7Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M273.2 132.8L274.9 151.9L256.6 163.8L261.1 144.8Z" style="fill:var(--surface)"/><path d="M273.2 132.8L274.9 151.9L256.6 163.8L261.1 144.8Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M285.4 124.7L293.0 143.7L274.9 151.9L273.2 132.8Z" style="fill:var(--surface)"/><path d="M285.4 124.7L293.0 143.7L274.9 151.9L273.2 132.8Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M188.8 227.4L161.8 242.5L142.9 254.7L174.7 241.2Z" style="fill:var(--surface)"/><path d="M188.8 227.4L161.8 242.5L142.9 254.7L174.7 241.2Z" style="fill:var(--accent-2);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M372.2 164.1L406.2 177.8L388.5 168.1L358.9 152.8Z" style="fill:var(--surface)"/><path d="M372.2 164.1L406.2 177.8L388.5 168.1L358.9 152.8Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M204.4 211.5L182.5 228.0L161.8 242.5L188.8 227.4Z" style="fill:var(--surface)"/><path d="M204.4 211.5L182.5 228.0L161.8 242.5L188.8 227.4Z" style="fill:var(--accent-2);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M358.9 152.8L388.5 168.1L368.7 161.2L344.0 144.5Z" style="fill:var(--surface)"/><path d="M358.9 152.8L388.5 168.1L368.7 161.2L344.0 144.5Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M221.0 194.7L204.7 212.3L182.5 228.0L204.4 211.5Z" style="fill:var(--surface)"/><path d="M221.0 194.7L204.7 212.3L182.5 228.0L204.4 211.5Z" style="fill:var(--accent);fill-opacity:0.20;stroke:var(--muted)" stroke-width="0.7"/><path d="M344.0 144.5L368.7 161.2L347.2 157.8L327.9 140.0Z" style="fill:var(--surface)"/><path d="M344.0 144.5L368.7 161.2L347.2 157.8L327.9 140.0Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/><path d="M238.5 178.4L228.1 196.8L204.7 212.3L221.0 194.7Z" style="fill:var(--surface)"/><path d="M238.5 178.4L228.1 196.8L204.7 212.3L221.0 194.7Z" style="fill:var(--accent);fill-opacity:0.35;stroke:var(--muted)" stroke-width="0.7"/><path d="M327.9 140.0L347.2 157.8L324.4 158.2L310.8 139.7Z" style="fill:var(--surface)"/><path d="M327.9 140.0L347.2 157.8L324.4 158.2L310.8 139.7Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M256.6 163.8L252.1 182.7L228.1 196.8L238.5 178.4Z" style="fill:var(--surface)"/><path d="M256.6 163.8L252.1 182.7L228.1 196.8L238.5 178.4Z" style="fill:var(--accent);fill-opacity:0.48;stroke:var(--muted)" stroke-width="0.7"/><path d="M310.8 139.7L324.4 158.2L300.7 162.8L293.0 143.7Z" style="fill:var(--surface)"/><path d="M310.8 139.7L324.4 158.2L300.7 162.8L293.0 143.7Z" style="fill:var(--accent);fill-opacity:0.71;stroke:var(--muted)" stroke-width="0.7"/><path d="M274.9 151.9L276.5 171.1L252.1 182.7L256.6 163.8Z" style="fill:var(--surface)"/><path d="M274.9 151.9L276.5 171.1L252.1 182.7L256.6 163.8Z" style="fill:var(--accent);fill-opacity:0.59;stroke:var(--muted)" stroke-width="0.7"/><path d="M293.0 143.7L300.7 162.8L276.5 171.1L274.9 151.9Z" style="fill:var(--surface)"/><path d="M293.0 143.7L300.7 162.8L276.5 171.1L274.9 151.9Z" style="fill:var(--accent);fill-opacity:0.67;stroke:var(--muted)" stroke-width="0.7"/></svg></div>
+  <figcaption>
+    <b>図 2.3</b>A の関数 $z = \frac{2xy}{x^2 + y^2}$ のグラフ。原点から出るどの半直線の上でも高さは一定だが、向きによって高さが違う。原点の真上では、すべての高さが 1 か所に集まり、値を決められない。</figcaption>
+</figure>
+
+<p>連続性は、距離を使わずに、開集合の言葉だけで言い表すこともできる。</p>
+
+<div class="box thm" id="thm-preimage">
+  <p class="box-title"><span class="box-kind">定理 2.11</span>連続写像と、開集合の逆像</p>
+  <p>$f : \mathbb{R}^n \to \mathbb{R}^m$ が連続であることは、次のそれぞれと同値である。</p>
+  <ul>
+    <li>(1) $\mathbb{R}^m$ のどんな開集合 $U$ についても、逆像 $f^{-1}(U)$ は開集合である。</li>
+    <li>(2) $\mathbb{R}^m$ のどんな閉集合 $F$ についても、逆像 $f^{-1}(F)$ は閉集合である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f$ が連続で、$\boldsymbol{a} \in f^{-1}(U)$ とする。$f(\boldsymbol{a}) \in U$ なので、ある $\varepsilon \gt 0$ について $B(f(\boldsymbol{a}), \varepsilon) \subset U$ である。この $\varepsilon$ に対する $\delta$ をとると、$B(\boldsymbol{a}, \delta)$ の点はすべて $B(f(\boldsymbol{a}), \varepsilon)$ に写るので、$B(\boldsymbol{a}, \delta) \subset f^{-1}(U)$ である。よって (1) が成り立つ。</p>
+  <p>
+    逆に、(1) が成り立つとする。$\boldsymbol{a}$ と $\varepsilon \gt 0$ に対し、$U = B(f(\boldsymbol{a}), \varepsilon)$ とすると、$f^{-1}(U)$ は $\boldsymbol{a}$ を含む開集合である。よって、ある $\delta \gt 0$ について $B(\boldsymbol{a}, \delta) \subset f^{-1}(U)$ となる。これは、$f$ が $\boldsymbol{a}$ で連続であることを意味する。</p>
+  <p>逆像は補集合と交換できる（「集合と写像」の定理 2.19）ので、(1) と (2) は同値である。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex" id="ex-inequality">
+  <p class="box-title"><span class="box-kind">例 2.12</span>不等式で決まる集合</p>
+  <p>
+    $g$ が $\mathbb{R}^n$ 上の連続関数なら、$\{g \gt 0\}$ は開集合 $(0, \infty)$ の逆像なので開集合、$\{g \ge 0\}$ と $\{g = 0\}$ は閉集合である。よって、$x^2 + 4y^2 \lt 1$ は開集合、$x^3 + y^3 = 1$ は閉集合だと、図を描かなくても分かる。条件が有限個の連立不等式なら、定理 2.7 と合わせればよい。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="compact"><span class="sec-no">6</span>有界な閉集合と、最大値の定理</h2>
+
+<p>
+  1 変数の最大値の定理は、閉区間の上で成り立った。その証明で使ったのは、収束する部分列がとれることと、その極限が区間の中にとどまることである。この 2 つを満たすのは、有界な閉集合である。</p>
+
+<div class="box def" id="def-compact">
+  <p class="box-title"><span class="box-kind">定義 2.13</span>コンパクト集合</p>
+  <p>$\mathbb{R}^n$ の有界な閉集合を、<span class="term">コンパクト集合</span>という。</p>
+</div>
+
+<p>
+  定理 2.3 と定理 2.6 により、<strong>$K$ がコンパクトなら、$K$ のどんな点列も、$K$ の点に収束する部分列をもつ</strong>。逆も正しい。$K$ が有界でなければ、長さがいくらでも大きくなる点列があり、閉集合でなければ、$K$ の外に収束する点列があるからである。より一般の空間での定義は、「位相空間」で学ぶ。</p>
+
+<div class="box thm" id="thm-max">
+  <p class="box-title"><span class="box-kind">定理 2.14</span>コンパクト集合の上の連続関数</p>
+  <p>$K$ を $\mathbb{R}^n$ の空でないコンパクト集合とする。</p>
+  <ul>
+    <li>(1) $f : K \to \mathbb{R}^m$ が連続なら、像 $f(K)$ はコンパクトである。</li>
+    <li>(2) $f : K \to \mathbb{R}$ が連続なら、$f$ は $K$ 上で最大値と最小値をとる。</li>
+    <li>(3) $f : K \to \mathbb{R}^m$ が連続なら、$f$ は $K$ 上で一様連続である。つまり、どんな $\varepsilon \gt 0$ に対しても、ある $\delta \gt 0$ があって、$\boldsymbol{x}, \boldsymbol{y} \in K$, $\|\boldsymbol{x} - \boldsymbol{y}\| \lt \delta$ なら $\|f(\boldsymbol{x}) - f(\boldsymbol{y})\| \lt \varepsilon$ となる。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: どれも、$K$ の点列から収束する部分列をとり、$f$ の連続性で極限に移す。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $f(K)$ の点列 $(\boldsymbol{y}_k)$ をとり、$\boldsymbol{y}_k = f(\boldsymbol{x}_k)$, $\boldsymbol{x}_k \in K$ とする。$(\boldsymbol{x}_k)$ には、ある $\boldsymbol{a} \in K$ に収束する部分列がある。$f$ は連続なので、対応する $(\boldsymbol{y}_k)$ の部分列は $f(\boldsymbol{a}) \in f(K)$ に収束する。定義 2.13 の後の注意により、$f(K)$ はコンパクトである。</p>
+  <p>
+    (2) $f(K)$ は有界なので、上限 $M$ がある。$M$ に収束する $f(K)$ の点列がとれ、$f(K)$ は閉集合なので、$M \in f(K)$ である。つまり、$M$ は最大値である。最小値も同じように示せる。</p>
+  <p>
+    (3) 一様連続でないとすると、ある $\varepsilon \gt 0$ があって、どの $k$ についても、$\|\boldsymbol{x}_k - \boldsymbol{y}_k\| \lt \frac{1}{k}$ なのに $\|f(\boldsymbol{x}_k) - f(\boldsymbol{y}_k)\| \ge \varepsilon$ となる $\boldsymbol{x}_k, \boldsymbol{y}_k \in K$ がある。$(\boldsymbol{x}_k)$ の、$\boldsymbol{a} \in K$ に収束する部分列をとると、対応する $(\boldsymbol{y}_k)$ の部分列も $\boldsymbol{a}$ に収束する。その部分列に沿って、$f(\boldsymbol{x}_k)$ も $f(\boldsymbol{y}_k)$ も $f(\boldsymbol{a})$ に収束するので、差は 0 に近づき、矛盾する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-operator">
+  <p class="box-title"><span class="box-kind">例 2.15</span>線形写像は、長さを何倍まで伸ばすか</p>
+  <p>
+    $A$ を $m \times n$ 行列とする。単位球面 $S = \{\boldsymbol{x} \in \mathbb{R}^n \mid \|\boldsymbol{x}\| = 1\}$ は有界な閉集合で、$\|A\boldsymbol{x}\|$ は $\boldsymbol{x}$ の連続関数なので、$S$ 上で最大値 $M$ をとる。$\boldsymbol{x} \ne \boldsymbol{0}$ なら、$\frac{\boldsymbol{x}}{\|\boldsymbol{x}\|} \in S$ なので、</p>
+  $$\|A\boldsymbol{x}\| \le M\|\boldsymbol{x}\|$$
+  <p>
+    がすべての $\boldsymbol{x}$ で成り立つ。$M$ を $A$ の<span class="term">作用素ノルム</span>といい、$\|A\|$ と書く。とくに、$\|A\boldsymbol{x} - A\boldsymbol{y}\| \le \|A\|\,\|\boldsymbol{x} - \boldsymbol{y}\|$ である。この不等式は、次の章から何度も使う。</p>
+</div>
+
+<p>
+  コンパクトでない集合では、像の様子も変わる。双曲線 $xy = 1$ は閉集合だが、有界ではない。これを $x$ 軸に射影すると、像は $x \ne 0$ の全体で、閉集合ではなくなる。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 460 260" width="460" role="img" aria-label="双曲線を x 軸に射影すると、0 だけが抜ける"><rect class="panel" x="10" y="10" width="440" height="240" stroke-width="1"/><line class="line-muted" x1="230" y1="15" x2="230" y2="245" stroke-width="1"/><path class="c1" fill="none" stroke-width="2.8" d="M252.0 16.4L253.0 21.4L254.1 26.2L255.2 30.8L256.4 35.1L257.6 39.3L258.8 43.3L260.2 47.1L261.6 50.8L263.0 54.3L264.5 57.6L266.1 60.8L267.8 63.9L269.6 66.8L271.4 69.6L273.3 72.2L275.3 74.8L277.4 77.2L279.6 79.6L281.8 81.8L284.2 83.9L286.7 85.9L289.4 87.9L292.1 89.7L295.0 91.5L298.0 93.2L301.1 94.8L304.4 96.4L307.8 97.9L311.4 99.3L315.2 100.6L319.1 101.9L323.2 103.2L327.5 104.4L332.0 105.5L336.7 106.6L341.7 107.6L346.8 108.6L352.2 109.5L357.8 110.4L363.7 111.3L369.9 112.1L376.4 112.9L383.1 113.7L390.2 114.4L397.6 115.1L405.3 115.7L413.4 116.4L421.9 117.0L430.7 117.5L440.0 118.1"/><line class="c2" x1="235" y1="130" x2="445" y2="130" stroke-width="5"/><line class="line-muted" x1="260" y1="51.6667" x2="260" y2="125" stroke-width="1" stroke-dasharray="6 5"/><line class="line-muted" x1="280" y1="85" x2="280" y2="125" stroke-width="1" stroke-dasharray="6 5"/><line class="line-muted" x1="310" y1="103.75" x2="310" y2="125" stroke-width="1" stroke-dasharray="6 5"/><line class="line-muted" x1="360" y1="115.769" x2="360" y2="125" stroke-width="1" stroke-dasharray="6 5"/><path class="c1" fill="none" stroke-width="2.8" d="M208.0 243.6L207.0 238.6L205.9 233.8L204.8 229.2L203.6 224.9L202.4 220.7L201.2 216.7L199.8 212.9L198.4 209.2L197.0 205.7L195.5 202.4L193.9 199.2L192.2 196.1L190.4 193.2L188.6 190.4L186.7 187.8L184.7 185.2L182.6 182.8L180.4 180.4L178.2 178.2L175.8 176.1L173.3 174.1L170.6 172.1L167.9 170.3L165.0 168.5L162.0 166.8L158.9 165.2L155.6 163.6L152.2 162.1L148.6 160.7L144.8 159.4L140.9 158.1L136.8 156.8L132.5 155.6L128.0 154.5L123.3 153.4L118.3 152.4L113.2 151.4L107.8 150.5L102.2 149.6L96.3 148.7L90.1 147.9L83.6 147.1L76.9 146.3L69.8 145.6L62.4 144.9L54.7 144.3L46.6 143.6L38.1 143.0L29.3 142.5L20.0 141.9"/><line class="c2" x1="225" y1="130" x2="15" y2="130" stroke-width="5"/><line class="line-muted" x1="200" y1="208.333" x2="200" y2="135" stroke-width="1" stroke-dasharray="6 5"/><line class="line-muted" x1="180" y1="175" x2="180" y2="135" stroke-width="1" stroke-dasharray="6 5"/><line class="line-muted" x1="150" y1="156.25" x2="150" y2="135" stroke-width="1" stroke-dasharray="6 5"/><line class="line-muted" x1="100" y1="144.231" x2="100" y2="135" stroke-width="1" stroke-dasharray="6 5"/><circle class="c2" cx="230" cy="130" r="5" stroke-width="2.4" style="fill:var(--bg)"/><text x="220" y="150" font-size="15" text-anchor="end">0</text><text x="295" y="62.5" font-size="15" text-anchor="start" style="font-style:italic">xy = 1</text></svg></div>
+  <figcaption>
+    <b>図 2.4</b>双曲線 $xy = 1$（青）を $x$ 軸に射影した像（茶色）。0 に近い点はすべて像に入るのに、0 だけが入らない。0 の上にあるはずの点は、無限の遠くへ逃げている。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="connected"><span class="sec-no">7</span>つながった集合と、中間値の定理</h2>
+
+<p>
+  中間値の定理は、区間がつながっていることを使う定理だった。平面の集合では、「2 点を曲線で結べること」を、つながっていることの目印にする。</p>
+
+<div class="box def" id="def-path">
+  <p class="box-title"><span class="box-kind">定義 2.16</span>弧状連結</p>
+  <p>
+    $D \subset \mathbb{R}^n$ のどんな 2 点 $\boldsymbol{a}, \boldsymbol{b}$ についても、連続写像 $\boldsymbol{c} : [0, 1] \to D$ で、$\boldsymbol{c}(0) = \boldsymbol{a}$, $\boldsymbol{c}(1) = \boldsymbol{b}$ となるものがあるとき、$D$ は<span class="term">弧状連結</span>であるという。$\boldsymbol{c}$ を、$\boldsymbol{a}$ から $\boldsymbol{b}$ への道という。</p>
+</div>
+
+<p>
+  円板、長方形、平面の全体は、2 点を線分で結べるので弧状連結である。平面から 1 点を除いた集合も、回り道をすればよいので弧状連結である。離れた 2 つの円板の和集合は、弧状連結でない。</p>
+
+<div class="box thm" id="thm-ivt">
+  <p class="box-title"><span class="box-kind">定理 2.17</span>中間値の定理</p>
+  <p>$D$ が弧状連結で、$f : D \to \mathbb{R}$ が連続とする。$f$ が 2 つの値 $p \lt q$ をとるなら、その間のすべての値をとる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f(\boldsymbol{a}) = p$, $f(\boldsymbol{b}) = q$ とし、$\boldsymbol{a}$ から $\boldsymbol{b}$ への $D$ の中の道を $\boldsymbol{c}$ とする。$g(t) = f(\boldsymbol{c}(t))$ は $[0, 1]$ 上の連続関数で、$g(0) = p$, $g(1) = q$ である。1 変数の中間値の定理（「解析 I」の定理 5.10）により、$p \lt s \lt q$ となるどの $s$ についても、$g(t) = s$ となる $t$ がある。$f$ は、点 $\boldsymbol{c}(t)$ で値 $s$ をとる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 480 240" width="480" role="img" aria-label="負の領域から正の領域への 3 本の道が、境目の曲線を横切る"><rect class="panel" x="10" y="10" width="460" height="220" stroke-width="1"/><path d="M470 10L207.5 10.0L212.3 14.4L217.1 18.8L221.9 23.2L226.5 27.6L230.9 32.0L235.1 36.4L239.1 40.8L242.8 45.2L246.2 49.6L249.3 54.0L252.0 58.4L254.3 62.8L256.3 67.2L257.8 71.6L259.0 76.0L259.7 80.4L260.1 84.8L260.0 89.2L259.5 93.6L258.7 98.0L257.5 102.4L255.9 106.8L254.1 111.2L252.0 115.6L249.6 120.0L247.0 124.4L244.2 128.8L241.3 133.2L238.4 137.6L235.3 142.0L232.3 146.4L229.3 150.8L226.3 155.2L223.5 159.6L220.8 164.0L218.4 168.4L216.1 172.8L214.2 177.2L212.5 181.6L211.2 186.0L210.2 190.4L209.5 194.8L209.3 199.2L209.5 203.6L210.0 208.0L211.0 212.4L212.4 216.8L214.2 221.2L216.4 225.6L218.9 230.0L470 230Z" style="fill:var(--shade)"/><path d="M10 10L207.5 10.0L212.3 14.4L217.1 18.8L221.9 23.2L226.5 27.6L230.9 32.0L235.1 36.4L239.1 40.8L242.8 45.2L246.2 49.6L249.3 54.0L252.0 58.4L254.3 62.8L256.3 67.2L257.8 71.6L259.0 76.0L259.7 80.4L260.1 84.8L260.0 89.2L259.5 93.6L258.7 98.0L257.5 102.4L255.9 106.8L254.1 111.2L252.0 115.6L249.6 120.0L247.0 124.4L244.2 128.8L241.3 133.2L238.4 137.6L235.3 142.0L232.3 146.4L229.3 150.8L226.3 155.2L223.5 159.6L220.8 164.0L218.4 168.4L216.1 172.8L214.2 177.2L212.5 181.6L211.2 186.0L210.2 190.4L209.5 194.8L209.3 199.2L209.5 203.6L210.0 208.0L211.0 212.4L212.4 216.8L214.2 221.2L216.4 225.6L218.9 230.0L10 230Z" style="fill:var(--shade-2)"/><path class="line" fill="none" stroke-width="2.4" d="M207.5 10.0L212.3 14.4L217.1 18.8L221.9 23.2L226.5 27.6L230.9 32.0L235.1 36.4L239.1 40.8L242.8 45.2L246.2 49.6L249.3 54.0L252.0 58.4L254.3 62.8L256.3 67.2L257.8 71.6L259.0 76.0L259.7 80.4L260.1 84.8L260.0 89.2L259.5 93.6L258.7 98.0L257.5 102.4L255.9 106.8L254.1 111.2L252.0 115.6L249.6 120.0L247.0 124.4L244.2 128.8L241.3 133.2L238.4 137.6L235.3 142.0L232.3 146.4L229.3 150.8L226.3 155.2L223.5 159.6L220.8 164.0L218.4 168.4L216.1 172.8L214.2 177.2L212.5 181.6L211.2 186.0L210.2 190.4L209.5 194.8L209.3 199.2L209.5 203.6L210.0 208.0L211.0 212.4L212.4 216.8L214.2 221.2L216.4 225.6L218.9 230.0"/><path class="line" fill="none" stroke-width="1.8" d="M90.0 165.0L93.6 163.9L97.2 162.8L100.9 161.6L104.5 160.5L108.1 159.4L111.8 158.2L115.4 157.1L119.0 156.0L122.6 154.9L126.2 153.8L129.9 152.6L133.5 151.5L137.1 150.4L140.8 149.2L144.4 148.1L148.0 147.0L151.6 145.9L155.2 144.8L158.9 143.6L162.5 142.5L166.1 141.4L169.8 140.2L173.4 139.1L177.0 138.0L180.6 136.9L184.2 135.8L187.9 134.6L191.5 133.5L195.1 132.4L198.8 131.2L202.4 130.1L206.0 129.0L209.6 127.9L213.2 126.8L216.9 125.6L220.5 124.5L224.1 123.4L227.8 122.2L231.4 121.1L235.0 120.0L238.6 118.9L242.2 117.8L245.9 116.6L249.5 115.5L253.1 114.4L256.8 113.2L260.4 112.1L264.0 111.0L267.6 109.9L271.2 108.8L274.9 107.6L278.5 106.5L282.1 105.4L285.8 104.2L289.4 103.1L293.0 102.0L296.6 100.9L300.2 99.8L303.9 98.6L307.5 97.5L311.1 96.4L314.8 95.2L318.4 94.1L322.0 93.0L325.6 91.9L329.2 90.8L332.9 89.6L336.5 88.5L340.1 87.4L343.8 86.2L347.4 85.1L351.0 84.0L354.6 82.9L358.2 81.8L361.9 80.6L365.5 79.5L369.1 78.4L372.8 77.2L376.4 76.1L380.0 75.0" stroke-dasharray="6 5"/><circle class="line" cx="251.312" cy="114.938" r="4.5" stroke-width="1.8" style="fill:var(--bg)"/><path class="line" fill="none" stroke-width="1.8" d="M90.0 165.0L93.6 160.1L97.2 155.3L100.9 150.5L104.5 145.6L108.1 140.8L111.8 136.1L115.4 131.3L119.0 126.6L122.6 122.0L126.2 117.4L129.9 112.9L133.5 108.4L137.1 104.0L140.8 99.6L144.4 95.3L148.0 91.2L151.6 87.1L155.2 83.1L158.9 79.1L162.5 75.3L166.1 71.6L169.8 68.0L173.4 64.5L177.0 61.1L180.6 57.9L184.2 54.7L187.9 51.7L191.5 48.9L195.1 46.1L198.8 43.5L202.4 41.0L206.0 38.6L209.6 36.4L213.2 34.4L216.9 32.5L220.5 30.7L224.1 29.0L227.8 27.5L231.4 26.2L235.0 25.0L238.6 23.9L242.2 23.0L245.9 22.3L249.5 21.7L253.1 21.2L256.8 20.9L260.4 20.7L264.0 20.6L267.6 20.7L271.2 21.0L274.9 21.4L278.5 21.9L282.1 22.5L285.8 23.2L289.4 24.1L293.0 25.1L296.6 26.3L300.2 27.5L303.9 28.9L307.5 30.3L311.1 31.9L314.8 33.6L318.4 35.3L322.0 37.2L325.6 39.1L329.2 41.1L332.9 43.2L336.5 45.4L340.1 47.6L343.8 49.9L347.4 52.2L351.0 54.6L354.6 57.1L358.2 59.6L361.9 62.1L365.5 64.6L369.1 67.2L372.8 69.8L376.4 72.4L380.0 75.0" stroke-dasharray="6 5"/><circle class="line" cx="225.938" cy="28.2882" r="4.5" stroke-width="1.8" style="fill:var(--bg)"/><path class="line" fill="none" stroke-width="1.8" d="M90.0 165.0L93.6 168.6L97.2 172.2L100.9 175.7L104.5 179.1L108.1 182.3L111.8 185.4L115.4 188.2L119.0 190.8L122.6 193.1L126.2 195.1L129.9 196.8L133.5 198.2L137.1 199.2L140.8 199.9L144.4 200.3L148.0 200.3L151.6 199.9L155.2 199.2L158.9 198.2L162.5 196.9L166.1 195.4L169.8 193.6L173.4 191.5L177.0 189.3L180.6 186.9L184.2 184.4L187.9 181.7L191.5 179.1L195.1 176.4L198.8 173.6L202.4 171.0L206.0 168.4L209.6 165.9L213.2 163.5L216.9 161.3L220.5 159.2L224.1 157.4L227.8 155.7L231.4 154.2L235.0 153.0L238.6 152.0L242.2 151.2L245.9 150.6L249.5 150.2L253.1 150.0L256.8 150.0L260.4 150.1L264.0 150.4L267.6 150.7L271.2 151.1L274.9 151.6L278.5 152.1L282.1 152.5L285.8 152.9L289.4 153.1L293.0 153.3L296.6 153.3L300.2 153.1L303.9 152.6L307.5 151.9L311.1 151.0L314.8 149.7L318.4 148.2L322.0 146.3L325.6 144.0L329.2 141.4L332.9 138.5L336.5 135.2L340.1 131.6L343.8 127.6L347.4 123.4L351.0 118.8L354.6 114.0L358.2 108.9L361.9 103.6L365.5 98.1L369.1 92.5L372.8 86.7L376.4 80.9L380.0 75.0" stroke-dasharray="6 5"/><circle class="line" cx="225.938" cy="156.521" r="4.5" stroke-width="1.8" style="fill:var(--bg)"/><circle class="line" cx="90" cy="165" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="380" cy="75" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="76" y="170" font-size="17" text-anchor="end" style="font-weight:700;font-style:italic">a</text><text x="394" y="80" font-size="17" text-anchor="start" style="font-weight:700;font-style:italic">b</text><text x="60" y="50" font-size="16" text-anchor="middle" style="font-style:italic">f &lt; 0</text><text x="410" y="200" font-size="16" text-anchor="middle" style="font-style:italic">f &gt; 0</text><text x="224" y="222" font-size="16" text-anchor="start" style="font-style:italic">f = 0</text></svg></div>
+  <figcaption>
+    <b>図 2.5</b>$f$ の値が負の点 $\boldsymbol{a}$ から、正の点 $\boldsymbol{b}$ へ行く道は、どこかで必ず $f = 0$ の曲線を横切る。海抜が負の土地から正の土地へ歩けば、どの道を通っても、海抜 0 の地点を通る。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-dimension">
+  <p class="box-title"><span class="box-kind">例 2.18</span>平面は、直線に連続に押し込めない</p>
+  <p>
+    「集合と写像」では、平面と直線の点の個数は同じ、つまり、全単射があることを見た。しかし、連続な単射 $f : \mathbb{R}^2 \to \mathbb{R}$ は存在しない。</p>
+  <p>
+    あるとして、3 点 $\boldsymbol{a}, \boldsymbol{b}, \boldsymbol{c}$ をとる。$f$ の値は 3 つとも違うので、$f(\boldsymbol{a}) \lt f(\boldsymbol{c}) \lt f(\boldsymbol{b})$ としてよい。平面から $\boldsymbol{c}$ を除いた集合は弧状連結なので、定理 2.17 により、$\boldsymbol{c}$ 以外の点でも値 $f(\boldsymbol{c})$ をとる。これは単射に反する。</p>
+  <p>
+    直線は 1 点を除くと 2 つに切れるが、平面は切れない。次元の違いが、つながり方の違いとして見えている。一方、ペアノの曲線は、線分から正方形への連続な全射である。その代わり、単射にはならない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>どの直線に沿って近づいても同じ値になれば、極限がある</p>
+  <p>正しくない。図 2.1 の B では、どの直線に沿っても 0 に近づくが、放物線 $y = x^2$ に沿うと 1 に近づく。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$x$ についても $y$ についても連続なら、2 変数の関数として連続である</p>
+  <p>
+    正しくない。図 2.1 の A の関数で、原点での値を 0 と決める。$y$ を固定すれば $x$ の連続関数で、$x$ を固定すれば $y$ の連続関数である（$y = 0$ や $x = 0$ のときは、恒等的に 0 である）。しかし、原点で連続でない。コーシーが見落としたのは、この場合である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>開集合でなければ、閉集合である</p>
+  <p>正しくない。図 2.2 の半円板や、区間 $[0, 1)$ は、どちらでもない。集合は扉とは違い、開いても閉じてもいないことがあり、両方であることもある。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>閉集合の上の連続関数は、最大値か最小値をとる</p>
+  <p>
+    正しくない。有界であることも必要である。$f(x, y) = x$ は、閉集合 $\mathbb{R}^2$ の上で、最大値も最小値もとらない。また、値が有界でも、最大値があるとは限らない。$\frac{x^2 + y^2}{1 + x^2 + y^2}$ は 1 より小さいが、1 にいくらでも近づく。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$(x, y) \to (0, 0)$ のときの極限を調べよ。</p>
+  $$\text{(a)}\ \frac{x^3 + y^3}{x^2 + y^2} \qquad \text{(b)}\ \frac{x^2 - y^2}{x^2 + y^2} \qquad \text{(c)}\ \frac{\sin(x^2 + y^2)}{x^2 + y^2}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 極座標で書くと $r(\cos^3\theta + \sin^3\theta)$ で、絶対値は $2r$ 以下である。よって、極限は 0 である。</p>
+      <p>(b) $x$ 軸の上では 1、$y$ 軸の上では $-1$ なので、極限はない。</p>
+      <p>(c) $t = x^2 + y^2$ とおくと、$(x, y) \to (0, 0)$ のとき $t \to 0$, $t \gt 0$ である。$\frac{\sin t}{t} \to 1$ なので、極限は 1 である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の $\mathbb{R}^2$ の部分集合は、開集合か、閉集合か、どちらでもないか。境界点の全体も求めよ。</p>
+  <ol type="a">
+    <li>$xy \gt 0$ となる点の全体</li>
+    <li>放物線 $y = x^2$</li>
+    <li>$0 \lt x \le 1$ となる点の全体</li>
+    <li>両方の座標が有理数である点の全体</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $xy$ は連続なので、開集合である。境界点の全体は、2 本の座標軸である。</p>
+      <p>(b) $y - x^2 = 0$ で決まるので、閉集合である。放物線の上の点は、どれも内点でないので、境界点の全体は放物線自身である。開集合ではない。</p>
+      <p>(c) 境界点の全体は、2 直線 $x = 0$ と $x = 1$ である。$x = 1$ の点は含み、$x = 0$ の点は含まないので、どちらでもない。</p>
+      <p>(d) どんな開球も、両方の座標が有理数の点と、そうでない点をともに含む。よって、平面のすべての点が境界点であり、どちらでもない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の集合はコンパクトか。</p>
+  <ol type="a">
+    <li>$x^2 + 4y^2 \le 4$ となる点の全体</li>
+    <li>$x^2 - y^2 = 1$ となる点の全体</li>
+    <li>$x^4 + y^4 = 1$ となる点の全体</li>
+    <li>点 $\left(\frac{1}{n}, 0\right)$（$n = 1, 2, 3, \dots$）の全体</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 閉集合で、$|x| \le 2$, $|y| \le 1$ なので有界である。コンパクトである。</p>
+      <p>(b) 閉集合だが、双曲線なので有界でない。コンパクトでない。</p>
+      <p>(c) 閉集合で、$|x| \le 1$, $|y| \le 1$ なので有界である。コンパクトである。</p>
+      <p>(d) 有界だが、$(0, 0)$ に収束する点列を含み、$(0, 0)$ を含まないので、閉集合でない。コンパクトでない。$(0, 0)$ を加えれば、コンパクトになる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>「$x \to 0$ としてから $y \to 0$ とする」などの、変数を 1 つずつ動かす極限を、累次極限という。</p>
+  <ol type="a">
+    <li>$f(x, y) = \dfrac{x^2 - y^2}{x^2 + y^2}$ について、2 通りの順序の累次極限を求めよ。</li>
+    <li>$y \ne 0$ で $g(x, y) = x\sin\dfrac{1}{y}$ とする。$(x, y) \to (0, 0)$ のとき $g \to 0$ だが、「先に $y \to 0$」の累次極限は存在しないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 先に $y \to 0$ とすると $\frac{x^2}{x^2} = 1$ なので、$\displaystyle\lim_{x \to 0}\lim_{y \to 0} f = 1$ である。先に $x \to 0$ とすると $-1$ なので、$\displaystyle\lim_{y \to 0}\lim_{x \to 0} f = -1$ である。順序によって値が違う。</p>
+      <p>
+        (b) $|g(x, y)| \le |x| \le \sqrt{x^2 + y^2}$ なので、$g \to 0$ である。一方、$x \ne 0$ を固定して $y \to 0$ とすると、$\sin\frac{1}{y}$ が $-1$ と $1$ の間で振動し続けるので、極限はない。</p>
+      <p>累次極限が両方あっても極限はないことがあり、極限があっても累次極限はないことがある。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$A$ を $\mathbb{R}^n$ の空でない部分集合とし、$d(\boldsymbol{x}) = \inf_{\boldsymbol{a} \in A} \|\boldsymbol{x} - \boldsymbol{a}\|$ を、点 $\boldsymbol{x}$ から $A$ までの距離とする。</p>
+  <ol type="a">
+    <li>$|d(\boldsymbol{x}) - d(\boldsymbol{y})| \le \|\boldsymbol{x} - \boldsymbol{y}\|$ を示せ。とくに、$d$ は連続である。</li>
+    <li>$A$ が閉集合なら、$d(\boldsymbol{x}) = \|\boldsymbol{x} - \boldsymbol{a}\|$ となる $\boldsymbol{a} \in A$ があることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) どの $\boldsymbol{a} \in A$ についても、$d(\boldsymbol{x}) \le \|\boldsymbol{x} - \boldsymbol{a}\| \le \|\boldsymbol{x} - \boldsymbol{y}\| + \|\boldsymbol{y} - \boldsymbol{a}\|$ である。$\boldsymbol{a}$ について右辺の下限をとると、$d(\boldsymbol{x}) \le \|\boldsymbol{x} - \boldsymbol{y}\| + d(\boldsymbol{y})$ となる。$\boldsymbol{x}$ と $\boldsymbol{y}$ を入れ替えた不等式と合わせればよい。</p>
+      <p>
+        (b) $A$ は無限に広がっているかもしれないので、有界な部分に限る。$R = d(\boldsymbol{x}) + 1$ とし、$K$ を、$A$ の点のうち $\boldsymbol{x}$ からの距離が $R$ 以下のもの全体とする。$K$ は空でない有界な閉集合なので、連続関数 $\|\boldsymbol{x} - \boldsymbol{a}\|$ は、$\boldsymbol{a} \in K$ の範囲で最小値をとる。$K$ に入らない $A$ の点は、距離が $R$ より大きいので、この最小値が $d(\boldsymbol{x})$ である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$f : \mathbb{R}^n \to \mathbb{R}$ は連続で、$\|\boldsymbol{x}\| \to \infty$ のとき $f(\boldsymbol{x}) \to \infty$ とする（どんな $L$ に対しても、ある $R$ があって、$\|\boldsymbol{x}\| \gt R$ なら $f(\boldsymbol{x}) \gt L$）。$f$ は最小値をもつことを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$L = f(\boldsymbol{0})$ に対する $R$ をとる。$\|\boldsymbol{x}\| \le R$ となる点の全体はコンパクトなので、$f$ はそこで最小値 $m$ をとる。$\boldsymbol{0}$ もこの範囲にあるので、$m \le f(\boldsymbol{0})$ である。$\|\boldsymbol{x}\| \gt R$ なら $f(\boldsymbol{x}) \gt f(\boldsymbol{0}) \ge m$ なので、$m$ は全体での最小値である。<span class="qed">∎</span>
+      </p>
+      <p>「遠くは関係ない」と言えれば、コンパクト集合の問題に持ち込める。問 10 で、この形を使う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$\mathbb{R}^n$ 上の関数 $N$ が、次の 3 つを満たすとする（$N$ をノルムという）。$\boldsymbol{x} \ne \boldsymbol{0}$ なら $N(\boldsymbol{x}) \gt 0$、$N(c\boldsymbol{x}) = |c|N(\boldsymbol{x})$、$N(\boldsymbol{x} + \boldsymbol{y}) \le N(\boldsymbol{x}) + N(\boldsymbol{y})$。ある正の数 $m$, $M$ があって、すべての $\boldsymbol{x}$ で次が成り立つことを示せ。</p>
+  $$m\|\boldsymbol{x}\| \le N(\boldsymbol{x}) \le M\|\boldsymbol{x}\|$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>標準基底を $\boldsymbol{e}_1, \dots, \boldsymbol{e}_n$ とし、$M = N(\boldsymbol{e}_1) + \dots + N(\boldsymbol{e}_n)$ とする。$|x_i| \le \|\boldsymbol{x}\|$ なので、$N(\boldsymbol{x}) \le \sum |x_i|N(\boldsymbol{e}_i) \le M\|\boldsymbol{x}\|$ である。</p>
+      <p>
+        問 5 (a) と同じように、$|N(\boldsymbol{x}) - N(\boldsymbol{y})| \le N(\boldsymbol{x} - \boldsymbol{y}) \le M\|\boldsymbol{x} - \boldsymbol{y}\|$ となるので、$N$ は連続である。単位球面はコンパクトなので、$N$ はそこで最小値 $m$ をとる。単位球面の点は $\boldsymbol{0}$ でないので、$m \gt 0$ である。$\boldsymbol{x} \ne \boldsymbol{0}$ なら、$N\left(\frac{\boldsymbol{x}}{\|\boldsymbol{x}\|}\right) \ge m$ に $\|\boldsymbol{x}\|$ を掛ければよい。<span class="qed">∎</span>
+      </p>
+      <p>$\mathbb{R}^n$ では、$|x_1| + \dots + |x_n|$ や $\max |x_i|$ など、どのノルムで測っても、収束や連続の意味は同じである。無限次元では、そうはいかない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$K_1 \supset K_2 \supset K_3 \supset \cdots$ を、$\mathbb{R}^n$ の空でないコンパクト集合の列とする。</p>
+  <ol type="a">
+    <li>すべての $K_j$ に共通に属する点があることを示せ。</li>
+    <li>「コンパクト」を「閉集合」に変えると成り立たないことを、例で示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 各 $K_j$ から点 $\boldsymbol{x}_j$ を 1 つずつ選ぶ。どれも $K_1$ に属するので、ある $\boldsymbol{a}$ に収束する部分列がある。$j$ を固定すると、番号が $j$ 以上の項はすべて $K_j$ に属する。$K_j$ は閉集合なので、$\boldsymbol{a} \in K_j$ である。$j$ は任意なので、$\boldsymbol{a}$ はすべての $K_j$ に属する。<span class="qed">∎</span>
+      </p>
+      <p>(b) $\mathbb{R}$ で $K_j = [j, \infty)$ とすると、閉集合の減少列だが、共通の点はない。</p>
+      <p>区間縮小法の原理（「解析 I」の定理 1.12）の一般化である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（ハイネ・ボレルの定理）$K$ を $\mathbb{R}^2$ のコンパクト集合とし、$K$ が、いくつかの（無限個でもよい）開集合の和集合に含まれるとする。そのうちの有限個だけで、$K$ を覆えることを示せ。（ヒント: 覆えないとして、$K$ を含む正方形を 4 等分することを繰り返す。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>有限個では覆えないとする。$K$ を含む正方形（縁を含む）$Q_1$ をとる。$Q_1$ を 4 つの小さな正方形に等分すると、少なくとも 1 つの小正方形 $Q_2$ について、$K \cap Q_2$ は有限個では覆えない。どの 4 つも有限個で覆えるなら、合わせて $K$ 全体が有限個で覆えるからである。これを繰り返して、$Q_1 \supset Q_2 \supset \cdots$ を作る。$K \cap Q_j$ は、どれも有限個では覆えない。とくに、空でない。</p>
+      <p>
+        問 8 (a) により、すべての $K \cap Q_j$ に属する点 $\boldsymbol{a}$ がある。$\boldsymbol{a} \in K$ なので、$\boldsymbol{a}$ を含む開集合 $U$ が、もとの開集合の中にある。$B(\boldsymbol{a}, r) \subset U$ となる $r \gt 0$ をとる。$Q_j$ の対角線の長さは 0 に収束するので、$j$ が大きければ $Q_j \subset B(\boldsymbol{a}, r) \subset U$ となる。すると、$K \cap Q_j$ は 1 個の開集合 $U$ で覆えてしまい、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>この性質は、距離も有界性も使わずに述べられる。「位相空間」では、これをコンパクトの定義にする。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（代数学の基本定理）$p(z) = z^n + a_{n-1}z^{n-1} + \dots + a_0$ を、複素数係数の $n$ 次の多項式とし、$n \ge 1$ とする。複素数 $x + yi$ を平面の点 $(x, y)$ とみなす。</p>
+  <ol type="a">
+    <li>$|p(z)|$ は、ある点 $z_0$ で最小値をとることを示せ。</li>
+    <li>$p(z_0) = 0$ であることを示せ。（ヒント: $p(z_0) \ne 0$ とし、$p(z_0 + h)$ を $h$ の多項式とみて、$|p|$ がもっと小さくなる向きを見つける。）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $|p(z)|$ は、$x$ と $y$ の連続関数である。また、$z \ne 0$ なら、</p>
+      $$|p(z)| \ge |z|^n\left(1 - \frac{|a_{n-1}|}{|z|} - \dots - \frac{|a_0|}{|z|^n}\right)$$
+      <p>で、$|z| \to \infty$ のとき右辺は $\infty$ に発散する。問 6 により、$|p|$ は最小値をもつ。</p>
+      <p>
+        (b) $c_0 = p(z_0) \ne 0$ とする。$p(z_0 + h)$ を $h$ の多項式とみると、$h^n$ の係数は 1 なので、定数でない。$h$ の 1 次以上で、係数が 0 でない最も低い次数の項を $c_kh^k$ とすると、</p>
+      $$p(z_0 + h) = c_0 + c_kh^k + h^{k+1}q(h)$$
+      <p>
+        と書ける。$q$ は多項式である。極形式を使えば、どんな複素数にも $k$ 乗根があるので、$c_k\omega^k = -c_0$ となる複素数 $\omega$ がとれる。$0 \lt t \le 1$ として $h = t\omega$ とすると、$|q(t\omega)|$ は有界なので、ある定数 $C$ について、</p>
+      $$|p(z_0 + t\omega)| \le |c_0|(1 - t^k) + Ct^{k+1} = |c_0| - t^k(|c_0| - Ct)$$
+      <p>
+        となる。$t$ が十分小さければ $|c_0| - Ct \gt 0$ なので、$|p(z_0 + t\omega)| \lt |c_0|$ である。これは、$|c_0|$ が最小値であることに反する。<span class="qed">∎</span>
+      </p>
+      <p>「線形代数」第 8 章で認めて使った定理を、最大値・最小値の定理だけで証明できた。「複素解析」では、まったく違う、ごく短い証明を見る。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>多変数の極限は、道ではなく距離で定める。値の違う 2 本の道があれば、極限はない。あることを示すには、距離だけで決まる不等式を作る。</li>
+    <li>開集合は、どの点のまわりにも余裕がある集合である。閉集合は、極限をとっても外に出ない集合である。</li>
+    <li>連続であることは、どの開集合の逆像も開集合であることと同値である。</li>
+    <li>有界な閉集合の上の連続関数は、最大値と最小値をとり、一様連続である。</li>
+    <li>弧状連結な集合の上では、中間値の定理が成り立つ。</li>
+  </ul>
+</div>
+
+<p>
+  連続な関数のグラフは、破れていない曲面である。しかし、連続なだけでは、折れ曲がっているかもしれない。次の章では、曲面に「接する平面」を考える。1 変数の微分は接線の傾きという 1 つの数だったが、平面の傾きは、1 つの数では表せない。微分とは何かを、線形写像の言葉で定め直すことになる。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="01-uniform.html">第 1 章 一様収束</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 3 章 全微分（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; }
+};
+
+/* ---- 図 2.1: 道に沿って、原点に近づく ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var C = 140, U = 120, N = 40, GX = 330, GW = 240, GY = 140, GU = 105;
+  /* f: 関数、line / para: 道 y = mx, y = mx² に沿った極限 */
+  var F = {
+    A: { f: function (x, y) { return 2 * x * y / (x * x + y * y); }, line: function (m) { return 2 * m / (1 + m * m); }, para: function () { return 0; } },
+    B: { f: function (x, y) { return 2 * x * x * y / (x * x * x * x + y * y); }, line: function () { return 0; }, para: function (m) { return 2 * m / (1 + m * m); } },
+    C: { f: function (x, y) { return 2 * x * x * y / (x * x + y * y); }, line: function () { return 0; }, para: function () { return 0; } }
+  };
+  function heat() {
+    var f = F[$("way-f").value].f, s = 2 / N, h = "", i, j, v;
+    for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
+      v = f(-1 + (i + 0.5) * s, -1 + (j + 0.5) * s);
+      h += '<rect x="' + (C - U + i * 6) + '" y="' + (C + U - (j + 1) * 6) + '" width="6" height="6" shape-rendering="crispEdges" style="fill:var(' + (v > 0 ? "--accent" : "--accent-2") + ");fill-opacity:" + (Math.abs(v) * 0.75).toFixed(2) + '"/>';
+    }
+    $("way-heat").innerHTML = '<rect class="panel" x="20" y="20" width="240" height="240" stroke-width="1"/>' + h;
+  }
+  function draw() {
+    var q = F[$("way-f").value], p = $("way-p").value, m = Number($("way-m").value), k = Number($("way-k").value), i, x, h, a = "", b = "";
+    var y = function (t) { return p === "line" ? m * t : m * t * t; };
+    /* 正方形 |x|, |y| ≤ 1 の縁から出発する */
+    var x0 = Math.abs(m) <= 1 ? 1 : p === "line" ? 1 / Math.abs(m) : 1 / Math.sqrt(Math.abs(m)), t = x0 * Math.pow(0.8, k), v = q.f(t, y(t)), L = q[p](m);
+    for (i = 0; i <= 60; i++) { x = x0 * i / 60; a += (i ? "L" : "M") + (C + U * x).toFixed(1) + " " + (C - U * y(x)).toFixed(1); }
+    for (i = 1; i <= 120; i++) { x = x0 * i / 120; b += (i > 1 ? "L" : "M") + (GX + GW * i / 120).toFixed(1) + " " + (GY - GU * q.f(x, y(x))).toFixed(1); }
+    h = FX.line(20, C, 260, C, "line-muted", 1) + FX.line(C, 20, C, 260, "line-muted", 1);
+    h += '<path class="line" fill="none" stroke-width="2.6" d="' + a + '"/><circle class="line" cx="' + (C + U * t).toFixed(1) + '" cy="' + (C - U * y(t)).toFixed(1) + '" r="5.5" stroke-width="2" style="fill:var(--bg)"/>';
+    h += '<rect class="panel" x="' + GX + '" y="20" width="' + GW + '" height="240" stroke-width="1"/>' + FX.line(GX, GY, GX + GW, GY, "line-muted", 1);
+    [1, -1].forEach(function (s) { h += FX.line(GX - 4, GY - s * GU, GX + 4, GY - s * GU, "line-muted", 1) + FX.text(GX - 9, GY - s * GU + 5, FX.num(s), 14, "end"); });
+    h += FX.text(GX - 9, GY + 5, "0", 14, "end") + FX.text(GX + GW / 2, 275, "← 原点に近い", 14);
+    h += '<path class="line" fill="none" stroke-width="2.4" d="' + b + '"/><circle class="line" cx="' + (GX + GW * t / x0).toFixed(1) + '" cy="' + (GY - GU * v).toFixed(1) + '" r="5.5" stroke-width="2" style="fill:var(--bg)"/>';
+    $("way-main").innerHTML = h;
+    $("way-m-out").textContent = FX.num(m);
+    $("way-verdict").textContent = "原点からの距離は " + String(Math.round(1e4 * Math.sqrt(t * t + y(t) * y(t))) / 1e4) + "、関数の値は " + FX.num(v) + " である。この道に沿って原点に近づくと、値は " + FX.num(L) + " に近づく。";
+  }
+  $("way-f").addEventListener("change", function () { heat(); draw(); });
+  $("way-p").addEventListener("change", draw);
+  ["way-m", "way-k"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  heat();
+  draw();
+})();
+
+/* ---- 図 2.2: 内点か、境界点か ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var U = 130, X = function (x) { return 300 + U * x; }, Y = function (y) { return 205 - U * y; };
+  function draw() {
+    /* 誤差を避けるため、10 倍した整数で場合を分ける */
+    var a = Math.round($("ball-x").value * 10), b = Math.round($("ball-y").value * 10), x = a / 10, y = b / 10, s = a * a + b * b, r = Math.sqrt(s) / 10, kind, d, h, m;
+    if (b > 0 && s < 100) { kind = "in"; d = Math.min(y, 1 - r); }
+    else if ((b >= 0 && s === 100) || (b === 0 && s < 100)) { kind = "edge"; d = 0.25; }
+    else { kind = "out"; d = b >= 0 ? r - 1 : Math.abs(a) <= 10 ? -y : Math.sqrt((Math.abs(x) - 1) * (Math.abs(x) - 1) + y * y); }
+    h = '<rect class="panel" x="10.5" y="10.5" width="579" height="279" stroke-width="1"/>' + FX.line(15, Y(0), 585, Y(0), "line-muted", 0.8) + FX.line(X(0), 15, X(0), 285, "line-muted", 0.8);
+    h += '<path d="M' + X(-1) + " " + Y(0) + "A" + U + " " + U + " 0 0 1 " + X(1) + " " + Y(0) + 'Z" style="fill:var(--shade)"/><path class="c1" fill="none" stroke-width="3" d="M' + X(-1) + " " + Y(0) + "A" + U + " " + U + " 0 0 1 " + X(1) + " " + Y(0) + '"/>';
+    h += '<line class="c1" x1="' + X(-1) + '" y1="' + Y(0) + '" x2="' + X(1) + '" y2="' + Y(0) + '" stroke-width="3" stroke-dasharray="7 6"/>';
+    [-1, 1].forEach(function (q) { h += '<circle class="c1" cx="' + X(q) + '" cy="' + Y(0) + '" r="4" stroke-width="2" style="fill:var(--bg)"/>'; });
+    h += '<svg x="11" y="11" width="578" height="278" viewBox="11 11 578 278"><circle class="c2" data-r="' + d + '" cx="' + X(x).toFixed(1) + '" cy="' + Y(y).toFixed(1) + '" r="' + (U * d).toFixed(1) + '" stroke-width="2" style="fill:var(--shade-2)"/></svg>';
+    h += '<circle class="f2" cx="' + X(x).toFixed(1) + '" cy="' + Y(y).toFixed(1) + '" r="5"/>';
+    if (kind === "in") m = "D の内点である。この点を中心とする、半径 " + FX.num(d) + " の円板（縁を除く）が D に含まれる。";
+    else if (kind === "edge") m = "D の境界点である。どんなに小さい円板をとっても、D の点と、D 以外の点の両方を含む。この点は D に" + (b > 0 ? "属する。" : "属さない。");
+    else m = "D の補集合の内点である。この点を中心とする、半径 " + FX.num(d) + " の円板（縁を除く）は、D の点を含まない。";
+    $("ball-svg").innerHTML = h;
+    $("ball-x-out").textContent = FX.num(x);
+    $("ball-y-out").textContent = FX.num(y);
+    $("ball-verdict").textContent = m;
+  }
+  ["ball-x", "ball-y"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
