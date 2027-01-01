@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第5章 分離公理と可算公理 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="位相空間の定義は、とても緩い。点列がどの点にも収束する空間さえ含まれる。この章では、2 種類の条件を加える。点や閉集合を開集合で分けられるという条件と、可算個の開集合で足りるという条件である。">
+<link rel="canonical" href="https://math.kittttttan.info/05-topology/05-separation.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第5章 分離公理と可算公理 | 数学ノート">
+<meta property="og:description" content="位相空間の定義は、とても緩い。点列がどの点にも収束する空間さえ含まれる。この章では、2 種類の条件を加える。点や閉集合を開集合で分けられるという条件と、可算個の開集合で足りるという条件である。">
+<meta property="og:url" content="https://math.kittttttan.info/05-topology/05-separation.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #teeth .row span,
+  #slope .row span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    width: 100%;
+  }
+  #slope input,
+  #teeth input {
+    flex: 1 1 220px;
+    max-width: 400px;
+    accent-color: var(--accent);
+  }
+  #slope-svg,
+  #teeth-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">位相空間</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 2 つの集合のあいだに、坂を作れるか</a></li>
+  <li><a href="#history">2 歴史: 分ける公理と、26 歳で亡くなった数学者</a></li>
+  <li><a href="#separation">3 分離公理</a></li>
+  <li><a href="#urysohn">4 ウリゾーンの補題: 開集合から関数を作る</a></li>
+  <li><a href="#countable">5 可算公理: 点列で足りる空間</a></li>
+  <li><a href="#metrization">6 距離を取り戻す</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">位相空間 第 5 章</p>
+  <h1>分離公理と可算公理</h1>
+  <p class="subtitle">どこまで細かく分けられるか、どれだけ少ない材料で足りるか</p>
+  <p class="lead">
+    位相空間の定義は、とても緩い。点列がどの点にも収束する空間さえ含まれる。この章では、2 種類の条件を加える。点や閉集合を開集合で分けられるという条件と、可算個の開集合で足りるという条件である。前の条件からは連続関数が豊富に手に入り、後の条件からは点列で位相を調べられるようになる。最後に、2 つを合わせると、距離が作れることを示す。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>分離公理の強さの順を、区別する例とともに説明できる</li>
+      <li>ウリゾーンの補題の証明の仕組みを説明できる</li>
+      <li>閉集合の上の連続関数を、空間の全体に延長できる条件を言える</li>
+      <li>点列だけで閉包や連続を調べてよいのは、どんな空間かを説明できる</li>
+      <li>空間が距離化可能でないことを、可算性を使って示せる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 2 つの集合のあいだに、坂を作れるか</h2>
+
+<p>
+  平面の上に、交わらない 2 つの閉集合 $A$ と $B$ がある。$A$ の上では高さ 0、$B$ の上では高さ 1 で、途中に崖のない地形を作れるだろうか。つまり、$A$ の上で 0、$B$ の上で 1 となる連続関数はあるだろうか。</p>
+<p>
+  $A$ と $B$ が離れていれば、あいだに坂を作ればよい。しかし、交わらない閉集合が、いくらでも近づくこともある。$x$ 軸と、$y = \frac{1}{x}$ のグラフがそうである。遠くへ行くほど 2 つは近づき、坂はいくらでも急になる。それでも、坂は作れるだろうか。</p>
+
+<div class="widget" id="slope">
+  <p class="widget-title"><span class="tag">図 5.1 操作できます</span>高さが t より低いところ</p>
+  <p class="note">青が $A$（高さ 0）、茶色が $B$（高さ 1）である。$A$ と $B$ までの距離から決まる高さ $f$ について、$f \lt t$ となる範囲を塗った。$t$ を動かして、範囲が $A$ から $B$ へ広がるようすを見よう。</p>
+  <div class="row two">
+    <span><label for="slope-s">A と B </label><select id="slope-s">
+      <option value="pt" selected>点と点</option>
+      <option value="seg">線分と円板</option>
+      <option value="hyp">x 軸と、y = 1/x &#40;x &gt; 0&#41; のグラフ</option>
+    </select></span>
+    <span><label for="slope-t">t = <output id="slope-t-out" for="slope-t"></output></label><input type="range" id="slope-t" min="0.05" max="0.95" step="0.05" value="0.5"></span>
+  </div>
+  <svg id="slope-svg" viewBox="0 0 600 300" role="img" aria-label="集合 A のまわりの、高さが t より低い範囲"></svg>
+  <p class="verdict" id="slope-verdict" role="status"></p>
+</div>
+
+<p>
+  平面では、距離を使って坂を作れる。では、<strong>距離のない位相空間では、どうだろうか</strong>。高さという実数は、どこから現れるのか。図 5.1 で、$t$ を増やすと広がっていく開集合の列に、答えの手がかりがある。この章の中心は、開集合だけから連続関数を組み立てる、ウリゾーンの補題である。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 分ける公理と、26 歳で亡くなった数学者</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1914 年</time>
+    ハウスドルフが、近傍の公理の 1 つとして、違う 2 点が交わらない近傍をもつことを仮定する。近傍の全体が可算個で足りるという「第二可算公理」も述べる。</li>
+  <li>
+    <time>1921 年</time>
+    フレシェが、ハウスドルフの公理より弱い分離公理（今の $T_1$）を述べる。</li>
+  <li>
+    <time>1923 年</time>
+    ティーツェが、ハウスドルフの公理より強い分離公理を並べて調べる。点と閉集合、閉集合と閉集合を分ける公理である。</li>
+  <li>
+    <time>1924 年</time>
+    ウリゾーンが、8 月 17 日に、フランスのブルターニュの海で遊泳中に亡くなる。26 歳だった。</li>
+  <li>
+    <time>1925 年</time>
+    ウリゾーンの論文が、死後に出版される。正規空間の上の連続関数の存在と延長、可算な開基をもつ正規空間の距離化を含んでいた。</li>
+  <li>
+    <time>1935 年</time>
+    アレクサンドロフとホップの教科書『トポロジー』が、分離公理を $T_0$ から $T_5$ まで並べる。この番号は今も使われている。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>1924 年の夏</p>
+  <p>
+    1924 年の夏、ウリゾーンは友人のアレクサンドロフとともに、ドイツ、オランダ、フランスをめぐった。ヒルベルトを訪ね、ハウスドルフに、続いてブラウワーに会っている。ハウスドルフは、8 月 11 日付の手紙で、ウリゾーンの距離化定理や、どんな可分な距離空間も中に含む空間の構成について書き、来年の夏にもまた来てほしいと述べた。ブラウワーは、失った息子に対するような愛着を、ウリゾーンに抱いたという。</p>
+  <p>
+    その手紙の 6 日後、2 人が小さな家を借りていたブルターニュの海岸で、ウリゾーンは荒れた海に泳ぎ出て溺れた。この章の中心になる 2 つの定理は、どちらもウリゾーンの名で呼ばれている。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="separation"><span class="sec-no">3</span>分離公理</h2>
+
+<p>集合 $A$ と $B$ が<strong>開集合で分けられる</strong>とは、$A \subset U$, $B \subset V$, $U \cap V = \emptyset$ となる開集合 $U$, $V$ があることとする。</p>
+
+<div class="box def" id="def-sep">
+  <p class="box-title"><span class="box-kind">定義 5.1</span>分離公理</p>
+  <p>位相空間 $X$ について、次のように定める。</p>
+  <ul>
+    <li><strong>$T_1$ 空間</strong>: どの違う 2 点 $x, y$ についても、$x$ を含み $y$ を含まない開集合がある。</li>
+    <li><span class="term">ハウスドルフ空間</span>: どの違う 2 点も、開集合で分けられる。</li>
+    <li><span class="term">正則空間</span>: $T_1$ 空間であり、どの点 $x$ と、$x$ を含まないどの閉集合 $F$ も、開集合で分けられる。</li>
+    <li><span class="term">正規空間</span>: $T_1$ 空間であり、交わらないどの 2 つの閉集合も、開集合で分けられる。</li>
+  </ul>
+</div>
+
+<p>正則と正規の定義に $T_1$ を含めるかどうかは、本によって違う。ほかの本を読むときは、初めに確かめるとよい。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 658 180" width="658" role="img" aria-label="T1、ハウスドルフ、正則、正規の 4 つの分離公理"><rect class="panel" x="10" y="10" width="638" height="160" stroke-width="1"/><ellipse class="c1" cx="56" cy="82" rx="30" ry="36" stroke-width="2.2" stroke-dasharray="6 5" style="fill:none"/><circle cx="52" cy="82" r="4" style="fill:var(--text)"/><text x="64" y="87" font-size="16" text-anchor="middle" style="font-style:italic">x</text><circle cx="124" cy="82" r="4" style="fill:var(--text)"/><text x="136" y="87" font-size="16" text-anchor="middle" style="font-style:italic">y</text><text x="92" y="158" font-size="15" text-anchor="middle">T₁ 空間</text><ellipse class="c1" cx="214" cy="82" rx="30" ry="36" stroke-width="2.2" stroke-dasharray="6 5" style="fill:none"/><circle cx="210" cy="82" r="4" style="fill:var(--text)"/><text x="222" y="87" font-size="16" text-anchor="middle" style="font-style:italic">x</text><ellipse class="c2" cx="286" cy="82" rx="30" ry="36" stroke-width="2.2" stroke-dasharray="6 5" style="fill:none"/><circle cx="282" cy="82" r="4" style="fill:var(--text)"/><text x="294" y="87" font-size="16" text-anchor="middle" style="font-style:italic">y</text><text x="250" y="158" font-size="15" text-anchor="middle">ハウスドルフ空間</text><line class="line-muted" x1="171" y1="30" x2="171" y2="166" stroke-width="0.8"/><ellipse class="c1" cx="372" cy="82" rx="30" ry="36" stroke-width="2.2" stroke-dasharray="6 5" style="fill:none"/><circle cx="368" cy="82" r="4" style="fill:var(--text)"/><text x="380" y="87" font-size="16" text-anchor="middle" style="font-style:italic">x</text><ellipse class="c2" cx="445" cy="82" rx="33" ry="48" stroke-width="2.2" stroke-dasharray="6 5" style="fill:none"/><ellipse class="c2" cx="445" cy="82" rx="20" ry="33" stroke-width="2" style="fill:var(--shade-2)"/><text x="445" y="88" font-size="16" text-anchor="middle" style="font-style:italic">F</text><text x="408" y="158" font-size="15" text-anchor="middle">正則空間</text><line class="line-muted" x1="329" y1="30" x2="329" y2="166" stroke-width="0.8"/><ellipse class="c1" cx="530" cy="82" rx="33" ry="48" stroke-width="2.2" stroke-dasharray="6 5" style="fill:none"/><ellipse class="c1" cx="530" cy="82" rx="20" ry="33" stroke-width="2" style="fill:var(--shade)"/><text x="530" y="88" font-size="16" text-anchor="middle" style="font-style:italic">A</text><ellipse class="c2" cx="603" cy="82" rx="33" ry="48" stroke-width="2.2" stroke-dasharray="6 5" style="fill:none"/><ellipse class="c2" cx="603" cy="82" rx="20" ry="33" stroke-width="2" style="fill:var(--shade-2)"/><text x="603" y="88" font-size="16" text-anchor="middle" style="font-style:italic">B</text><text x="566" y="158" font-size="15" text-anchor="middle">正規空間</text><line class="line-muted" x1="487" y1="30" x2="487" y2="166" stroke-width="0.8"/></svg></div>
+  <figcaption>
+    <b>図 5.2</b>4 つの分離公理。右へ行くほど、分けなければならないものが大きくなり、条件が強くなる。点線の囲みが開集合、塗った形が閉集合を表す。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-order">
+  <p class="box-title"><span class="box-kind">定理 5.2</span>分離公理の強さ</p>
+  <ul>
+    <li>(1) $X$ が $T_1$ 空間であることは、1 点からなる集合がすべて閉集合であることと同値である。</li>
+    <li>(2) 正規空間は正則空間であり、正則空間はハウスドルフ空間であり、ハウスドルフ空間は $T_1$ 空間である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $\{y\}$ が閉集合であるとは、$X \setminus \{y\}$ が開集合であること、つまり、$y$ と違うどの点 $x$ についても、$x$ を含み $y$ を含まない開集合があることである。すべての $y$ について述べれば、$T_1$ の条件になる。</p>
+  <p>(2) (1) により、正規空間では 1 点の集合が閉集合なので、点と閉集合を分けられる。正則空間でも 1 点の集合が閉集合なので、点と点を分けられる。最後の主張は明らかである。<span class="qed">∎</span></p>
+</div>
+
+<p>ハウスドルフ空間では、第 2 章で見た奇妙な収束は起きない。</p>
+
+<div class="box thm" id="thm-haus">
+  <p class="box-title"><span class="box-kind">定理 5.3</span>ハウスドルフ空間の性質</p>
+  <p>$Y$ をハウスドルフ空間とする。</p>
+  <ul>
+    <li>(1) $Y$ の点列の極限は、あればただ 1 つである。</li>
+    <li>(2) $f, g : X \to Y$ が連続なら、$\{x \in X \mid f(x) = g(x)\}$ は $X$ の閉集合である。したがって、$X$ の稠密な部分集合の上で $f = g$ なら、$X$ の全体で $f = g$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $y_n \to a$, $y_n \to b$ で $a \ne b$ とする。$a \in U$, $b \in V$, $U \cap V = \emptyset$ となる開集合をとると、ある番号から先の $y_n$ は $U$ にも $V$ にも属さなければならず、矛盾する。</p>
+  <p>
+    (2) $f(x) \ne g(x)$ とする。$f(x) \in U$, $g(x) \in V$, $U \cap V = \emptyset$ となる開集合をとると、$f^{-1}(U) \cap g^{-1}(V)$ は $x$ を含む開集合で、その上では $f$ と $g$ の値は一致しない。よって、$f \ne g$ となる点の全体は開集合である。後半は、その閉集合が稠密な集合を含むので $X$ に等しいことから分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-metric">
+  <p class="box-title"><span class="box-kind">定理 5.4</span>距離空間は正規である</p>
+  <p>距離空間 $X$ の、空でなく、交わらない閉集合 $A$, $B$ に対し、$A$ の上で 0、$B$ の上で 1 となる連続関数 $f : X \to [0, 1]$ がある。とくに、$X$ は正規空間である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 集合までの距離が連続関数であることを確かめ、2 つの距離の割合をとる。</p>
+  <p>
+    <span class="proof-head">証明</span>点 $x$ から集合 $A$ までの距離を $d(x, A) = \inf\{d(x, a) \mid a \in A\}$ とする。$d(x, a) \le d(x, y) + d(y, a)$ の下限をとると $d(x, A) \le d(x, y) + d(y, A)$ となり、$x$ と $y$ を入れ替えた式と合わせて、$|d(x, A) - d(y, A)| \le d(x, y)$ を得る。よって、$d(x, A)$ は $x$ の連続関数である。</p>
+  <p>
+    $d(x, A) = 0$ となるのは、$x$ のどの開球も $A$ と交わるとき、つまり $x \in \overline{A} = A$ のときである。$A \cap B = \emptyset$ なので、$d(x, A) + d(x, B)$ は 0 にならない。そこで、次のように定めればよい。</p>
+  $$f(x) = \frac{d(x, A)}{d(x, A) + d(x, B)}$$
+  <p>
+    $f$ は連続で、$A$ の上で 0、$B$ の上で 1 である。$\left\{f \lt \frac{1}{2}\right\}$ と $\left\{f \gt \frac{1}{2}\right\}$ は、$A$ と $B$ を分ける開集合である。また、距離空間はハウスドルフ空間なので（定理 2.5）、$T_1$ 空間である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>図 5.1 の高さは、この $f$ である。$x$ 軸と $y = \frac{1}{x}$ のグラフも、分けることができた。</p>
+
+<div class="box ex" id="ex-sep">
+  <p class="box-title"><span class="box-kind">例 5.5</span>段階を区別する例</p>
+  <ul>
+    <li><strong>$T_1$ でない空間。</strong>シェルピンスキー空間 $\{a, b\}$ では、$b$ を含み $a$ を含まない開集合がない。</li>
+    <li><strong>$T_1$ だが、ハウスドルフでない空間。</strong>無限集合の補有限位相では、有限集合が閉集合なので $T_1$ だが、空でない 2 つの開集合は必ず交わる。</li>
+    <li>
+      <strong>ハウスドルフだが、正則でない空間。</strong>$K = \left\{1, \frac{1}{2}, \frac{1}{3}, \dots\right\}$ とし、$\mathbb{R}$ に、開区間 $(a, b)$ と、$(a, b) \setminus K$ の形の集合の全体を開基とする位相を入れる。ふつうの位相より細かいので、ハウスドルフ空間である。$K$ は閉集合で、0 を含まない。$0 \in U$, $K \subset V$ となる開集合をとると、$U$ はある $(-\varepsilon, \varepsilon) \setminus K$ を含む。$\frac{1}{n} \lt \varepsilon$ となる $n$ をとると、$V$ は $\frac{1}{n}$ のまわりの開区間を含む。その開区間には、$K$ に属さず $\varepsilon$ より小さい正の数があり、それは $U$ にも属する。よって、0 と $K$ は分けられない。</li>
+    <li><strong>正則だが、正規でない空間。</strong>下限位相の数直線 $\mathbb{R}_l$ を 2 つ掛け合わせた $\mathbb{R}_l \times \mathbb{R}_l$ がそうである。問 10 で調べる。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="urysohn"><span class="sec-no">4</span>ウリゾーンの補題: 開集合から関数を作る</h2>
+
+<p>初めに、正規という条件を、使いやすい形に言い換える。</p>
+
+<div class="box thm" id="thm-shrink">
+  <p class="box-title"><span class="box-kind">定理 5.6</span>正規性の言い換え</p>
+  <p>
+    $T_1$ 空間 $X$ が正規であることは、次の条件と同値である。閉集合 $A$ と、それを含む開集合 $U$ があれば、いつも、$A \subset V \subset \overline{V} \subset U$ となる開集合 $V$ がある。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$X$ が正規とする。$A$ と $X \setminus U$ は交わらない閉集合なので、$A \subset V$, $X \setminus U \subset W$, $V \cap W = \emptyset$ となる開集合がある。$V \subset X \setminus W$ で、$X \setminus W$ は閉集合なので、$\overline{V} \subset X \setminus W \subset U$ である。</p>
+  <p>
+    逆に、この条件が成り立つとし、$A$ と $B$ を交わらない閉集合とする。$U = X \setminus B$ に条件を使うと、$A \subset V \subset \overline{V} \subset X \setminus B$ となる $V$ がある。$V$ と $X \setminus \overline{V}$ が、$A$ と $B$ を分ける。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>つまり、$A$ と、外側の $U$ のあいだに、いつでも 1 枚の開集合をはさめる。はさんだあとのすき間にも、また、はさめる。これを限りなく繰り返すと、等高線ができる。</p>
+
+<div class="box thm" id="thm-urysohn">
+  <p class="box-title"><span class="box-kind">定理 5.7</span>ウリゾーンの補題</p>
+  <p>$X$ を正規空間とし、$A$, $B$ を交わらない閉集合とする。$A$ の上で 0、$B$ の上で 1 となる連続関数 $f : X \to [0, 1]$ がある。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 520 250" width="520" role="img" aria-label="A を囲んで広がる開集合の列と、B"><rect class="panel" x="10" y="10" width="500" height="230" stroke-width="1"/><ellipse class="c1" cx="197" cy="125" rx="142" ry="92" stroke-width="2" stroke-dasharray="6 5" style="fill:none"/><ellipse class="c1" cx="180" cy="125" rx="110" ry="74" stroke-width="2" stroke-dasharray="6 5" style="fill:none"/><ellipse class="c1" cx="163" cy="125" rx="82" ry="57" stroke-width="2" stroke-dasharray="6 5" style="fill:none"/><ellipse class="c1" cx="148" cy="125" rx="57" ry="40" stroke-width="2" stroke-dasharray="6 5" style="fill:none"/><ellipse class="c1" cx="140" cy="125" rx="34" ry="24" stroke-width="2.4" style="fill:var(--shade)"/><text x="140" y="131" font-size="17" text-anchor="middle" style="font-style:italic">A</text><ellipse class="c2" cx="435" cy="125" rx="46" ry="66" stroke-width="2.4" style="fill:var(--shade-2)"/><text x="435" y="131" font-size="17" text-anchor="middle" style="font-style:italic">B</text><text x="189" y="129" font-size="15" text-anchor="middle" style="font-style:italic">U<tspan dy="4" font-size="10.5" style="font-style:normal">0</tspan></text><text x="226" y="129" font-size="15" text-anchor="middle" style="font-style:italic">U<tspan dy="4" font-size="10.5" style="font-style:normal">1/4</tspan></text><text x="268" y="129" font-size="15" text-anchor="middle" style="font-style:italic">U<tspan dy="4" font-size="10.5" style="font-style:normal">1/2</tspan></text><text x="315" y="129" font-size="15" text-anchor="middle" style="font-style:italic">U<tspan dy="4" font-size="10.5" style="font-style:normal">3/4</tspan></text><text x="385" y="42" font-size="15" text-anchor="middle" style="font-style:italic">U<tspan dy="4" font-size="10.5" style="font-style:normal">1</tspan><tspan dy="-4" style="font-style:normal"> = B の外側</tspan></text></svg></div>
+  <figcaption>
+    <b>図 5.3</b>$A$ と $B$ のあいだにはさんだ開集合。初めに $U_0$ と $U_1$ を、次に $U_{1/2}$ を、その次に $U_{1/4}$ と $U_{3/4}$ をはさむ。限りなく繰り返すと、地図の等高線のようになる。</figcaption>
+</figure>
+
+<div class="proof">
+  <p class="proof-plan">方針: 分母が 2 の累乗である分数 $r$ ごとに開集合 $U_r$ を作り、$r$ とともに広がるようにする。点の高さを、「その点を初めて含む $U_r$ の番号」で決める。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>第 1 段階（開集合を作る）。</strong>$D$ を、$[0, 1]$ に属し、分母が 2 の累乗である分数の全体とする。各 $r \in D$ に対する開集合 $U_r$ を、次の 2 つが成り立つように作る。</p>
+  <ul>
+    <li>(1) $A \subset U_0$, $U_1 = X \setminus B$</li>
+    <li>(2) $p \lt q$ なら $\overline{U_p} \subset U_q$</li>
+  </ul>
+  <p>
+    $U_1 = X \setminus B$ は $A$ を含む開集合なので、定理 5.6 により、$A \subset U_0 \subset \overline{U_0} \subset U_1$ となる $U_0$ がとれる。分母が $2^n$ までの分数について作れたとする。隣り合う $p = \frac{k}{2^n}$ と $q = \frac{k+1}{2^n}$ について $\overline{U_p} \subset U_q$ なので、再び定理 5.6 により、そのあいだに開集合をはさみ、真ん中の数 $\frac{2k+1}{2^{n+1}}$ の開集合とする。これを繰り返せばよい。</p>
+  <p>
+    <strong>第 2 段階（関数を作る）。</strong>$x \in U_1$ なら $f(x) = \inf\{r \in D \mid x \in U_r\}$、$x \notin U_1$ なら $f(x) = 1$ とする。$A \subset U_0$ なので、$A$ の上で $f = 0$ である。$B$ は $U_1$ と交わらないので、$B$ の上で $f = 1$ である。</p>
+  <p>
+    <strong>第 3 段階（連続性）。</strong>$0 \lt a \le 1$ とすると、$f(x) \lt a$ であることは、$r \lt a$ となるある $r \in D$ について $x \in U_r$ となることと同値である。次に、$0 \le a \lt 1$ とする。$f(x) \gt a$ なら、$D$ の数を、$a \lt p \lt q \lt f(x)$ となるようにとれる。$x \notin U_q$ で $\overline{U_p} \subset U_q$ なので、$x \notin \overline{U_p}$ である。逆に、ある $p \gt a$ について $x \notin \overline{U_p}$ なら、$r \le p$ となるどの $U_r$ も $x$ を含まないので、$f(x) \ge p \gt a$ である。以上から、次の式が成り立つ。</p>
+  $$\{f \lt a\} = \bigcup_{r \lt a} U_r, \qquad \{f \gt a\} = \bigcup_{p \gt a} \bigl(X \setminus \overline{U_p}\bigr)$$
+  <p>
+    どちらも開集合の和集合なので、開集合である。$[0, 1]$ の開集合は、$[0, a)$ と $(a, 1]$ の形の集合と、それらの共通部分の和集合として表せるので、$f$ は連続である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $[0, 1]$ を $[a, b]$ に替えたければ、$a + (b - a)f$ を考えればよい。また、逆に、このような連続関数がいつもあれば、$\left\{f \lt \frac{1}{2}\right\}$ と $\left\{f \gt \frac{1}{2}\right\}$ が $A$ と $B$ を分ける。正規空間とは、<strong>閉集合を連続関数で見分けられる空間</strong>のことだと言ってよい。</p>
+
+<h3>関数を延長する</h3>
+
+<p>
+  ウリゾーンの補題は、$A \cup B$ の上で 0 か 1 の値をとる関数を、$X$ の全体に延ばせることを述べている。実は、閉集合の上のどんな連続関数でも延ばせる。</p>
+
+<div class="box thm" id="thm-tietze">
+  <p class="box-title"><span class="box-kind">定理 5.8</span>ティーツェの延長定理</p>
+  <p>$X$ を正規空間、$A$ を閉集合とし、$f : A \to [-1, 1]$ を連続とする。$A$ の上で $F = f$ となる連続関数 $F : X \to [-1, 1]$ がある。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $X$ の全体で定義された関数で $f$ を近似し、残った誤差をまた近似する。誤差は毎回 $\frac{2}{3}$ 倍になる。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>第 1 段階。</strong>$c \gt 0$ とし、$h : A \to [-c, c]$ を連続とする。$\left\{h \le -\frac{c}{3}\right\}$ と $\left\{h \ge \frac{c}{3}\right\}$ は、$A$ の閉集合で、したがって $X$ の閉集合であり（定理 4.3 (4)）、交わらない。ウリゾーンの補題により、前者の上で $-\frac{c}{3}$、後者の上で $\frac{c}{3}$ となる連続関数 $g : X \to \left[-\frac{c}{3}, \frac{c}{3}\right]$ がある。$A$ のどの点でも、$|h - g| \le \frac{2c}{3}$ である。$h \le -\frac{c}{3}$ なら、$h$ も $g = -\frac{c}{3}$ も $\left[-c, -\frac{c}{3}\right]$ に属する。$h \ge \frac{c}{3}$ のときも同様で、残りの点では、$h$ も $g$ も $\left[-\frac{c}{3}, \frac{c}{3}\right]$ に属するからである。</p>
+  <p>
+    <strong>第 2 段階。</strong>$f$ と $c = 1$ に第 1 段階を使って $g_1$ を、$f - g_1$ と $c = \frac{2}{3}$ に使って $g_2$ を作る。これを繰り返すと、次の 2 つが成り立つ連続関数 $g_1, g_2, \dots$ が得られる。</p>
+  $$\begin{aligned} |g_n| &\le \frac{1}{3}\left(\frac{2}{3}\right)^{n-1} && (X \text{ の上で}) \\ |f - (g_1 + \cdots + g_n)| &\le \left(\frac{2}{3}\right)^{n} && (A \text{ の上で}) \end{aligned}$$
+  <p>
+    $F = \sum_{n=1}^{\infty} g_n$ とおく。等比級数と比べると、この級数は収束し、$|F| \le 1$ である。2 つ目の式から、$A$ の上で $F = f$ である。</p>
+  <p>
+    <strong>第 3 段階（連続性）。</strong>$s_n = g_1 + \cdots + g_n$ とおくと、$X$ のどの点でも $|F - s_n| \le \left(\frac{2}{3}\right)^n$ である。$a \in X$ と $\varepsilon \gt 0$ に対し、$\left(\frac{2}{3}\right)^n \lt \frac{\varepsilon}{3}$ となる $n$ をとる。$s_n$ は連続なので、$a$ を含む開集合 $U$ で、$x \in U$ なら $|s_n(x) - s_n(a)| \lt \frac{\varepsilon}{3}$ となるものがある。このとき、$|F(x) - F(a)| \lt \varepsilon$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 215" width="580" role="img" aria-label="閉集合の上の関数と、その延長"><rect class="panel" x="10" y="10" width="560" height="195" stroke-width="1"/><line class="line" x1="30" y1="170" x2="550" y2="170" stroke-width="1.6"/><path class="c2" stroke-width="2.4" stroke-linejoin="round" d="M30.0 110.0L31.7 109.9L33.3 109.8L35.0 109.5L36.7 109.1L38.3 108.6L40.0 107.9L41.7 107.2L43.3 106.4L45.0 105.5L46.7 104.5L48.3 103.4L50.0 102.3L51.7 101.0L53.3 99.7L55.0 98.3L56.7 96.9L58.3 95.4L60.0 93.8L61.7 92.2L63.3 90.5L65.0 88.7L66.7 87.0L68.3 85.2L70.0 83.3" style="fill:none" stroke-dasharray="6 5"/><path class="c2" stroke-width="2.4" stroke-linejoin="round" d="M178.0 93.4L181.6 97.1L185.2 99.9L188.9 101.7L192.5 102.8L196.1 103.0L199.8 102.6L203.4 101.5L207.0 99.9L210.6 97.8L214.2 95.4L217.9 92.6L221.5 89.5L225.1 86.3L228.8 82.9L232.4 79.6L236.0 76.2L239.6 73.0L243.2 70.0L246.9 67.3L250.5 64.8L254.1 62.8L257.8 61.3L261.4 60.3L265.0 60.0L265.0 60.0L268.5 60.0L272.1 60.1L275.6 60.2L279.2 60.4L282.7 60.7L286.2 60.9L289.8 61.3L293.3 61.7L296.9 62.2L300.4 62.7L304.0 63.4L307.5 64.0L311.0 64.8L314.6 65.6L318.1 66.5L321.7 67.4L325.2 68.5L328.8 69.6L332.3 70.8L335.8 72.1L339.4 73.4L342.9 74.8L346.5 76.4L350.0 78.0" style="fill:none" stroke-dasharray="6 5"/><path class="c2" stroke-width="2.4" stroke-linejoin="round" d="M490.0 101.8L492.5 99.0L495.0 96.6L497.5 94.6L500.0 92.8L502.5 91.3L505.0 90.1L507.5 89.1L510.0 88.3L512.5 87.8L515.0 87.4L517.5 87.2L520.0 87.1L522.5 87.2L525.0 87.3L527.5 87.6L530.0 87.9L532.5 88.2L535.0 88.6L537.5 88.9L540.0 89.2L542.5 89.5L545.0 89.8L547.5 89.9L550.0 90.0" style="fill:none" stroke-dasharray="6 5"/><path class="c1" stroke-width="3.4" stroke-linejoin="round" d="M70.0 83.3L74.0 78.8L78.0 74.5L82.0 70.4L86.0 66.6L90.0 63.1L94.0 59.9L98.0 57.1L102.0 54.8L106.0 52.9L110.0 51.5L114.0 50.5L118.0 50.0L122.0 50.1L126.0 50.6L130.0 51.6L134.0 53.2L138.0 55.1L142.0 57.5L146.0 60.4L150.0 63.6L154.0 67.1L158.0 71.0L162.0 75.1L166.0 79.5L170.0 84.0L174.0 88.6L178.0 93.4" style="fill:none"/><path class="c1" stroke-width="3.4" stroke-linejoin="round" d="M350.0 78.0L354.0 79.8L358.0 82.3L362.0 85.3L366.0 88.7L370.0 92.5L374.0 96.7L378.0 101.2L382.0 105.9L386.0 110.7L390.0 115.4L394.0 120.2L398.0 124.8L402.0 129.1L406.0 133.2L410.0 136.9L414.0 140.1L418.0 142.8L422.0 145.0L426.0 146.6L430.0 147.6L434.0 148.0L438.0 147.7L442.0 146.8L446.0 145.3L450.0 143.2L454.0 140.5L458.0 137.3L462.0 133.7L466.0 129.6L470.0 125.3L474.0 120.8L478.0 116.0L482.0 111.2L486.0 106.5L490.0 101.8" style="fill:none"/><line class="c1" x1="70" y1="170" x2="178" y2="170" stroke-width="6"/><line class="c1" x1="350" y1="170" x2="490" y2="170" stroke-width="6"/><circle class="f1" cx="265" cy="170" r="5"/><circle class="f1" cx="265" cy="60" r="5"/><text x="270" y="196" font-size="17" text-anchor="middle" style="font-style:italic">A</text><text x="84" y="50" font-size="17" text-anchor="middle" style="font-style:italic">f</text><text x="318" y="50" font-size="17" text-anchor="middle" style="font-style:italic">F</text></svg></div>
+  <figcaption>
+    <b>図 5.4</b>閉集合 $A$（横軸の上の太い部分）で定義された連続関数 $f$（青）と、その延長 $F$（茶色の点線）。延長のしかたは 1 通りではない。</figcaption>
+</figure>
+
+<p>$A$ が閉集合であることは必要である。$(0, 1]$ の上の $\sin \frac{1}{x}$ は、$\mathbb{R}$ の連続関数に延ばせない。有界でない関数も延ばせることを、問 8 で示す。</p>
+
+<!-- ================================================================ -->
+<h2 id="countable"><span class="sec-no">5</span>可算公理: 点列で足りる空間</h2>
+
+<p>距離空間で点列が役に立ったのは、点 $a$ に近づくのに、半径 $1, \frac{1}{2}, \frac{1}{3}, \dots$ の可算個の開球だけを考えればよかったからである。この性質を取り出す。</p>
+
+<div class="box def" id="def-count">
+  <p class="box-title"><span class="box-kind">定義 5.9</span>可算公理、可分</p>
+  <ul>
+    <li><span class="term">第一可算</span>: 各点 $a$ について、$a$ を含む開集合の列 $B_1, B_2, \dots$ で、$a$ を含むどの開集合も、ある $B_n$ を含むものがある。</li>
+    <li><span class="term">第二可算</span>: 高々可算個の集合からなる開基がある。</li>
+    <li><span class="term">可分</span>: 高々可算な稠密部分集合がある。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-first">
+  <p class="box-title"><span class="box-kind">定理 5.10</span>第一可算なら、点列で足りる</p>
+  <p>$X$ を第一可算な空間とする。</p>
+  <ul>
+    <li>(1) $A \subset X$ とする。$a \in \overline{A}$ であることは、$a$ に収束する $A$ の点列があることと同値である。</li>
+    <li>(2) $Y$ を位相空間とする。$f : X \to Y$ が連続であることは、$x_n \to a$ なら、いつも $f(x_n) \to f(a)$ であることと同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>点 $a$ について、定義 5.9 の列 $B_1, B_2, \dots$ をとる。$B_n$ を $B_1 \cap \cdots \cap B_n$ に取り替えて、$B_1 \supset B_2 \supset \cdots$ としてよい。</p>
+  <p>
+    (1) $a \in \overline{A}$ なら、どの $B_n$ も $A$ と交わるので、$x_n \in B_n \cap A$ がとれる。$a$ を含むどの開集合もある $B_N$ を含み、$n \ge N$ なら $x_n \in B_n \subset B_N$ なので、$x_n \to a$ である。逆は、どの位相空間でも成り立つ。</p>
+  <p>
+    (2) 連続なら点列の収束を保つことは、第 3 章で見た。逆に、点列の収束が保たれるとする。$a \in \overline{A}$ なら、(1) により $x_n \to a$ となる $A$ の点列があり、$f(x_n) \to f(a)$ なので、$f(a) \in \overline{f(A)}$ である。よって $f(\overline{A}) \subset \overline{f(A)}$ となり、定理 3.2 により $f$ は連続である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-second">
+  <p class="box-title"><span class="box-kind">定理 5.11</span>可算性の関係</p>
+  <ul>
+    <li>(1) 第二可算な空間は、第一可算で、可分である。</li>
+    <li>(2) 距離化可能な空間は、第一可算である。</li>
+    <li>(3) 距離化可能な空間では、可分であることと第二可算であることは同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $\mathcal{B}$ を高々可算な開基とする。点 $a$ を含む $\mathcal{B}$ の要素を並べれば、第一可算の条件を満たす列になる。また、$\mathcal{B}$ の空でない要素から 1 点ずつ選べば、その全体は高々可算で、空でないどの開集合とも交わるので、稠密である。</p>
+  <p>(2) $B_n = B\left(a, \frac{1}{n}\right)$ とすればよい。</p>
+  <p>
+    (3) $D$ を高々可算な稠密部分集合とする。$D$ の点を中心とし、半径が $\frac{1}{n}$（$n$ は自然数）の開球の全体は高々可算である。これが開基であることを示す。$U$ を開集合、$a \in U$ とし、$B\left(a, \frac{2}{n}\right) \subset U$ となる $n$ をとる。$D$ は稠密なので、$d(a, p) \lt \frac{1}{n}$ となる $p \in D$ がある。三角不等式により、$a \in B\left(p, \frac{1}{n}\right) \subset B\left(a, \frac{2}{n}\right) \subset U$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-count">
+  <p class="box-title"><span class="box-kind">例 5.12</span>可算性で、距離化可能でないことを示す</p>
+  <ul>
+    <li>$\mathbb{R}^n$ は第二可算である。座標がすべて有理数の点の全体が稠密で、可算だからである。</li>
+    <li>下限位相の数直線 $\mathbb{R}_l$ は、第一可算で（$\left[a, a + \frac{1}{n}\right)$ をとればよい）、可分である（有理数の全体は稠密である）。しかし、第二可算ではない（第 2 章の問 7）。定理 5.11 (3) により、<strong>$\mathbb{R}_l$ は距離化可能でない</strong>。$\mathbb{R}_l$ は正規なので（問 7）、分離公理だけでは、このことは分からない。</li>
+    <li>非可算集合の補有限位相は、第一可算でない。$a$ を含む開集合の列 $B_1, B_2, \dots$ があっても、補集合の和集合は高々可算なので、すべての $B_n$ に属し、$a$ と違う点 $b$ がある。$X \setminus \{b\}$ は $a$ を含む開集合だが、どの $B_n$ も含まない。</li>
+  </ul>
+</div>
+
+<h3>各点収束は、なぜ距離で表せないのか</h3>
+
+<p>第 1 章で先送りにした問いに、ここで答える。$C[0, 1]$ を、$[0, 1]$ 上の実数値連続関数の全体とする。</p>
+
+<div class="box thm" id="thm-pointwise">
+  <p class="box-title"><span class="box-kind">定理 5.13</span>各点収束は、距離では表せない</p>
+  <p>$C[0, 1]$ の距離 $d$ で、「$d(f_n, f) \to 0$ であることと、$f_n$ が $f$ に各点収束することが同値」となるものはない。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 「それぞれの $n$ について、$k \to \infty$ で 0 に収束する」関数の表 $f_{n,k}$ を作る。距離があれば、各行から 1 つずつ十分小さいものを選んで、0 に収束する列を作れる。ところが、どう選んでも、各点収束しないようにしておく。</p>
+  <p>
+    <span class="proof-head">証明</span>$\varphi_k : \mathbb{R} \to [0, 1]$ を、周期 1 の連続関数で、$[0, 1]$ の上では、$\left(0, \frac{1}{k}\right)$ の外で 0、$\left[\frac{1}{3k}, \frac{2}{3k}\right]$ の上で 1、残りの部分では 1 次関数であるものとする。$f_{n,k}(x) = \varphi_k(nx)$ とおく。</p>
+  <p>
+    <strong>各行は 0 に収束する。</strong>$n$ と $x$ を決め、$nx$ の小数部分を $s$ とする。$s = 0$ なら、いつも $f_{n,k}(x) = 0$ である。$s \gt 0$ なら、$k \gt \frac{1}{s}$ のとき $f_{n,k}(x) = 0$ である。よって、$k \to \infty$ で $f_{n,k}$ は 0 に各点収束する。</p>
+  <p>
+    <strong>どう選んでも失敗する。</strong>条件を満たす距離 $d$ があるとする。各 $n$ について $d(f_{n,k}, 0) \to 0$ なので、$d(f_{n,k(n)}, 0) \lt \frac{1}{n}$ となる $k(n)$ を選べる。すると、$g_n = f_{n,k(n)}$ は 0 に各点収束するはずである。</p>
+  <p>
+    $E_n = \{x \in [0, 1] \mid g_n(x) = 1\}$ とおく。$\varphi_{k(n)}$ の周期は 1 なので、長さが $\frac{2}{n}$ 以上のどの閉区間（$[0, 1]$ に含まれるもの）も、$E_n$ に含まれる、長さが正の閉区間を含む。そこで、$J_1 = [0, 1]$ から始めて、次のように選ぶ。$J_i$ の長さは正なので、$n_i$ を十分大きく、しかも $n_{i-1}$ より大きくとって、$J_i$ の長さが $\frac{2}{n_i}$ 以上になるようにし、$E_{n_i}$ に含まれる、長さが正の閉区間 $J_{i+1} \subset J_i$ をとる。</p>
+  <p>
+    $J_1 \supset J_2 \supset \cdots$ は有界閉区間の縮む列なので、すべてに属する点 $x$ がある。$x$ は、どの $i$ についても $E_{n_i}$ に属し、$g_{n_i}(x) = 1$ となる。これは、$g_n(x) \to 0$ に反する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="widget" id="teeth">
+  <p class="widget-title"><span class="tag">図 5.5 操作できます</span>距離を裏切る関数の表</p>
+  <p class="note">$f_{n,k}(x) = \varphi_k(nx)$ のグラフである。茶色は、値が 1 になる範囲を示す。$n$ を止めて $k$ を大きくしたときと、$k$ を大きくしてから $n$ を大きくしたときを比べてみよう。</p>
+  <div class="row two">
+    <span><label for="teeth-n">n = <output id="teeth-n-out" for="teeth-n"></output></label><input type="range" id="teeth-n" min="1" max="16" step="1" value="3"></span>
+    <span><label for="teeth-k">k = <output id="teeth-k-out" for="teeth-k"></output></label><input type="range" id="teeth-k" min="1" max="8" step="1" value="2"></span>
+  </div>
+  <svg id="teeth-svg" viewBox="0 0 600 220" role="img" aria-label="n 個の細い台形が並ぶ関数のグラフ"></svg>
+  <p class="verdict" id="teeth-verdict" role="status"></p>
+</div>
+
+<p>
+  各点収束は、$\mathbb{R}$ を $[0, 1]$ の点の個数だけ掛け合わせた直積位相での収束だった（定理 4.10）。可算個の直積は距離化可能だったが（第 4 章の問 10）、非可算個になると、距離では表せない。距離より広い「位相」という考えが、必要だったのである。</p>
+
+<!-- ================================================================ -->
+<h2 id="metrization"><span class="sec-no">6</span>距離を取り戻す</h2>
+
+<p>
+  距離化可能な空間は、正規で、第一可算だった。逆に、位相だけから距離を作れるのは、どんなときだろうか。この章の 2 種類の条件を合わせると、1 つの答えが得られる。</p>
+
+<div class="box thm" id="thm-umt">
+  <p class="box-title"><span class="box-kind">定理 5.14</span>ウリゾーンの距離化定理</p>
+  <p>第二可算な正規空間は、距離化可能である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: ウリゾーンの補題で可算個の連続関数を作り、それらを並べて、$X$ を、距離化可能な空間 $\mathbb{R} \times \mathbb{R} \times \cdots$ の中に埋め込む。</p>
+  <p>
+    <span class="proof-head">証明</span>$\mathcal{B}$ を高々可算な開基とする。$P, Q \in \mathcal{B}$ で $\overline{P} \subset Q$ となる組 $(P, Q)$ は高々可算個なので、$(P_1, Q_1), (P_2, Q_2), \dots$ と並べる（有限個なら、同じ組を繰り返す）。ウリゾーンの補題により、$\overline{P_n}$ の上で 1、$X \setminus Q_n$ の上で 0 となる連続関数 $g_n : X \to [0, 1]$ がある。</p>
+  <p>
+    <strong>要点。</strong>$U$ を開集合、$a \in U$ とすると、ある $n$ について、$g_n(a) = 1$ であり、$U$ の外で $g_n = 0$ となる。実際、$a \in Q \subset U$ となる $Q \in \mathcal{B}$ をとり、閉集合 $\{a\}$ と開集合 $Q$ に定理 5.6 を使うと、$a \in V \subset \overline{V} \subset Q$ となる開集合 $V$ がある。$a \in P \subset V$ となる $P \in \mathcal{B}$ をとれば、$\overline{P} \subset Q$ なので、$(P, Q)$ はある $(P_n, Q_n)$ である。</p>
+  <p>
+    $G : X \to \mathbb{R} \times \mathbb{R} \times \cdots$ を $G(x) = (g_1(x), g_2(x), \dots)$ とする。成分が連続なので、$G$ は連続である（定理 4.10）。違う 2 点 $a$, $b$ に対し、$U = X \setminus \{b\}$ に要点を使うと、$g_n(a) = 1$, $g_n(b) = 0$ となる $n$ があるので、$G$ は単射である。</p>
+  <p>
+    $G : X \to G(X)$ の逆写像が連続であることを示す。$U$ を $X$ の開集合、$a \in U$ とし、要点の $n$ をとる。$G(X)$ の点のうち、第 $n$ 成分が正であるものの全体を $W$ とすると、$W$ は $G(X)$ の開集合で、$G(a)$ を含む。$G(x) \in W$ なら $g_n(x) \gt 0$ なので $x \in U$、つまり $W \subset G(U)$ である。よって、$G(U)$ は $G(X)$ の開集合である。</p>
+  <p>
+    $X$ は $G(X)$ と同相である。$\mathbb{R} \times \mathbb{R} \times \cdots$ は距離化可能なので（第 4 章の問 10）、その部分空間 $G(X)$ も、したがって $X$ も、距離化可能である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 702 235" width="702" role="img" aria-label="分離公理と可算公理の関係"><rect class="panel" x="10" y="10" width="682" height="215" stroke-width="1"/><defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent-2)"/></marker></defs><rect class="c1" x="172" y="29" width="96" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="220" y="53" font-size="14.5" text-anchor="middle">距離化可能</text><rect class="c1" x="320" y="29" width="60" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="350" y="53" font-size="14.5" text-anchor="middle">正規</text><rect class="c1" x="416" y="29" width="60" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="446" y="53" font-size="14.5" text-anchor="middle">正則</text><rect class="c1" x="508" y="29" width="104" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="560" y="53" font-size="14.5" text-anchor="middle">ハウスドルフ</text><rect class="c1" x="638" y="29" width="44" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="660" y="53" font-size="14.5" text-anchor="middle">T₁</text><rect class="c1" x="30" y="103" width="84" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="72" y="127" font-size="14.5" text-anchor="middle">第一可算</text><rect class="c1" x="178" y="177" width="84" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="220" y="201" font-size="14.5" text-anchor="middle">第二可算</text><rect class="c1" x="330" y="177" width="60" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="360" y="201" font-size="14.5" text-anchor="middle">可分</text><line class="line" x1="268" y1="48" x2="318" y2="48" stroke-width="1.6" marker-end="url(#m1)"/><line class="line" x1="380" y1="48" x2="414" y2="48" stroke-width="1.6" marker-end="url(#m1)"/><line class="line" x1="476" y1="48" x2="506" y2="48" stroke-width="1.6" marker-end="url(#m1)"/><line class="line" x1="612" y1="48" x2="636" y2="48" stroke-width="1.6" marker-end="url(#m1)"/><line class="line" x1="172" y1="62" x2="112" y2="102" stroke-width="1.6" marker-end="url(#m1)"/><line class="line" x1="178" y1="184" x2="112" y2="143" stroke-width="1.6" marker-end="url(#m1)"/><line class="line" x1="262" y1="196" x2="328" y2="196" stroke-width="1.6" marker-end="url(#m1)"/><line class="c2" x1="350" y1="67" x2="292" y2="122" stroke-width="2.2"/><line class="c2" x1="232" y1="177" x2="292" y2="122" stroke-width="2.2"/><line class="c2" x1="292" y1="122" x2="234" y2="70" stroke-width="2.2" marker-end="url(#m2)"/><circle class="f2" cx="292" cy="122" r="5"/><text x="338" y="127" font-size="13.5" text-anchor="middle">合わせると</text></svg></div>
+  <figcaption>
+    <b>図 5.6</b>この章の条件の関係。矢印は「ならば」を表す。茶色の矢印は、2 つの条件を合わせると成り立つことを示す（定理 5.14）。</figcaption>
+</figure>
+
+<p>
+  定理 5.11 (3) と合わせると、第二可算な空間については、距離化可能であることと正規であることは同値である。第二可算でない空間まで含めた完全な条件も知られているが、この教材では扱わない。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>点列の極限がいつも 1 つなら、ハウスドルフ空間である</p>
+  <p>
+    正しくない。$\mathbb{R}$ の補可算位相（第 2 章の誤解 3）では、$x_n \to a$ なら、ある番号から先の $x_n$ はすべて $a$ に等しい。$a$ と違う $x_n$ をすべて除いた集合が、$a$ を含む開集合だからである。よって、極限は 1 つしかない。しかし、空でない 2 つの開集合の共通部分は、補集合が高々可算なので空にならず、ハウスドルフ空間ではない。第一可算な空間に限れば、この主張は正しい。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>交わらない 2 つの閉集合のあいだには、正の距離がある</p>
+  <p>
+    正しくない。$x$ 軸と $y = \frac{1}{x}$ のグラフは、平面の交わらない閉集合だが、点 $(n, 0)$ と $\left(n, \frac{1}{n}\right)$ の距離は $\frac{1}{n}$ で、いくらでも小さくなる。正規性が保証するのは、すき間の幅ではなく、<strong>分ける開集合があること</strong>である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>可分な空間の部分空間は、可分である</p>
+  <p>
+    距離空間では、定理 5.11 (3) により正しい。第二可算という性質は部分空間に引き継がれるからである。一般には正しくない。$\mathbb{R}$ で、$\emptyset$ と、0 を含む集合を開集合とする。$\{0\}$ は稠密なので、可分である。ところが、部分空間 $\mathbb{R} \setminus \{0\}$ では、$\{0, x\} \cap (\mathbb{R} \setminus \{0\}) = \{x\}$ が開集合なので、離散位相になる。稠密な部分集合は全体しかなく、非可算なので、可分でない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>よい性質は、部分空間や直積にいつも引き継がれる</p>
+  <p>
+    正しくない。ハウスドルフ性は、どちらにも引き継がれる（問 4）。しかし、正規性は引き継がれない。$\mathbb{R}_l$ は正規だが、$\mathbb{R}_l \times \mathbb{R}_l$ は正規でない（問 10）。正規空間の部分空間も、正規とは限らないことが知られている。閉集合である部分空間なら、正規になる。性質ごとに、確かめなければならない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>有限個の点からなる $T_1$ 空間は、離散位相をもつことを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p><span class="proof-head">証明</span>定理 5.2 (1) により、1 点の集合は閉集合である。どの部分集合も、有限個の 1 点集合の和集合なので、閉集合である。よって、その補集合、つまりすべての部分集合が開集合である。<span class="qed">∎</span></p>
+      <p>有限個の点からなる空間で、離散でない位相は、どれも点をうまく分けられない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の集合 $A$, $B$ について、$A$ の上で 0、$B$ の上で 1 となる連続関数を、1 つの式で表せ。値が $[0, 1]$ に入らなくてもよい。</p>
+  <ol type="a">
+    <li>$\mathbb{R}$ の中の $A = \{0\}$ と $B = \{-1, 1\}$</li>
+    <li>$\mathbb{R}^2$ の中の、$A$ = 原点と、$B$ = 単位円周</li>
+    <li>$\mathbb{R}^2$ の中の、$A$ = $x$ 軸と、$B$ = 双曲線 $xy = 1$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $f(x) = x^2$ など。(b) $f(x, y) = x^2 + y^2$ など。(c) $f(x, y) = xy$ がそうである。</p>
+      <p>値を $[0, 1]$ に収めたければ、$\min\{|f|, 1\}$ とすればよい。(c) の坂は、遠くでいくらでも急になるが、式は簡単である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の空間は、第一可算か、第二可算か、可分か。</p>
+  <ol type="a">
+    <li>$\mathbb{R}$ の離散位相</li>
+    <li>$\mathbb{Z}$ の補有限位相</li>
+    <li>$\mathbb{R}$ の補有限位相</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 第一可算である。$a$ に対して $\{a\}$ だけを考えればよい。稠密な部分集合は全体だけなので、可分でなく、したがって第二可算でもない。</p>
+      <p>(b) $\mathbb{Z}$ の有限部分集合は可算個なので、開集合の全体が可算である。よって第二可算で、第一可算であり、可分でもある。</p>
+      <p>(c) 例 5.12 により、第一可算でない。したがって第二可算でもない。可分である。$\mathbb{Z}$ は無限集合なので、空でないどの開集合とも交わり、稠密である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>次のことを示せ。</p>
+  <ol type="a">
+    <li>ハウスドルフ空間の部分空間は、ハウスドルフ空間である。</li>
+    <li>ハウスドルフ空間の族 $(X_\lambda)_{\lambda \in \Lambda}$ の直積 $\prod_\lambda X_\lambda$ は、ハウスドルフ空間である。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p><span class="proof-head">証明</span>(a) $X$ の違う 2 点を分ける開集合 $U$, $V$ があれば、$U \cap A$ と $V \cap A$ が、部分空間 $A$ の中で 2 点を分ける。</p>
+      <p>
+        (b) $x \ne y$ とすると、ある $\lambda$ について、第 $\lambda$ 成分が違う。$X_\lambda$ の中でその 2 つの成分を分ける開集合 $U$, $V$ をとると、射影による逆像 $p_\lambda^{-1}(U)$ と $p_\lambda^{-1}(V)$ は、交わらない開集合で、$x$ と $y$ を分ける。<span class="qed">∎</span>
+      </p>
+      <p>(b) により、関数の空間に各点収束の位相を入れたものは、ハウスドルフ空間である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$f : X \to Y$ を連続写像、$Y$ をハウスドルフ空間とする。</p>
+  <ol type="a">
+    <li>グラフ $\{(x, f(x)) \mid x \in X\}$ は、$X \times Y$ の閉集合であることを示せ。</li>
+    <li>逆は成り立たないことを、$\mathbb{R}$ から $\mathbb{R}$ への写像の例で示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $X \times Y$ から $Y$ への 2 つの写像 $(x, y) \mapsto f(x)$ と $(x, y) \mapsto y$ は連続である。グラフは、この 2 つが一致する点の全体なので、定理 5.3 (2) により閉集合である。<span class="qed">∎</span></p>
+      <p>
+        (b) $f(0) = 0$、$x \ne 0$ のとき $f(x) = \frac{1}{x}$ とする。グラフは、双曲線 $xy = 1$ と原点の和集合なので閉集合だが、$f$ は 0 で連続でない。値が無限遠へ逃げることで、グラフは閉じたままになっている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$X$ を可分な空間とする。空でない開集合の族 $(U_\lambda)_{\lambda \in \Lambda}$ が、どの 2 つも交わらないなら、$\Lambda$ は高々可算であることを示せ。また、これを使って、$\mathbb{R}$ の単調増加な関数の不連続点は高々可算個であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$D$ を高々可算な稠密部分集合とし、番号を付けておく。各 $U_\lambda$ は $D$ と交わるので、$U_\lambda$ に属する $D$ の点のうち、番号が最小のものを $d_\lambda$ とする。$U_\lambda$ どうしは交わらないので、$\lambda \ne \mu$ なら $d_\lambda \ne d_\mu$ である。$\lambda \mapsto d_\lambda$ は $\Lambda$ から $D$ への単射なので、$\Lambda$ は高々可算である。</p>
+      <p>
+        $f$ を単調増加な関数とする。$a$ が不連続点なら、左極限 $f(a - 0)$ と右極限 $f(a + 0)$ は違い、開区間 $I_a = (f(a - 0), f(a + 0))$ は空でない。$a \lt b$ なら $f(a + 0) \le f(b - 0)$ なので、$I_a$ と $I_b$ は交わらない。$\mathbb{R}$ は可分なので、不連続点は高々可算個である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>下限位相の数直線 $\mathbb{R}_l$ は正規空間であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>ふつうの位相より細かいので、ハウスドルフ空間であり、$T_1$ 空間である。$A$ と $B$ を交わらない閉集合とする。$a \in A$ は、開集合 $\mathbb{R} \setminus B$ に属するので、$[a, a') \cap B = \emptyset$ となる $a' \gt a$ がある。同じように、$b \in B$ に対し、$[b, b') \cap A = \emptyset$ となる $b' \gt b$ がある。</p>
+      <p>
+        $U$ を $[a, a')$ の全体の和集合、$V$ を $[b, b')$ の全体の和集合とする。$U$ と $V$ は開集合で、$A \subset U$, $B \subset V$ である。$U \cap V \ne \emptyset$ なら、ある $a$, $b$ について $[a, a')$ と $[b, b')$ が交わる。$a \lt b$ なら、$b \lt a'$ となるので $b \in [a, a')$ となり、$[a, a') \cap B = \emptyset$ に反する。$b \lt a$ のときも同じである。よって $U \cap V = \emptyset$ である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$X$ を正規空間、$A$ を閉集合とし、$f : A \to \mathbb{R}$ を連続とする（有界とは限らない）。$A$ の上で $F = f$ となる連続関数 $F : X \to \mathbb{R}$ があることを示せ。（ヒント: $\mathbb{R}$ を $(-1, 1)$ に縮めてから定理 5.8 を使う。値 $\pm 1$ をとる点を、ウリゾーンの補題で処理する。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$h = \frac{f}{1 + |f|}$ とおくと、$h : A \to (-1, 1)$ は連続である。定理 5.8 により、$h$ の延長 $H : X \to [-1, 1]$ がある。$E = \{x \in X \mid |H(x)| = 1\}$ は閉集合で、$A$ の上では $|H| = |h| \lt 1$ なので、$A$ と交わらない。</p>
+      <p>
+        ウリゾーンの補題により、$A$ の上で 1、$E$ の上で 0 となる連続関数 $u : X \to [0, 1]$ がある。$G = uH$ とおくと、$E$ の上では $G = 0$、$E$ の外では $|G| \le |H| \lt 1$ なので、$G : X \to (-1, 1)$ である。$A$ の上では $G = h$ である。$F = \frac{G}{1 - |G|}$ とすれば、$F$ は連続で、$A$ の上では $F = f$ となる。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>$X$ を、$[0, 1]$ 上の実数値関数（連続とは限らない）の全体に、各点収束の位相、つまり直積位相を入れた空間とする。$A$ を、有限個の点で 0、ほかの点で 1 となる関数の全体とする。</p>
+  <ol type="a">
+    <li>定数関数 0 は、$\overline{A}$ に属することを示せ。</li>
+    <li>$A$ のどの点列も、定数関数 0 に収束しないことを示せ。</li>
+    <li>$X$ は第一可算でないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 定数関数 0 を含む開集合は、ある有限個の点 $t_1, \dots, t_m$ と $\varepsilon \gt 0$ について、$|f(t_j)| \lt \varepsilon$（$j = 1, \dots, m$）となる $f$ をすべて含む。$t_1, \dots, t_m$ で 0、ほかで 1 となる関数は、$A$ に属し、この条件を満たす。</p>
+      <p>
+        (b) $f_n \in A$ とし、$f_n$ が 0 になる点の有限集合を $Z_n$ とする。$\bigcup_n Z_n$ は高々可算なので、$[0, 1]$ には、どの $Z_n$ にも属さない点 $t$ がある。すべての $n$ で $f_n(t) = 1$ なので、$f_n$ は 0 に各点収束しない。</p>
+      <p>(c) 第一可算なら、定理 5.10 (1) により、(a) から、0 に収束する $A$ の点列があることになり、(b) に反する。<span class="qed">∎</span></p>
+      <p>この空間では、点列だけを見ていると、閉包を見落とす。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（正規空間の直積は、正規とは限らない）$S = \mathbb{R}_l \times \mathbb{R}_l$ とし、$D = \{(x, -x) \mid x \in \mathbb{R}\}$ とする。</p>
+  <ol type="a">
+    <li>$D$ は $S$ の閉集合で、部分空間としての $D$ は離散位相をもつことを示せ。</li>
+    <li>$S$ 上の実数値連続関数の全体の濃度は、$\mathbb{R}$ の濃度以下であることを示せ。</li>
+    <li>$S$ は正規でないことを示せ。（ヒント: 正規なら、$D$ の上のどの関数も $S$ に延長できる。問 8 を使う。）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $S$ の位相は、平面のふつうの位相より細かい。$D$ は平面の閉集合なので、$S$ の閉集合でもある。点 $(x, -x)$ を含む開集合 $[x, x + 1) \times [-x, -x + 1)$ が $D$ と交わるのは、この点だけである。$y \ge x$ かつ $-y \ge -x$ なら $y = x$ だからである。よって、$D$ の 1 点の集合は、部分空間 $D$ の開集合であり、$D$ は離散位相をもつ。</p>
+      <p>
+        (b) 座標がともに有理数の点の全体 $\mathbb{Q}^2$ は、$S$ で稠密で、可算である。定理 5.3 (2) により、$S$ 上の連続関数は、$\mathbb{Q}^2$ での値で決まる。よって、連続関数の全体から、$\mathbb{Q}^2$ から $\mathbb{R}$ への写像の全体への単射がある。後者の濃度は、実数列の全体の濃度に等しい。$\mathbb{R}$ は、0 と 1 の列の全体と同じ濃度なので（「集合と写像」の定理 4.16）、実数列は、0 と 1 の列を可算個並べた表で表せる。$\mathbb{N} \times \mathbb{N}$ は可算なので、そのような表の全体の濃度は、0 と 1 の列の全体の濃度、つまり $\mathbb{R}$ の濃度に等しい。</p>
+      <p>
+        (c) $S$ が正規とする。$D$ は離散位相をもつので、$D$ 上の実数値関数はすべて連続である。$D$ は閉集合なので、問 8 により、そのすべてが $S$ 上の連続関数に延長できる。違う関数の延長は違うので、$D$ 上の実数値関数の全体の濃度は、(b) により $\mathbb{R}$ の濃度以下である。ところが、$D$ は $\mathbb{R}$ と同じ濃度をもち、0 と 1 だけを値にとる関数は、$D$ の部分集合と 1 対 1 に対応するので、カントールの定理（「集合と写像」の定理 4.15）により、その濃度は $\mathbb{R}$ の濃度より大きい。これは矛盾である。<span class="qed">∎</span>
+      </p>
+      <p>
+        $\mathbb{R}_l$ が正則であることは問 7 から分かり、正則な空間どうしの直積は正則になるので、$S$ は、正則だが正規でない空間である。この証明は、分けられない 2 つの閉集合を 1 つも示していない。個数を数えるだけで、存在を示したのである。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>分離公理は、強い順に、正規、正則、ハウスドルフ、$T_1$ である。距離空間は正規である。</li>
+    <li>ハウスドルフ空間では、点列の極限はただ 1 つで、連続写像は稠密な部分集合での値で決まる。</li>
+    <li>正規空間では、交わらない閉集合を連続関数で分けられ（ウリゾーンの補題）、閉集合の上の連続関数を全体に延長できる（ティーツェの延長定理）。</li>
+    <li>第一可算な空間では、閉包と連続を点列で調べられる。第二可算なら、第一可算で可分である。</li>
+    <li>各点収束は、距離では表せない。第二可算な正規空間は、距離化可能である。</li>
+  </ul>
+</div>
+
+<p>
+  第 4 章の定理 4.13 では、有界閉集合からの写像について、よいことが起きた。「解析 II」では、有界閉集合の上の連続関数が最大値をもつことも見た。有界閉集合の何が、そうさせるのだろうか。有界という言葉は、位相空間では意味をもたない。次の章では、この性質を開集合だけの言葉で取り出す。無限個の条件を、いつでも有限個で済ませてよい空間、コンパクト空間である。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>G. H. Moore, "The emergence of open sets, closed sets, and limit points in analysis and topology", Historia Mathematica 35 (2008), 220–241. <a href="https://www.cs.tufts.edu/~nr/cs257/archive/gregory-moore/open-sets.pdf">cs.tufts.edu</a><span class="supports">ハウスドルフの分離の公理と第二可算公理（1914 年）、フレシェの公理（1921 年）、ティーツェの分離公理（1923 年）、アレクサンドロフとホップの教科書での番号（1935 年）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Pavel Samuilovich Urysohn", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Urysohn/">mathshistory.st-andrews.ac.uk</a><span class="supports">生没年月日、1924 年の旅行、ハウスドルフの手紙、ブラウワーとの交流、亡くなったときの状況。</span></li>
+  <li>"Metrizable space", Wikipedia. <a href="https://en.wikipedia.org/wiki/Metrizable_space">en.wikipedia.org</a><span class="supports">距離化定理が、死後の 1925 年の論文で、第二可算な正規空間について示されたこと。</span></li>
+  <li>"Tietze extension theorem", Wikipedia. <a href="https://en.wikipedia.org/wiki/Tietze_extension_theorem">en.wikipedia.org</a><span class="supports">延長定理を正規空間について証明したのがウリゾーンであることと、1925 年の論文の書誌。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="04-constructions.html">第 4 章 部分空間、直積、商空間</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 6 章 コンパクト性（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; }
+};
+
+/* ---- 図 5.1: 距離の割合で決まる高さ ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var S = 2, X0 = 12, X1 = 588, Y0 = 12, Y1 = 288, OX = 40, OY = 240, U = 60, curve = [], i, cache = {};
+  function hyp(a, b) { return Math.sqrt(a * a + b * b); }
+  function toSegment(x, y, p, q) {
+    var u = q[0] - p[0], v = q[1] - p[1], s = ((x - p[0]) * u + (y - p[1]) * v) / (u * u + v * v);
+    s = Math.max(0, Math.min(1, s));
+    return hyp(x - p[0] - s * u, y - p[1] - s * v);
+  }
+  for (i = 0; i <= 240; i++) { var x = 0.2 * Math.pow(60, i / 240); curve.push([OX + U * x, OY - U / x]); }
+  var D = {
+    pt: [function (x, y) { return hyp(x - 200, y - 150); }, function (x, y) { return hyp(x - 400, y - 150); }],
+    seg: [function (x, y) { return hyp(x - 140, Math.max(0, 80 - y, y - 220)); }, function (x, y) { return Math.max(0, hyp(x - 420, y - 150) - 50); }],
+    hyp: [function (x, y) { return Math.abs(y - OY); }, function (x, y) {
+      var m = 1e9, j;
+      for (j = 1; j < curve.length; j++) m = Math.min(m, toSegment(x, y, curve[j - 1], curve[j]));
+      return m;
+    }]
+  };
+  var MARK = {
+    pt: '<circle class="f1" cx="200" cy="150" r="6"/><circle class="f2" cx="400" cy="150" r="6"/>' + FX.text(200, 138, "A", 17) + FX.text(400, 138, "B", 17),
+    seg: FX.line(140, 80, 140, 220, "c1", 5) + '<circle class="c2" cx="420" cy="150" r="50" stroke-width="3" style="fill:var(--shade-2)"/>' + FX.text(124, 156, "A", 17) + FX.text(420, 156, "B", 17),
+    hyp: FX.line(X0, OY, X1, OY, "c1", 4) + '<path class="c2" stroke-width="3.4" style="fill:none" d="M' + curve.filter(function (p) { return p[1] > Y0 && p[0] < X1; }).map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L") + '"/>' + FX.text(540, 264, "A", 17) + FX.text(118, 120, "B", 17)
+  };
+  /* 格子の上の高さは、図形ごとに 1 度だけ計算する */
+  function grid(k) {
+    if (cache[k]) return cache[k];
+    var g = [], x, y, row, a, b;
+    for (y = Y0 + S / 2; y < Y1; y += S) {
+      row = [];
+      for (x = X0 + S / 2; x < X1; x += S) { a = D[k][0](x, y); b = D[k][1](x, y); row.push(a / (a + b)); }
+      g.push(row);
+    }
+    return (cache[k] = g);
+  }
+  function draw() {
+    var k = $("slope-s").value, t = Number($("slope-t").value), d = "";
+    grid(k).forEach(function (row, r) {
+      var s = -1, c;
+      for (c = 0; c <= row.length; c++) {
+        if (c < row.length && row[c] < t) { if (s < 0) s = c; }
+        else if (s >= 0) { d += "M" + (X0 + S * s) + " " + (Y0 + S * r) + "h" + S * (c - s) + "v" + S + "h" + -S * (c - s) + "z"; s = -1; }
+      }
+    });
+    $("slope-svg").innerHTML = '<rect class="panel" x="10.5" y="10.5" width="579" height="279" stroke-width="1"/><path id="slope-area" style="fill:var(--shade);stroke:none" d="' + d + '"/>' + MARK[k];
+    $("slope-t-out").textContent = t.toFixed(2);
+    $("slope-verdict").textContent = "塗った範囲は、A を含み、B と交わらない開集合である。" + (k === "hyp" ? "右へ行くほど A と B は近づき、坂は急になるが、途切れることはない。" : t < 0.5 ? "A の側に寄っている。" : t > 0.5 ? "B のすぐ手前まで広がっている。" : "境目は、A と B から等しい距離にある。");
+  }
+  $("slope-s").addEventListener("change", draw);
+  $("slope-t").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 5.5: 各点収束が距離で表せないことを示す関数 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var A = 60, W = 490, B = 170, H = 120;
+  function X(x) { return (A + W * x).toFixed(1); }
+  function draw() {
+    var n = Number($("teeth-n").value), k = Number($("teeth-k").value), m, d = "M" + X(0) + " " + B, s, tops = "";
+    for (m = 0; m < n; m++) {
+      d += "L" + X(m / n) + " " + B + "L" + X((m + 1 / (3 * k)) / n) + " " + (B - H) + "L" + X((m + 2 / (3 * k)) / n) + " " + (B - H) + "L" + X((m + 1 / k) / n) + " " + B;
+      tops += '<line class="c2 top" x1="' + X((m + 1 / (3 * k)) / n) + '" y1="' + B + '" x2="' + X((m + 2 / (3 * k)) / n) + '" y2="' + B + '" stroke-width="7"/>';
+    }
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="199" stroke-width="1"/>' + FX.line(40, B, 570, B, "line", 1.4) + FX.line(A, B - H, A + W, B - H, "line-muted", 0.8);
+    s += tops + '<path class="c1" d="' + d + "L" + X(1) + " " + B + '" stroke-width="2.2" stroke-linejoin="round" style="fill:none"/>';
+    s += FX.text(A, B + 24, "0", 15) + FX.text(A + W, B + 24, "1", 15) + FX.text(A - 16, B - H + 5, "1", 15);
+    $("teeth-svg").innerHTML = s;
+    $("teeth-n-out").textContent = n;
+    $("teeth-k-out").textContent = k;
+    $("teeth-verdict").textContent = "台形は " + n + " 個で、1 個の幅は 1/" + n * k + " である。" + (k >= 6 && n >= 10 ? "台形は細いが、どの区間にも入り込んでいる。" : k >= 6 ? "n を止めて k を大きくすると、どの点も、いつかは台形の外に出る。" : n >= 10 ? "n が大きいと、短い区間の中にも、値が 1 の範囲がある。" : "");
+  }
+  $("teeth-n").addEventListener("input", draw);
+  $("teeth-k").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
