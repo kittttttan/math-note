@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3章 連続写像と同相 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="連続とは、近い点を近い点に写すことである。距離のない空間でも、開集合だけを使えば、この考えを 1 行で定義できる。">
+<link rel="canonical" href="https://math.kittttttan.info/05-topology/03-continuous.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第3章 連続写像と同相 | 数学ノート">
+<meta property="og:description" content="連続とは、近い点を近い点に写すことである。距離のない空間でも、開集合だけを使えば、この考えを 1 行で定義できる。">
+<meta property="og:url" content="https://math.kittttttan.info/05-topology/03-continuous.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #wrap .row span,
+  #stereo .row span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    width: 100%;
+  }
+  #wrap input,
+  #stereo input {
+    flex: 1 1 220px;
+    max-width: 400px;
+    accent-color: var(--accent);
+  }
+  #wrap-svg,
+  #stereo-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">位相空間</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 「同じ形」とは、どういうことか</a></li>
+  <li><a href="#history">2 歴史: 「同相」が定まるまで</a></li>
+  <li><a href="#continuous">3 連続写像</a></li>
+  <li><a href="#homeo">4 同相</a></li>
+  <li><a href="#invariant">5 同相で変わらない性質</a></li>
+  <li><a href="#pitfalls">6 よくある誤解と反例</a></li>
+  <li><a href="#exercises">7 演習</a></li>
+  <li><a href="#summary">8 まとめ</a></li>
+  <li><a href="#refs">9 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">位相空間 第 3 章</p>
+  <h1>連続写像と同相</h1>
+  <p class="subtitle">伸ばしても縮めても変わらない、形の正体</p>
+  <p class="lead">
+    連続とは、近い点を近い点に写すことである。距離のない空間でも、開集合だけを使えば、この考えを 1 行で定義できる。この章では、その定義が ε-δ 論法の言い換えであることを確かめ、次に、両方向に連続な全単射で結ばれる空間を「同じ形」とみなす。長さや角度を忘れたとき、図形に残るものは何かを考える。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>写像が連続かどうかを、開集合の逆像を使って判定できる</li>
+      <li>距離空間では、開集合による定義が ε-δ 論法と一致することを説明できる</li>
+      <li>2 つの空間が同相であることを、写像を作って示せる</li>
+      <li>連続な全単射でも同相写像とは限らないことを、例で説明できる</li>
+      <li>同相で変わらない性質を使って、2 つの空間が同相でないことを示せる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 「同じ形」とは、どういうことか</h2>
+
+<p>
+  ゴムでできた輪は、引き伸ばせば楕円にも三角形にもなる。切ったり、離れた点どうしを貼り合わせたりしないかぎり、輪であることは変わらない。では、両端のある 1 本のひもは、輪と同じ形だろうか。見た目には、違うと言いたくなる。しかし、「違う」ことを証明するには、まず「同じ」の意味を決めなければならない。</p>
+<p>
+  すべての点が 1 対 1 に対応すること、つまり全単射があることだけでは足りない。「集合と写像」で見たように、線分と正方形のあいだにも全単射がある。近い点を近い点に写すこと、つまり連続であることを求めるのが自然だろう。ところが、それでもまだ足りない。</p>
+<p>
+  次の図では、0 を含み 1 を含まない線分 $[0, 1)$ を、円周に 1 周だけ巻きつける。写像は $f(t) = (\cos 2\pi t, \sin 2\pi t)$ で、連続な全単射である。</p>
+
+<div class="widget" id="wrap">
+  <p class="widget-title"><span class="tag">図 3.1 操作できます</span>線分を、円周に巻きつける</p>
+  <p class="note">左が線分 $[0, 1)$、右が半径 1 の円周である。茶色の点が $t$ と $f(t)$、青の点が出発点の $0$ と $f(0)$ を表す。$t$ を 1 に近づけると、何が起きるだろうか。</p>
+  <div class="row two">
+    <span><label for="wrap-t">t = <output id="wrap-t-out" for="wrap-t"></output></label><input type="range" id="wrap-t" min="0" max="0.99" step="0.01" value="0.3"></span>
+  </div>
+  <svg id="wrap-svg" viewBox="0 0 600 240" role="img" aria-label="線分の上の点と、それを写した円周の上の点"></svg>
+  <p class="verdict" id="wrap-verdict" role="status"></p>
+</div>
+
+<p>
+  $t$ が 1 に近いとき、$f(t)$ は $f(0)$ のすぐ隣にある。しかし、線分の上では、$t$ と $0$ は端と端に離れている。$f$ は近い点を近い点に写すが、<strong>逆向きにたどると、近い点が遠くに引き離される</strong>。円周を線分に戻すには、どこかで切らなければならないのである。</p>
+<p>「同じ形」と言うには、行きも帰りも連続でなければならない。この章では、まず「連続」を位相空間の言葉で定め、次に「同じ形」を定義する。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 「同相」が定まるまで</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1836 年、1847 年</time>
+    リスティングが、手紙の中で「トポロジー」という言葉を初めて使い、1847 年に『トポロジー序説』を出版する。大きさや量にかかわらない、つながり方と位置の法則を調べる学問、という説明だった。</li>
+  <li>
+    <time>1878 年</time>
+    カントールが、$n$ 次元の空間と線分のあいだに全単射があることを発表する。座標の個数は、点の対応だけでは区別できないことが分かり、「連続な全単射ならどうか」が問題になる。</li>
+  <li>
+    <time>1895 年</time>
+    ポアンカレが、論文「位置解析」で「同相写像」という言葉を作る。ただし、微分できることも求めていて、今の意味とは違っていた。</li>
+  <li>
+    <time>1910 年</time>
+    フレシェが、写像と逆写像がともに連続であるという条件を、ユークリッド空間よりも一般の空間で定式化する。</li>
+  <li>
+    <time>1911 年</time>
+    ブラウワーが、次元の違うユークリッド空間が同相でないことの、厳密な証明を発表する。</li>
+  <li>
+    <time>1914 年</time>
+    ハウスドルフが、位相空間のあいだの写像の連続性を、近傍を使って定義する。</li>
+  <li>
+    <time>1921 年</time>
+    クラトフスキが、$P$ から $Q$ へも、$Q$ から $P$ へも連続な全単射があるのに、同相ではない平面の図形の例を示す（問 8 で、似た例を作る）。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>4 つの「同じ形」</p>
+  <p>
+    数学史家のムーアによると、19 世紀の終わりから 20 世紀の初めにかけて、「図形が位相的に同じ」ことの意味として、少なくとも 4 つの考えが混ざって使われていた。曲げ伸ばしで移り合うこと、微分できる全単射で移り合うこと、連続な全単射で移り合うこと、そして、両方向に連続な全単射で移り合うことである。</p>
+  <p>
+    後に次元の定理を証明するブラウワーでさえ、1909 年の論文では、球面と同等な曲面を「球面の連続な 1 対 1 の像」と書いていた。逆写像の連続性には触れていない。違いをはっきり区別するまでに、何十年もかかったのである。図 3.1 のような小さな例が、その違いを教えてくれる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="continuous"><span class="sec-no">3</span>連続写像</h2>
+
+<p>
+  「解析 II」の定理 2.11 で、$\mathbb{R}^n$ から $\mathbb{R}^m$ への写像が連続であることは、どの開集合の逆像も開集合であることと同値だと分かった。この言い換えには、距離が現れない。そこで、これを定義にする。</p>
+
+<div class="box def" id="def-cont">
+  <p class="box-title"><span class="box-kind">定義 3.1</span>連続写像</p>
+  <p>$X$, $Y$ を位相空間とする。写像 $f : X \to Y$ が<span class="term">連続</span>であるとは、$Y$ のどの開集合 $V$ についても、逆像 $f^{-1}(V) = \{x \in X \mid f(x) \in V\}$ が $X$ の開集合であることである。</p>
+</div>
+
+<p>
+  像ではなく逆像を使うところが要である。前の章のたとえでいえば、開集合は「有限回の観測で確かめられる性質」だった。$f$ が連続であるとは、<strong>結果 $f(x)$ についての確かめられる性質が、もとの $x$ についての確かめられる性質でもある</strong>、ということである。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 250" width="580" role="img" aria-label="f(a) を含む開集合 V と、その逆像"><rect class="panel" x="10" y="10" width="560" height="230" stroke-width="1"/><path class="line-muted" stroke-width="1.6" stroke-linejoin="round" d="M273.5 125.0L270.5 114.4L265.3 104.6L258.2 95.7L249.6 88.1L240.0 81.7L230.1 76.5L220.2 72.3L210.8 68.7L201.9 65.4L193.6 62.0L185.6 58.3L177.7 54.0L169.3 49.3L160.2 44.2L150.0 39.2L138.6 34.7L126.1 31.2L112.7 29.3L98.8 29.2L85.1 31.4L72.2 35.8L60.8 42.4L51.2 50.9L44.0 60.8L39.2 71.7L36.9 83.0L36.7 94.3L38.3 105.2L41.3 115.5L45.0 125.0L49.2 133.8L53.5 142.1L57.7 150.0L61.9 157.7L66.2 165.3L70.8 172.9L76.0 180.5L82.0 187.9L89.0 195.0L97.1 201.3L106.3 206.8L116.4 211.2L127.2 214.4L138.5 216.2L150.0 216.8L161.5 216.2L172.9 214.7L184.0 212.2L194.9 209.1L205.6 205.2L216.1 200.8L226.4 195.7L236.4 189.8L245.8 183.0L254.5 175.3L262.1 166.6L268.1 157.0L272.2 146.6L274.0 135.9Z" style="fill:none"/><path class="line-muted" stroke-width="1.6" stroke-linejoin="round" d="M520.8 125.0L524.2 116.8L527.5 107.7L530.2 97.9L531.9 87.2L531.8 76.0L529.5 64.8L524.8 53.9L517.6 43.9L508.1 35.4L496.7 28.8L483.8 24.3L470.1 22.1L456.3 22.0L442.7 24.0L430.0 27.4L418.3 32.1L407.7 37.4L398.1 43.1L389.3 48.8L381.1 54.4L373.2 59.8L365.5 65.3L357.8 70.8L350.3 76.7L343.1 83.2L336.4 90.3L330.5 98.1L325.8 106.5L322.5 115.6L320.8 125.0L320.8 134.6L322.3 144.1L325.2 153.4L329.5 162.3L334.8 170.8L340.9 179.0L347.7 186.7L355.3 194.1L363.5 201.2L372.5 208.0L382.4 214.2L393.1 219.6L404.7 224.1L417.1 227.2L430.0 228.8L443.1 228.6L455.9 226.4L467.9 222.2L478.8 216.3L488.1 208.9L495.7 200.4L501.5 191.2L505.7 181.8L508.5 172.5L510.4 163.7L511.9 155.4L513.4 147.6L515.3 140.1L517.8 132.7Z" style="fill:none"/><path class="c1" stroke-width="2.2" stroke-linejoin="round" d="M155.9 105.0L156.1 101.0L155.6 97.0L154.5 93.1L152.7 89.6L150.2 86.4L147.2 83.8L143.8 81.7L140.3 80.3L136.7 79.3L133.1 78.8L129.7 78.6L126.6 78.5L123.6 78.5L120.8 78.3L118.0 77.9L115.1 77.4L112.0 76.8L108.6 76.2L105.0 75.7L101.1 75.6L97.0 76.1L92.9 77.1L89.0 78.9L85.5 81.4L82.6 84.6L80.5 88.3L79.1 92.4L78.7 96.6L79.0 100.9L80.1 105.0L81.8 108.8L83.9 112.3L86.2 115.3L88.7 118.1L91.1 120.5L93.5 122.8L95.8 125.0L98.1 127.1L100.5 129.1L102.9 131.2L105.5 133.1L108.3 134.9L111.3 136.4L114.6 137.5L118.0 138.2L121.5 138.4L125.0 138.1L128.5 137.2L131.8 136.0L134.9 134.4L137.9 132.4L140.7 130.2L143.3 127.8L145.8 125.2L148.1 122.4L150.2 119.3L152.2 116.1L153.8 112.6L155.1 108.9Z" stroke-dasharray="6 5" style="fill:var(--shade)"/><path class="c1" stroke-width="2.2" stroke-linejoin="round" d="M221.7 150.0L222.9 147.4L223.9 144.5L224.3 141.4L224.3 138.3L223.6 135.2L222.3 132.3L220.4 129.8L218.1 127.7L215.3 126.1L212.4 125.1L209.3 124.6L206.2 124.6L203.3 125.0L200.6 125.7L198.0 126.5L195.6 127.4L193.4 128.3L191.2 129.2L189.1 130.1L187.0 131.0L184.9 132.0L182.8 133.2L180.8 134.5L178.9 136.1L177.2 138.0L175.7 140.1L174.5 142.4L173.7 144.8L173.2 147.4L173.1 150.0L173.2 152.6L173.6 155.2L174.3 157.7L175.1 160.2L176.1 162.6L177.3 165.0L178.7 167.4L180.3 169.7L182.1 171.8L184.3 173.8L186.7 175.5L189.3 176.8L192.1 177.7L195.1 178.0L198.0 177.8L200.8 177.1L203.5 175.9L205.9 174.2L207.9 172.3L209.6 170.1L211.0 167.9L212.2 165.7L213.2 163.6L214.1 161.7L215.1 159.9L216.2 158.1L217.5 156.3L218.8 154.4L220.3 152.3Z" stroke-dasharray="6 5" style="fill:var(--shade)"/><circle class="c2" cx="425" cy="130" r="36" stroke-width="2.2" stroke-dasharray="6 5" style="fill:var(--shade-2)"/><circle cx="112" cy="108" r="4" style="fill:var(--text)"/><circle cx="420" cy="134" r="4" style="fill:var(--text)"/><text x="124" y="104" font-size="16" text-anchor="middle" style="font-style:italic">a</text><text x="434" y="124" font-size="15" text-anchor="middle" style="font-style:italic">f(a)</text><text x="50" y="42" font-size="17" text-anchor="middle" style="font-style:italic">X</text><text x="540" y="42" font-size="17" text-anchor="middle" style="font-style:italic">Y</text><text x="475" y="110" font-size="17" text-anchor="middle" style="font-style:italic">V</text><text x="140" y="188" font-size="16" text-anchor="middle" style="font-style:italic">f ⁻¹(V)</text><path class="line" d="M262 62Q292 46 322 62" stroke-width="1.8" style="fill:none"/><path class="line" d="M314 52L322 62L309 63" stroke-width="1.8" style="fill:none"/><text x="292" y="42" font-size="17" text-anchor="middle" style="font-style:italic">f</text></svg></div>
+  <figcaption>
+    <b>図 3.2</b>連続写像。$f(a)$ を含む開集合 $V$（右）をどんなに小さくとっても、逆像 $f^{-1}(V)$（左）は $a$ のまわりをすっかり含む。逆像は、いくつかの部分に分かれていてもかまわない。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-equiv">
+  <p class="box-title"><span class="box-kind">定理 3.2</span>連続の言い換え</p>
+  <p>写像 $f : X \to Y$ について、次の 4 つは同値である。</p>
+  <ul>
+    <li>(1) $f$ は連続である。</li>
+    <li>(2) $Y$ のどの閉集合 $F$ についても、$f^{-1}(F)$ は $X$ の閉集合である。</li>
+    <li>(3) どの点 $a \in X$ と、$f(a)$ を含むどの開集合 $V$ についても、$a$ を含む開集合 $U$ で、$f(U) \subset V$ となるものがある。</li>
+    <li>(4) $X$ のどの部分集合 $A$ についても、$f(\overline{A}) \subset \overline{f(A)}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) ⇔ (2) と (1) ⇔ (3) を示したあと、(2) ⇒ (4) ⇒ (2) を示す。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>(1) ⇔ (2)。</strong>逆像は補集合と交換できる（「集合と写像」の定理 2.19）。つまり $f^{-1}(Y \setminus F) = X \setminus f^{-1}(F)$ なので、開集合についての条件と閉集合についての条件は、同じことを言っている。</p>
+  <p><strong>(1) ⇒ (3)。</strong>$U = f^{-1}(V)$ とすればよい。</p>
+  <p>
+    <strong>(3) ⇒ (1)。</strong>$V$ を $Y$ の開集合とする。$a \in f^{-1}(V)$ なら、(3) により、$a$ を含む開集合 $U$ で $f(U) \subset V$ となるもの、つまり $U \subset f^{-1}(V)$ となるものがある。よって、$f^{-1}(V)$ は、そのすべての点の近傍である。定理 2.7 (2) により、開集合である。</p>
+  <p>
+    <strong>(2) ⇒ (4)。</strong>$\overline{f(A)}$ は閉集合なので、$f^{-1}\bigl(\overline{f(A)}\bigr)$ は $A$ を含む閉集合である。よって $\overline{A}$ も含む。つまり、$f(\overline{A}) \subset \overline{f(A)}$ である。</p>
+  <p>
+    <strong>(4) ⇒ (2)。</strong>$F$ を $Y$ の閉集合とし、$A = f^{-1}(F)$ とおく。$f(\overline{A}) \subset \overline{f(A)} \subset \overline{F} = F$ なので、$\overline{A} \subset f^{-1}(F) = A$ である。よって $\overline{A} = A$ で、$A$ は閉集合である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (3) は、1 つの点 $a$ だけについての条件とみることもできる。そのとき、$f$ は点 $a$ で連続であるという。(4) は、「$A$ にいくらでも近い点は、$f(A)$ にいくらでも近い点に写る」と読める。なお、$Y$ の開基 $\mathcal{B}$ があれば、$\mathcal{B}$ に属する集合の逆像だけを調べれば十分である。逆像は和集合と交換できるからである。</p>
+
+<div class="box thm" id="thm-metric">
+  <p class="box-title"><span class="box-kind">定理 3.3</span>距離空間では、ε-δ 論法や点列と一致する</p>
+  <p>$(X, d)$, $(Y, d')$ を距離空間とし、$f : X \to Y$ とする。次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) $f$ は連続である。</li>
+    <li>(2) どの $a \in X$ と $\varepsilon \gt 0$ についても、ある $\delta \gt 0$ があって、$d(x, a) \lt \delta$ なら $d'(f(x), f(a)) \lt \varepsilon$ となる。</li>
+    <li>(3) $X$ の点列が $x_n \to a$ となるなら、いつも $f(x_n) \to f(a)$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span><strong>(1) ⇒ (3)。</strong>$V$ を $f(a)$ を含む開集合とする。$f^{-1}(V)$ は $a$ を含む開集合なので、ある番号から先の $x_n$ はすべて $f^{-1}(V)$ に属し、$f(x_n) \in V$ となる。よって $f(x_n) \to f(a)$ である。</p>
+  <p>
+    <strong>(3) ⇒ (2)。</strong>(2) が成り立たないとすると、ある $a$ と $\varepsilon \gt 0$ について、どの自然数 $n$ に対しても、$d(x_n, a) \lt \frac{1}{n}$ なのに $d'(f(x_n), f(a)) \ge \varepsilon$ となる $x_n$ がある。$x_n \to a$ だが、$f(x_n)$ は $f(a)$ に収束しないので、(3) に反する。</p>
+  <p>
+    <strong>(2) ⇒ (1)。</strong>定理 3.2 (3) を確かめる。$V$ を $f(a)$ を含む開集合とすると、$B(f(a), \varepsilon) \subset V$ となる $\varepsilon \gt 0$ がある。(2) の $\delta$ をとり、$U = B(a, \delta)$ とすれば、$f(U) \subset V$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (1) ⇒ (3) の証明では、距離を使っていない。どんな位相空間でも、連続写像は収束する点列を収束する点列に写す。逆の (3) ⇒ (1) は、一般の位相空間では成り立たない。前の章の誤解 3 で見たように、点列だけでは位相が決まらない空間があるからである。</p>
+
+<div class="box ex" id="ex-cont">
+  <p class="box-title"><span class="box-kind">例 3.4</span>いろいろな連続写像</p>
+  <ul>
+    <li>どの位相空間でも、恒等写像は連続である。定値写像も連続である。逆像は $X$ か $\emptyset$ にしかならないからである。</li>
+    <li>$X$ が離散位相なら、$X$ からの写像はすべて連続である。$Y$ が密着位相なら、$Y$ への写像はすべて連続である。</li>
+    <li>同じ集合 $X$ に 2 つの位相 $\mathcal{O}_1$, $\mathcal{O}_2$ があるとき、恒等写像 $(X, \mathcal{O}_1) \to (X, \mathcal{O}_2)$ が連続であることは、$\mathcal{O}_2 \subset \mathcal{O}_1$ と同値である。細かい位相から粗い位相へは連続で、逆向きは、位相が等しいときしか連続でない。</li>
+    <li>
+      $S = \{a, b\}$ を、開集合が $\emptyset$, $\{a\}$, $S$ であるシェルピンスキー空間とする。$f : X \to S$ が連続であることは、$f^{-1}(\{a\})$ が開集合であることと同値である。つまり、<strong>$X$ から $S$ への連続写像と、$X$ の開集合は、1 対 1 に対応する</strong>。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-comp">
+  <p class="box-title"><span class="box-kind">定理 3.5</span>連続写像の合成</p>
+  <p>$f : X \to Y$ と $g : Y \to Z$ が連続なら、$g \circ f : X \to Z$ も連続である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$W$ を $Z$ の開集合とすると、$(g \circ f)^{-1}(W) = f^{-1}(g^{-1}(W))$ である。$g^{-1}(W)$ は $Y$ の開集合なので、その $f$ による逆像は $X$ の開集合である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  ε-δ 論法で同じことを示すには、$\varepsilon$ から $\eta$ を、$\eta$ から $\delta$ を選ばなければならなかった。開集合を使うと、1 行で済む。抽象化は、証明を難しくするのではなく、簡単にすることがある。</p>
+
+<!-- ================================================================ -->
+<h2 id="homeo"><span class="sec-no">4</span>同相</h2>
+
+<div class="box def" id="def-homeo">
+  <p class="box-title"><span class="box-kind">定義 3.6</span>同相写像、同相</p>
+  <p>
+    位相空間のあいだの全単射 $f : X \to Y$ について、$f$ も逆写像 $f^{-1} : Y \to X$ も連続であるとき、$f$ を<span class="term">同相写像</span>という。$X$ から $Y$ への同相写像があるとき、$X$ と $Y$ は<span class="term">同相</span>であるといい、$X \cong Y$ と書く。</p>
+</div>
+
+<p>
+  $f^{-1}$ が連続であるとは、$X$ の開集合 $U$ の、$f^{-1}$ による逆像が $Y$ の開集合であることである。それは $f(U)$ にほかならない。だから、全単射 $f$ が同相写像であることは、<strong>$U$ が開集合であることと $f(U)$ が開集合であることが、いつも同値である</strong>、と言い換えられる。点の名前を付け替えるだけで、2 つの空間の位相はぴったり重なる。</p>
+
+<div class="box thm" id="thm-rel">
+  <p class="box-title"><span class="box-kind">定理 3.7</span>「同相である」の基本性質</p>
+  <p>位相空間 $X, Y, Z$ について、次が成り立つ。</p>
+  <ul>
+    <li>(1) $X \cong X$</li>
+    <li>(2) $X \cong Y$ なら $Y \cong X$</li>
+    <li>(3) $X \cong Y$ かつ $Y \cong Z$ なら $X \cong Z$</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) は恒等写像、(2) は逆写像をとればよい。(3) は、$f : X \to Y$ と $g : Y \to Z$ を同相写像とすると、$g \circ f$ は全単射で、定理 3.5 により連続である。逆写像 $f^{-1} \circ g^{-1}$ も、同じ理由で連続である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  したがって、空間を「同相なら同じ仲間」として分類できる。以下では、$\mathbb{R}^n$ の部分集合には、いつも部分距離空間としての位相を入れる。$\mathbb{R}^n$ で式の連続性が分かっていれば、定義域を部分集合に制限しても連続である。</p>
+
+<div class="box ex" id="ex-interval">
+  <p class="box-title"><span class="box-kind">例 3.8</span>開区間は、数直線の全体と同相である</p>
+  <p>「集合と写像」の例 4.4 で、次の 2 つが互いに逆写像であることを確かめた。</p>
+  $$\begin{aligned} f &: (-1, 1) \to \mathbb{R}, & f(x) &= \frac{x}{1 - |x|} \\[8pt] g &: \mathbb{R} \to (-1, 1), & g(y) &= \frac{y}{1 + |y|} \end{aligned}$$
+  <p>
+    どちらも連続なので、$(-1, 1) \cong \mathbb{R}$ である。また、$a \lt b$ なら、1 次関数で $(-1, 1) \cong (a, b)$ となる。$(a, \infty)$ や $(-\infty, a)$ も同様である（問 2 (a)）。よって、<strong>開区間は、長さが有限でも無限でも、すべて同相である</strong>。長さは、形の一部ではなかった。</p>
+</div>
+
+<div class="box ex" id="ex-square">
+  <p class="box-title"><span class="box-kind">例 3.9</span>円板と正方形は同相である</p>
+  <p>
+    $\boldsymbol{x} = (x_1, x_2)$ に対し、$\|\boldsymbol{x}\|$ をふつうの長さ、$\|\boldsymbol{x}\|_\infty = \max\{|x_1|, |x_2|\}$ とする。円板 $D = \{\|\boldsymbol{x}\| \le 1\}$ から正方形 $Q = \{\|\boldsymbol{x}\|_\infty \le 1\}$ への写像 $h$ を、中心からの向きを変えずに、長さだけを調節して定める。</p>
+  $$h(\boldsymbol{x}) = \frac{\|\boldsymbol{x}\|}{\|\boldsymbol{x}\|_\infty}\,\boldsymbol{x} \quad (\boldsymbol{x} \ne \boldsymbol{0}), \qquad h(\boldsymbol{0}) = \boldsymbol{0}$$
+  <p>
+    $\|h(\boldsymbol{x})\|_\infty = \|\boldsymbol{x}\|$ なので、$h$ は $D$ を $Q$ の中に写す。逆写像は、$\boldsymbol{y} \ne \boldsymbol{0}$ を $\frac{\|\boldsymbol{y}\|_\infty}{\|\boldsymbol{y}\|}\,\boldsymbol{y}$ に写し、$\boldsymbol{0}$ を $\boldsymbol{0}$ に写す写像である。</p>
+  <p>
+    $\boldsymbol{0}$ 以外の点では、分母が 0 でない連続関数の商なので、どちらも連続である。$\boldsymbol{0}$ での連続性は、不等式 $\|\boldsymbol{x}\|_\infty \le \|\boldsymbol{x}\| \le \sqrt{2}\,\|\boldsymbol{x}\|_\infty$ から分かる。$\boldsymbol{x} \to \boldsymbol{0}$ のとき、$\|h(\boldsymbol{x})\| \le \sqrt{2}\,\|\boldsymbol{x}\| \to 0$ であり、逆写像で写した点の長さも $\|\boldsymbol{y}\|_\infty \to 0$ となるからである。よって $D \cong Q$ である。縁だけに制限すれば、円周と正方形の周も同相であることが分かる。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 520 250" width="520" role="img" aria-label="円板の同心円と半直線を、正方形に写す"><rect class="panel" x="10" y="10" width="500" height="230" stroke-width="1"/><line class="c2" x1="130" y1="125" x2="214.997" y2="89.7931" stroke-width="1.5"/><line class="c2" x1="130" y1="125" x2="165.207" y2="40.0031" stroke-width="1.5"/><line class="c2" x1="130" y1="125" x2="94.7931" y2="40.0031" stroke-width="1.5"/><line class="c2" x1="130" y1="125" x2="45.0031" y2="89.7931" stroke-width="1.5"/><line class="c2" x1="130" y1="125" x2="45.0031" y2="160.207" stroke-width="1.5"/><line class="c2" x1="130" y1="125" x2="94.7931" y2="209.997" stroke-width="1.5"/><line class="c2" x1="130" y1="125" x2="165.207" y2="209.997" stroke-width="1.5"/><line class="c2" x1="130" y1="125" x2="214.997" y2="160.207" stroke-width="1.5"/><circle class="c1" cx="130" cy="125" r="23" stroke-width="1.6" style="fill:none"/><circle class="c1" cx="130" cy="125" r="46" stroke-width="1.6" style="fill:none"/><circle class="c1" cx="130" cy="125" r="69" stroke-width="1.6" style="fill:none"/><circle class="c1" cx="130" cy="125" r="92" stroke-width="2.6" style="fill:none"/><line class="c2" x1="390" y1="125" x2="482" y2="86.8924" stroke-width="1.5"/><line class="c2" x1="390" y1="125" x2="428.108" y2="33" stroke-width="1.5"/><line class="c2" x1="390" y1="125" x2="351.892" y2="33" stroke-width="1.5"/><line class="c2" x1="390" y1="125" x2="298" y2="86.8924" stroke-width="1.5"/><line class="c2" x1="390" y1="125" x2="298" y2="163.108" stroke-width="1.5"/><line class="c2" x1="390" y1="125" x2="351.892" y2="217" stroke-width="1.5"/><line class="c2" x1="390" y1="125" x2="428.108" y2="217" stroke-width="1.5"/><line class="c2" x1="390" y1="125" x2="482" y2="163.108" stroke-width="1.5"/><rect class="c1" x="367" y="102" width="46" height="46" stroke-width="1.6" style="fill:none"/><rect class="c1" x="344" y="79" width="92" height="92" stroke-width="1.6" style="fill:none"/><rect class="c1" x="321" y="56" width="138" height="138" stroke-width="1.6" style="fill:none"/><rect class="c1" x="298" y="33" width="184" height="184" stroke-width="2.6" style="fill:none"/><line class="line" x1="240" y1="125" x2="280" y2="125" stroke-width="1.6"/><path class="line" d="M271 119L280 125L271 131" stroke-width="1.6" style="fill:none"/><text x="260" y="113" font-size="17" text-anchor="middle" style="font-style:italic">h</text></svg></div>
+  <figcaption>
+    <b>図 3.3</b>例 3.9 の写像 $h$。同心円は、同じ中心の正方形に写る。中心から出る半直線は、自分自身の上に写る。角があるかどうかは、同相では区別できない。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-stereo">
+  <p class="box-title"><span class="box-kind">例 3.10</span>立体射影: 円周から 1 点を除くと、直線になる</p>
+  <p>
+    円周 $S^1 = \{(x, y) \mid x^2 + y^2 = 1\}$ から、てっぺんの点 $N = (0, 1)$ を除く。残りの点 $(x, y)$ と $N$ を結ぶ直線が $x$ 軸と交わる点を $(u, 0)$ とすると、$u = \frac{x}{1 - y}$ である。逆に、$u$ から $(x, y)$ は次のように決まる。</p>
+  $$(x, y) = \left(\frac{2u}{u^2 + 1},\ \frac{u^2 - 1}{u^2 + 1}\right)$$
+  <p>
+    どちらも分母が 0 にならない連続写像で、互いに逆写像なので、$S^1 \setminus \{N\} \cong \mathbb{R}$ である。同じ式で $x$ と $u$ を $\mathbb{R}^n$ のベクトルに、$u^2$ を $\|\boldsymbol{u}\|^2$ に替えれば、$n$ 次元の球面 $S^n$ についても $S^n \setminus \{N\} \cong \mathbb{R}^n$ となる。球面から 1 点を除くと、平面と同じ形になる。</p>
+</div>
+
+<div class="widget" id="stereo">
+  <p class="widget-title"><span class="tag">図 3.4 操作できます</span>円周の点を、直線に写す</p>
+  <p class="note">$N$ と円周上の点 $P$（茶色）を結ぶ直線が、横軸と交わる点 $u$（青）が行き先である。$P$ を動かして、$N$ に近づけてみよう。</p>
+  <div class="row two">
+    <span><label for="stereo-a">真下から測った P の角度 <output id="stereo-a-out" for="stereo-a"></output></label><input type="range" id="stereo-a" min="-150" max="150" step="5" value="60"></span>
+  </div>
+  <svg id="stereo-svg" viewBox="0 0 600 230" role="img" aria-label="N から円周の点を通って、横軸に射影する"></svg>
+  <p class="verdict" id="stereo-verdict" role="status"></p>
+</div>
+
+<div class="box ex" id="ex-wrap">
+  <p class="box-title"><span class="box-kind">例 3.11</span>連続な全単射だが、同相写像でない</p>
+  <p>
+    図 3.1 の $f : [0, 1) \to S^1$ は、連続な全単射である。しかし、同相写像ではない。$U = \left[0, \frac{1}{2}\right)$ は $[0, 1)$ の開集合だが、$f(U)$ は、点 $f(0) = (1, 0)$ と、上半分の円周の点だけからなる。$f(0)$ のすぐ下側の点を 1 つも含まないので、$f(U)$ は $S^1$ の開集合でない。</p>
+  <p>点列で見れば、$t_n = 1 - \frac{1}{n}$ について $f(t_n) \to f(0)$ なのに、$t_n$ は $0$ に収束しない。$f^{-1}$ は連続でない。</p>
+</div>
+
+<p>
+  これだけでは、「この $f$ は同相写像ではない」ことしか分からない。別の、もっとうまい写像があって、$[0, 1)$ と $S^1$ が同相になる可能性は残っている。同相でないことを示すには、すべての写像を一度に相手にしなければならない。そのための道具を、次の節で用意する。</p>
+
+<!-- ================================================================ -->
+<h2 id="invariant"><span class="sec-no">5</span>同相で変わらない性質</h2>
+
+<p>
+  同相写像は、開集合を開集合に、もれなく対応させる。だから、<strong>開集合だけを使って述べられる性質は、同相な空間に引き継がれる</strong>。このような性質を、<span class="term">位相的性質</span>という。一方の空間にあって、もう一方にない位相的性質を見つければ、同相でないと言える。</p>
+
+<div class="box ex" id="ex-invariant">
+  <p class="box-title"><span class="box-kind">例 3.12</span>位相的性質と、そうでない性質</p>
+  <p>次の性質は、位相的性質である。</p>
+  <ul>
+    <li>違う 2 点を、交わらない開集合で分けられること。</li>
+    <li>可算個の集合からなる開基をもつこと。</li>
+    <li>距離化可能であること。$f : X \to Y$ が同相写像で、$d$ が $Y$ の位相を定める距離なら、$d(f(x), f(x'))$ が $X$ の位相を定める。</li>
+  </ul>
+  <p>次の性質は、位相的性質ではない。$(-1, 1) \cong \mathbb{R}$ だからである。</p>
+  <ul>
+    <li>有界であること。</li>
+    <li>コーシー列がすべて収束すること。$\mathbb{R}$ では正しいが、$(-1, 1)$ では、点列 $1 - \frac{1}{n}$ がコーシー列なのに収束しない。</li>
+  </ul>
+</div>
+
+<p>
+  形の違いを見分けるのに、いちばん使いやすいのは「つながり方」である。「解析 II」の定義 2.16 の弧状連結を、ここでも使おう。集合 $X$ のどの 2 点も、$X$ の中の道、つまり連続写像 $c : [0, 1] \to X$ で結べることである。</p>
+
+<div class="box thm" id="thm-path">
+  <p class="box-title"><span class="box-kind">定理 3.13</span>弧状連結は引き継がれる</p>
+  <ul>
+    <li>(1) $f : X \to Y$ が連続で、$X$ が弧状連結なら、像 $f(X)$ も弧状連結である。</li>
+    <li>(2) $h : X \to Y$ が同相写像なら、どの $a \in X$ についても、$X \setminus \{a\}$ が弧状連結であることと、$Y \setminus \{h(a)\}$ が弧状連結であることは同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $f(X)$ の 2 点を $f(p)$, $f(q)$ とする。$p$ と $q$ を結ぶ $X$ の中の道を $c$ とすると、$f \circ c$ は連続で、$f(p)$ と $f(q)$ を結ぶ $f(X)$ の中の道である。</p>
+  <p>
+    (2) $h$ を $X \setminus \{a\}$ に制限すると、$Y \setminus \{h(a)\}$ への連続な全射になる。よって、(1) により、$X \setminus \{a\}$ が弧状連結なら $Y \setminus \{h(a)\}$ もそうである。逆は、$h^{-1}$ について同じことを言えばよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) は、1 点を抜いて、切れるかどうかを見ればよい、と言っている。数直線の区間から、端でない点 $a$ を除くと、弧状連結でなくなる。$a$ の左の点と右の点を結ぶ道があれば、中間値の定理により、途中で $a$ を通らなければならないからである。</p>
+
+<div class="box ex" id="ex-cut">
+  <p class="box-title"><span class="box-kind">例 3.14</span>1 点を抜いて見分ける</p>
+  <p>次の 5 つの空間は、どの 2 つも同相でない。</p>
+  $$(0, 1), \quad [0, 1), \quad [0, 1], \quad S^1, \quad \mathbb{R}^2$$
+  <p>
+    まず、<strong>1 点を除いても弧状連結のままであるような点</strong>の個数を数える。$(0, 1)$ では 0 個、$[0, 1)$ では端の 1 個、$[0, 1]$ では両端の 2 個である。$S^1$ と $\mathbb{R}^2$ では、どの点を除いても弧状連結のままなので、無限個である。定理 3.13 (2) により、この個数は同相な空間どうしで等しい。</p>
+  <p>
+    残るのは、$S^1$ と $\mathbb{R}^2$ の区別である。違う 2 点を除くと、$S^1$ は切れる。1 点を除けば開区間と同相になり（例 3.10）、そこからもう 1 点を除くことになるからである。一方、$\mathbb{R}^2$ は切れない。2 点をよけて回る道が、いつでもとれる。同相写像 $h : S^1 \to \mathbb{R}^2$ があれば、2 点を除いた空間どうしも同相になるはずなので、矛盾する。</p>
+  <p>とくに、第 1 節の問いに答えが出た。<strong>$[0, 1)$ と円周のあいだには、どんな同相写像もない。</strong>また、$(0, 1) \cong \mathbb{R}$ なので、直線と平面は同相でない。</p>
+</div>
+
+<div class="box ex" id="ex-letters">
+  <p class="box-title"><span class="box-kind">例 3.15</span>文字の形</p>
+  <p>
+    アルファベットの大文字を、太さのない線の図形とみなす。図 3.5 の I, L, T, Y, O, D は、I と L、T と Y、O と D が、それぞれ同相である。曲がり具合や長さは関係ないからである。</p>
+  <p>
+    T の枝分かれの点を除くと、3 つの部分に分かれる。I には、除くと 3 つの部分に分かれる点はない。O では、どの点を除いても 1 つながりのままである。よって、I と T と O は、どの 2 つも同相でない。除いたときに何個の部分に分かれるかも、定理 3.13 と同じ理由で、同相な図形どうしで一致する（「部分」の正確な定義は第 7 章で与える）。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 552 170" width="552" role="img" aria-label="I と L、T と Y、O と D"><rect class="panel" x="10" y="10" width="532" height="150" stroke-width="1"/><rect class="line-muted" x="28" y="28" width="152" height="114" rx="14" stroke-width="1.5" stroke-dasharray="3 5" style="fill:none"/><rect class="line-muted" x="200" y="28" width="152" height="114" rx="14" stroke-width="1.5" stroke-dasharray="3 5" style="fill:none"/><rect class="line-muted" x="372" y="28" width="152" height="114" rx="14" stroke-width="1.5" stroke-dasharray="3 5" style="fill:none"/><path class="c1" d="M66 50V120" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/><path class="c1" d="M106 50V120H146" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/><path class="c1" d="M214 50H262M238 50V120" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/><path class="c1" d="M284 50L308 84L332 50M308 84V120" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/><ellipse class="c1" cx="412" cy="85" rx="25" ry="35" stroke-width="4" style="fill:none"/><path class="c1" d="M462 50V120H476A35 35 0 0 0 476 50Z" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/><circle class="f2" cx="238" cy="50" r="7"/><circle class="f2" cx="308" cy="84" r="7"/></svg></div>
+  <figcaption>
+    <b>図 3.5</b>線の図形とみた文字。点線の枠の中どうしが同相である。茶色の丸は、除くと 3 つに分かれる点を表す。</figcaption>
+</figure>
+
+<p>
+  直線と平面は区別できた。それなら、$\mathbb{R}^2$ と $\mathbb{R}^3$ はどうだろうか。$m \ne n$ なら $\mathbb{R}^m$ と $\mathbb{R}^n$ は同相でない、という定理を<strong>次元の不変性</strong>という。一般の場合の厳密な証明を初めて発表したのは、1911 年のブラウワーだった。1 点や 2 点を抜いても、平面も空間も切れないので、この節の方法は使えない。証明には、段階 3 の「代数的位相幾何」の道具がいる。この教材では、結果だけを述べておく。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">6</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>連続写像は、開集合を開集合に写す</p>
+  <p>
+    正しくない。$f(x) = x^2$ は $\mathbb{R}$ から $\mathbb{R}$ への連続写像だが、開集合 $(-1, 1)$ の像は $[0, 1)$ で、開集合でない。連続が保証するのは、逆像が開集合であることだけである。開集合をいつも開集合に写す写像は、<span class="term">開写像</span>と呼んで区別する。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>連続な全単射があれば、同相である</p>
+  <p>
+    正しくない。$[0, 1)$ から円周への連続な全単射（例 3.11）が反例である。もっと極端な例もある。$\mathbb{R}$ の離散位相からふつうの位相への恒等写像は、連続な全単射だが、逆写像は連続でない。線形写像では、全単射であれば、逆写像も自動的に線形写像になった。位相では、逆写像の連続性を別に確かめなければならない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>同相とは、空間の中で曲げ伸ばしして重ねられることである</p>
+  <p>
+    正しくない。曲げ伸ばしで重なる図形は同相だが、逆は成り立たない。図 3.6 の結び目は、輪と同相である。結び目に沿って 1 周する道と、円周を 1 周する道を対応させればよい。しかし、この結び目は、空間の中でどう動かしても、切らずに輪にすることはできない（証明には、ここまでにない道具がいる）。同相は、図形そのものの性質であり、<strong>空間の中にどう置かれているかは問わない</strong>。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 510 250" width="510" role="img" aria-label="輪と、三つ葉結び目"><rect class="panel" x="10" y="10" width="490" height="230" stroke-width="1"/><circle class="c1" cx="135" cy="125" r="76" stroke-width="5" style="fill:none"/><path class="c1" stroke-width="5" stroke-linejoin="round" d="M420.5 152.4L424.7 149.9L428.7 147.2L432.4 144.3L436.0 141.3L439.2 138.2L442.2 134.9L444.8 131.5L447.2 128.1L449.2 124.6L451.0 121.0L452.4 117.4L453.5 113.9L454.3 110.3L454.7 106.8L454.8 103.3L454.6 99.9L454.0 96.6L453.2 93.4L452.0 90.4L450.5 87.5L448.8 84.8L446.7 82.2L444.4 79.9L441.8 77.8L439.0 75.9L435.9 74.3L432.7 72.9L429.2 71.8L425.5 70.9L421.7 70.4L417.8 70.1L413.7 70.1L409.6 70.4L405.3 71.1L401.0 72.0L396.7 73.2L392.3 74.8L387.9 76.6L383.6 78.7L379.3 81.1L375.1 83.8L371.0 86.8L366.9 90.0L363.0 93.4L359.3 97.1L355.7 101.0L352.2 105.1L349.0 109.4L346.0 113.9L343.2 118.5L340.6 123.2L338.2 128.1L336.1 133.1L334.3 138.1L332.7 143.2L331.7 147.0" style="fill:none" stroke-linecap="round"/><path class="c1" stroke-width="5" stroke-linejoin="round" d="M328.9 168.5L328.9 173.4L329.3 178.2L329.8 182.9L330.7 187.5L331.8 191.8L333.2 196.0L334.7 200.0L336.5 203.8L338.5 207.3L340.7 210.6L343.1 213.6L345.7 216.4L348.4 218.8L351.2 221.0L354.2 222.8L357.2 224.3L360.3 225.5L363.5 226.3L366.8 226.8L370.0 227.0L373.2 226.8L376.5 226.3L379.7 225.5L382.8 224.3L385.8 222.8L388.8 221.0L391.6 218.8L394.3 216.4L396.9 213.6L399.3 210.6L401.5 207.3L403.5 203.8L405.3 200.0L406.8 196.0L408.2 191.8L409.3 187.5L410.2 182.9L410.7 178.2L411.1 173.4L411.1 168.5L410.9 163.5L410.4 158.5L409.7 153.4L408.6 148.3L407.3 143.2L405.7 138.1L403.9 133.1L401.8 128.1L399.4 123.2L396.8 118.5L394.0 113.9L391.0 109.4L387.8 105.1L384.3 101.0L380.7 97.1L377.9 94.3" style="fill:none" stroke-linecap="round"/><path class="c1" stroke-width="5" stroke-linejoin="round" d="M360.7 81.1L356.4 78.7L352.1 76.6L347.7 74.8L343.3 73.2L339.0 72.0L334.7 71.1L330.4 70.4L326.3 70.1L322.2 70.1L318.3 70.4L314.5 70.9L310.8 71.8L307.3 72.9L304.1 74.3L301.0 75.9L298.2 77.8L295.6 79.9L293.3 82.2L291.2 84.8L289.5 87.5L288.0 90.4L286.8 93.4L286.0 96.6L285.4 99.9L285.2 103.3L285.3 106.8L285.7 110.3L286.5 113.9L287.6 117.4L289.0 121.0L290.8 124.6L292.8 128.1L295.2 131.5L297.8 134.9L300.8 138.2L304.0 141.3L307.6 144.3L311.3 147.2L315.3 149.9L319.5 152.4L324.0 154.7L328.6 156.8L333.4 158.7L338.3 160.3L343.4 161.7L348.6 162.9L353.9 163.8L359.2 164.5L364.6 164.9L370.0 165.0L375.4 164.9L380.8 164.5L386.1 163.8L391.4 162.9L396.6 161.7L400.4 160.7" style="fill:none" stroke-linecap="round"/></svg></div>
+  <figcaption>
+    <b>図 3.6</b>輪（左）と、三つ葉結び目（右）。線の上だけを歩く者には、どちらも同じ「1 周して戻る道」で、区別がつかない。</figcaption>
+</figure>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>同相写像が見つからなければ、同相でない</p>
+  <p>
+    正しくない。見つからないことは、ないことの証明にならない。同相でないと言うには、一方だけがもつ位相的性質を示す必要がある。逆に、位相的性質がいくつ一致しても、同相だとは言い切れない。$\mathbb{R}^2$ と $\mathbb{R}^3$ は、この章の性質では区別できないが、同相ではない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">7</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$X = \{a, b, c\}$ に、位相 $\{\emptyset, \{a\}, \{a, b\}, X\}$ を入れる。$X$ から $X$ への次の写像は連続か。</p>
+  <ol type="a">
+    <li>$f(a) = a$, $f(b) = a$, $f(c) = b$</li>
+    <li>$f(a) = b$, $f(b) = a$, $f(c) = c$</li>
+    <li>$f(a) = f(b) = f(c) = c$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$\{a\}$ と $\{a, b\}$ の逆像を調べればよい。$\emptyset$ と $X$ の逆像は、いつも開集合である。</p>
+      <p>(a) $f^{-1}(\{a\}) = \{a, b\}$、$f^{-1}(\{a, b\}) = X$ で、どちらも開集合である。連続である。</p>
+      <p>(b) $f^{-1}(\{a\}) = \{b\}$ は開集合でない。連続でない。</p>
+      <p>(c) 定値写像なので、連続である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の 2 つの空間のあいだの同相写像を作れ。逆写像も書け。</p>
+  <ol type="a">
+    <li>$(0, 1)$ と $(0, \infty)$</li>
+    <li>$[0, 1]$ と $[3, 8]$</li>
+    <li>平面 $\mathbb{R}^2$ と、開円板 $\{\boldsymbol{x} \in \mathbb{R}^2 \mid \|\boldsymbol{x}\| \lt 1\}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $f(x) = \frac{x}{1 - x}$、$f^{-1}(y) = \frac{y}{1 + y}$ である。$f(x) = \frac{1}{x} - 1$ などでもよい。</p>
+      <p>(b) $f(x) = 5x + 3$、$f^{-1}(y) = \frac{y - 3}{5}$ である。</p>
+      <p>
+        (c) $f(\boldsymbol{x}) = \frac{\boldsymbol{x}}{1 + \|\boldsymbol{x}\|}$、$f^{-1}(\boldsymbol{y}) = \frac{\boldsymbol{y}}{1 - \|\boldsymbol{y}\|}$ である。$\|f(\boldsymbol{x})\| = \frac{\|\boldsymbol{x}\|}{1 + \|\boldsymbol{x}\|} \lt 1$ であり、$1 - \|f(\boldsymbol{x})\| = \frac{1}{1 + \|\boldsymbol{x}\|}$ なので、$f^{-1}(f(\boldsymbol{x})) = \boldsymbol{x}$ となる。逆の順の合成も同じように確かめられる。どちらも連続である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>前の章の例 2.3 で見た、2 点の集合 $\{a, b\}$ の 4 つの位相を、同相なものどうしに分けよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        3 種類に分かれる。$\{\emptyset, \{a\}, X\}$ と $\{\emptyset, \{b\}, X\}$ は、$a$ と $b$ を入れ替える写像によって同相である。密着位相は開集合が 2 個、この 2 つは 3 個、離散位相は 4 個である。同相写像は開集合を 1 対 1 に対応させるので、開集合の個数が違えば同相でない。</p>
+      <p>3 点の集合では、29 個の位相が、同相で分けると 9 種類になる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$X$ を位相空間、$f, g : X \to \mathbb{R}$ を連続写像とする。</p>
+  <ol type="a">
+    <li>$\{x \in X \mid f(x) \lt g(x)\}$ は開集合であることを、2 つの実数のあいだに有理数があることを使って示せ。</li>
+    <li>$\{x \in X \mid f(x) = g(x)\}$ は閉集合であることを示せ。</li>
+    <li>$X$ の稠密な部分集合の上で $f = g$ なら、$X$ の全体で $f = g$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f(x) \lt g(x)$ であることは、$f(x) \lt q \lt g(x)$ となる有理数 $q$ があることと同値である。よって、問題の集合は、すべての有理数 $q$ についての $f^{-1}((-\infty, q)) \cap g^{-1}((q, \infty))$ の和集合である。それぞれは 2 つの開集合の共通部分なので開集合で、和集合も開集合である。</p>
+      <p>(b) 補集合は、$\{f \lt g\}$ と $\{g \lt f\}$ の和集合なので、(a) により開集合である。</p>
+      <p>(c) $\{f = g\}$ は、稠密な部分集合 $A$ を含む閉集合なので、$\overline{A} = X$ を含む。<span class="qed">∎</span></p>
+      <p>(c) により、$\mathbb{R}$ 上の連続関数は、有理数での値だけで完全に決まる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$X$ を、$\mathbb{R}$ に補有限位相を入れた空間とする。</p>
+  <ol type="a">
+    <li>$X$ から、ふつうの位相の $\mathbb{R}$ への連続写像は、定値写像しかないことを示せ。</li>
+    <li>$f : X \to X$ が全単射なら、いつも同相写像であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f$ が 2 つの違う値 $p \lt q$ をとったとし、$m = \frac{p + q}{2}$ とする。$f^{-1}((-\infty, m))$ と $f^{-1}((m, \infty))$ は、空でない開集合で、交わらない。しかし、無限集合の補有限位相では、空でない 2 つの開集合は必ず交わる（定理 2.5 の証明）ので、矛盾する。</p>
+      <p>
+        (b) $f$ は全単射なので、有限集合の像も逆像も有限集合である。よって、補集合が有限な集合の像も逆像も、補集合が有限である。$f$ も $f^{-1}$ も連続である。<span class="qed">∎</span>
+      </p>
+      <p>(b) の空間では、どんなにでたらめな並べ替えも、形を変えない。(a) は、この空間の上に意味のある実数値関数がないことを示している。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>次の文字を、太さのない線の図形とみなし、同相なものどうしに分けよ。線の端に飾りはないものとする。</p>
+  $$\text{C} \quad \text{D} \quad \text{E} \quad \text{H} \quad \text{I} \quad \text{O} \quad \text{P} \quad \text{T} \quad \text{X} \quad \text{Y}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>C と I、D と O、E と T と Y、H、P、X の 6 種類に分かれる。</p>
+      <p>同じ組の中では、線を伸ばしたり曲げたりすれば対応がつく。E は、縦の線と横の線 3 本からなるが、上と下の角は曲がっているだけなので、真ん中で 3 本の線が集まる図形であり、T と同相である。</p>
+      <p>違う組どうしは、1 点を除いたときにできる部分の個数で区別できる。</p>
+      <ul>
+        <li>C, I: 除くと 2 つに分かれる点はあるが、3 つ以上に分かれる点はない。切れない点は、両端の 2 個だけである。</li>
+        <li>D, O: どの点を除いても切れない。</li>
+        <li>E, T, Y: 3 つに分かれる点が 1 個ある。</li>
+        <li>H: 3 つに分かれる点が 2 個ある。</li>
+        <li>P: 輪の部分に切れない点が無限個あり、棒の部分に 2 つに分かれる点がある。</li>
+        <li>X: 4 つに分かれる点がある。</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$I$ を数直線の開区間、$f : I \to \mathbb{R}$ を連続な単射とする。$f(I)$ は開区間で、$f : I \to f(I)$ は同相写像であることを示せ。「解析 I」の定理 5.15（連続で狭義単調な関数の逆関数は連続である）と定理 5.16（区間上の連続な単射は狭義単調である）を使ってよい。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>定理 5.16 により、$f$ は狭義単調である。$-f$ を考えてもよいので、狭義単調増加とする。中間値の定理により、$f(I)$ は、2 つの値をとればその間の値もすべてとるので、区間である。$y = f(x)$ を $f(I)$ の点とすると、$I$ は開区間なので、$x_1 \lt x \lt x_2$ となる $x_1, x_2 \in I$ がある。$f(x_1) \lt y \lt f(x_2)$ なので、$y$ は $f(I)$ の端ではない。よって $f(I)$ は開区間である。定理 5.15 により逆写像も連続なので、$f$ は同相写像である。<span class="qed">∎</span></p>
+      <p>数直線の上では、図 3.1 のようなことは起きない。$\mathbb{R}^n$ の開集合から $\mathbb{R}^n$ への連続な単射についても、同じことが成り立つ（領域の不変性）。これもブラウワーの定理で、証明は難しい。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（行きも帰りも連続な全単射があるのに、同相でない）数直線の部分集合 $X$ と $Y$ を、次のように定める。</p>
+  $$\begin{aligned} X &= (0, 1) \cup \{2\} \cup (3, 4) \cup \{5\} \cup (6, 7) \cup \{8\} \cup \cdots \\ Y &= (0, 1] \cup (3, 4) \cup \{5\} \cup (6, 7) \cup \{8\} \cup \cdots \end{aligned}$$
+  <ol type="a">
+    <li>$X$ から $Y$ への連続な全単射を作れ。</li>
+    <li>$Y$ から $X$ への連続な全単射を作れ。</li>
+    <li>$X$ と $Y$ は同相でないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f(2) = 1$ とし、ほかの点では $f(x) = x$ とする。明らかに全単射である。$X$ の中で、2 のすぐ近くには 2 以外の点がないので、$f$ は 2 で連続である。ほかの点での連続性は明らかである。</p>
+      <p>
+        (b) $(0, 1]$ と $(3, 4)$ を縮めて $(0, 1)$ に詰め込み、残りを 3 だけ左へずらす。</p>
+      $$g(y) = \begin{cases} \frac{y}{2} & (0 \lt y \le 1) \\ \frac{y - 2}{2} & (3 \lt y \lt 4) \\ y - 3 & (y \ge 5) \end{cases}$$
+      <p>
+        $(0, 1]$ は $\left(0, \frac{1}{2}\right]$ に、$(3, 4)$ は $\left(\frac{1}{2}, 1\right)$ に写り、合わせて $(0, 1)$ になる。残りの $\{5\}, (6, 7), \{8\}, \dots$ は、$\{2\}, (3, 4), \{5\}, \dots$ に写る。よって全単射である。$Y$ の各部分は互いに離れているので、部分ごとに連続なら全体で連続である。</p>
+      <p>
+        (c) 同相写像 $h : Y \to X$ があるとする。$J = (0, 1]$ は $Y$ の開集合なので、$h(J)$ は $X$ の開集合である。また、$h$ は区間 $J$ 上の連続な単射なので、狭義単調で、$h(J)$ は 2 点以上を含む区間である。$X$ に含まれる 2 点以上の区間は、$(0, 1)$, $(3, 4)$, $(6, 7)$, … のどれかに含まれるので、$h(J)$ は $\mathbb{R}$ の開集合でもある。ところが、$h$ は狭義単調なので、$h(1)$ は区間 $h(J)$ の端の点で、$h(J)$ に属する。端の点を含む区間は $\mathbb{R}$ の開集合でないので、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>集合では、両方向に単射があれば全単射があった（ベルンシュタインの定理）。位相空間では、それに似たことさえ成り立たない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>次の 3 つの空間は、どの 2 つも同相であることを示せ。</p>
+  <ul>
+    <li>球面 $S^2$ から北極と南極を除いた空間 $A$</li>
+    <li>平面から原点を除いた空間 $B = \mathbb{R}^2 \setminus \{\boldsymbol{0}\}$</li>
+    <li>無限に長い円柱の側面 $C = \{(x, y, z) \in \mathbb{R}^3 \mid x^2 + y^2 = 1\}$</li>
+  </ul>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span><strong>$A \cong B$。</strong>例 3.10 の立体射影 $S^2 \setminus \{N\} \to \mathbb{R}^2$ は、北極 $N$ を除いた球面から平面への同相写像で、南極 $(0, 0, -1)$ を $\boldsymbol{0}$ に写す。南極と $\boldsymbol{0}$ を除いて制限すれば、$A$ から $B$ への同相写像になる。</p>
+      <p>
+        <strong>$B \cong C$。</strong>$\boldsymbol{x} \in B$ に対し、向きを円周の点で、長さを高さで表す。</p>
+      $$f(\boldsymbol{x}) = \left(\frac{\boldsymbol{x}}{\|\boldsymbol{x}\|},\ \log\|\boldsymbol{x}\|\right), \qquad f^{-1}(\boldsymbol{u}, z) = e^z\boldsymbol{u}$$
+      <p>$\boldsymbol{u}$ は円周の点、$z$ は実数である。どちらも連続で、互いに逆写像である。$A \cong C$ は、定理 3.7 (3) から従う。<span class="qed">∎</span></p>
+      <p>円柱の下のほうの円は平面の原点の近くに、上のほうの円は遠くに写る。世界地図の図法には、球面から両極を除いて円柱に写すものがある。メルカトル図法は、そのうち角度を保つものである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>$\mathbb{R}$ に下限位相（例 2.18）を入れた空間を $\mathbb{R}_l$ と書き、ふつうの位相の空間を $\mathbb{R}$ と書く。</p>
+  <ol type="a">
+    <li>$f : \mathbb{R}_l \to \mathbb{R}$ が連続であることは、$f$ がどの点 $a$ でも右から連続であること、つまり $\displaystyle\lim_{x \to a + 0} f(x) = f(a)$ と同値であることを示せ。</li>
+    <li>$\mathbb{R}_l$ と $\mathbb{R}$ は同相でないことを示せ。</li>
+    <li>$[0, \infty)$ に、$0 \le a \lt b$ となる $[a, b)$ の全体を開基とする位相を入れた空間を $P$ とする。$\mathbb{R}_l$ と $P$ は同相であることを示せ。（ヒント: $\mathbb{R}$ を、長さ 1 の半開区間に切り分ける。）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 定理 3.2 (3) を、点 $a$ で調べる。$f(a)$ を含む開集合 $V$ は $(f(a) - \varepsilon, f(a) + \varepsilon)$ の形のもので、$a$ を含む開集合 $U$ は $[a, a + \delta)$ の形のもので考えれば十分である。条件は、どんな $\varepsilon \gt 0$ にも、ある $\delta \gt 0$ があって、$a \le x \lt a + \delta$ なら $|f(x) - f(a)| \lt \varepsilon$ となること、つまり、右から連続であることになる。</p>
+      <p>(b) 可算個の集合からなる開基をもつことは、位相的性質である。$\mathbb{R}$ はもつが（例 2.16）、$\mathbb{R}_l$ はもたない（前の章の問 7）。</p>
+      <p>
+        (c) 整数の全体から $0, 1, 2, \dots$ への全単射 $\varphi$ をとる。$x \in [n, n + 1)$ のとき $h(x) = x - n + \varphi(n)$ とすると、$h$ は、区間 $[n, n + 1)$ を $[\varphi(n), \varphi(n) + 1)$ へ平行移動する写像で、$\mathbb{R}$ から $[0, \infty)$ への全単射である。それぞれの $[n, n + 1)$ は $\mathbb{R}_l$ の開集合で、$[\varphi(n), \varphi(n) + 1)$ は $P$ の開集合である。平行移動は、その中の半開区間を半開区間に写すので、$h$ も $h^{-1}$ も、どの点でも連続である。<span class="qed">∎</span>
+      </p>
+      <p>ふつうの位相では、$\mathbb{R}$ と $[0, \infty)$ は同相でない（例 3.14）。下限位相の数直線は、整数の目盛りのところで切れていて、並べ替えても気づかれない。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">8</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>連続写像とは、どの開集合の逆像も開集合である写像である。距離空間では、ε-δ 論法による定義と一致する。</li>
+    <li>連続写像の合成は連続である。どの位相空間でも、連続写像は収束する点列を収束する点列に写す。</li>
+    <li>同相写像とは、両方向に連続な全単射である。連続な全単射であっても、逆写像が連続とは限らない。</li>
+    <li>開区間と数直線、円板と正方形、1 点を除いた球面と平面は、それぞれ同相である。長さや角は、位相では区別できない。</li>
+    <li>同相でないことは、位相的性質の違いで示す。1 点を除いて切れるかどうかを見れば、直線と平面、線分と円周を区別できる。</li>
+  </ul>
+</div>
+
+<p>
+  図 3.1 で線分を円周に巻きつけたとき、$f$ が同相写像になれなかったのは、両端がつながっていなかったからである。それなら、初めから $[0, 1]$ の両端を「同じ点」とみなしてしまえば、円周ができるのではないか。次の章では、空間の一部を取り出す、2 つの空間を掛け合わせる、点と点を貼り合わせるという 3 つの方法で、新しい空間を作る。紙の端を貼り合わせて、円柱やメビウスの帯、トーラスを組み立てよう。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">9</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>G. H. Moore, "The evolution of the concept of homeomorphism", Historia Mathematica 34 (2007), 333–343. doi:10.1016/j.hm.2006.07.006. <a href="https://webhomes.maths.ed.ac.uk/~v1ranick/papers/moore2.pdf">webhomes.maths.ed.ac.uk</a><span class="supports">カントールの 1878 年の全単射、ポアンカレの 1895 年の用語とその意味、ブラウワーの 1909 年の記述、フレシェの 1910 年の定式化、ハウスドルフの 1914 年の連続性の定義、クラトフスキの 1921 年の例、4 つの概念の混在。</span></li>
+  <li>D. M. Johnson, "The problem of the invariance of dimension in the growth of modern topology, Part I", Archive for History of Exact Sciences 20 (1979), 97–188. doi:10.1007/BF00327627. <a href="https://webhomes.maths.ed.ac.uk/~v1ranick/papers/johnson1.pdf">webhomes.maths.ed.ac.uk</a><span class="supports">ブラウワーが 1910 年に厳密な証明を完成し、1911 年に発表したこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Johann Benedict Listing", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Listing/">mathshistory.st-andrews.ac.uk</a><span class="supports">1836 年の手紙と 1847 年の本での「トポロジー」という言葉と、リスティングによる説明。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="02-topology.html">第 2 章 位相空間</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 4 章 部分空間、直積、商空間（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; }
+};
+
+/* ---- 図 3.1: 線分を円周に巻きつける ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var X0 = 50, W = 250, Y = 120, CX = 455, R = 76;
+  function at(t) { return [CX + R * Math.cos(2 * Math.PI * t), Y - R * Math.sin(2 * Math.PI * t)]; }
+  function dot(p, cls, r) { return '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '"/>'; }
+  function draw() {
+    var t = Number($("wrap-t").value), x = X0 + W * t, p = at(t), i, d = "", s, chord = 2 * Math.sin(Math.PI * t);
+    for (i = 0; i <= 60; i++) { var q = at(t * i / 60); d += (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="219" stroke-width="1"/>';
+    s += FX.line(X0, Y, X0 + W, Y, "line-muted", 2) + FX.line(X0, Y, x.toFixed(1), Y, "c2", 4);
+    s += '<circle class="line-muted" cx="' + CX + '" cy="' + Y + '" r="' + R + '" stroke-width="2" style="fill:none"/><path class="c2" d="' + d + '" stroke-width="4" style="fill:none"/>';
+    s += '<circle class="line-muted" cx="' + (X0 + W) + '" cy="' + Y + '" r="5" stroke-width="2" style="fill:var(--surface)"/>';
+    s += FX.text(X0, Y + 28, "0", 15) + FX.text(X0 + W, Y + 28, "1", 15) + FX.text(x.toFixed(1), Y - 16, "t", 16) + FX.text(CX + R + 29, Y + 6, "f(0)", 15);
+    s += FX.text((CX + (R - 26) * Math.cos(2 * Math.PI * t)).toFixed(1), (Y + 5 - (R - 22) * Math.sin(2 * Math.PI * t)).toFixed(1), "f(t)", 15);
+    s += dot([X0, Y], "f1", 6) + dot(at(0), "f1", 6) + dot([x, Y], "f2", 6) + dot(p, "f2", 6);
+    $("wrap-svg").innerHTML = s;
+    $("wrap-t-out").textContent = t.toFixed(2);
+    $("wrap-verdict").textContent = "0 と t の距離は " + t.toFixed(2) + "、f(0) と f(t) の距離は " + chord.toFixed(2) + " である。" + (t === 0 ? "同じ点なので、どちらも 0 である。" : t >= 0.9 ? "写した先では隣どうしなのに、もとの線分の上では端と端に離れている。" : t <= 0.1 ? "もとの線分の上でも、写した先でも近い。" : "");
+  }
+  $("wrap-t").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 3.4: 立体射影 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CX = 300, CY = 125, R = 66;
+  function f1(v) { return v.toFixed(1); }
+  function dot(x, y, cls) { return '<circle class="' + cls + '" cx="' + f1(x) + '" cy="' + f1(y) + '" r="6"/>'; }
+  function num(v) { return v.toFixed(2).replace(/^-0\.00$/, "0.00").replace("-", "−"); }
+  function draw() {
+    var deg = Number($("stereo-a").value), a = deg * Math.PI / 180;
+    var px = Math.sin(a), py = -Math.cos(a), u = px / (1 - py), side = u < 0 ? -1 : 1, far = Math.abs(deg) > 90;
+    var ex = far ? u : px, ey = far ? 0 : py, s, i;
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="209" stroke-width="1"/>' + FX.line(24, CY, 576, CY, "line", 1.6);
+    for (i = -4; i <= 4; i++) s += FX.line(CX + R * i, CY - 4, CX + R * i, CY + 4, "line", 1.2);
+    s += '<circle class="line-muted" cx="' + CX + '" cy="' + CY + '" r="' + R + '" stroke-width="2.4" style="fill:none"/>';
+    s += FX.line(CX, CY - R, f1(CX + R * ex), f1(CY - R * ey), "c1", 1.8);
+    s += '<circle class="line-muted" cx="' + CX + '" cy="' + (CY - R) + '" r="5" stroke-width="2" style="fill:var(--surface)"/>' + FX.text(CX, CY - R - 13, "N", 16);
+    s += dot(CX + R * u, CY, "f1") + dot(CX + R * px, CY - R * py, "f2");
+    s += FX.text(f1(CX + R * u + side * 14), Math.abs(deg) >= 85 ? CY + 32 : CY - 10, "u", 17) + FX.text(f1(CX + (R + 18) * px), f1(CY + 5 - (R + 18) * py), "P", 16);
+    $("stereo-svg").innerHTML = s;
+    $("stereo-a-out").textContent = String(deg).replace("-", "−") + "°";
+    $("stereo-verdict").textContent = "P = (" + num(px) + ", " + num(py) + ") の行き先は、u = " + num(u) + " である。" + (Math.abs(deg) >= 130 ? "P が N に近づくと、u は限りなく遠ざかる。" : deg === 0 ? "真下の点は、原点に写る。" : Math.abs(deg) === 90 ? "横軸の上の点は、動かない。" : "");
+  }
+  $("stereo-a").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
