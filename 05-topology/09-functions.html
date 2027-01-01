@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第9章 関数の空間 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="有界な数列からは、いつでも収束する部分列を選べる。では、関数の列からは選べるだろうか。一般には選べない。足りないのは、どの関数も同じ程度にゆるやかに変わる、という条件である。">
+<link rel="canonical" href="https://math.kittttttan.info/05-topology/09-functions.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第9章 関数の空間 | 数学ノート">
+<meta property="og:description" content="有界な数列からは、いつでも収束する部分列を選べる。では、関数の列からは選べるだろうか。一般には選べない。足りないのは、どの関数も同じ程度にゆるやかに変わる、という条件である。">
+<meta property="og:url" content="https://math.kittttttan.info/05-topology/09-functions.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #euler .row span,
+  #family .row span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    width: 100%;
+  }
+  #family input,
+  #euler input {
+    flex: 1 1 220px;
+    max-width: 400px;
+    accent-color: var(--accent);
+  }
+  #family-svg,
+  #euler-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">位相空間</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 関数の列から、収束する部分列を選べるか</a></li>
+  <li><a href="#history">2 歴史: 曲線の極限から、関数の空間へ</a></li>
+  <li><a href="#ascoli">3 アスコリ・アルツェラの定理</a></li>
+  <li><a href="#peano">4 微分方程式の解の存在</a></li>
+  <li><a href="#approx">5 連続関数を、簡単な関数で近似する</a></li>
+  <li><a href="#local">6 定義域がコンパクトでないとき</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">位相空間 第 9 章</p>
+  <h1>関数の空間</h1>
+  <p class="subtitle">関数の集まりから、収束する列を選び出す</p>
+  <p class="lead">
+    有界な数列からは、いつでも収束する部分列を選べる。では、関数の列からは選べるだろうか。一般には選べない。足りないのは、どの関数も同じ程度にゆるやかに変わる、という条件である。この章では、この条件が必要十分であることを証明し、微分方程式の解や、最もよい関数が存在することを導く。位相空間の科目の、最後の章である。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>関数の集まりが同程度連続かどうかを、判定できる</li>
+      <li>アスコリ・アルツェラの定理を証明し、部分列を選ぶ対角線の方法を使える</li>
+      <li>右辺が連続なだけの微分方程式にも解があることを、折れ線から証明できる</li>
+      <li>「最もよい関数」の存在を、コンパクト性から示せる</li>
+      <li>各点収束、広義一様収束、一様収束の違いを説明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 関数の列から、収束する部分列を選べるか</h2>
+
+<p>
+  「解析 I」のボルツァーノ・ワイエルシュトラスの定理は、有界な数列から収束する部分列を選べることを保証した。値がいつも $-1$ と 1 の間にある関数の列からも、一様収束する部分列を選べるだろうか。</p>
+<p>
+  選べない例は、すぐに見つかる。$\sin(2\pi nx)$ は、$n$ とともに激しく振動し、落ち着く先がない。しかし、$\sin(2\pi x + n)$ のように、左右にずれていくだけの列なら、選べそうである。違いはどこにあるのだろうか。次の図で、<strong>短い幅 $\delta$ の中で、関数の値がどれだけ変わるか</strong>を測ってみよう。</p>
+
+<div class="widget" id="family">
+  <p class="widget-title"><span class="tag">図 9.1 操作できます</span>短い幅の中での、値の変わりかた</p>
+  <p class="note">青が $f_n$、灰色がその前の 3 つの関数である。茶色の帯は、幅 $\delta$ の区間のうち、$f_n$ の値がいちばん大きく変わるところを示す。$\delta$ を小さく決めてから、$n$ を大きくしてみよう。</p>
+  <div class="row two">
+    <span><label for="family-f">関数の列 </label><select id="family-f">
+      <option value="0" selected>sin&#40;2πnx&#41;</option>
+      <option value="1">sin&#40;2πnx&#41; / n</option>
+      <option value="2">xⁿ</option>
+      <option value="3">sin&#40;2πx + n&#41;</option>
+    </select></span>
+    <span><label for="family-n">n = <output id="family-n-out" for="family-n"></output></label><input type="range" id="family-n" min="1" max="20" step="1" value="3"></span>
+    <span><label for="family-d">δ = <output id="family-d-out" for="family-d"></output></label><input type="range" id="family-d" min="0.01" max="0.2" step="0.01" value="0.05"></span>
+  </div>
+  <svg id="family-svg" viewBox="0 0 600 270" role="img" aria-label="関数の列のグラフと、値がいちばん変わる帯"></svg>
+  <p class="verdict" id="family-verdict" role="status"></p>
+</div>
+
+<p>
+  どの関数も 1 つずつ見れば連続で、$\delta$ を小さくすれば変動も小さくなる。違いは、<strong>1 つの $\delta$ が、すべての $n$ に通用するか</strong>である。$\sin(2\pi nx)$ と $x^n$ では、どんなに小さい $\delta$ を決めても、$n$ が大きくなると変動が大きくなってしまう。ほかの 2 つでは、そうならない。この違いが、部分列を選べるかどうかを決める。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 曲線の極限から、関数の空間へ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1883 年</time>
+    アスコリが、曲線の集まりの極限を調べる論文で、同程度連続の考えを導入する。</li>
+  <li>
+    <time>1885 年</time>
+    ワイエルシュトラスが、区間の上の連続関数は多項式で一様に近似できることを証明する。</li>
+  <li>
+    <time>1886 年</time>
+    ペアノが、右辺が連続なだけで微分方程式 $y' = f(x, y)$ に解があるという定理を発表する。このときの証明は正しくなかった。</li>
+  <li>
+    <time>1890 年</time>
+    ペアノが、正しい証明を発表する。$y' = 3\sqrt[3]{y^2}$ を例に挙げ、解が 1 つとは限らないことも示した。</li>
+  <li>
+    <time>1895 年</time>
+    アルツェラが、一様に有界で同程度連続な関数の列から、一様収束する部分列を選べることを証明する。</li>
+  <li>
+    <time>1906 年</time>
+    フレシェが、アルツェラの定理を、抽象的なコンパクトな集合の上の関数に広げる。</li>
+  <li>
+    <time>1937 年</time>
+    ストーンが、ワイエルシュトラスの近似定理を、コンパクトなハウスドルフ空間の上の関数に広げる。1948 年には、より簡単な証明を発表した。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>「コンパクト」という言葉のない、コンパクト性の定理</p>
+  <p>
+    アスコリとアルツェラの定理は、今では「関数の空間のどの部分集合がコンパクトか」に答える定理として述べられる。しかし、フレシェがコンパクト性の考えを導入したのは 20 世紀に入ってからで、2 人の仕事よりあとである。関数の空間を 1 つの距離空間とみる考えも、まだなかった。</p>
+  <p>
+    アルツェラは、曲線や関数を変数とする量を「線の関数」と呼んで研究し、この定理を使って、エネルギーを最小にする関数の存在を示そうとした。最小値をとる関数があるかどうかは、当時の解析の大きな問題だった。数の関数の最大値の定理と同じことを、関数を変数にして行いたい。そのために、関数の列から収束する部分列を選ぶ方法が必要だったのである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="ascoli"><span class="sec-no">3</span>アスコリ・アルツェラの定理</h2>
+
+<p>
+  この節では、$X$ を空でないコンパクトな距離空間とする。$[a, b]$ を思い浮かべればよい。$X$ 上の実数値連続関数の全体を $C(X)$ と書き、距離 $d_\infty(f, g) = \max_x |f(x) - g(x)|$ を入れる。連続関数の一様収束の極限は連続なので、例 8.3 と同じように、$C(X)$ は完備である。</p>
+
+<div class="box def" id="def-equi">
+  <p class="box-title"><span class="box-kind">定義 9.1</span>同程度連続、一様有界</p>
+  <p>$C(X)$ の部分集合 $F$ について、次のように定める。</p>
+  <ul>
+    <li>$F$ が<span class="term">同程度連続</span>であるとは、どんな $\varepsilon \gt 0$ についても、ある $\delta \gt 0$ があって、<strong>すべての $f \in F$</strong> と、$d(x, x') \lt \delta$ を満たすすべての $x, x' \in X$ で、$|f(x) - f(x')| \lt \varepsilon$ となることをいう。</li>
+    <li>$F$ が<span class="term">一様有界</span>であるとは、ある $M$ があって、すべての $f \in F$ とすべての $x \in X$ で、$|f(x)| \le M$ となることをいう。</li>
+  </ul>
+</div>
+
+<p>
+  コンパクトな距離空間の上の連続関数は、どれも一様連続である（定理 6.14）。つまり、関数ごとに $\delta$ を選べる。同程度連続とは、その $\delta$ を、$F$ のすべての関数に共通に選べることである。</p>
+
+<div class="box ex" id="ex-equi">
+  <p class="box-title"><span class="box-kind">例 9.2</span>同程度連続な集合と、そうでない集合</p>
+  <ul>
+    <li><strong>有限個の連続関数の集合</strong>は、同程度連続である。それぞれの $\delta$ のうち、いちばん小さいものをとればよい。</li>
+    <li><strong>傾きが一定の数で抑えられる関数の集合。</strong>$[a, b]$ 上の微分できる関数で、どこでも $|f'(x)| \le L$ となるものの全体は、平均値の定理により $|f(x) - f(x')| \le L|x - x'|$ となるので、同程度連続である。$\delta = \frac{\varepsilon}{L}$ とすればよい。$\frac{1}{n}\sin(2\pi nx)$ と $\sin(2\pi x + n)$ は、どちらも傾きの絶対値が $2\pi$ 以下である。</li>
+    <li><strong>$\sin(2\pi nx)$</strong>（$n = 1, 2, \dots$）は、$[0, 1]$ で同程度連続でない。0 での値は 0、$\frac{1}{4n}$ での値は 1 である。2 点の距離はいくらでも小さくなるのに、値の差は 1 のままである。</li>
+    <li><strong>$x^n$</strong>（$n = 1, 2, \dots$）も、$[0, 1]$ で同程度連続でない。$\delta$ をどう決めても、$n$ が大きければ、1 での値 1 と $1 - \frac{\delta}{2}$ での値の差は、$\frac{1}{2}$ より大きくなる。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-ascoli">
+  <p class="box-title"><span class="box-kind">定理 9.3</span>アスコリ・アルツェラの定理</p>
+  <p>$X$ を空でないコンパクトな距離空間、$F$ を $C(X)$ の部分集合とする。次の 2 つは同値である。</p>
+  <ul>
+    <li>(1) $F$ のどの関数の列も、一様収束する部分列をもつ。</li>
+    <li>(2) $F$ は一様有界で、同程度連続である。</li>
+  </ul>
+  <p>とくに、$F$ がコンパクトであることは、$F$ が $C(X)$ の閉集合で、一様有界かつ同程度連続であることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (2) ⇒ (1) では、まず可算個の点で収束する部分列を、対角線の方法で選ぶ。次に、同程度連続であることを使って、点と点の間の収束も保証する。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>(2) ⇒ (1)。手順 1: 可算で稠密な点をとる。</strong>$X$ は全有界なので、各 $n$ について、有限個の半径 $\frac{1}{n}$ の開球で覆える。その中心を、すべての $n$ について集めた集合を $A = \{a_1, a_2, a_3, \dots\}$ とする。$A$ は可算で、$X$ で稠密である。</p>
+  <p>
+    <strong>手順 2: $A$ の点で収束する部分列を選ぶ。</strong>$(f_n)$ を $F$ の関数の列とする。$(f_n(a_1))$ は有界な数列なので、$a_1$ で収束する部分列を選べる。これを 1 段目の列とする。1 段目の列の、$a_2$ での値も有界なので、さらにその部分列で、$a_2$ でも収束するものを選べる。これを 2 段目の列とする。これを続け、<strong>$k$ 段目の列の $k$ 番目の関数を $g_k$ とする</strong>。$k \ge i$ の $g_k$ は、$i$ 段目の列の部分列になっているので、$(g_k)$ はどの $a_i$ でも収束する。</p>
+  <p>
+    <strong>手順 3: 一様収束を示す。</strong>$\varepsilon \gt 0$ に対し、同程度連続の $\delta$ をとる。$A$ は稠密なので、$a \in A$ を中心とする半径 $\delta$ の開球の全体は $X$ を覆う。$X$ はコンパクトなので、そのうちの有限個で覆える。中心を、番号を付け直して $b_1, \dots, b_m$ とする。$m$ 個の点での収束なので、ある $K$ があって、$k, l \ge K$ なら、すべての $j$ で $|g_k(b_j) - g_l(b_j)| \lt \varepsilon$ となる。どの $x \in X$ についても、$d(x, b_j) \lt \delta$ となる $b_j$ をとれば、次が成り立つ。</p>
+  $$\begin{aligned} |g_k(x) - g_l(x)| &\le |g_k(x) - g_k(b_j)| + |g_k(b_j) - g_l(b_j)| \\ &\quad + |g_l(b_j) - g_l(x)| \lt 3\varepsilon \end{aligned}$$
+  <p>$K$ は $x$ によらないので、$(g_k)$ は $d_\infty$ についてのコーシー列である。$C(X)$ は完備なので、$(g_k)$ は一様収束する。</p>
+  <p>
+    <strong>(1) ⇒ (2)。</strong>$\varepsilon \gt 0$ とする。$F$ の有限個の関数 $f_1, \dots, f_m$ で、$F$ のどの関数も、そのどれかとの距離が $\varepsilon$ より小さくなるものがある。そうでなければ、どの 2 つも距離が $\varepsilon$ 以上である無限列を $F$ から選べるが、その列には、一様収束する部分列がない。</p>
+  <p>
+    有限個の関数 $f_1, \dots, f_m$ は一様有界なので、$F$ も一様有界である。また、$d(x, x') \lt \delta$ なら、すべての $i$ で $|f_i(x) - f_i(x')| \lt \varepsilon$ となる $\delta$ がある。$f \in F$ に対し、$d_\infty(f, f_i) \lt \varepsilon$ となる $f_i$ をとれば、同じ $x$, $x'$ で $|f(x) - f(x')| \lt 3\varepsilon$ となる。よって、$F$ は同程度連続である。</p>
+  <p>
+    <strong>コンパクト性。</strong>$F$ が閉集合で (1) が成り立てば、部分列の極限は $F$ に属するので、$F$ は点列コンパクトである。逆に、コンパクトなら閉集合で、点列コンパクトなので (1) が成り立つ。距離空間では、コンパクトと点列コンパクトは同値である（定理 6.13）。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 590 236" width="590" role="img" aria-label="部分列を 4 段並べた表と、その対角線"><rect class="panel" x="10" y="10" width="570" height="216" stroke-width="1"/><text x="28" y="46" font-size="14" text-anchor="start">1 段目（<tspan font-style="italic">a</tspan><tspan dy="4" font-size="11">1</tspan><tspan dy="-4"> で収束）</tspan></text><rect class="c1" x="197" y="26" width="46" height="30" rx="5" stroke-width="2.2" style="fill:var(--shade)"/><text x="220" y="46" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">1</tspan></text><text x="278" y="46" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">3</tspan></text><text x="336" y="46" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">4</tspan></text><text x="394" y="46" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">6</tspan></text><text x="452" y="46" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">7</tspan></text><text x="510" y="46" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">9</tspan></text><text x="560" y="46" font-size="15" text-anchor="middle">…</text><text x="28" y="92" font-size="14" text-anchor="start">2 段目（<tspan font-style="italic">a</tspan><tspan dy="4" font-size="11">2</tspan><tspan dy="-4"> で収束）</tspan></text><text x="220" y="92" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">3</tspan></text><rect class="c1" x="255" y="72" width="46" height="30" rx="5" stroke-width="2.2" style="fill:var(--shade)"/><text x="278" y="92" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">4</tspan></text><text x="336" y="92" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">7</tspan></text><text x="394" y="92" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">9</tspan></text><text x="452" y="92" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">12</tspan></text><text x="510" y="92" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">13</tspan></text><text x="560" y="92" font-size="15" text-anchor="middle">…</text><text x="28" y="138" font-size="14" text-anchor="start">3 段目（<tspan font-style="italic">a</tspan><tspan dy="4" font-size="11">3</tspan><tspan dy="-4"> で収束）</tspan></text><text x="220" y="138" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">3</tspan></text><text x="278" y="138" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">7</tspan></text><rect class="c1" x="313" y="118" width="46" height="30" rx="5" stroke-width="2.2" style="fill:var(--shade)"/><text x="336" y="138" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">12</tspan></text><text x="394" y="138" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">15</tspan></text><text x="452" y="138" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">18</tspan></text><text x="510" y="138" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">20</tspan></text><text x="560" y="138" font-size="15" text-anchor="middle">…</text><text x="28" y="184" font-size="14" text-anchor="start">4 段目（<tspan font-style="italic">a</tspan><tspan dy="4" font-size="11">4</tspan><tspan dy="-4"> で収束）</tspan></text><text x="220" y="184" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">7</tspan></text><text x="278" y="184" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">12</tspan></text><text x="336" y="184" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">18</tspan></text><rect class="c1" x="371" y="164" width="46" height="30" rx="5" stroke-width="2.2" style="fill:var(--shade)"/><text x="394" y="184" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">20</tspan></text><text x="452" y="184" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">25</tspan></text><text x="510" y="184" font-size="17" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">29</tspan></text><text x="560" y="184" font-size="15" text-anchor="middle">…</text><text x="394" y="218" font-size="18" text-anchor="middle">⋮</text></svg></div>
+  <figcaption>
+    <b>図 9.2</b>手順 2。上の段から順に部分列を選び、対角線の上の関数（青）を取り出す。対角線の列は、どの段から見ても、途中からはその段の部分列である。</figcaption>
+</figure>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 590 246" width="590" role="img" aria-label="有限個の点で近い 2 つの関数のグラフ"><rect class="panel" x="10" y="10" width="570" height="226" stroke-width="1"/><line class="line" x1="36" y1="208" x2="552" y2="208" stroke-width="1.5"/><line class="line-muted" x1="70" y1="30" x2="70" y2="208" stroke-width="1.2" stroke-dasharray="6 5"/><text x="70" y="230" font-size="16" text-anchor="middle" style="font-style:italic">b<tspan dy="4" font-size="11">1</tspan></text><line class="line-muted" x1="160" y1="30" x2="160" y2="208" stroke-width="1.2" stroke-dasharray="6 5"/><text x="160" y="230" font-size="16" text-anchor="middle" style="font-style:italic">b<tspan dy="4" font-size="11">2</tspan></text><line class="line-muted" x1="250" y1="30" x2="250" y2="208" stroke-width="1.2" stroke-dasharray="6 5"/><text x="250" y="230" font-size="16" text-anchor="middle" style="font-style:italic">b<tspan dy="4" font-size="11">3</tspan></text><line class="line-muted" x1="340" y1="30" x2="340" y2="208" stroke-width="1.2" stroke-dasharray="6 5"/><text x="340" y="230" font-size="16" text-anchor="middle" style="font-style:italic">b<tspan dy="4" font-size="11">4</tspan></text><line class="line-muted" x1="430" y1="30" x2="430" y2="208" stroke-width="1.2" stroke-dasharray="6 5"/><text x="430" y="230" font-size="16" text-anchor="middle" style="font-style:italic">b<tspan dy="4" font-size="11">5</tspan></text><line class="line-muted" x1="520" y1="30" x2="520" y2="208" stroke-width="1.2" stroke-dasharray="6 5"/><text x="520" y="230" font-size="16" text-anchor="middle" style="font-style:italic">b<tspan dy="4" font-size="11">6</tspan></text><path class="c1" stroke-width="2.6" stroke-linejoin="round" d="M40.0 87.3L43.0 86.6L46.0 86.0L49.0 85.4L52.0 84.9L55.0 84.4L58.0 84.0L61.0 83.6L64.0 83.3L67.0 83.0L70.0 82.8L73.0 82.6L76.0 82.4L79.0 82.2L82.0 82.1L85.0 82.0L88.0 81.9L91.0 81.8L94.0 81.7L97.0 81.6L100.0 81.5L103.0 81.4L106.0 81.3L109.0 81.2L112.0 81.1L115.0 81.0L118.0 80.9L121.0 80.7L124.0 80.6L127.0 80.4L130.0 80.2L133.0 80.0L136.0 79.8L139.0 79.6L142.0 79.3L145.0 79.1L148.0 78.8L151.0 78.5L154.0 78.3L157.0 78.0L160.0 77.7L163.0 77.5L166.0 77.2L169.0 76.9L172.0 76.7L175.0 76.5L178.0 76.3L181.0 76.1L184.0 76.0L187.0 75.9L190.0 75.8L193.0 75.8L196.0 75.9L199.0 75.9L202.0 76.1L205.0 76.3L208.0 76.6L211.0 76.9L214.0 77.3L217.0 77.8L220.0 78.4L223.0 79.0L226.0 79.7L229.0 80.6L232.0 81.5L235.0 82.5L238.0 83.6L241.0 84.7L244.0 86.0L247.0 87.4L250.0 88.8L253.0 90.4L256.0 92.0L259.0 93.8L262.0 95.6L265.0 97.5L268.0 99.5L271.0 101.5L274.0 103.7L277.0 105.9L280.0 108.1L283.0 110.5L286.0 112.9L289.0 115.3L292.0 117.8L295.0 120.3L298.0 122.9L301.0 125.4L304.0 128.1L307.0 130.7L310.0 133.3L313.0 135.9L316.0 138.5L319.0 141.1L322.0 143.7L325.0 146.3L328.0 148.8L331.0 151.2L334.0 153.7L337.0 156.0L340.0 158.3L343.0 160.5L346.0 162.7L349.0 164.7L352.0 166.7L355.0 168.6L358.0 170.3L361.0 172.0L364.0 173.6L367.0 175.0L370.0 176.3L373.0 177.5L376.0 178.6L379.0 179.6L382.0 180.4L385.0 181.1L388.0 181.6L391.0 182.0L394.0 182.3L397.0 182.5L400.0 182.5L403.0 182.4L406.0 182.2L409.0 181.8L412.0 181.3L415.0 180.7L418.0 180.0L421.0 179.2L424.0 178.2L427.0 177.2L430.0 176.0L433.0 174.8L436.0 173.4L439.0 172.0L442.0 170.5L445.0 168.9L448.0 167.3L451.0 165.6L454.0 163.8L457.0 162.0L460.0 160.1L463.0 158.3L466.0 156.3L469.0 154.4L472.0 152.4L475.0 150.5L478.0 148.5L481.0 146.5L484.0 144.6L487.0 142.6L490.0 140.7L493.0 138.7L496.0 136.8L499.0 135.0L502.0 133.2L505.0 131.4L508.0 129.6L511.0 127.9L514.0 126.3L517.0 124.7L520.0 123.1L523.0 121.6L526.0 120.1L529.0 118.7L532.0 117.4L535.0 116.1L538.0 114.9L541.0 113.7L544.0 112.6L547.0 111.5L550.0 110.5" style="fill:none"/><path class="c2" stroke-width="2.6" stroke-linejoin="round" d="M40.0 77.2L43.0 76.8L46.0 76.5L49.0 76.4L52.0 76.4L55.0 76.6L58.0 76.9L61.0 77.4L64.0 77.9L67.0 78.6L70.0 79.3L73.0 80.1L76.0 81.0L79.0 81.9L82.0 82.8L85.0 83.7L88.0 84.6L91.0 85.5L94.0 86.3L97.0 87.1L100.0 87.9L103.0 88.5L106.0 89.1L109.0 89.5L112.0 89.9L115.0 90.2L118.0 90.3L121.0 90.3L124.0 90.2L127.0 90.0L130.0 89.6L133.0 89.2L136.0 88.6L139.0 87.9L142.0 87.1L145.0 86.2L148.0 85.2L151.0 84.1L154.0 83.0L157.0 81.8L160.0 80.6L163.0 79.4L166.0 78.1L169.0 76.9L172.0 75.7L175.0 74.5L178.0 73.4L181.0 72.3L184.0 71.3L187.0 70.4L190.0 69.6L193.0 68.9L196.0 68.3L199.0 67.9L202.0 67.7L205.0 67.6L208.0 67.6L211.0 67.8L214.0 68.2L217.0 68.8L220.0 69.6L223.0 70.5L226.0 71.7L229.0 73.0L232.0 74.4L235.0 76.1L238.0 77.9L241.0 79.8L244.0 81.9L247.0 84.2L250.0 86.5L253.0 89.0L256.0 91.6L259.0 94.3L262.0 97.0L265.0 99.8L268.0 102.7L271.0 105.6L274.0 108.5L277.0 111.5L280.0 114.4L283.0 117.3L286.0 120.2L289.0 123.1L292.0 125.9L295.0 128.7L298.0 131.4L301.0 134.1L304.0 136.6L307.0 139.1L310.0 141.5L313.0 143.8L316.0 146.0L319.0 148.1L322.0 150.1L325.0 152.0L328.0 153.8L331.0 155.5L334.0 157.1L337.0 158.6L340.0 160.0L343.0 161.3L346.0 162.5L349.0 163.7L352.0 164.8L355.0 165.8L358.0 166.7L361.0 167.6L364.0 168.4L367.0 169.2L370.0 169.9L373.0 170.6L376.0 171.2L379.0 171.8L382.0 172.4L385.0 172.9L388.0 173.4L391.0 173.8L394.0 174.2L397.0 174.5L400.0 174.9L403.0 175.1L406.0 175.4L409.0 175.5L412.0 175.7L415.0 175.7L418.0 175.7L421.0 175.7L424.0 175.5L427.0 175.3L430.0 175.0L433.0 174.7L436.0 174.2L439.0 173.6L442.0 173.0L445.0 172.2L448.0 171.3L451.0 170.4L454.0 169.3L457.0 168.1L460.0 166.8L463.0 165.3L466.0 163.8L469.0 162.1L472.0 160.4L475.0 158.5L478.0 156.6L481.0 154.5L484.0 152.4L487.0 150.1L490.0 147.9L493.0 145.5L496.0 143.1L499.0 140.7L502.0 138.2L505.0 135.7L508.0 133.2L511.0 130.7L514.0 128.2L517.0 125.8L520.0 123.4L523.0 121.0L526.0 118.7L529.0 116.5L532.0 114.3L535.0 112.2L538.0 110.3L541.0 108.4L544.0 106.7L547.0 105.1L550.0 103.6" style="fill:none"/><circle cx="70.0" cy="82.8" r="4" class="f1"/><circle cx="70.0" cy="79.3" r="4" class="f2"/><circle cx="160.0" cy="77.7" r="4" class="f1"/><circle cx="160.0" cy="80.6" r="4" class="f2"/><circle cx="250.0" cy="88.8" r="4" class="f1"/><circle cx="250.0" cy="86.5" r="4" class="f2"/><circle cx="340.0" cy="158.3" r="4" class="f1"/><circle cx="340.0" cy="160.0" r="4" class="f2"/><circle cx="430.0" cy="176.0" r="4" class="f1"/><circle cx="430.0" cy="175.0" r="4" class="f2"/><circle cx="520.0" cy="123.1" r="4" class="f1"/><circle cx="520.0" cy="123.4" r="4" class="f2"/></svg></div>
+  <figcaption>
+    <b>図 9.3</b>手順 3。2 つの関数 $g_k$（青）と $g_l$（茶色）は、有限個の点 $b_j$ で近い。どちらも幅 $\delta$ の中では少ししか変わらないので、点と点の間でも離れられない。</figcaption>
+</figure>
+
+<p>
+  無限個の点での収束を、有限個の点での収束に直している。これは、コンパクト性の使い方の典型である。例 6.15 の最後に、無限次元の空間でコンパクトな集合を見つけるには、「尾の小ささ」が必要だと述べた。同程度連続であることは、関数の空間でのその形である。どの関数も、有限個の点での値で、ほぼ決まってしまう。</p>
+
+<div class="box ex" id="ex-compact-sets">
+  <p class="box-title"><span class="box-kind">例 9.4</span>$C[0, 1]$ のコンパクトな集合</p>
+  <ul>
+    <li>$|f(x)| \le 1$ を満たす $f$ の全体は、有界な閉集合だが、コンパクトでない。$\sin(2\pi nx)$ を含むので、同程度連続でないからである。</li>
+    <li>そのうち、さらに $|f(x) - f(x')| \le |x - x'|$ をいつも満たすものの全体は、コンパクトである。一様有界で、同程度連続である。どちらの不等式も、一様収束の極限で保たれるので、閉集合でもある。</li>
+    <li>$|g(x)| \le 1$ を満たす連続関数 $g$ の積分 $f(x) = \int_0^x g(t)\,dt$ の全体は、傾きの絶対値が 1 以下なので、一様有界で、同程度連続である。<strong>積分は、関数をならして、部分列を選べるようにする。</strong></li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="peano"><span class="sec-no">4</span>微分方程式の解の存在</h2>
+
+<p>
+  第 8 章の定理 8.10 では、リプシッツ条件のもとで、微分方程式の解がただ 1 つあることを示した。条件を、右辺が連続であることだけに弱めよう。縮小写像は使えなくなるが、コンパクト性が使える。</p>
+
+<div class="box thm" id="thm-peano">
+  <p class="box-title"><span class="box-kind">定理 9.5</span>ペアノの存在定理</p>
+  <p>
+    $f(x, y)$ は、$0 \le x \le a$, $|y - c| \le b$ で定義された連続関数で、$|f(x, y)| \le M$（$M \gt 0$）とする。$h$ を、$a$ と $\frac{b}{M}$ の小さいほうとする。$y' = f(x, y)$, $y(0) = c$ を満たす $[0, h]$ 上の関数 $y$ が、少なくとも 1 つある。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 短い区間ごとに、方程式の示す傾きでまっすぐ進む折れ線を作る。刻みを細かくした折れ線の列から、収束する部分列を選ぶ。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>折れ線を作る。</strong>$[0, h]$ を $n$ 等分し、分点を $x_0 = 0, x_1, \dots, x_n = h$ とする。$y_n(0) = c$ から始めて、$[x_i, x_{i+1}]$ では、傾きが $f(x_i, y_n(x_i))$ の線分で進む。傾きの絶対値は $M$ 以下なので、$|y_n(x) - c| \le Mx \le Mh \le b$ であり、途中で $f$ の定義されない所へ出ることはない。</p>
+  <p>
+    <strong>部分列を選ぶ。</strong>$|y_n(x)| \le |c| + b$, $|y_n(x) - y_n(x')| \le M|x - x'|$ なので、$(y_n)$ は一様有界で、同程度連続である。定理 9.3 により、ある連続関数 $y$ に一様収束する部分列がある。</p>
+  <p>
+    <strong>極限は解である。</strong>$\varepsilon \gt 0$ とする。$f$ はコンパクトな長方形の上で一様連続なので、$n$ が大きければ、$|t - x_i| \le \frac{h}{n}$, $|u - v| \le \frac{Mh}{n}$ のとき $|f(t, u) - f(x_i, v)| \lt \varepsilon$ となる。$x_i \lt t \lt x_{i+1}$ での $y_n$ の傾きは $f(x_i, y_n(x_i))$ なので、$f(t, y_n(t))$ との差は $\varepsilon$ より小さい。傾きを積分すると $y_n(x) - c$ になるので、次が成り立つ。</p>
+  $$\left|y_n(x) - c - \int_0^x f(t, y_n(t))\,dt\right| \le \varepsilon h$$
+  <p>
+    部分列にそって $n \to \infty$ とする。$y_n$ は $y$ に一様収束し、$f$ は一様連続なので、$f(t, y_n(t))$ も $f(t, y(t))$ に一様収束する。極限をとると、左辺で $y_n$ を $y$ に替えたものが、$\varepsilon h$ 以下になる。$\varepsilon$ は何でもよいので、次が得られる。</p>
+  $$y(x) = c + \int_0^x f(t, y(t))\,dt$$
+  <p>右辺は微分できるので、$y' = f(x, y)$, $y(0) = c$ である。<span class="qed">∎</span></p>
+</div>
+
+<div class="widget" id="euler">
+  <p class="widget-title"><span class="tag">図 9.4 操作できます</span>折れ線で、解に近づく</p>
+  <p class="note">青が、$[0, 2]$ を $n$ 等分して作った折れ線 $y_n$、茶色の点線が本当の解である。3 つ目の方程式では、折れ線は 1 つの解しか見つけない。始まりの値を少し変えると、様子が一変する。</p>
+  <div class="row two">
+    <span><label for="euler-f">方程式 </label><select id="euler-f">
+      <option value="0" selected>y′ = y cos 3x, y&#40;0&#41; = 1</option>
+      <option value="1">y′ = x − y, y&#40;0&#41; = 1</option>
+      <option value="2">y′ = 3∛&#40;y²&#41;, y&#40;0&#41; = 0</option>
+      <option value="3">y′ = 3∛&#40;y²&#41;, y&#40;0&#41; = 0.001</option>
+    </select></span>
+    <span><label for="euler-n">n = <output id="euler-n-out" for="euler-n"></output></label><input type="range" id="euler-n" min="1" max="60" step="1" value="6"></span>
+  </div>
+  <svg id="euler-svg" viewBox="0 0 600 288" role="img" aria-label="折れ線と、微分方程式の解のグラフ"></svg>
+  <p class="verdict ok" id="euler-verdict" role="status"></p>
+</div>
+
+<div class="box ex" id="ex-fan">
+  <p class="box-title"><span class="box-kind">例 9.6</span>解が無数にある微分方程式</p>
+  <p>
+    ペアノの例 $y' = 3\sqrt[3]{y^2}$, $y(0) = 0$ を考える。$s \ge 0$ を 1 つ決め、$x \le s$ では $y = 0$、$x \gt s$ では $y = (x - s)^3$ とする。$x = s$ でも微分係数は 0 でつながるので、これは解である。$s$ は何でもよいので、解は無数にある。</p>
+  <p>いつまでも 0 に留まる解もある。どの時刻に 0 を離れるかを、方程式は決めてくれない。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 256" width="580" role="img" aria-label="いろいろな時刻に 0 を離れる解のグラフ"><rect class="panel" x="10" y="10" width="560" height="236" stroke-width="1"/><line class="line" x1="40" y1="220" x2="545" y2="220" stroke-width="1.4"/><line class="line" x1="50" y1="232" x2="50" y2="20" stroke-width="1.4"/><path class="c1" stroke-width="2.4" stroke-linejoin="round" d="M50.0 220.0L56.8 220.0L63.6 220.0L70.3 220.0L77.1 219.9L83.9 219.8L90.7 219.7L97.5 219.5L104.2 219.2L111.0 218.9L117.8 218.5L124.6 218.0L131.3 217.4L138.1 216.7L144.9 215.9L151.7 215.0L158.5 213.9L165.2 212.7L172.0 211.3L178.8 209.8L185.6 208.1L192.4 206.2L199.1 204.2L205.9 201.9L212.7 199.4L219.5 196.8L226.2 193.8L233.0 190.7L239.8 187.3L246.6 183.7L253.4 179.8L260.1 175.7L266.9 171.2L273.7 166.5L280.5 161.5L287.3 156.2L294.0 150.6L300.8 144.6L307.6 138.4L314.4 131.7L321.1 124.8L327.9 117.4L334.7 109.8L341.5 101.7L348.3 93.2L355.0 84.4L361.8 75.2L368.6 65.5L375.4 55.4L382.2 44.9L388.9 34.0" style="fill:none"/><circle cx="50.0" cy="220.0" r="4" class="f1"/><path class="c1" stroke-width="2.4" stroke-linejoin="round" d="M120.5 220.0L127.3 220.0L134.1 220.0L140.8 220.0L147.6 219.9L154.4 219.8L161.2 219.7L168.0 219.5L174.7 219.2L181.5 218.9L188.3 218.5L195.1 218.0L201.8 217.4L208.6 216.7L215.4 215.9L222.2 215.0L229.0 213.9L235.7 212.7L242.5 211.3L249.3 209.8L256.1 208.1L262.9 206.2L269.6 204.2L276.4 201.9L283.2 199.4L290.0 196.8L296.7 193.8L303.5 190.7L310.3 187.3L317.1 183.7L323.9 179.8L330.6 175.7L337.4 171.2L344.2 166.5L351.0 161.5L357.8 156.2L364.5 150.6L371.3 144.6L378.1 138.4L384.9 131.7L391.6 124.8L398.4 117.4L405.2 109.8L412.0 101.7L418.8 93.2L425.5 84.4L432.3 75.2L439.1 65.5L445.9 55.4L452.7 44.9L459.4 34.0" style="fill:none"/><circle cx="120.5" cy="220.0" r="4" class="f1"/><path class="c1" stroke-width="2.4" stroke-linejoin="round" d="M191.0 220.0L197.8 220.0L204.6 220.0L211.3 220.0L218.1 219.9L224.9 219.8L231.7 219.7L238.5 219.5L245.2 219.2L252.0 218.9L258.8 218.5L265.6 218.0L272.3 217.4L279.1 216.7L285.9 215.9L292.7 215.0L299.5 213.9L306.2 212.7L313.0 211.3L319.8 209.8L326.6 208.1L333.4 206.2L340.1 204.2L346.9 201.9L353.7 199.4L360.5 196.8L367.2 193.8L374.0 190.7L380.8 187.3L387.6 183.7L394.4 179.8L401.1 175.7L407.9 171.2L414.7 166.5L421.5 161.5L428.3 156.2L435.0 150.6L441.8 144.6L448.6 138.4L455.4 131.7L462.1 124.8L468.9 117.4L475.7 109.8L482.5 101.7L489.3 93.2L496.0 84.4L502.8 75.2L509.6 65.5L516.4 55.4L523.2 44.9L529.9 34.0" style="fill:none"/><circle cx="191.0" cy="220.0" r="4" class="f1"/><path class="c1" stroke-width="2.4" stroke-linejoin="round" d="M261.5 220.0L266.9 220.0L272.3 220.0L277.7 220.0L283.1 220.0L288.5 219.9L293.9 219.8L299.3 219.7L304.7 219.6L310.1 219.5L315.6 219.2L321.0 219.0L326.4 218.7L331.8 218.3L337.2 217.9L342.6 217.5L348.0 216.9L353.4 216.3L358.8 215.6L364.2 214.8L369.6 214.0L375.0 213.0L380.4 212.0L385.8 210.8L391.2 209.6L396.6 208.2L402.0 206.7L407.4 205.2L412.8 203.4L418.2 201.6L423.6 199.6L429.1 197.5L434.5 195.3L439.9 192.9L445.3 190.4L450.7 187.7L456.1 184.8L461.5 181.8L466.9 178.6L472.3 175.3L477.7 171.7L483.1 168.0L488.5 164.1L493.9 160.0L499.3 155.7L504.7 151.3L510.1 146.6L515.5 141.7L520.9 136.6L526.3 131.3L531.8 125.7" style="fill:none"/><circle cx="261.5" cy="220.0" r="4" class="f1"/><line class="c2" x1="50" y1="220" x2="531.75" y2="220" stroke-width="4"/><circle cx="50.0" cy="220.0" r="4.5" class="f1"/><circle cx="120.5" cy="220.0" r="4.5" class="f1"/><circle cx="191.0" cy="220.0" r="4.5" class="f1"/><circle cx="261.5" cy="220.0" r="4.5" class="f1"/><text x="36" y="242" font-size="14" text-anchor="middle">0</text><text x="285" y="242" font-size="14" text-anchor="middle">1</text><text x="520" y="242" font-size="14" text-anchor="middle">2</text><text x="64" y="30" font-size="17" text-anchor="middle" style="font-style:italic">y</text><text x="554" y="225" font-size="17" text-anchor="middle" style="font-style:italic">x</text></svg></div>
+  <figcaption>
+    <b>図 9.5</b>$y' = 3\sqrt[3]{y^2}$, $y(0) = 0$ の解。0 をいつ離れるかによって、違う解になる。茶色は、いつまでも 0 に留まる解である。</figcaption>
+</figure>
+
+<p>
+  定理 8.10 と定理 9.5 を比べよう。縮小写像の方法は、リプシッツ条件を必要とする代わりに、解がただ 1 つであることと、そこへ近づく手順と誤差の評価を与える。コンパクト性の方法は、弱い仮定で使えるが、解がいくつあるかも、どの部分列が収束するかも教えてくれない。<strong>完備性とコンパクト性は、存在証明の 2 つの大きな道具であり、得意なことが違う。</strong></p>
+
+<h3>最もよい関数を見つける</h3>
+
+<p>
+  コンパクトな集合の上の連続関数は、最大値と最小値をもつ。$F$ が $C(X)$ のコンパクトな集合なら、「$F$ の中で、ある量を最大にする関数」が必ずある。たとえば、$f(0) = 0$ で、傾きが 1 以下のゆるやかな関数の中に、決まった積分の値を最大にするものがある（問 5）。2 点を結ぶ最短の道が存在することも、同じ方法で証明できる（問 8）。アルツェラが目指したのは、この種の証明だった。</p>
+
+<!-- ================================================================ -->
+<h2 id="approx"><span class="sec-no">5</span>連続関数を、簡単な関数で近似する</h2>
+
+<p>
+  $C[a, b]$ は、無限次元の大きな空間である。それでも、可算個の関数を知っていれば、どの関数にもいくらでも近づける。</p>
+
+<div class="box thm" id="thm-separable">
+  <p class="box-title"><span class="box-kind">定理 9.7</span>$C[a, b]$ は可分である</p>
+  <p>有理数を係数とする多項式の全体は、$C[a, b]$ で稠密な可算集合である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>次数が $n$ 以下の、有理数を係数とする多項式は、$\mathbb{Q}^{n+1}$ の点で表せるので、可算個である。それを $n = 0, 1, 2, \dots$ について集めても、可算個である。</p>
+  <p>
+    $f \in C[a, b]$, $\varepsilon \gt 0$ とする。「解析 II」の定理 1.15（ワイエルシュトラスの近似定理）により、$d_\infty(f, p) \lt \frac{\varepsilon}{2}$ となる多項式 $p$ がある。$[a, b]$ の上では、$|x|$ はある数 $R$ 以下である。$p$ の各係数を、それに十分近い有理数で置き換えた多項式を $q$ とすると、$|p(x) - q(x)|$ は、係数のずれに $1, R, R^2, \dots$ を掛けた和で抑えられるので、$\frac{\varepsilon}{2}$ より小さくできる。よって、$d_\infty(f, q) \lt \varepsilon$ である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  第 5 章の定理 5.11 により、$C[a, b]$ は第二可算でもある。対照的に、$[0, 1]$ 上の有界な関数全体の空間 $B([0, 1])$ は可分でない。1 点 $c$ だけで 1、ほかで 0 となる関数が非可算個あり、どの 2 つの距離も 1 だからである。連続であるという条件が、空間をずっと小さくしている。</p>
+<p>
+  多項式による近似のどこが大切だったのだろうか。ストーンは、区間や多項式の特別な性質が、ほとんどいらないことを見抜いた。結果だけを紹介する。</p>
+
+<div class="box thm" id="thm-stone">
+  <p class="box-title"><span class="box-kind">定理 9.8</span>ストーン・ワイエルシュトラスの定理（証明は省く）</p>
+  <p>$X$ をコンパクトなハウスドルフ空間とする。$C(X)$ の部分集合 $A$ が次の 3 つを満たすなら、$A$ は $C(X)$ で稠密である。</p>
+  <ul>
+    <li>(1) $f, g \in A$ なら、$f + g$, $fg$, $cf$（$c$ は実数）も $A$ に属する。</li>
+    <li>(2) 定数の関数は、$A$ に属する。</li>
+    <li>(3) $X$ の違う 2 点 $x$, $x'$ について、$f(x) \ne f(x')$ となる $f \in A$ がある。</li>
+  </ul>
+</div>
+
+<p>
+  (3) が必要なことは、すぐに分かる。$A$ のどの関数も 2 点で同じ値をとるなら、その極限も同じである。定理は、この明らかな障害さえなければ十分だと言っている。$\mathbb{R}^n$ の有界閉集合の上では、$n$ 変数の多項式が 3 つの条件を満たす。円周の上では、$\cos nt$ と $\sin nt$ の有限個の和が満たす。積が再び和で表せることは、加法定理から分かる。どちらの場合も、連続関数を一様に近似できる。</p>
+
+<!-- ================================================================ -->
+<h2 id="local"><span class="sec-no">6</span>定義域がコンパクトでないとき</h2>
+
+<p>
+  定理 9.3 では、$X$ がコンパクトであることを使った。$\mathbb{R}$ の上の関数では、どうなるだろうか。0 を中心とする、高さ 1、幅 2 の三角形の山を考え、それを右に $n$ だけずらした関数を $f_n$ とする。$(f_n)$ は一様有界で、傾きの絶対値は 1 以下である。しかし、$m$ と $n$ が違えば $\sup_x |f_m(x) - f_n(x)| = 1$ なので、一様収束する部分列はない。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 200" width="580" role="img" aria-label="右へずれていく三角形の山"><rect class="panel" x="10" y="10" width="560" height="180" stroke-width="1"/><rect x="30" y="30" width="214.4" height="130" style="fill:var(--shade-2);stroke:none"/><line class="line" x1="30" y1="160" x2="550" y2="160" stroke-width="1.4"/><path class="c1" stroke-width="2.4" stroke-linejoin="round" d="M110.0 160.0L194.0 66.0L278.0 160.0" style="fill:none"/><text x="194" y="54" font-size="16" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">1</tspan></text><text x="194" y="180" font-size="14" text-anchor="middle">1</text><path class="c1" stroke-width="2.4" stroke-linejoin="round" d="M194.0 160.0L278.0 66.0L362.0 160.0" style="fill:none"/><text x="278" y="54" font-size="16" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">2</tspan></text><text x="278" y="180" font-size="14" text-anchor="middle">2</text><path class="c1" stroke-width="2.4" stroke-linejoin="round" d="M278.0 160.0L362.0 66.0L446.0 160.0" style="fill:none"/><text x="362" y="54" font-size="16" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">3</tspan></text><text x="362" y="180" font-size="14" text-anchor="middle">3</text><path class="c1" stroke-width="2.4" stroke-linejoin="round" d="M362.0 160.0L446.0 66.0L530.0 160.0" style="fill:none"/><text x="446" y="54" font-size="16" text-anchor="middle" style="font-style:italic">f<tspan dy="4" font-size="11">4</tspan></text><text x="446" y="180" font-size="14" text-anchor="middle">4</text><text x="110" y="180" font-size="14" text-anchor="middle">0</text><text x="540" y="120" font-size="18" text-anchor="middle">…</text></svg></div>
+  <figcaption>
+    <b>図 9.6</b>山が右へ逃げていく。どの有界な範囲（塗った部分）で見ても、いつかは 0 になるが、数直線全体では、山の高さは 1 のままである。</figcaption>
+</figure>
+
+<p>
+  ただし、どの点でも、途中からは値が 0 になる。有界な範囲だけを見ていれば、0 に一様収束している。定義域がコンパクトでないときは、この弱い収束のほうが自然である。</p>
+
+<div class="box def" id="def-compact-conv">
+  <p class="box-title"><span class="box-kind">定義 9.9</span>広義一様収束</p>
+  <p>
+    $\mathbb{R}$ 上の関数の列 $(f_n)$ が、どの有界閉区間の上でも $f$ に一様収束するとき、$f$ に<span class="term">広義一様収束</span>するという。</p>
+</div>
+
+<div class="box thm" id="thm-local">
+  <p class="box-title"><span class="box-kind">定理 9.10</span>広義一様収束する部分列</p>
+  <p>
+    $(f_n)$ を $\mathbb{R}$ 上の連続関数の列とする。どの $N = 1, 2, \dots$ についても、$[-N, N]$ の上で一様有界かつ同程度連続なら、$(f_n)$ は、ある連続関数に広義一様収束する部分列をもつ。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定理 9.3 により、$[-1, 1]$ で一様収束する部分列を選べる。さらにその部分列で、$[-2, 2]$ でも一様収束するものを選ぶ。これを続け、$k$ 段目の列の $k$ 番目の関数を $g_k$ とする。$(g_k)$ は、途中からはどの段の列の部分列でもあるので、どの $[-N, N]$ でも一様収束する。極限は、$N$ によらずに 1 つの関数を定め、どの $[-N, N]$ でも連続なので、$\mathbb{R}$ で連続である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  ここでも、対角線の方法が働いた。この形の定理は、「複素解析」で大きな役割をもつ。微分できる複素関数の列では、一様有界でありさえすれば、同程度連続であることが自動的に従うからである。</p>
+
+<h3>関数の収束の、強さの順</h3>
+
+<p>
+  これまでに、関数の 3 つの収束が現れた。一様収束すれば広義一様収束し、広義一様収束すれば各点収束する。コンパクトな定義域では、はじめの 2 つは同じである。各点収束は、直積位相での収束であり、第 5 章で見たように、距離では表せない。同じ関数の集まりでも、どの収束を考えるかによって、空間の形が変わる。<strong>どの位相を入れるかは、問題に合わせて選ぶものなのである。</strong></p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>どの関数も一様連続なら、その集まりは同程度連続である</p>
+  <p>
+    正しくない。「どの $f$ にも $\delta$ がある」と、「1 つの $\delta$ が、どの $f$ にも使える」は違う。$\sin(2\pi nx)$ は、どれも一様連続だが、共通の $\delta$ はない。量化子の順序の問題である（「論理と証明」第 2 章）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>各点収束する列なら、一様収束する部分列をもつ</p>
+  <p>
+    正しくない。$[0, 1]$ の $x^n$ は、$x \lt 1$ で 0、$x = 1$ で 1 となる関数に各点収束する。どの部分列も同じ関数に各点収束するが、その関数は連続でないので、一様収束する部分列はない。同程度連続であることを加えれば、正しくなる（問 4）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>同程度連続なら、部分列を選べる</p>
+  <p>
+    一様有界であることも必要である。定数の関数 $f_n(x) = n$ は、同程度連続だが、収束する部分列をもたない。ただし、区間の上では、1 点での値が有界なら、同程度連続であることから一様有界であることが従う（問 3）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>ペアノの定理により、解は $[0, a]$ の全体で存在する</p>
+  <p>
+    定理が保証するのは、$h$ までである。$y' = y^2$, $y(0) = 1$ の右辺は、どこまでも連続だが、解 $\frac{1}{1 - x}$ は $x = 1$ に届かない（例 8.11）。$|y - 1| \le b$ の範囲では $M = (1 + b)^2$ なので、$\frac{b}{M}$ は、$b$ をどう選んでも $\frac{1}{4}$ を超えない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$[0, 1]$ 上の関数の集合 $\{f_1, f_2, f_3, \dots\}$ は、同程度連続か。一様有界か。</p>
+  <ol type="a">
+    <li>$f_n(x) = \dfrac{x}{n}$</li>
+    <li>$f_n(x) = n + \sin x$</li>
+    <li>$f_n(x) = \dfrac{nx}{1 + nx}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 同程度連続で、一様有界でもある。傾きは 1 以下で、値は 0 以上 1 以下である。</p>
+      <p>(b) 傾き $\cos x$ の絶対値は 1 以下なので、同程度連続である。$f_n(0) = n$ なので、一様有界でない。</p>
+      <p>(c) 値は 0 以上 1 未満なので、一様有界である。$f_n(0) = 0$, $f_n\left(\frac{1}{n}\right) = \frac{1}{2}$ で、2 点の距離はいくらでも小さくなるので、同程度連続でない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$y' = y$, $y(0) = 1$ について、定理 9.5 の証明の折れ線を $[0, 1]$ で作る。</p>
+  <ol type="a">
+    <li>$n$ 等分したときの、分点 $x_i = \frac{i}{n}$ での値 $y_n(x_i)$ を求めよ。</li>
+    <li>$y_n(1)$ は、$n \to \infty$ のとき、何に近づくか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $[x_i, x_{i+1}]$ での傾きは $y_n(x_i)$ なので、$y_n(x_{i+1}) = y_n(x_i) + \frac{1}{n}y_n(x_i) = \left(1 + \frac{1}{n}\right)y_n(x_i)$ である。よって、$y_n(x_i) = \left(1 + \frac{1}{n}\right)^i$ である。</p>
+      <p>(b) $y_n(1) = \left(1 + \frac{1}{n}\right)^n \to e$ である。解 $y = e^x$ の、$x = 1$ での値に一致する。毎年の利息を細かく分けて複利で計算することと、折れ線で微分方程式を解くことは、同じ計算である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$F$ を $C[a, b]$ の同程度連続な部分集合とする。ある点 $x_0 \in [a, b]$ で、$f(x_0)$（$f \in F$）の全体が有界なら、$F$ は一様有界であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$|f(x_0)| \le R$（$f \in F$）とする。$\varepsilon = 1$ に対する同程度連続の $\delta$ をとり、$\frac{b - a}{k} \lt \delta$ となる自然数 $k$ をとる。どの $x \in [a, b]$ についても、$x_0$ から $x$ までを $k$ 等分すると、隣どうしの点の距離は $\delta$ より小さいので、値の差は 1 より小さい。よって、$|f(x)| \le R + k$ である。$k$ は $f$ にも $x$ にもよらない。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$X$ を空でないコンパクトな距離空間とし、$C(X)$ の関数の列 $(f_n)$ が同程度連続で、関数 $f$ に各点収束するとする。$f$ は連続で、$(f_n)$ は $f$ に一様収束することを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$\varepsilon \gt 0$ に対する同程度連続の $\delta$ をとる。$X$ を、有限個の開球 $B(b_1, \delta), \dots, B(b_m, \delta)$ で覆う。$(f_n(b_j))$ は収束するので、ある $K$ があって、$k, l \ge K$ なら、すべての $j$ で $|f_k(b_j) - f_l(b_j)| \lt \varepsilon$ となる。定理 9.3 の証明の手順 3 と同じ計算で、$k, l \ge K$ なら、どの $x$ でも $|f_k(x) - f_l(x)| \lt 3\varepsilon$ である。$l \to \infty$ とすると、$|f_k(x) - f(x)| \le 3\varepsilon$ となる。$K$ は $x$ によらないので、一様収束であり、極限 $f$ は連続である。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$f(0) = 0$ で、いつも $|f(x) - f(x')| \le |x - x'|$ を満たす $[0, 1]$ 上の関数 $f$ の全体を $F$ とする。</p>
+  <ol type="a">
+    <li>$F$ は $C[0, 1]$ のコンパクトな集合であることを示せ。</li>
+    <li>$J(f) = \displaystyle\int_0^1 \left(f(x) - f(x)^2\right)dx$ は、$F$ の上で最大値をもつことを示せ。</li>
+    <li>$J$ を最大にする $f$ と、最大値を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $|f(x)| = |f(x) - f(0)| \le 1$ なので、一様有界である。$\delta = \varepsilon$ とすれば、同程度連続であることが分かる。2 つの条件は、一様収束の極限で保たれるので、$F$ は閉集合である。定理 9.3 により、コンパクトである。</p>
+      <p>
+        (b) $f, g \in F$ なら、$|f|, |g| \le 1$ なので、$|(f - f^2) - (g - g^2)| = |f - g||1 - f - g| \le 3|f - g|$ である。よって、$|J(f) - J(g)| \le 3d_\infty(f, g)$ となり、$J$ は連続である。コンパクトな集合の上の連続関数なので、最大値をもつ。<span class="qed">∎</span></p>
+      <p>
+        (c) $t - t^2$ は $t = \frac{1}{2}$ で最大値 $\frac{1}{4}$ をとり、$t \le \frac{1}{2}$ では増加する。$f \in F$ なら $f(x) \le x$ なので、$x \le \frac{1}{2}$ では $f(x) - f(x)^2 \le x - x^2$、$x \ge \frac{1}{2}$ では $f(x) - f(x)^2 \le \frac{1}{4}$ である。$f(x)$ を、$x$ と $\frac{1}{2}$ の小さいほうとすれば、どの $x$ でも等号が成り立ち、$f \in F$ である。最大値は $\int_0^{1/2} (x - x^2)\,dx + \frac{1}{8} = \frac{1}{12} + \frac{1}{8} = \frac{5}{24}$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$k$ を $[0, 1] \times [0, 1]$ 上の連続関数とし、$f \in C[0, 1]$ に対して、次のようにおく。</p>
+  $$T(f)(x) = \int_0^1 k(x, t)f(t)\,dt$$
+  <p>$(f_n)$ が一様有界なら、$(T(f_n))$ は一様収束する部分列をもつことを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$|f_n| \le M$, $|k| \le R$ とする。$|T(f_n)(x)| \le RM$ なので、一様有界である。$k$ は一様連続なので、$\varepsilon \gt 0$ に対し、$|x - x'| \lt \delta$ なら、すべての $t$ で $|k(x, t) - k(x', t)| \lt \varepsilon$ となる $\delta$ がある。このとき、次が成り立つ。</p>
+      $$\begin{aligned} |T(f_n)(x) - T(f_n)(x')| &\le \int_0^1 |k(x, t) - k(x', t)||f_n(t)|\,dt \\ &\le \varepsilon M \end{aligned}$$
+      <p>$\delta$ は $n$ によらないので、$(T(f_n))$ は同程度連続である。定理 9.3 により、一様収束する部分列をもつ。<span class="qed">∎</span></p>
+      <p>$(f_n)$ が同程度連続であることは、仮定していない。このような $T$ を、コンパクト作用素という。積分方程式の理論と、関数解析の中心になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$f(x, y)$ は、$[0, a] \times \mathbb{R}$ 上の<strong>有界</strong>な連続関数とする。</p>
+  <ol type="a">
+    <li>$y' = f(x, y)$, $y(0) = c$ の解が、$[0, a]$ の全体で存在することを示せ。</li>
+    <li>$y$ と $z$ が $[0, a]$ 上の解で、ある $x_0$ で $y(x_0) = z(x_0)$ とする。$x \le x_0$ では $y$、$x \gt x_0$ では $z$ に等しい関数も、解であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $|f| \le M$（$M \gt 0$）とし、$b = Ma$ とする。$0 \le x \le a$, $|y - c| \le b$ で定理 9.5 を使うと、$\frac{b}{M} = a$ なので、$h = a$ である。</p>
+      <p>
+        (b) つないだ関数を $w$ とする。$w$ は連続で、$w(0) = c$ である。$x \lt x_0$ と $x \gt x_0$ では、明らかに方程式を満たす。$x_0$ では、左からの微分係数が $y'(x_0) = f(x_0, y(x_0))$、右からの微分係数が $z'(x_0) = f(x_0, z(x_0))$ である。$y(x_0) = z(x_0)$ なので、2 つは等しい。よって、$w$ は $x_0$ でも微分できて、方程式を満たす。<span class="qed">∎</span></p>
+      <p>(b) により、解が枝分かれする方程式では、枝を乗り換えた関数も解になる。例 9.6 の解は、どれも、0 に留まる解からの乗り換えである。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（最も遅くてすむ道）$K$ を $\mathbb{R}^n$ の有界閉集合とし、$a, b \in K$ とする。$L \ge 0$ に対し、$c(0) = a$, $c(1) = b$ で、いつも $\|c(s) - c(t)\| \le L|s - t|$ を満たす写像 $c : [0, 1] \to K$ を、「速さ $L$ 以下の道」と呼ぶ。速さ $L$ 以下の道があるような $L$ が、少なくとも 1 つあるとする。そのような $L$ の中に、最小のものがあることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>そのような $L$ の全体の下限を $L_0$ とし、$L_m \to L_0$ となる $L_m$ と、速さ $L_m$ 以下の道 $c_m$ をとる。$(L_m)$ は有界なので、ある $R$ 以下である。$c_m$ の各成分は、$[0, 1]$ 上の関数の列で、$K$ が有界なので一様有界、$s$ と $t$ での値の差が $R|s - t|$ 以下なので同程度連続である。定理 9.3 を、第 1 成分、第 2 成分、…と順に使って部分列を選べば、すべての成分が一様収束する部分列が得られる。極限を $c$ とする。</p>
+      <p>
+        $K$ は閉集合なので、$c(t) \in K$ である。$c(0) = a$, $c(1) = b$ も成り立つ。$\|c_m(s) - c_m(t)\| \le L_m|s - t|$ の極限をとると、$\|c(s) - c(t)\| \le L_0|s - t|$ となる。よって、$c$ は速さ $L_0$ 以下の道で、$L_0$ が最小である。<span class="qed">∎</span></p>
+      <p>
+        1 秒で $a$ から $b$ へ行くとき、最高速度を最も小さくするには、最短の道を一定の速さで進めばよい。$L_0$ は、$K$ の中の最短の道の長さである。障害物のある部屋の中にも、山の表面にも、最短の道がある。この考えは、「多様体」で、曲がった空間の「まっすぐな線」を調べるときに使われる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（解の全体）$[0, 1]$ 上で、$y' = 3\sqrt[3]{y^2}$, $y(0) = 0$ を考える。$0 \le s \le 1$ に対し、$x \le s$ で 0、$x \gt s$ で $(x - s)^3$ となる関数を $y_s$ とする。</p>
+  <ol type="a">
+    <li>解は、$y_s$（$0 \le s \le 1$）だけであることを示せ。</li>
+    <li>解の全体は、$C[0, 1]$ の、連結でコンパクトな集合であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $y$ を解とする。$y' \ge 0$ なので、$y$ は減少せず、$y \ge 0$ である。$y(x) = 0$ となる $x$ の最大値を $s$ とすると、$x \le s$ では $y = 0$ で、$x \gt s$ では $y \gt 0$ である。$x \gt s$ では、次が成り立つ。</p>
+      $$\left(\sqrt[3]{y}\right)' = \frac{y'}{3\sqrt[3]{y^2}} = 1$$
+      <p>
+        $\sqrt[3]{y}$ は連続で、$x = s$ で 0 なので、$\sqrt[3]{y} = x - s$、つまり $y = (x - s)^3$ である。よって $y = y_s$ である。$y_s$ が解であることは、例 9.6 で見た。</p>
+      <p>
+        (b) $s$ を $y_s$ に写す写像 $[0, 1] \to C[0, 1]$ が連続であることを示せば、連結でコンパクトな $[0, 1]$ の像なので、解の全体も連結でコンパクトである（定理 6.4、定理 7.5）。$y_s(x)$ は、$x - s$ と 0 の大きいほうの 3 乗である。$s$ を $s'$ に変えると、$x - s$ と 0 の大きいほうは、$|s - s'|$ 以下しか変わらない。$0 \le u, v \le 1$ なら $|u^3 - v^3| \le 3|u - v|$ なので、$d_\infty(y_s, y_{s'}) \le 3|s - s'|$ である。<span class="qed">∎</span></p>
+      <p>解が 2 つあるなら、その間をつなぐ無数の解がある、ということになる。実は、定理 9.5 の仮定のもとで、解の全体はいつも連結でコンパクトになることが知られている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（$\ell^2$ の場合）$F$ を $\ell^2$ の部分集合とする。次の 2 つは同値であることを示せ。</p>
+  <ul>
+    <li>(1) $F$ のどの点列も、$\ell^2$ の点に収束する部分列をもつ。</li>
+    <li>(2) $F$ は有界で、どんな $\varepsilon \gt 0$ についても、ある $N$ があって、すべての $x \in F$ で $\sum_{i \gt N} x_i^2 \lt \varepsilon^2$ となる。</li>
+  </ul>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(2) ⇒ (1)。$F$ の点列をとる。有界なので、どの番号の成分も有界な数列になる。定理 9.3 の手順 2 と同じ対角線の方法で、すべての成分が収束する部分列 $(x^{(k)})$ を選ぶ。$\varepsilon \gt 0$ に対し、(2) の $N$ をとる。三角不等式を、$N$ 番目までの成分と、それより先の成分に分けて使うと、次が成り立つ。</p>
+      $$d(x^{(k)}, x^{(l)}) \le \sqrt{\sum_{i=1}^{N} \left(x^{(k)}_i - x^{(l)}_i\right)^2} + 2\varepsilon$$
+      <p>$N$ 個の成分は収束するので、$k$ と $l$ が大きければ、右辺の第 1 項は $\varepsilon$ より小さい。よって、コーシー列である。$\ell^2$ は完備なので（第 8 章の問 4）、収束する。</p>
+      <p>
+        (1) ⇒ (2)。定理 9.3 の証明と同じ理由で、$F$ の有限個の点 $a_1, \dots, a_m$ で、$F$ のどの点も、そのどれかとの距離が $\varepsilon$ より小さくなるものがある。よって、$F$ は有界である。$N$ を大きくとって、すべての $a_j$ で、$N$ より先の成分の 2 乗の和が $\varepsilon^2$ より小さくなるようにする。$x \in F$ に対し、$d(x, a_j) \lt \varepsilon$ となる $a_j$ をとる。$N$ より先の成分だけに三角不等式を使うと、$\sqrt{\sum_{i \gt N} x_i^2} \lt 2\varepsilon$ となる。$\varepsilon$ は何でもよいので、(2) が成り立つ。<span class="qed">∎</span></p>
+      <p>例 6.15 の球は (2) を満たさず、立方体は満たす。同程度連続であることと、尾の小ささは、どちらも「有限個の数で、全体がほぼ決まる」ことを表している。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>コンパクトな距離空間の上の連続関数の列から、一様収束する部分列をいつも選べることは、一様有界かつ同程度連続であることと同値である（アスコリ・アルツェラの定理）。</li>
+    <li>可算個の条件をすべて満たす部分列は、対角線の方法で選べる。</li>
+    <li>右辺が連続なだけの微分方程式にも、解がある。ただし、解は 1 つとは限らず、遠くまで続くとも限らない（ペアノの存在定理）。</li>
+    <li>$C[a, b]$ は可分で、多項式が稠密である。</li>
+    <li>定義域がコンパクトでないときは、広義一様収束を考えると、同じ議論ができる。</li>
+  </ul>
+</div>
+
+<h3>位相空間を終えて</h3>
+
+<p>
+  この科目は、「近い」とはどういうことかという問いから始まった。距離を決めれば、近さを数で測れる。しかし、収束や連続に必要なのは、数ではなく、どの集合が開いているかだけだった。距離を捨てたことで、図形を貼り合わせて新しい空間を作ったり、関数の各点収束のような、距離では表せない収束を扱ったりできるようになった。</p>
+<p>
+  その言葉で、区間の上の連続関数の 2 つの大定理を見直した。最大値の定理はコンパクト性から、中間値の定理は連結性から出る。距離に戻ると、完備性という、もう 1 つの性質が見えた。最後の章では、これらが関数の空間の上で 1 つになり、微分方程式の解の存在を証明した。</p>
+<p>
+  ここで得た言葉は、段階 2 のほかの科目でも使う。「複素解析」では、連結な開集合の上で、広義一様収束する関数の列を調べる。「測度とルベーグ積分」では、$C[0, 1]$ に面積の距離を入れたときの穴を、新しい積分で埋める。「多様体」では、ハウスドルフで第二可算な空間の上に、微積分を組み立てる。「群・環・体」は、位相とは別の道だが、同値関係と商という考えを、数の計算の世界で使う。次は、その「群・環・体」へ進もう。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>"The Arzelà–Ascoli theorem", ModernMath. <a href="https://modernmath.com/general-topology/arzela-ascoli/">modernmath.com</a><span class="supports">アスコリの 1883 年の同程度連続。アルツェラの 1895 年の証明。フレシェの 1906 年の一般化。</span></li>
+  <li>"Equicontinuous sets of maps", ModernMath. <a href="https://modernmath.com/general-topology/equicontinuity/">modernmath.com</a><span class="supports">アスコリの論文が、曲線の極限についてのものであること。</span></li>
+  <li>"The Stone–Weierstrass theorem", ModernMath. <a href="https://modernmath.com/general-topology/stone-weierstrass/">modernmath.com</a><span class="supports">ワイエルシュトラスの 1885 年の定理と、ストーンの 1937 年の一般化、1948 年の簡単な証明。</span></li>
+  <li>"Peano existence theorem", Wikipedia. <a href="https://en.wikipedia.org/wiki/Peano_existence_theorem">en.wikipedia.org</a><span class="supports">1886 年の証明が正しくなく、1890 年に新しい証明が発表されたこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Giuseppe Peano", MacTutor. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Peano/">mathshistory.st-andrews.ac.uk</a><span class="supports">1886 年の定理と、1890 年に示された、解が 1 つでない例。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Cesare Arzelà", MacTutor. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Arzela/">mathshistory.st-andrews.ac.uk</a><span class="supports">「線の関数」という題の 1895 年の論文。ディリクレの原理の証明に使おうとしたこと。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="08-complete.html">第 8 章 完備性</a>
+  </div>
+  <div class="next">
+    <small>次の科目</small>
+    <span class="pending">群・環・体（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; }
+};
+
+/* ---- 図 9.1: 幅 δ の中での変動。[0, 1] を 1000 等分して計算する ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var M = 1000, A = 60, W = 480, T = 2 * Math.PI;
+  var FN = [
+    function (n, x) { return Math.sin(T * n * x); },
+    function (n, x) { return Math.sin(T * n * x) / n; },
+    function (n, x) { return Math.pow(x, n); },
+    function (n, x) { return Math.sin(T * x + n); }
+  ];
+  function X(x) { return A + W * x; }
+  function Y(y) { return 130 - 95 * y; }
+  function table(f, n) { var r = [], i; for (i = 0; i <= M; i++) r.push(f(n, i / M)); return r; }
+  /* 幅 w の区間の中での、値の最大と最小の差が最も大きいところ */
+  function swing(v, w) {
+    var best = -1, at = 0, lo = 0, hi = 0, i, j, a, b;
+    for (i = 0; i + w <= M; i += 2) {
+      a = b = v[i];
+      for (j = i; j <= i + w; j += 2) { a = Math.min(a, v[j]); b = Math.max(b, v[j]); }
+      if (b - a > best + 1e-9) { best = b - a; at = i; lo = a; hi = b; }
+    }
+    return { size: best, at: at / M, lo: lo, hi: hi };
+  }
+  function draw() {
+    var k = Number($("family-f").value), n = Number($("family-n").value), d = Math.round(100 * $("family-d").value), v = table(FN[k], n), q = swing(v, 10 * d), s, m, good = k === 1 || k === 3;
+    function path(v, cls, w) { return '<path class="' + cls + '" d="' + v.map(function (y, i) { return i % 2 ? "" : (i ? "L" : "M") + X(i / M).toFixed(1) + " " + Y(y).toFixed(1); }).join("") + '" stroke-width="' + w + '" style="fill:none"/>'; }
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="249" stroke-width="1"/>';
+    s += '<rect class="c2 band" x="' + X(q.at).toFixed(1) + '" y="' + Y(q.hi).toFixed(1) + '" width="' + (W * d / 100).toFixed(1) + '" height="' + (Y(q.lo) - Y(q.hi)).toFixed(1) + '" stroke-width="1.6" style="fill:var(--shade-2)"/>';
+    s += FX.line(A, Y(0), A + W, Y(0), "line-muted", 1.2) + FX.line(A, Y(1), A, Y(-1), "line-muted", 1.2);
+    for (m = Math.max(1, n - 3); m < n; m++) s += path(table(FN[k], m), "line-muted", 0.9);
+    s += path(v, "c1", 2.4);
+    s += FX.text(A - 18, Y(1) + 5, "1", 14) + FX.text(A - 18, Y(0) + 5, "0", 14) + FX.text(A - 20, Y(-1) + 5, "−1", 14) + FX.text(A + W + 16, Y(0) + 5, "1", 14);
+    $("family-svg").innerHTML = s;
+    $("family-n-out").textContent = n;
+    $("family-d-out").textContent = (d / 100).toFixed(2);
+    $("family-verdict").className = "verdict " + (good ? "ok" : "ng");
+    $("family-verdict").textContent = "幅 " + (d / 100).toFixed(2) + " の中での変動は、最大で " + q.size.toFixed(2) + " である。" + (good ? "n をどれだけ大きくしても、傾きは 2π を超えないので、変動は幅の 2π 倍以下である。" : "幅をどれだけ小さく決めても、n を大きくすると、変動は " + (k ? "1 に近づく。" : "2 になる。"));
+  }
+  $("family-f").addEventListener("change", draw);
+  $("family-n").addEventListener("input", draw);
+  $("family-d").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 9.4: 折れ線による近似 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var A = 60, W = 240;
+  function root(y) { return 3 * Math.cbrt(y * y); }
+  var EQ = [
+    { f: function (x, y) { return y * Math.cos(3 * x); }, c: 1, y: function (x) { return Math.exp(Math.sin(3 * x) / 3); }, lo: 0, hi: 3, step: 1 },
+    { f: function (x, y) { return x - y; }, c: 1, y: function (x) { return x - 1 + 2 * Math.exp(-x); }, lo: -1, hi: 2, step: 1 },
+    { f: function (x, y) { return root(y); }, c: 0, y: function (x) { return x * x * x; }, lo: 0, hi: 10, step: 5 },
+    { f: function (x, y) { return root(y); }, c: 0.001, y: function (x) { return Math.pow(x + 0.1, 3); }, lo: 0, hi: 10, step: 5 }
+  ];
+  function draw() {
+    var k = Number($("euler-f").value), e = EQ[k], n = Number($("euler-n").value), h = 2 / n, p = [e.c], i, s, t, err = 0, x, u;
+    function X(x) { return (A + W * x).toFixed(1); }
+    function Y(y) { return (250 - 220 * (y - e.lo) / (e.hi - e.lo)).toFixed(2); }
+    for (i = 0; i < n; i++) p.push(p[i] + h * e.f(i * h, p[i]));
+    for (t = 0; t <= 1200; t++) {
+      x = t / 600;
+      i = Math.min(n - 1, Math.floor(x / h));
+      u = x / h - i;
+      err = Math.max(err, Math.abs(p[i] * (1 - u) + p[i + 1] * u - e.y(x)));
+    }
+    for (i = 0; i <= n; i++) err = Math.max(err, Math.abs(p[i] - e.y(i * h)));
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="267" stroke-width="1"/>';
+    s += FX.line(A, Y(0), A + 2 * W, Y(0), "line-muted", 1.2) + FX.line(A, 250, A, 30, "line-muted", 1.2);
+    for (t = e.lo; t <= e.hi; t += e.step) s += FX.text(A - 20, Number(Y(t)) + 5, String(t).replace("-", "−"), 14);
+    s += FX.text(X(1), Number(Y(0)) + 17, "1", 14) + FX.text(X(2), Number(Y(0)) + 17, "2", 14);
+    s += '<path class="c2" d="';
+    for (t = 0; t <= 100; t++) s += (t ? "L" : "M") + X(t / 50) + " " + Y(e.y(t / 50));
+    s += '" stroke-width="2.6" stroke-dasharray="7 5" style="fill:none"/>';
+    s += '<polyline class="c1" points="' + p.map(function (y, i) { return X(i * h) + "," + Y(y); }).join(" ") + '" stroke-width="2.4" style="fill:none"/>';
+    if (n <= 30) p.forEach(function (y, i) { s += '<circle class="f1" cx="' + X(i * h) + '" cy="' + Y(y) + '" r="3.4"/>'; });
+    $("euler-svg").innerHTML = s;
+    $("euler-n-out").textContent = n;
+    $("euler-verdict").textContent = k === 2 ? "折れ線は、n を増やしても y = 0 のままである。しかし、点線の y = x³ も、同じ方程式の解である。"
+      : "折れ線と解の差は、最大で " + err.toFixed(3) + " である。" + (k === 3 ? "0 から 0.001 だけ離れて始まると、解は 1 つに決まり、急に大きくなる。" : "n を大きくすると、差は 0 に近づく。");
+  }
+  $("euler-f").addEventListener("change", draw);
+  $("euler-n").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
