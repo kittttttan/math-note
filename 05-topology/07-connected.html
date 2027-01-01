@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第7章 連結性 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="区間の上の連続関数は、途中の値を飛ばさない。区間が「つながっている」からである。では、つながっているとは、どういうことだろうか。この章では、2 つの開集合に切り離せないこととして連結性を定め、中間値の定理を一般の空間に広げる。">
+<link rel="canonical" href="https://math.kittttttan.info/05-topology/07-connected.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第7章 連結性 | 数学ノート">
+<meta property="og:description" content="区間の上の連続関数は、途中の値を飛ばさない。区間が「つながっている」からである。では、つながっているとは、どういうことだろうか。この章では、2 つの開集合に切り離せないこととして連結性を定め、中間値の定理を一般の空間に広げる。">
+<meta property="og:url" content="https://math.kittttttan.info/05-topology/07-connected.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #sine .row span,
+  #chain .row span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    width: 100%;
+  }
+  #chain input,
+  #sine input {
+    flex: 1 1 220px;
+    max-width: 400px;
+    accent-color: var(--accent);
+  }
+  #chain-svg,
+  #sine-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">位相空間</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 小さな歩幅で渡れれば、つながっているか</a></li>
+  <li><a href="#history">2 歴史: 渡れることから、切れないことへ</a></li>
+  <li><a href="#connected">3 連結空間</a></li>
+  <li><a href="#build">4 連結な集合を作る</a></li>
+  <li><a href="#path">5 弧状連結との違い</a></li>
+  <li><a href="#pitfalls">6 よくある誤解と反例</a></li>
+  <li><a href="#exercises">7 演習</a></li>
+  <li><a href="#summary">8 まとめ</a></li>
+  <li><a href="#refs">9 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">位相空間 第 7 章</p>
+  <h1>連結性</h1>
+  <p class="subtitle">つながっているとは、切り離せないことである</p>
+  <p class="lead">
+    区間の上の連続関数は、途中の値を飛ばさない。区間が「つながっている」からである。では、つながっているとは、どういうことだろうか。この章では、2 つの開集合に切り離せないこととして連結性を定め、中間値の定理を一般の空間に広げる。道で結べることとの違いを調べ、直線と平面を見分ける方法も仕上げる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>連結の定義を、開かつ閉の集合や、2 つの値だけをとる関数で言い換えられる</li>
+      <li>数直線の連結な部分集合が区間だけであることを証明し、中間値の定理を導ける</li>
+      <li>連結な集合から、和集合、閉包、直積によって、新しい連結な集合を作れる</li>
+      <li>連結成分の個数を使って、2 つの図形が同相でないことを示せる</li>
+      <li>連結だが弧状連結でない空間の例を挙げ、その理由を説明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 小さな歩幅で渡れれば、つながっているか</h2>
+
+<p>
+  中間値の定理は、有理数だけの世界では成り立たない。$f(x) = x^2 - 2$ は、有理数の上で連続で、$f(0) = -2$, $f(2) = 2$ である。しかし、$f(x) = 0$ となる有理数 $x$ はない。有理数の世界は、$\sqrt{2}$ のところで切れているのである。</p>
+<p>
+  集合が「つながっている」ことを、どう定義すればよいだろうか。1 つの案は、<strong>どんなに小さい歩幅でも、集合の点だけを踏んで渡れる</strong>ことである。つまり、どんな $\varepsilon \gt 0$ についても、集合の点の列 $p_0, p_1, \dots, p_n$ で、隣どうしの距離が $\varepsilon$ より小さいものによって、どの 2 点も結べることである。次の図で、この案を試そう。</p>
+
+<div class="widget" id="chain">
+  <p class="widget-title"><span class="tag">図 7.1 操作できます</span>歩幅 ε で、0 から 2 まで渡る</p>
+  <p class="note">集合の点だけを踏んで、$\varepsilon$ より小さい歩幅で、0 から 2 へ向かう。集合を、共通点のない 2 つの開集合に切り離せるときは、2 つを青と茶色で塗り分けた。歩幅で渡れることと、切り離せないことは、同じだろうか。</p>
+  <div class="row two">
+    <span><label for="chain-s">集合 </label><select id="chain-s">
+      <option value="line">区間 [0, 2]</option>
+      <option value="gap">[0, 0.9] と [1.1, 2]</option>
+      <option value="rat" selected>0 以上 2 以下の有理数</option>
+    </select></span>
+    <span><label for="chain-e">ε = <output id="chain-e-out" for="chain-e"></output></label><input type="range" id="chain-e" min="0.05" max="0.5" step="0.01" value="0.25"></span>
+  </div>
+  <svg id="chain-svg" viewBox="0 0 600 190" role="img" aria-label="数直線の上の集合と、0 から 2 へ向かう歩み"></svg>
+  <p class="verdict" id="chain-verdict" role="status"></p>
+</div>
+
+<p>
+  離れた 2 つの区間は、$\varepsilon \le 0.2$ にすると渡れない。ここまでは期待どおりである。ところが、<strong>有理数の全体は、どんな歩幅でも渡れてしまう</strong>。$\sqrt{2}$ に穴があっても、歩幅を決めてから進むなら、またいで通れるからである。中間値の定理が成り立たない集合を「つながっている」とは呼びたくない。歩いて渡れるかではなく、切り離せるかを問うべきなのである。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 渡れることから、切れないことへ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1851 年</time>
+    ボルツァーノの遺稿『無限の逆説』が出る。どの点も、十分に小さいどの距離のところにも仲間の点をもつ集まりを、連続体と呼んでいた。</li>
+  <li>
+    <time>1883 年</time>
+    カントールが、この定義では、離れたものの集まりも連続体になってしまうと批判する。そして、どんな $\varepsilon$ についても、$\varepsilon$ より小さい歩幅で 2 点を結べることを「連結」と名付けた。</li>
+  <li>
+    <time>1892 年</time>
+    ジョルダンが、有界な閉集合について、離れた 2 つの閉集合に分けられないことを定義とする。そして、カントールの定義と同値であることを証明した。</li>
+  <li>
+    <time>1904 年</time>
+    シェーンフリースが、距離を使わない定義が望ましいと主張する。</li>
+  <li>
+    <time>1905 年</time>
+    レンネスが、アメリカ数学会で、どんな集合にも使える定義を発表する。2 つに分けると、必ず、一方が他方の集積点を含むことである。論文の出版は 1911 年になる。同じころ、リースも独立に同様の定義に達した。</li>
+  <li>
+    <time>1914 年</time>
+    ハウスドルフが、『集合論綱要』で、連結性を系統立てて調べ始める。</li>
+  <li>
+    <time>1921 年</time>
+    クナスターとクラトフスキが、連結な集合だけを主題とする長い論文を発表する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>有理数の全体は、連結だった</p>
+  <p>
+    図 7.1 で試した案は、カントールの定義そのものである。この定義では、有理数の全体も、無理数の全体も連結になる。当時、これを指摘した人はいなかったらしい。カントールが調べたかったのは「連続体」で、連結であることに加えて、集積点の全体が自分自身に一致することも求めていた。有理数の全体は、この 2 つ目の条件で除かれる。</p>
+  <p>
+    ジョルダンの定理によれば、有界な閉集合だけを考えるかぎり、2 つの定義に違いはない。違いが問題になるのは、どんな集合でも扱おうとしたときである。この定理は、第 6 章のコンパクト性を使って、問 8 で証明する。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="connected"><span class="sec-no">3</span>連結空間</h2>
+
+<div class="box def" id="def-connected">
+  <p class="box-title"><span class="box-kind">定義 7.1</span>連結</p>
+  <p>
+    位相空間 $X$ が、空でない 2 つの開集合 $A$, $B$ によって、$X = A \cup B$, $A \cap B = \emptyset$ と表せないとき、$X$ は<span class="term">連結</span>であるという。このように表せるとき、$X$ は $A$ と $B$ に<strong>切り離せる</strong>ということにする。</p>
+  <p>部分集合 $S \subset X$ が連結であるとは、部分空間として連結であることをいう。</p>
+</div>
+
+<p>
+  部分集合 $S$ の場合、切り離す 2 つの集合は、$S$ の開集合であればよい。$X$ の開集合でなくてもよい。また、定義によれば空集合も連結である。空集合は連結でないと約束する本もある。</p>
+
+<div class="box thm" id="thm-equiv">
+  <p class="box-title"><span class="box-kind">定理 7.2</span>連結の言い換え</p>
+  <p>位相空間 $X$ について、次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) $X$ は連結である。</li>
+    <li>(2) $X$ の、開集合でも閉集合でもある部分集合は、$\emptyset$ と $X$ だけである。</li>
+    <li>(3) 離散位相をもつ 2 点の空間 $\{0, 1\}$ への連続写像 $f : X \to \{0, 1\}$ は、定数だけである。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>どれも、成り立たない場合を比べる。$X = A \cup B$ と切り離せるなら、$A = X \setminus B$ は開集合でも閉集合でもあり、$\emptyset$ でも $X$ でもない。</p>
+  <p>
+    そのような $A$ があれば、$A$ の上で 0、$X \setminus A$ の上で 1 となる写像 $f$ は、定数でない。$\{0, 1\}$ の部分集合の逆像は $\emptyset$, $A$, $X \setminus A$, $X$ のどれかで、みな開集合なので、$f$ は連続である。</p>
+  <p>
+    定数でない連続写像 $f : X \to \{0, 1\}$ があれば、$A = f^{-1}(0)$ と $B = f^{-1}(1)$ は空でない開集合で、$X$ を切り離す。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  第 1 章の問 3 で、$[0, 1] \cup [2, 3]$ の中の $[0, 1]$ が、開集合でも閉集合でもあることを見た。(2) は、それが切れ目の目印だったと言っている。証明でいちばん使いやすいのは (3) である。<strong>0 か 1 しかとらない連続関数が、途中で値を変えられない</strong>空間、それが連結空間である。</p>
+
+<div class="box ex" id="ex-connected">
+  <p class="box-title"><span class="box-kind">例 7.3</span>連結な空間と、そうでない空間</p>
+  <ul>
+    <li>密着位相をもつ空間は、連結である。2 点以上からなる離散空間は、連結でない。</li>
+    <li>$\mathbb{Q}$ は連結でない。$\sqrt{2}$ より小さい有理数の全体と、大きい有理数の全体に切り離せる。</li>
+    <li>補有限位相をもつ無限集合は、連結である。空でない 2 つの開集合は、どちらも有限個の点しか欠いていないので、必ず交わる。</li>
+    <li>下限位相の数直線 $\mathbb{R}_l$（第 2 章の例 2.18）は、連結でない。$(-\infty, 0)$ と $[0, \infty)$ は、どちらも開集合である。</li>
+  </ul>
+</div>
+
+<p>
+  同じ集合 $\mathbb{R}$ でも、位相を変えると、つながったり切れたりする。では、ふつうの位相の $\mathbb{R}$ は連結だろうか。$\mathbb{R}$ の部分集合 $I$ が<strong>区間</strong>であるとは、$p, q \in I$ で $p \lt c \lt q$ なら、いつも $c \in I$ となることをいう。開区間、閉区間、半直線、$\mathbb{R}$ 全体のほか、1 点の集合と空集合もこれに当てはまる。</p>
+
+<div class="box thm" id="thm-line">
+  <p class="box-title"><span class="box-kind">定理 7.4</span>数直線の連結な部分集合は、区間である</p>
+  <p>$\mathbb{R}$ の部分集合 $I$ が連結であることは、$I$ が区間であることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 区間が切り離せたとして、境目の点を上限でとらえる。その点は、どちらの側にも入れない。</p>
+  <p>
+    <span class="proof-head">証明</span>$I$ が区間でなければ、$p, q \in I$ と $c \notin I$ で、$p \lt c \lt q$ となるものがある。$I$ は、$I \cap (-\infty, c)$ と $I \cap (c, \infty)$ に切り離せるので、連結でない。</p>
+  <p>
+    $I$ を区間とし、$I = A \cup B$ と切り離せたとする。$a \in A$, $b \in B$ をとり、必要なら名前を入れ替えて、$a \lt b$ とする。$I$ は区間なので、$[a, b] \subset I$ である。$[a, x] \subset A$ となる $x \in [a, b]$ の全体を $S$ とし、その上限を $s$ とする。$s \in [a, b]$ なので、$s$ は $A$ か $B$ に属する。</p>
+  <p>
+    $s \in A$ とする。$b \in B$ なので、$s \lt b$ である。$A$ は $I$ の開集合なので、$\varepsilon \gt 0$ を小さくとれば、$[s, s + \varepsilon] \subset A$, $s + \varepsilon \le b$ となり、$s - \varepsilon$ と $s$ の間の $I$ の点も $A$ に属する。$s - \varepsilon \lt x \le s$ となる $x \in S$ をとると、$[a, x]$ も $[x, s + \varepsilon]$ も $A$ に含まれる。よって $s + \varepsilon \in S$ となり、$s$ が上限であることに反する。</p>
+  <p>
+    $s \in B$ とする。$a \in A$ なので、$a \lt s$ である。$B$ は $I$ の開集合なので、ある $\varepsilon \gt 0$ について、$s - \varepsilon$ と $s$ の間の $[a, b]$ の点はすべて $B$ に属する。しかし、$s - \varepsilon \lt x \le s$ となる $x \in S$ があり、$x \in A$ である。これは矛盾である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  ここでも、上限の存在が効いている。有理数だけの世界では、境目の $s$ がその世界にないことがあり、証明が止まる。</p>
+
+<div class="box thm" id="thm-image">
+  <p class="box-title"><span class="box-kind">定理 7.5</span>連続写像による像と、中間値の定理</p>
+  <ul>
+    <li>(1) $f : X \to Y$ が連続で、$X$ が連結なら、像 $f(X)$ は連結である。</li>
+    <li>(2) $X$ が連結で、$f : X \to \mathbb{R}$ が連続とする。$f$ が 2 つの値 $p \lt q$ をとるなら、その間のすべての値をとる。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $g : f(X) \to \{0, 1\}$ を連続写像とする。$g \circ f : X \to \{0, 1\}$ は連続なので、定数である。$f(X)$ のどの点も $f(x)$ の形をしているので、$g$ も定数である。定理 7.2 により、$f(X)$ は連結である。</p>
+  <p>(2) $f(X)$ は $\mathbb{R}$ の連結な部分集合なので、定理 7.4 により区間である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  「解析 II」の定理 2.17 では、2 点を結ぶ道の上で考えて、中間値の定理を示した。(2) には道がいらない。とくに、連結であることは位相的性質である。</p>
+
+<!-- ================================================================ -->
+<h2 id="build"><span class="sec-no">4</span>連結な集合を作る</h2>
+
+<div class="box thm" id="thm-build">
+  <p class="box-title"><span class="box-kind">定理 7.6</span>和集合、閉包、直積</p>
+  <ul>
+    <li>(1) $(C_\lambda)$ を $X$ の連結な部分集合の族とする。すべての $C_\lambda$ に共通の点があるなら、$\bigcup_\lambda C_\lambda$ は連結である。</li>
+    <li>(2) $C \subset X$ が連結で、$C \subset D \subset \overline{C}$ なら、$D$ は連結である。とくに、$\overline{C}$ は連結である。</li>
+    <li>(3) $X$ と $Y$ が連結なら、$X \times Y$ は連結である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 0 か 1 の値をとる連続関数が、定数になることを見る。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 共通の点を $p$ とし、$f : \bigcup_\lambda C_\lambda \to \{0, 1\}$ を連続写像とする。各 $C_\lambda$ の上で $f$ は定数で、$p \in C_\lambda$ なので、その値は $f(p)$ である。よって、$f$ は全体で定数である。</p>
+  <p>
+    (2) $f : D \to \{0, 1\}$ を連続写像とする。$C$ の上では定数なので、その値を 0 とする。$f^{-1}(1)$ は $D$ の開集合なので、$X$ の開集合 $U$ によって $U \cap D$ と表せる。もし点 $x \in U \cap D$ があれば、$x \in \overline{C}$ なので、$U$ は $C$ と交わる。交わりの点では $f$ の値が 1 になり、矛盾する。よって、$f$ は 0 だけをとる。$C$ が空なら $D$ も空である。</p>
+  <p>
+    (3) 2 点 $(x, y)$, $(x', y')$ をとる。$\{x\} \times Y$ と $X \times \{y'\}$ は、それぞれ $Y$ と $X$ に同相なので連結で、点 $(x, y')$ を共有する。(1) により、その和集合は連結なので、$X \times Y$ から $\{0, 1\}$ への連続写像は、$(x, y)$ と $(x', y')$ で同じ値をとる。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 560 240" width="560" role="img" aria-label="点を共有する集合の和集合と、直積の中の縦と横の線"><rect class="panel" x="10" y="10" width="540" height="220" stroke-width="1"/><path class="c1" stroke-width="2" stroke-linejoin="round" d="M150.0 36.0L153.1 36.2L156.3 36.8L159.3 37.9L162.4 39.3L165.3 41.2L168.2 43.4L170.9 46.0L173.5 49.0L176.0 52.3L178.3 55.9L180.4 59.8L182.4 64.0L184.1 68.5L185.6 73.1L187.0 78.0L188.0 83.0L188.9 88.1L189.5 93.4L189.9 98.7L190.0 104.0L189.9 109.3L189.5 114.6L188.9 119.9L188.0 125.0L187.0 130.0L185.6 134.9L184.1 139.5L182.4 144.0L180.4 148.2L178.3 152.1L176.0 155.7L173.5 159.0L170.9 162.0L168.2 164.6L165.3 166.8L162.4 168.7L159.3 170.1L156.3 171.2L153.1 171.8L150.0 172.0L146.9 171.8L143.7 171.2L140.7 170.1L137.6 168.7L134.7 166.8L131.8 164.6L129.1 162.0L126.5 159.0L124.0 155.7L121.7 152.1L119.6 148.2L117.6 144.0L115.9 139.5L114.4 134.9L113.0 130.0L112.0 125.0L111.1 119.9L110.5 114.6L110.1 109.3L110.0 104.0L110.1 98.7L110.5 93.4L111.1 88.1L112.0 83.0L113.0 78.0L114.4 73.1L115.9 68.5L117.6 64.0L119.6 59.8L121.7 55.9L124.0 52.3L126.5 49.0L129.1 46.0L131.8 43.4L134.7 41.2L137.6 39.3L140.7 37.9L143.7 36.8L146.9 36.2Z" style="fill:var(--shade);fill-opacity:.45"/><path class="c1" stroke-width="2" stroke-linejoin="round" d="M240.1 192.0L238.3 194.6L236.2 197.0L233.8 199.1L231.0 201.0L227.9 202.7L224.6 204.0L220.9 205.1L217.1 205.9L213.0 206.4L208.7 206.5L204.2 206.4L199.6 206.0L194.9 205.3L190.1 204.3L185.2 203.0L180.4 201.5L175.5 199.6L170.6 197.5L165.9 195.2L161.2 192.6L156.6 189.9L152.2 186.9L148.0 183.7L144.0 180.4L140.2 177.0L136.6 173.4L133.4 169.8L130.4 166.0L127.7 162.3L125.4 158.5L123.4 154.6L121.8 150.9L120.5 147.1L119.6 143.4L119.1 139.8L119.0 136.4L119.2 133.0L119.9 129.8L120.9 126.8L122.3 124.0L124.0 121.4L126.1 119.0L128.6 116.9L131.3 115.0L134.4 113.3L137.8 112.0L141.4 110.9L145.3 110.1L149.4 109.6L153.7 109.5L158.1 109.6L162.7 110.0L167.5 110.7L172.3 111.7L177.1 113.0L182.0 114.5L186.9 116.4L191.7 118.5L196.5 120.8L201.2 123.4L205.7 126.1L210.1 129.1L214.4 132.3L218.4 135.6L222.2 139.0L225.7 142.6L229.0 146.2L232.0 150.0L234.6 153.7L237.0 157.5L238.9 161.4L240.6 165.1L241.8 168.9L242.7 172.6L243.2 176.2L243.4 179.6L243.1 183.0L242.5 186.2L241.5 189.2Z" style="fill:var(--shade);fill-opacity:.45"/><path class="c1" stroke-width="2" stroke-linejoin="round" d="M59.9 192.0L58.5 189.2L57.5 186.2L56.9 183.0L56.6 179.6L56.8 176.2L57.3 172.6L58.2 168.9L59.4 165.1L61.1 161.4L63.0 157.5L65.4 153.7L68.0 150.0L71.0 146.2L74.3 142.6L77.8 139.0L81.6 135.6L85.6 132.3L89.9 129.1L94.3 126.1L98.8 123.4L103.5 120.8L108.3 118.5L113.1 116.4L118.0 114.5L122.9 113.0L127.7 111.7L132.5 110.7L137.3 110.0L141.9 109.6L146.3 109.5L150.6 109.6L154.7 110.1L158.6 110.9L162.2 112.0L165.6 113.3L168.7 115.0L171.4 116.9L173.9 119.0L176.0 121.4L177.7 124.0L179.1 126.8L180.1 129.8L180.8 133.0L181.0 136.4L180.9 139.8L180.4 143.4L179.5 147.1L178.2 150.9L176.6 154.6L174.6 158.5L172.3 162.3L169.6 166.0L166.6 169.8L163.4 173.4L159.8 177.0L156.0 180.4L152.0 183.7L147.8 186.9L143.4 189.9L138.8 192.6L134.1 195.2L129.4 197.5L124.5 199.6L119.6 201.5L114.8 203.0L109.9 204.3L105.1 205.3L100.4 206.0L95.8 206.4L91.3 206.5L87.0 206.4L82.9 205.9L79.1 205.1L75.4 204.0L72.1 202.7L69.0 201.0L66.2 199.1L63.8 197.0L61.7 194.6Z" style="fill:var(--shade);fill-opacity:.45"/><circle cx="146" cy="138" r="4.5" style="fill:var(--text)"/><text x="160" y="144" font-size="17" text-anchor="middle" style="font-style:italic">p</text><rect class="line-muted" x="330" y="40" width="200" height="160" stroke-width="1.6" style="fill:none"/><line class="c2" x1="385" y1="40" x2="385" y2="200" stroke-width="3.4"/><line class="c1" x1="330" y1="80" x2="530" y2="80" stroke-width="3.4"/><circle cx="385" cy="165" r="4.5" style="fill:var(--text)"/><circle cx="480" cy="80" r="4.5" style="fill:var(--text)"/><circle cx="385" cy="80" r="4.5" style="fill:var(--text)"/><text x="396" y="170" font-size="15" text-anchor="start">(<tspan font-style="italic">x</tspan>, <tspan font-style="italic">y</tspan>)</text><text x="480" y="66" font-size="15" text-anchor="middle">(<tspan font-style="italic">x′</tspan>, <tspan font-style="italic">y′</tspan>)</text><text x="394" y="102" font-size="15" text-anchor="start">(<tspan font-style="italic">x</tspan>, <tspan font-style="italic">y′</tspan>)</text><text x="430" y="224" font-size="17" text-anchor="middle" style="font-style:italic">X</text><text x="312" y="126" font-size="17" text-anchor="middle" style="font-style:italic">Y</text></svg></div>
+  <figcaption>
+    <b>図 7.2</b>左は (1) の、右は (3) の証明。左では、どの集合の上でも、関数の値は共通の点 $p$ での値に等しい。右では、縦の線と横の線が、角の点 $(x, y')$ を共有する。</figcaption>
+</figure>
+
+<p>
+  (3) をくり返すと、$\mathbb{R}^n$ や立方体 $[0, 1]^n$ は連結である。円周 $S^1$ も、$\mathbb{R}$ を巻きつけた像なので連結である。連結な空間の商空間は、いつも連結なので、トーラス、メビウスの帯、射影平面も連結である。無限個の直積は、問 9 で扱う。</p>
+
+<h3>空間を、つながった部分に分ける</h3>
+
+<p>第 3 章の例 3.15 で、T の枝分かれの点を除くと「3 つの部分」に分かれると述べた。「部分」を、ここで正確に定義する。</p>
+
+<div class="box def" id="def-component">
+  <p class="box-title"><span class="box-kind">定義 7.7</span>連結成分</p>
+  <p>
+    位相空間 $X$ の点 $x$ について、$x$ を含む連結な部分集合すべての和集合を、$x$ の<span class="term">連結成分</span>という。</p>
+</div>
+
+<div class="box thm" id="thm-component">
+  <p class="box-title"><span class="box-kind">定理 7.8</span>連結成分の性質</p>
+  <ul>
+    <li>(1) $x$ の連結成分は、$x$ を含む最大の連結集合である。2 点の連結成分は、一致するか、交わらないかのどちらかである。したがって、$X$ は連結成分に分割される。</li>
+    <li>(2) 連結成分は、閉集合である。</li>
+    <li>(3) 連結成分が有限個しかなければ、どの連結成分も開集合である。</li>
+    <li>(4) 同相写像 $h : X \to Y$ は、$X$ の連結成分を $Y$ の連結成分に写す。とくに、連結成分の個数は等しい。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 連結成分は、$x$ を共有する連結集合の和集合なので、定理 7.6 (1) により連結である。$x$ を含む連結集合をすべて含むので、最大である。$x$ と $y$ の連結成分 $C$, $D$ が交われば、$C \cup D$ は連結なので、最大であることから $C = C \cup D = D$ となる。</p>
+  <p>
+    (2) $C$ を連結成分とすると、定理 7.6 (2) により $\overline{C}$ は連結である。$C$ は最大なので、$\overline{C} = C$ である。</p>
+  <p>(3) 1 つの連結成分の補集合は、残りの有限個の閉集合の和集合なので、閉集合である。</p>
+  <p>
+    (4) $C$ を $x$ の連結成分、$D$ を $h(x)$ の連結成分とする。$h(C)$ は $h(x)$ を含む連結集合なので、$h(C) \subset D$ である。$h^{-1}$ について同じことを言えば、$h^{-1}(D) \subset C$ となる。よって、$h(C) = D$ である。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex" id="ex-cut">
+  <p class="box-title"><span class="box-kind">例 7.9</span>除くと何個に分かれるか</p>
+  <p>
+    同相写像 $h : X \to Y$ は、$X \setminus \{a\}$ から $Y \setminus \{h(a)\}$ への同相写像を与える。よって、(4) により、<strong>$a$ を除いた残りの連結成分の個数と、$h(a)$ を除いた残りの連結成分の個数は等しい</strong>。</p>
+  <p>
+    T の枝分かれの点を除くと、3 本の枝が残る。枝はそれぞれ区間と同相なので、連結である。どの枝も残りの空間の開集合なので、2 本以上の枝にまたがる連結集合はない。よって、連結成分は 3 個である。線分には、除くと 3 個に分かれる点がない。T と線分は同相でない。</p>
+  <p>
+    $\mathbb{R}$ から 1 点を除くと、連結成分は 2 個である。$n \ge 2$ のとき、$\mathbb{R}^n$ から 1 点を除いた残りは連結である（定理 7.11 (1) から分かる）。よって、<strong>$\mathbb{R}$ と $\mathbb{R}^n$ は同相でない。</strong></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 196" width="580" role="img" aria-label="1 点を除いた T、線分、円周、X と、連結成分の個数"><rect class="panel" x="10" y="10" width="560" height="176" stroke-width="1"/><text x="80" y="36" font-size="16" text-anchor="middle">3 個</text><text x="220" y="36" font-size="16" text-anchor="middle">2 個</text><text x="360" y="36" font-size="16" text-anchor="middle">1 個</text><text x="500" y="36" font-size="16" text-anchor="middle">4 個</text><line class="c1" x1="36" y1="70" x2="80" y2="70" stroke-width="4"/><line class="c2" x1="80" y1="70" x2="124" y2="70" stroke-width="4" stroke-dasharray="6 5"/><line class="line-muted" x1="80" y1="70" x2="80" y2="170" stroke-width="4"/><circle class="line" cx="80" cy="70" r="5.5" stroke-width="1.8" style="fill:var(--surface)"/><line class="c1" x1="220" y1="70" x2="220" y2="120" stroke-width="4"/><line class="c2" x1="220" y1="120" x2="220" y2="170" stroke-width="4" stroke-dasharray="6 5"/><circle class="line" cx="220" cy="120" r="5.5" stroke-width="1.8" style="fill:var(--surface)"/><circle class="c1" cx="360" cy="120" r="48" stroke-width="4" style="fill:none"/><circle class="line" cx="360" cy="72" r="5.5" stroke-width="1.8" style="fill:var(--surface)"/><line class="c1" x1="460" y1="72" x2="500" y2="120" stroke-width="4"/><line class="c2" x1="500" y1="120" x2="540" y2="72" stroke-width="4" stroke-dasharray="6 5"/><line class="line-muted" x1="500" y1="120" x2="460" y2="168" stroke-width="4"/><line class="line" x1="500" y1="120" x2="540" y2="168" stroke-width="4" stroke-dasharray="2 5"/><circle class="line" cx="500" cy="120" r="5.5" stroke-width="1.8" style="fill:var(--surface)"/></svg></div>
+  <figcaption>
+    <b>図 7.3</b>線の図形から 1 点（中を抜いた丸）を除く。残りの連結成分を、色と線の種類で区別した。上の数は、連結成分の個数を表す。</figcaption>
+</figure>
+
+<p>連結成分は閉集合だが、無限個あるときは、開集合とは限らない。極端な例を挙げよう。</p>
+
+<div class="box ex" id="ex-cantor">
+  <p class="box-title"><span class="box-kind">例 7.10</span>カントール集合</p>
+  <p>
+    $K_0 = [0, 1]$ とする。$K_0$ から真ん中の $\frac{1}{3}$ の開区間 $\left(\frac{1}{3}, \frac{2}{3}\right)$ を除いたものを $K_1$ とする。$K_1$ の 2 つの区間からも、それぞれ真ん中の $\frac{1}{3}$ を除いて $K_2$ とする。これを続けて、$K = \bigcap_n K_n$ とおく。$K$ を<span class="term">カントール集合</span>という。</p>
+  <ul>
+    <li><strong>$K$ はコンパクトである。</strong>有界な閉集合だからである。</li>
+    <li>
+      <strong>$K$ の連結成分は、どれも 1 点である。</strong>$K$ の連結な部分集合 $C$ は区間である。$K_n$ は、長さ $\frac{1}{3^n}$ の、離れた閉区間 $2^n$ 個の和集合なので、$C$ はその 1 つに含まれる。$n$ は何でもよいので、$C$ の長さは 0 である。</li>
+    <li>
+      <strong>1 点の集合 $\{x\}$ は、$K$ の開集合でない。</strong>$K_n$ の区間の端の点は、そのあとの操作で除かれず、$K$ に残る。$x$ を含む $K_n$ の区間の両端のうち、少なくとも一方は $x$ と違う点で、$x$ との距離は $\frac{1}{3^n}$ 以下である。</li>
+  </ul>
+  <p>$K$ は、1 点ずつにばらばらだが、どの点も孤立していない。連結成分がすべて 1 点である空間を、<strong>完全不連結</strong>という。$\mathbb{Q}$ も完全不連結である。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 570 210" width="570" role="img" aria-label="真ん中の 3 分の 1 を除くことをくり返した区間の列"><rect class="panel" x="10" y="10" width="550" height="190" stroke-width="1"/><text x="28" y="38" font-size="16" text-anchor="middle" style="font-style:italic">K<tspan dy="4" font-size="11">0</tspan></text><rect class="f1" x="60.00" y="26" width="486.00" height="13"/><text x="28" y="68" font-size="16" text-anchor="middle" style="font-style:italic">K<tspan dy="4" font-size="11">1</tspan></text><rect class="f1" x="60.00" y="56" width="162.00" height="13"/><rect class="f1" x="384.00" y="56" width="162.00" height="13"/><text x="28" y="98" font-size="16" text-anchor="middle" style="font-style:italic">K<tspan dy="4" font-size="11">2</tspan></text><rect class="f1" x="60.00" y="86" width="54.00" height="13"/><rect class="f1" x="168.00" y="86" width="54.00" height="13"/><rect class="f1" x="384.00" y="86" width="54.00" height="13"/><rect class="f1" x="492.00" y="86" width="54.00" height="13"/><text x="28" y="128" font-size="16" text-anchor="middle" style="font-style:italic">K<tspan dy="4" font-size="11">3</tspan></text><rect class="f1" x="60.00" y="116" width="18.00" height="13"/><rect class="f1" x="96.00" y="116" width="18.00" height="13"/><rect class="f1" x="168.00" y="116" width="18.00" height="13"/><rect class="f1" x="204.00" y="116" width="18.00" height="13"/><rect class="f1" x="384.00" y="116" width="18.00" height="13"/><rect class="f1" x="420.00" y="116" width="18.00" height="13"/><rect class="f1" x="492.00" y="116" width="18.00" height="13"/><rect class="f1" x="528.00" y="116" width="18.00" height="13"/><text x="28" y="158" font-size="16" text-anchor="middle" style="font-style:italic">K<tspan dy="4" font-size="11">4</tspan></text><rect class="f1" x="60.00" y="146" width="6.00" height="13"/><rect class="f1" x="72.00" y="146" width="6.00" height="13"/><rect class="f1" x="96.00" y="146" width="6.00" height="13"/><rect class="f1" x="108.00" y="146" width="6.00" height="13"/><rect class="f1" x="168.00" y="146" width="6.00" height="13"/><rect class="f1" x="180.00" y="146" width="6.00" height="13"/><rect class="f1" x="204.00" y="146" width="6.00" height="13"/><rect class="f1" x="216.00" y="146" width="6.00" height="13"/><rect class="f1" x="384.00" y="146" width="6.00" height="13"/><rect class="f1" x="396.00" y="146" width="6.00" height="13"/><rect class="f1" x="420.00" y="146" width="6.00" height="13"/><rect class="f1" x="432.00" y="146" width="6.00" height="13"/><rect class="f1" x="492.00" y="146" width="6.00" height="13"/><rect class="f1" x="504.00" y="146" width="6.00" height="13"/><rect class="f1" x="528.00" y="146" width="6.00" height="13"/><rect class="f1" x="540.00" y="146" width="6.00" height="13"/><text x="28" y="188" font-size="16" text-anchor="middle" style="font-style:italic">K<tspan dy="4" font-size="11">5</tspan></text><rect class="f1" x="60.00" y="176" width="2.00" height="13"/><rect class="f1" x="64.00" y="176" width="2.00" height="13"/><rect class="f1" x="72.00" y="176" width="2.00" height="13"/><rect class="f1" x="76.00" y="176" width="2.00" height="13"/><rect class="f1" x="96.00" y="176" width="2.00" height="13"/><rect class="f1" x="100.00" y="176" width="2.00" height="13"/><rect class="f1" x="108.00" y="176" width="2.00" height="13"/><rect class="f1" x="112.00" y="176" width="2.00" height="13"/><rect class="f1" x="168.00" y="176" width="2.00" height="13"/><rect class="f1" x="172.00" y="176" width="2.00" height="13"/><rect class="f1" x="180.00" y="176" width="2.00" height="13"/><rect class="f1" x="184.00" y="176" width="2.00" height="13"/><rect class="f1" x="204.00" y="176" width="2.00" height="13"/><rect class="f1" x="208.00" y="176" width="2.00" height="13"/><rect class="f1" x="216.00" y="176" width="2.00" height="13"/><rect class="f1" x="220.00" y="176" width="2.00" height="13"/><rect class="f1" x="384.00" y="176" width="2.00" height="13"/><rect class="f1" x="388.00" y="176" width="2.00" height="13"/><rect class="f1" x="396.00" y="176" width="2.00" height="13"/><rect class="f1" x="400.00" y="176" width="2.00" height="13"/><rect class="f1" x="420.00" y="176" width="2.00" height="13"/><rect class="f1" x="424.00" y="176" width="2.00" height="13"/><rect class="f1" x="432.00" y="176" width="2.00" height="13"/><rect class="f1" x="436.00" y="176" width="2.00" height="13"/><rect class="f1" x="492.00" y="176" width="2.00" height="13"/><rect class="f1" x="496.00" y="176" width="2.00" height="13"/><rect class="f1" x="504.00" y="176" width="2.00" height="13"/><rect class="f1" x="508.00" y="176" width="2.00" height="13"/><rect class="f1" x="528.00" y="176" width="2.00" height="13"/><rect class="f1" x="532.00" y="176" width="2.00" height="13"/><rect class="f1" x="540.00" y="176" width="2.00" height="13"/><rect class="f1" x="544.00" y="176" width="2.00" height="13"/></svg></div>
+  <figcaption>
+    <b>図 7.4</b>$K_0$ から $K_5$ まで。区間の個数は 2 倍に、長さは $\frac{1}{3}$ になっていく。カントール集合は、すべての段に残る点の全体である。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="path"><span class="sec-no">5</span>弧状連結との違い</h2>
+
+<p>
+  どの 2 点も道で結べる空間を、弧状連結と呼んだ（第 3 章）。「切り離せない」と「道で結べる」は、どんな関係にあるだろうか。</p>
+
+<div class="box thm" id="thm-path">
+  <p class="box-title"><span class="box-kind">定理 7.11</span>弧状連結と連結</p>
+  <ul>
+    <li>(1) 弧状連結な空間は、連結である。</li>
+    <li>(2) $\mathbb{R}^n$ の連結な開集合は、弧状連結である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (2) では、1 点から道で行ける点の全体が、開集合でも閉集合でもあることを示す。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $f : X \to \{0, 1\}$ を連続写像とする。2 点 $x$, $y$ を結ぶ道を $c : [0, 1] \to X$ とする。$[0, 1]$ は連結なので、$f \circ c$ は定数である。よって、$f(x) = f(y)$ である。</p>
+  <p>
+    (2) $U$ を、空でない連結な開集合とし、$a \in U$ をとる。$a$ から $U$ の中の道で行ける点の全体を $V$ とする。$x \in U$ とし、$B(x, r) \subset U$ となる $r \gt 0$ をとる。球の中では、$x$ とほかの点を線分で結べる。$x \in V$ なら、$a$ から $x$ への道に線分をつないで、$B(x, r) \subset V$ となる。$x \notin V$ なら、$B(x, r)$ の点はどれも $V$ に属さない。属する点があれば、そこから線分で $x$ に行けるからである。</p>
+  <p>
+    したがって、$V$ も $U \setminus V$ も開集合である。$U$ は連結で、$a \in V$ なので、$V = U$ である。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 256" width="580" role="img" aria-label="開集合の中の折れ線の道と、その先の点のまわりの球"><rect class="panel" x="10" y="10" width="560" height="236" stroke-width="1"/><path class="line-muted" stroke-width="2" stroke-linejoin="round" d="M494.0 128.0L497.7 133.3L500.6 138.6L502.5 143.9L503.3 149.2L503.0 154.4L501.5 159.5L498.7 164.5L494.7 169.3L489.5 174.0L483.1 178.4L475.7 182.7L467.2 186.6L457.9 190.3L447.9 193.7L437.4 196.9L426.4 199.7L415.2 202.2L403.9 204.5L392.6 206.4L381.5 208.1L370.7 209.5L360.2 210.6L350.1 211.4L340.5 212.0L331.3 212.4L322.5 212.6L314.0 212.6L305.8 212.4L297.9 212.1L290.0 211.6L282.1 211.0L274.2 210.2L266.0 209.3L257.5 208.3L248.7 207.2L239.5 206.0L229.9 204.7L219.8 203.2L209.3 201.7L198.5 200.0L187.4 198.1L176.1 196.2L164.8 194.0L153.6 191.7L142.6 189.2L132.1 186.6L122.1 183.7L112.8 180.6L104.3 177.3L96.9 173.8L90.5 170.0L85.3 166.1L81.3 161.9L78.5 157.6L77.0 153.0L76.7 148.3L77.5 143.4L79.4 138.4L82.3 133.2L86.0 128.0L90.4 122.7L95.4 117.4L100.8 112.1L106.6 106.8L112.5 101.6L118.5 96.5L124.5 91.5L130.5 86.7L136.3 82.0L141.9 77.6L147.4 73.3L152.8 69.4L158.1 65.7L163.3 62.3L168.6 59.1L174.1 56.3L179.7 53.8L185.6 51.5L191.8 49.6L198.5 47.9L205.6 46.5L213.3 45.4L221.4 44.6L230.1 44.0L239.2 43.6L248.8 43.4L258.7 43.4L269.0 43.6L279.4 43.9L290.0 44.4L300.6 45.0L311.0 45.8L321.3 46.7L331.2 47.7L340.8 48.8L349.9 50.0L358.6 51.3L366.7 52.8L374.4 54.3L381.5 56.0L388.2 57.9L394.4 59.8L400.3 62.0L405.9 64.3L411.4 66.8L416.7 69.4L421.9 72.3L427.2 75.4L432.6 78.7L438.1 82.2L443.7 86.0L449.5 89.9L455.5 94.1L461.5 98.4L467.5 103.0L473.4 107.7L479.2 112.6L484.6 117.6L489.6 122.8Z" stroke-dasharray="6 5" style="fill:var(--surface)"/><circle class="c2" cx="390" cy="130" r="48" stroke-width="2" stroke-dasharray="5 4" style="fill:var(--shade-2)"/><path class="c1" stroke-width="3" stroke-linejoin="round" d="M160.0 140.0L215.0 85.0L275.0 160.0L330.0 100.0L390.0 130.0" style="fill:none"/><line class="c2" x1="390" y1="130" x2="416" y2="98" stroke-width="3"/><circle cx="160" cy="140" r="4.5" style="fill:var(--text)"/><circle cx="390" cy="130" r="4.5" style="fill:var(--text)"/><circle cx="416" cy="98" r="4.5" class="f2"/><text x="148" y="163" font-size="17" text-anchor="middle" style="font-style:italic">a</text><text x="394" y="153" font-size="17" text-anchor="middle" style="font-style:italic">x</text><text x="290" y="206" font-size="17" text-anchor="middle" style="font-style:italic">U</text></svg></div>
+  <figcaption>
+    <b>図 7.5</b>定理 7.11 (2) の証明。$a$ から $x$ まで道で行ければ、$x$ のまわりの球（茶色）のどの点にも、線分を足して行ける。</figcaption>
+</figure>
+
+<p>
+  道をつなぐときに連続であることは、第 4 章の定理 4.4 による。(2) の証明は、この先で何度も使う型である。<strong>ある性質をもつ点の全体が、空でなく、開集合で、補集合も開集合なら、連結な空間のすべての点がその性質をもつ。</strong>1 点での性質を、空間全体に広げる道具である。</p>
+<p>開集合でない図形では、(1) の逆は成り立たない。</p>
+
+<div class="box ex" id="ex-sine">
+  <p class="box-title"><span class="box-kind">例 7.12</span>位相幾何学者の正弦曲線</p>
+  <p>平面の中で、次の 2 つの集合を考える。</p>
+  $$S = \left\{\left(x, \sin\tfrac{1}{x}\right) \,\middle|\, 0 \lt x \le 1\right\}, \qquad T = \{0\} \times [-1, 1]$$
+  <p>$X = S \cup T$ は、連結だが、弧状連結でない。</p>
+</div>
+
+<div class="widget" id="sine">
+  <p class="widget-title"><span class="tag">図 7.6 操作できます</span>縦の線分に近づく曲線</p>
+  <p class="note">左端の縦の線分（茶色）が $T$、曲線（青）が $S$ である。$T$ の点 $(0, y)$ の右に、幅 $\delta$ の帯をとる。どんなに細い帯でも、曲線は高さ $y$ を通る。同時に、上端と下端のあいだを何度も往復する。</p>
+  <div class="row two">
+    <span><label for="sine-y">y = <output id="sine-y-out" for="sine-y"></output></label><input type="range" id="sine-y" min="-1" max="1" step="0.1" value="0.5"></span>
+    <span><label for="sine-d">δ = <output id="sine-d-out" for="sine-d"></output></label><input type="range" id="sine-d" min="0.02" max="0.2" step="0.01" value="0.1"></span>
+  </div>
+  <svg id="sine-svg" viewBox="0 0 600 260" role="img" aria-label="縦の線分と、それに近づきながら振動する曲線"></svg>
+  <p class="verdict ok" id="sine-verdict" role="status"></p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span><strong>連結であること。</strong>$S$ は、連続写像 $x \mapsto \left(x, \sin\frac{1}{x}\right)$ による $(0, 1]$ の像なので、連結である。$T$ の点 $(0, y)$ をとり、$\sin\theta = y$ とする。$x_n = \frac{1}{\theta + 2\pi n}$ とおくと、$\left(x_n, \sin\frac{1}{x_n}\right) = (x_n, y)$ は $S$ の点で、$(0, y)$ に収束する。よって、$S \subset X \subset \overline{S}$ である。定理 7.6 (2) により、$X$ は連結である。</p>
+  <p>
+    <strong>弧状連結でないこと。</strong>$T$ の点から $S$ の点への道 $c(t) = (x(t), y(t))$（$0 \le t \le 1$）があるとする。$x(t) = 0$ となる $t$ の全体は、空でない有界な閉集合なので、最大の数 $t_0$ を含む。$x(1) \gt 0$ なので、$t_0 \lt 1$ である。$y(t)$ は連続なので、ある $\delta \gt 0$ があって、$t_0 \le t \le t_0 + \delta \le 1$ なら $|y(t) - y(t_0)| \lt \frac{1}{2}$ となる。よって、この範囲での $y(t)$ の 2 つの値の差は、1 より小さい。</p>
+  <p>
+    一方、$x(t_0) = 0$, $x(t_0 + \delta) \gt 0$ なので、中間値の定理により、$x(t)$ は、この範囲で、0 に近いすべての正の数をとる。その中には、$\sin\frac{1}{x} = 1$ となる $x$ も、$\sin\frac{1}{x} = -1$ となる $x$ もある。$t \gt t_0$ では、$c(t)$ は $S$ の点なので $y(t) = \sin\frac{1}{x(t)}$ であり、$y(t)$ は 1 と $-1$ の両方をとる。これは矛盾である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  道は、有限の時間で $T$ にたどり着かなければならない。しかし、そのためには、無限回の大きな往復を済ませる必要がある。連続な動きでは、それができない。一方、$S$ と $T$ を開集合で切り離すこともできない。$T$ の点を含む開集合は、必ず $S$ の点を含むからである。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">6</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>連結なら、どの 2 点も道で結べる</p>
+  <p>
+    正しくない。例 7.12 が反例である。逆は正しい。$\mathbb{R}^n$ の開集合に限れば、2 つは同じ意味になる。多変数の解析や複素解析では、連結な開集合を舞台にすることが多いので、違いが表に出にくい。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>連結でない空間では、2 つの部分のあいだにすき間がある</p>
+  <p>
+    正しくない。$(0, 1) \cup (1, 2)$ は連結でないが、2 つの区間の点どうしは、いくらでも近づける。欠けているのは 1 点だけである。$x$ 軸と $y = \frac{1}{x}$ のグラフの和集合も、連結でない。切り離せるかどうかは、距離の問題ではなく、境目の点が空間に属するかどうかの問題である。ただし、コンパクトな空間なら、2 つの部分の距離は正になる（第 6 章の問 5）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>連結成分は、開集合でも閉集合でもある</p>
+  <p>
+    閉集合ではあるが、開集合とは限らない。$\mathbb{Q}$ やカントール集合の連結成分は 1 点で、開集合ではない。「連結成分の 1 つと、残り」に切り離せるとは限らないのである。連結成分が有限個なら、定理 7.8 (3) により、開集合でもある。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>連結な空間から 1 点を除いても、せいぜい何本かの枝に分かれるだけである</p>
+  <p>
+    正しくない。クナスターとクラトフスキは、1921 年の論文で、平面の連結な部分集合で、ある 1 点を除くと完全不連結になるものを作った。<strong>1 点を加えるだけで、ばらばらの点の集まりが、切り離せなくなる</strong>のである。作り方は、この教材の範囲を超えるので省く。「切り離せない」という定義は、目に見えるつながりよりも、ずっと弱いことがある。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">7</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の空間は、連結か。</p>
+  <ol type="a">
+    <li>$\{(x, y) \in \mathbb{R}^2 \mid xy \gt 0\}$</li>
+    <li>$\{(x, y) \in \mathbb{R}^2 \mid xy \ge 0\}$</li>
+    <li>2 次の正則行列の全体。成分を並べて $\mathbb{R}^4$ の部分空間とみなす。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 連結でない。$x \gt 0$ の部分と $x \lt 0$ の部分に切り離せる。</p>
+      <p>(b) 連結である。どの点も、原点と線分で結べる。その線分は集合に含まれるので、どの 2 点も原点を通る道で結べる。</p>
+      <p>(c) 連結でない。行列式は成分の多項式なので、連続である。正則行列の全体の上では 0 にならず、正の値も負の値もとる。行列式が正の部分と負の部分に切り離せる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次のことを、平面の部分集合の例で示せ。</p>
+  <ol type="a">
+    <li>2 つの連結な集合の共通部分は、連結とは限らない。</li>
+    <li>連結な集合の内部は、連結とは限らない。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 円周と、その中心を通る直線は、どちらも連結だが、共通部分は 2 点である。</p>
+      <p>(b) 外側から接する 2 つの閉円板の和集合は、接点を共有するので連結である。内部は、交わらない 2 つの開円板の和集合で、連結でない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$X$ を連結な空間とする。次のことを示せ。</p>
+  <ol type="a">
+    <li>連続関数 $f : X \to \mathbb{R}$ が整数の値しかとらないなら、$f$ は定数である。</li>
+    <li>連続関数 $f : X \to \mathbb{R}$ が有理数の値しかとらないなら、$f$ は定数である。</li>
+    <li>連続関数 $f, g : X \to \mathbb{R}$ が、どの点でも $f(x)^2 = g(x)^2 \ne 0$ を満たすなら、$f = g$ または $f = -g$ である。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) と (b) は、まとめて示せる。違う 2 つの値 $p \lt q$ をとれば、定理 7.5 (2) により、その間の値をすべてとる。$p$ と $q$ の間には無理数があるので、矛盾する。</p>
+      <p>
+        (c) $g$ は 0 にならないので、$h = \frac{f}{g}$ は連続で、$h(x)^2 = 1$ である。$h$ は 1 と $-1$ しかとらないので、(a) により定数である。<span class="qed">∎</span></p>
+      <p>$g$ が 0 になってよければ、(c) は成り立たない。$\mathbb{R}$ の上の $f(x) = x$, $g(x) = |x|$ が反例である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>2 点以上からなる連結な距離空間は、非可算個の点をもつことを示せ。（ヒント: 1 点からの距離を考える。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>違う 2 点 $a$, $b$ をとる。$f(x) = d(a, x)$ は連続で、$f(a) = 0$, $f(b) = d(a, b) \gt 0$ である。定理 7.5 (2) により、$f$ は $[0, d(a, b)]$ の値をすべてとる。この区間は非可算集合なので、$X$ も非可算である。<span class="qed">∎</span></p>
+      <p>距離空間でなければ成り立たない。2 点の密着空間は連結である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$X$ を位相空間、$A \subset X$ とする。連結な集合 $C \subset X$ が、$A$ とも $X \setminus A$ とも交わるなら、$C$ は $A$ の境界と交わることを示せ。（境界の定義は、第 2 章の定義 2.10 にある。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$A$ の内部を $U$、$A$ の閉包の補集合を $V$ とする。どちらも開集合で、交わらない。$U$ と $V$ と境界を合わせると、$X$ になる。$C$ が境界と交わらないとすると、$C = (C \cap U) \cup (C \cap V)$ である。$C$ の点で $A$ に属するものは、$V$ に属さないので、$U$ に属する。$C$ の点で $A$ に属さないものは、$U$ に属さないので、$V$ に属する。よって、どちらも空でなく、$C$ が連結であることに反する。<span class="qed">∎</span></p>
+      <p>部屋の中から外へ出るには、必ず壁か扉を通る。この当たり前のことの証明に、連結性が使われている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>文字を、太さのない線の図形とみなす。次の 2 つは同相でないことを、連結成分の個数を使って示せ。</p>
+  <ol type="a">
+    <li>X と H</li>
+    <li>T と H</li>
+    <li>数字の 8（1 点で接する 2 つの円周）と、ギリシャ文字の θ（円周と、その直径）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) X の中心を除くと、連結成分は 4 個になる。H では、どの点を除いても 3 個以下である。枝分かれの点で 3 個、線の途中の点で 2 個、端の点で 1 個である。</p>
+      <p>(b) 除くと 3 個に分かれる点は、T には 1 つ、H には 2 つある。同相写像は、そのような点の全体を、そのような点の全体に写すので、個数は等しいはずである。</p>
+      <p>(c) 8 の接点を除くと、連結成分は 2 個になる。θ では、どの点を除いても連結のままである。枝分かれの点を除いても、3 本の線は、もう 1 つの枝分かれの点でつながっている。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$D$ を平面 $\mathbb{R}^2$ の可算集合とする。$\mathbb{R}^2 \setminus D$ は弧状連結であることを示せ。とくに、座標の少なくとも一方が無理数である点の全体は、弧状連結である。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$D$ に属さない違う 2 点 $a$, $b$ をとる。$a$ を通る直線は、傾きの違うものが非可算個ある。2 本の直線は $a$ でしか交わらないので、$D$ の 1 点を通るものは 1 本しかない。$D$ は可算なので、$D$ の点を通らない直線 $l$ がある。同じように、$b$ を通る直線で、$D$ の点を通らず、$l$ と平行でないもの $m$ がある。$a$ から $l$ に沿って $l$ と $m$ の交点まで進み、そこから $m$ に沿って $b$ まで進めばよい。</p>
+      <p>「とくに」の部分は、$D = \mathbb{Q} \times \mathbb{Q}$ とすればよい。<span class="qed">∎</span></p>
+      <p>数直線は 1 点を除くだけで切れるが、平面は、稠密な可算集合を除いても切れない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（カントールの定義とジョルダンの定理）距離空間 $X$ が「鎖で結べる」とは、どんな $\varepsilon \gt 0$ と、どの 2 点 $a, b \in X$ についても、$X$ の点の列 $a = p_0, p_1, \dots, p_n = b$ で、$d(p_{i-1}, p_i) \lt \varepsilon$ となるものがあることをいう。</p>
+  <ol type="a">
+    <li>$X$ が連結なら、鎖で結べることを示せ。</li>
+    <li>$X$ がコンパクトで、鎖で結べるなら、連結であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\varepsilon$ と $a$ を決め、$a$ から、$\varepsilon$ より小さい歩幅で行ける点の全体を $V$ とする。$x \in V$ なら、あと 1 歩で $B(x, \varepsilon)$ のどの点にも行けるので、$B(x, \varepsilon) \subset V$ である。$x \notin V$ なら、$B(x, \varepsilon)$ の点は $V$ に属さない。属する点があれば、そこから 1 歩で $x$ に行けるからである。よって、$V$ も $X \setminus V$ も開集合で、$a \in V$ なので、$V = X$ である。</p>
+      <p>
+        (b) $X = A \cup B$ と切り離せたとする。$A$ と $B$ は、コンパクト空間の閉集合なので、コンパクトである。第 6 章の問 5 により、ある $\varepsilon \gt 0$ があって、$A$ の点と $B$ の点の距離は、いつも $\varepsilon$ 以上である。$A$ の点から $B$ の点への鎖は、どこかで $A$ から $B$ に移るので、その 1 歩は $\varepsilon$ 以上である。これは仮定に反する。<span class="qed">∎</span></p>
+      <p>$\mathbb{Q}$ は、鎖で結べるが連結でない。(b) のコンパクト性は省けない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（無限個の直積）$(X_\lambda)_{\lambda \in \Lambda}$ を、空でない連結な空間の族とする。</p>
+  <ol type="a">
+    <li>直積空間 $X = \prod_\lambda X_\lambda$ は連結であることを示せ。</li>
+    <li>実数列の全体に箱位相（例 4.8）を入れた空間は、連結でないことを示せ。（ヒント: 有界な数列の全体を考える。）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f : X \to \{0, 1\}$ を連続写像とし、2 点 $p, q \in X$ をとる。$f^{-1}(f(q))$ は $q$ を含む開集合なので、有限個の番号の集合 $F$ があって、$F$ の成分が $q$ と等しい点は、すべてこの開集合に属する。そこで、$F$ の成分は $q$ と同じ、それ以外の成分は $p$ と同じ点を $r$ とすると、$f(r) = f(q)$ である。</p>
+      <p>
+        $F$ 以外の成分を $p$ のものに固定した点の全体は、有限個の直積 $\prod_{\lambda \in F} X_\lambda$ と同相なので、定理 7.6 (3) により連結である。$p$ も $r$ もこれに属するので、$f(p) = f(r)$ である。よって、$f(p) = f(q)$ となり、$f$ は定数である。</p>
+      <p>
+        (b) 有界な数列の全体を $A$ とする。$A$ は空集合でも全体でもない。数列 $(x_n)$ について、$\prod_n (x_n - 1, x_n + 1)$ は、$(x_n)$ を含む箱位相の開集合である。この中の数列は、$(x_n)$ との差がどの番号でも 1 より小さいので、$(x_n)$ が有界ならすべて有界、有界でなければどれも有界でない。よって、$A$ も、その補集合も開集合である。<span class="qed">∎</span></p>
+      <p>ここでも、有限個の成分だけを制限する直積位相が、よい性質を引き継いでいる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（減っていく連結集合）$X$ をハウスドルフ空間、$K_1 \supset K_2 \supset K_3 \supset \cdots$ を、空でない連結なコンパクト集合の列とする。</p>
+  <ol type="a">
+    <li>$K = \bigcap_n K_n$ は、空でない連結なコンパクト集合であることを示せ。（ヒント: 第 6 章の問 4 と定理 6.7 を使う。）</li>
+    <li>平面の、連結な閉集合の減っていく列で、共通部分が連結でないものを作れ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 第 6 章の問 4 (a) により、$K$ は空でない。$K$ は、コンパクト空間 $K_1$ の閉集合なので、コンパクトである。$K = A \cup B$ と切り離せたとする。$A$ と $B$ は $K$ の閉集合なので、$K_1$ の閉集合である。$K_1$ はコンパクトなハウスドルフ空間なので、定理 6.7 により正規で、$K_1$ の交わらない開集合 $U$, $V$ で、$A \subset U$, $B \subset V$ となるものがある。</p>
+      <p>
+        $U \cup V$ は $K$ を含むので、第 6 章の問 4 (b) を空間 $K_1$ で使うと、ある $n$ について $K_n \subset U \cup V$ となる。$K_n \cap U$ と $K_n \cap V$ は、それぞれ $A$ と $B$ を含むので、空でない。これは、$K_n$ が連結であることに反する。</p>
+      <p>
+        (b) $K_n$ を、$|y| \ge 1$ または $x \ge n$ を満たす点 $(x, y)$ の全体とする。2 つの閉じた半平面を、右のほうの帯がつないでいるので、連結な閉集合である。共通部分は $|y| \ge 1$ の部分で、2 つの半平面に切り離せる。<span class="qed">∎</span></p>
+      <p>(b) では、つないでいた部分が、無限のかなたへ逃げてしまう。コンパクト性は、それを防いでいる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">8</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>空でない 2 つの開集合に切り離せない空間を、連結という。2 点の離散空間への連続写像が、定数だけであることと同値である。</li>
+    <li>$\mathbb{R}$ の連結な部分集合は、区間だけである。連結な空間の連続写像による像は連結なので、中間値の定理が成り立つ。</li>
+    <li>点を共有する連結集合の和集合、連結集合の閉包、連結空間の直積は、連結である。</li>
+    <li>空間は、連結成分に分割される。点を除いた残りの連結成分の個数で、同相でない図形を見分けられる。</li>
+    <li>弧状連結なら連結である。逆は、$\mathbb{R}^n$ の開集合では正しいが、一般には正しくない。</li>
+  </ul>
+</div>
+
+<p>
+  コンパクト性と連結性は、どちらも開集合だけで定義できる、位相的性質だった。次の章では、距離空間に戻る。コーシー列が必ず収束するという完備性は、位相的性質ではないが、方程式の解や、変わった関数の存在を証明する、強い道具になる。有理数の穴を埋めて実数を作る方法を、どの距離空間にも使える形に広げよう。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">9</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>G. H. Moore, "The emergence of open sets, closed sets, and limit points in analysis and topology", Historia Mathematica 35 (2008), 220–241. <a href="https://u.cs.biu.ac.il/~megereli/TopHistory.pdf">biu.ac.il</a><span class="supports">ボルツァーノの連続体と、カントールの批判。カントールの 1883 年の定義と、有理数の全体も連結になること。ジョルダンの 1892 年の定義と同値性の証明。シェーンフリースの 1904 年の主張。レンネスの 1905 年の発表と 1911 年の論文。</span></li>
+  <li>"Connected spaces", ModernMath. <a href="https://modernmath.com/general-topology/connected-spaces/">modernmath.com</a><span class="supports">リースとレンネスが独立に定義に達したこと。ハウスドルフの 1914 年の系統的な研究。クナスターとクラトフスキの 1921 年の論文。</span></li>
+  <li>D. S. Lipham, "Dispersion points and rational curves" (2019). arXiv:1904.04463. <a href="https://arxiv.org/abs/1904.04463">arxiv.org</a><span class="supports">1921 年の論文が連結集合を主題としたことと、1 点を除くとばらばらになる連結集合を含むこと（誤解 4）。</span></li>
+  <li>"Knaster–Kuratowski fan", Wikipedia. <a href="https://en.wikipedia.org/wiki/Knaster%E2%80%93Kuratowski_fan">en.wikipedia.org</a><span class="supports">その集合が、1 点を除くと完全不連結になること（誤解 4）。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="06-compact.html">第 6 章 コンパクト性</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 8 章 完備性（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; }
+};
+
+/* ---- 図 7.1: 小さい歩幅で渡る。長さは 1/100 を単位とする整数で計算する ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var A = 50, W = 2.5, Y = 120, CUT = { line: null, gap: 100, rat: 100 * Math.SQRT2 };
+  function X(t) { return A + W * t; }
+  function walk(set, d) {
+    var p = [0], x = 0, y;
+    while (x < 200) {
+      y = Math.min(200, x + d);
+      if (set === "gap" && x <= 90 && y > 90 && y < 110) y = 90;
+      if (y === x) break;
+      x = y;
+      p.push(x);
+    }
+    return p;
+  }
+  function draw() {
+    var set = $("chain-s").value, e = Math.round(100 * $("chain-e").value), p = walk(set, e - 1), cut = CUT[set], ok = p[p.length - 1] === 200, v = $("chain-verdict"), i, s, h;
+    function seg(a, b, cls) { return '<line class="' + cls + '" x1="' + X(a).toFixed(1) + '" y1="' + Y + '" x2="' + X(b).toFixed(1) + '" y2="' + Y + '" stroke-width="7"' + (set === "rat" ? ' stroke-dasharray="2 2"' : "") + "/>"; }
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="169" stroke-width="1"/>';
+    if (set === "line") s += seg(0, 200, "c1");
+    else if (set === "gap") s += seg(0, 90, "c1") + seg(110, 200, "c2");
+    else s += seg(0, cut, "c1") + seg(cut, 200, "c2");
+    if (cut !== null) s += '<line class="line" x1="' + X(cut).toFixed(1) + '" y1="98" x2="' + X(cut).toFixed(1) + '" y2="142" stroke-width="1.6" stroke-dasharray="4 3"/>' + FX.text(X(cut).toFixed(1), 162, set === "rat" ? "√2" : "すき間", 15);
+    for (i = 1; i < p.length; i++) {
+      h = Math.min(70, 14 + 1.3 * (p[i] - p[i - 1]));
+      s += '<path class="line hop" d="M' + X(p[i - 1]) + " " + (Y - 8) + " Q" + X((p[i - 1] + p[i]) / 2) + " " + (Y - 8 - h) + " " + X(p[i]) + " " + (Y - 8) + '" stroke-width="1.6" style="fill:none"/>';
+    }
+    p.forEach(function (x) { s += '<circle class="foot" data-x="' + x + '" cx="' + X(x) + '" cy="' + Y + '" r="4" style="fill:var(--text)"/>'; });
+    s += FX.text(X(0), 162, "0", 15) + FX.text(X(200), 162, "2", 15);
+    $("chain-svg").innerHTML = s;
+    $("chain-e-out").textContent = (e / 100).toFixed(2);
+    v.className = "verdict " + (ok && cut === null ? "ok" : "ng");
+    v.textContent = (ok ? (p.length - 1) + " 歩で渡れた。" : "0.9 から先へ進めない。次の点 1.1 まで 0.2 あるからである。")
+      + (set === "line" ? "ε をどれだけ小さくしても渡れる。この集合は、2 つの開集合に切り離せない（定理 7.4）。"
+        : set === "rat" ? "ε をどれだけ小さくしても渡れる。それなのに、√2 の左と右に切り離せる。"
+        : ok ? "しかし、ε を 0.2 以下にすると渡れない。すき間の左と右に切り離せる。" : "すき間の左と右に切り離せる。");
+  }
+  $("chain-s").addEventListener("change", draw);
+  $("chain-e").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 7.6: 位相幾何学者の正弦曲線 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var A = 60, W = 960, M = 130, H = 92, curve = "", u;
+  function X(x) { return (A + W * x).toFixed(2); }
+  function Y(y) { return (M - H * y).toFixed(2); }
+  for (u = 2; u < 260; u += 0.06) curve += (curve ? "L" : "M") + X(1 / u) + " " + Y(Math.sin(u));
+  /* 高さ y を通る点の x 座標で、δ より小さいもの。大きい順 */
+  function hits(y, d) {
+    var t = Math.asin(y), r = [], n, v;
+    for (n = 0; n < 60; n++) [t + 2 * Math.PI * n, Math.PI - t + 2 * Math.PI * n].forEach(function (w) { if (w > 0 && 1 / w < d) r.push(1 / w); });
+    return r.sort(function (a, b) { return b - a; });
+  }
+  function draw() {
+    var y = Math.round(10 * $("sine-y").value) / 10, d = Number($("sine-d").value), q = hits(y, d), s;
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="239" stroke-width="1"/>';
+    s += '<rect x="' + A + '" y="' + (M - H) + '" width="' + (W * d).toFixed(2) + '" height="' + 2 * H + '" style="fill:var(--shade-2);stroke:none"/>';
+    s += '<path class="c1" d="' + curve + '" stroke-width="1.3" style="fill:none"/>';
+    s += '<line class="line" x1="' + A + '" y1="' + Y(y) + '" x2="' + X(d) + '" y2="' + Y(y) + '" stroke-width="1.4" stroke-dasharray="4 3"/>';
+    s += FX.line(A, M - H, A, M + H, "c2", 5);
+    q.slice(0, 8).forEach(function (x) { s += '<circle class="hit" data-x="' + x + '" cx="' + X(x) + '" cy="' + Y(y) + '" r="3.6" style="fill:var(--text)"/>'; });
+    s += '<circle class="f2" cx="' + A + '" cy="' + Y(y) + '" r="6"/>';
+    s += FX.text(36, M - H + 5, "1", 14) + FX.text(36, M + H + 5, "−1", 14);
+    $("sine-svg").innerHTML = s;
+    $("sine-y-out").textContent = y.toFixed(1).replace("-", "−");
+    $("sine-d-out").textContent = d.toFixed(2);
+    $("sine-verdict").textContent = "0 < x < " + d.toFixed(2) + " の範囲で、曲線は高さ " + y.toFixed(1).replace("-", "−") + " を無限回通る。いちばん右は x = " + q[0].toFixed(4) + " のあたりである。高さ 1 と −1 も、同じ範囲で無限回ずつ通る。";
+  }
+  $("sine-y").addEventListener("input", draw);
+  $("sine-d").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
