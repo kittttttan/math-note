@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第8章 変数変換 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #cell .two,
+  #gauss-fig .two { gap: 0.4rem 1.6rem; }
+  #cell .two span,
+  #gauss-fig .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #cell input[type="range"],
+  #gauss-fig input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #cell output,
+  #gauss-fig output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #cell-svg,
+  #gs-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">解析 II</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">解析 II 第 8 章</p>
+  <h1>変数変換</h1>
+  <p class="subtitle">曲がった升目で切り分けて、積分する</p>
+  <p class="lead">
+    円板を縦横の升目で切ると、計算が苦しくなる。円には、円に合った升目がある。升目を曲げると、その面積は場所ごとに変わる。倍率を与えるのが、ヤコビ行列式である。この章では、変数変換の公式を段階に分けて証明する。そのあと、$e^{-x^2}$ の積分やガンマ関数など、1 変数だけでは手の届きにくかった積分を求める。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>ヤコビ行列式が面積の倍率であることを、図で説明できる</li>
+      <li>極座標や球座標を使って、重積分を計算できる</li>
+      <li>変数変換の公式の証明を、段階に分けて説明できる</li>
+      <li>$e^{-x^2}$ の積分が $\sqrt{\pi}$ になることを示せる</li>
+      <li>ガンマ関数を使って、いろいろな積分を表せる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 升目を曲げると、面積は何倍になるか</h2>
+
+<p>
+  半径 1 の円板の上で積分したい。極座標 $x = r\cos\theta$, $y = r\sin\theta$ を使えば、円板は $0 \le r \le 1$, $0 \le \theta \le 2\pi$ という、ただの長方形で表せる。積分する範囲は、とても簡単になる。</p>
+<p>
+  しかし、ただでは済まない。$(r, \theta)$ の平面で同じ大きさの升目でも、$(x, y)$ の平面に写すと、原点の近くでは小さく、遠くでは大きくなる。升目の面積は、何倍になるのだろうか。</p>
+
+<div class="widget" id="cell">
+  <p class="widget-title"><span class="tag">図 8.1 操作できます</span>升目の像の面積を測る</p>
+  <p class="note">左の青い升目を写すと、右の青い図形になる。茶色の破線は、升目の左下の角での微分が作る平行四辺形である。升目を小さくして、「比」を「ヤコビ行列式」と比べてみよう。</p>
+  <div class="row">
+    <label for="cell-f">写像</label>
+    <select id="cell-f">
+      <option value="A">A: 極座標 &#40;u cos v, u sin v&#41;</option>
+      <option value="B">B: 線形写像 &#40;u + v/2, u/4 + v&#41;</option>
+      <option value="C">C: 2 次の写像 &#40;u² − v², 2uv&#41;</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="cell-u">角の位置 <output id="cell-u-out" for="cell-u"></output></label><input type="range" id="cell-u" min="0" max="4" step="1" value="4"></span>
+    <span><label for="cell-v">角の位置 <output id="cell-v-out" for="cell-v"></output></label><input type="range" id="cell-v" min="0" max="4" step="1" value="1"></span>
+    <span><label for="cell-k">升目の 1 辺 <output id="cell-k-out" for="cell-k"></output></label><input type="range" id="cell-k" min="0" max="5" step="1" value="1"></span>
+  </div>
+  <svg id="cell-svg" viewBox="0 0 600 290" role="img" aria-label="左に升目、右にその像と平行四辺形"></svg>
+  <p class="verdict" id="cell-verdict" role="status"></p>
+</div>
+
+<p>
+  線形写像 B では、比はどこでも同じである。曲がった写像 A と C では、場所によって変わる。それでも、升目を小さくすると、比は<strong>左下の角でのヤコビ行列式</strong>に近づく。小さな範囲では、写像は微分で近似でき、微分は線形写像だからである。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 置き換えの規則から、行列式へ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1729 年</time>
+    オイラーが、階乗を自然数以外にも広げる式を、ゴールドバッハに手紙で知らせる。のちのガンマ関数である。</li>
+  <li>
+    <time>1769 年</time>
+    オイラーが、2 変数の積分で変数を取り替える規則を求める。</li>
+  <li>
+    <time>1773 年ごろ</time>
+    ラグランジュが、楕円体の引力を計算するために、3 変数の規則を求める。</li>
+  <li>
+    <time>1774 年</time>
+    ラプラスが、確率の研究の中で、$e^{-x^2}$ の積分を求める。</li>
+  <li>
+    <time>1809 年</time>
+    ガウスが、天体の観測の誤差を論じ、$e^{-x^2}$ の形の分布を導く。</li>
+  <li>
+    <time>1841 年</time>
+    ヤコビが、偏微分を並べた行列式を詳しく調べ、$n$ 変数の変数変換の公式を示す。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>誤差の法則に、なぜ円周率が現れるのか</p>
+  <p>
+    同じものを何度も測ると、値は少しずつばらつく。そのばらつきを表す曲線は、$e^{-x^2}$ を拡大・縮小した形になる。そして、全体の確率を 1 にするための定数に、$\sqrt{\pi}$ が現れる。円とは関係のなさそうな場所である。</p>
+  <p>
+    理由は、変数を 2 つにすると見えてくる。$e^{-x^2}e^{-y^2} = e^{-(x^2+y^2)}$ の値は、原点からの距離だけで決まる。つまり、<strong>円の対称性が隠れていた</strong>のである。7 節で、これを計算に直す。問 10 では逆に、この対称性をもつ分布が $e^{-x^2}$ の形に限られることを示す。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="formula"><span class="sec-no">3</span>変数変換の公式</h2>
+
+<div class="box def" id="def-jacobian">
+  <p class="box-title"><span class="box-kind">定義 8.1</span>ヤコビ行列式</p>
+  <p>
+    $U \subset \mathbb{R}^n$ を開集合、$\Phi : U \to \mathbb{R}^n$ を $C^1$ 級の写像とする。ヤコビ行列 $D\Phi(\boldsymbol{u})$ の行列式 $\det D\Phi(\boldsymbol{u})$ を、$\Phi$ の<span class="term">ヤコビ行列式</span>という。$\boldsymbol{x} = \Phi(\boldsymbol{u})$ のとき、$\dfrac{\partial(x_1, \dots, x_n)}{\partial(u_1, \dots, u_n)}$ とも書く。</p>
+</div>
+
+<p>
+  極座標では、$\det D\Phi = r$ だった（第 3 章の例 3.12）。これは、直接にも確かめられる。次の図の小さな図形は、ほぼ長方形である。1 辺は $\Delta r$ で、もう 1 辺は、半径 $r$ の弧の長さ $r\Delta\theta$ である。面積は、およそ $r\,\Delta r\,\Delta\theta$ になる。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 385 335" width="385" role="img" aria-label="極座標の格子と、原点に近い升目、遠い升目"><path class="line-muted" fill="none" stroke-width="0.8" d="M93.0 320.0L93.0 318.1L92.9 316.2L92.7 314.4L92.4 312.5L92.1 310.6L91.7 308.8L91.2 307.0L90.7 305.2L90.0 303.4L89.3 301.6L88.6 299.9L87.8 298.2L86.9 296.5L85.9 294.9L84.9 293.3L83.8 291.8L82.7 290.3L81.5 288.8L80.2 287.4L78.9 286.1L77.6 284.8L76.2 283.5L74.7 282.3L73.2 281.2L71.7 280.1L70.1 279.1L68.5 278.1L66.8 277.2L65.1 276.4L63.4 275.7L61.6 275.0L59.8 274.3L58.0 273.8L56.2 273.3L54.4 272.9L52.5 272.6L50.6 272.3L48.8 272.1L46.9 272.0L45.0 272.0"/><path class="line-muted" fill="none" stroke-width="0.8" d="M141.0 320.0L140.9 316.2L140.7 312.5L140.3 308.7L139.8 305.0L139.2 301.3L138.3 297.6L137.4 293.9L136.3 290.3L135.1 286.8L133.7 283.3L132.2 279.8L130.5 276.4L128.8 273.1L126.9 269.8L124.8 266.7L122.7 263.6L120.4 260.6L118.0 257.7L115.5 254.8L112.9 252.1L110.2 249.5L107.3 247.0L104.4 244.6L101.4 242.3L98.3 240.2L95.2 238.1L91.9 236.2L88.6 234.5L85.2 232.8L81.7 231.3L78.2 229.9L74.7 228.7L71.1 227.6L67.4 226.7L63.7 225.8L60.0 225.2L56.3 224.7L52.5 224.3L48.8 224.1L45.0 224.0"/><path class="line-muted" fill="none" stroke-width="0.8" d="M189.0 320.0L188.9 314.3L188.6 308.7L188.0 303.1L187.2 297.5L186.2 291.9L185.0 286.4L183.6 280.9L182.0 275.5L180.1 270.2L178.0 264.9L175.8 259.7L173.3 254.6L170.6 249.6L167.8 244.8L164.7 240.0L161.5 235.4L158.1 230.9L154.5 226.5L150.7 222.3L146.8 218.2L142.7 214.3L138.5 210.5L134.1 206.9L129.6 203.5L125.0 200.3L120.2 197.2L115.4 194.4L110.4 191.7L105.3 189.2L100.1 187.0L94.8 184.9L89.5 183.0L84.1 181.4L78.6 180.0L73.1 178.8L67.5 177.8L61.9 177.0L56.3 176.4L50.7 176.1L45.0 176.0"/><path class="line-muted" fill="none" stroke-width="0.8" d="M237.0 320.0L236.9 312.5L236.4 304.9L235.7 297.4L234.6 290.0L233.3 282.5L231.7 275.2L229.8 267.9L227.6 260.7L225.1 253.5L222.4 246.5L219.4 239.6L216.1 232.8L212.5 226.2L208.7 219.7L204.6 213.3L200.3 207.1L195.8 201.1L191.0 195.3L186.0 189.7L180.8 184.2L175.3 179.0L169.7 174.0L163.9 169.2L157.9 164.7L151.7 160.4L145.3 156.3L138.8 152.5L132.2 148.9L125.4 145.6L118.5 142.6L111.5 139.9L104.3 137.4L97.1 135.2L89.8 133.3L82.5 131.7L75.0 130.4L67.6 129.3L60.1 128.6L52.5 128.1L45.0 128.0"/><path class="line-muted" fill="none" stroke-width="0.8" d="M285.0 320.0L284.8 310.6L284.3 301.2L283.3 291.8L282.0 282.5L280.4 273.2L278.4 264.0L276.0 254.9L273.3 245.8L270.2 236.9L266.7 228.2L263.0 219.5L258.8 211.0L254.4 202.7L249.6 194.6L244.6 186.7L239.2 178.9L233.5 171.4L227.5 164.1L221.2 157.1L214.7 150.3L207.9 143.8L200.9 137.5L193.6 131.5L186.1 125.8L178.3 120.4L170.4 115.4L162.3 110.6L154.0 106.2L145.5 102.0L136.8 98.3L128.1 94.8L119.2 91.7L110.1 89.0L101.0 86.6L91.8 84.6L82.5 83.0L73.2 81.7L63.8 80.7L54.4 80.2L45.0 80.0"/><path class="line-muted" fill="none" stroke-width="0.8" d="M333.0 320.0L332.8 308.7L332.1 297.4L331.0 286.1L329.5 274.9L327.5 263.8L325.0 252.8L322.2 241.8L318.9 231.0L315.2 220.3L311.1 209.8L306.5 199.4L301.6 189.3L296.3 179.3L290.6 169.5L284.5 160.0L278.0 150.7L271.2 141.7L264.0 133.0L256.5 124.5L248.6 116.4L240.5 108.5L232.0 101.0L223.3 93.8L214.3 87.0L205.0 80.5L195.5 74.4L185.7 68.7L175.7 63.4L165.6 58.5L155.2 53.9L144.7 49.8L134.0 46.1L123.2 42.8L112.2 40.0L101.2 37.5L90.1 35.5L78.9 34.0L67.6 32.9L56.3 32.2L45.0 32.0"/><line class="line-muted" x1="45" y1="320" x2="323.187" y2="245.46" stroke-width="0.8"/><line class="line-muted" x1="45" y1="320" x2="294.415" y2="176" stroke-width="0.8"/><line class="line-muted" x1="45" y1="320" x2="248.647" y2="116.353" stroke-width="0.8"/><line class="line-muted" x1="45" y1="320" x2="189" y2="70.5847" stroke-width="0.8"/><line class="line-muted" x1="45" y1="320" x2="119.54" y2="41.8134" stroke-width="0.8"/><path d="M86.6 296.0L86.3 295.5L85.9 294.9L85.6 294.4L85.3 293.9L84.9 293.3L84.6 292.8L84.2 292.3L83.8 291.8L83.5 291.3L83.1 290.8L82.7 290.3L82.3 289.8L81.9 289.3L81.5 288.8L81.1 288.4L80.7 287.9L80.2 287.4L79.8 287.0L79.4 286.5L78.9 286.1L112.9 252.1L113.8 253.0L114.6 253.9L115.5 254.8L116.3 255.8L117.2 256.7L118.0 257.7L118.8 258.6L119.6 259.6L120.4 260.6L121.2 261.6L121.9 262.6L122.7 263.6L123.4 264.6L124.1 265.6L124.8 266.7L125.5 267.7L126.2 268.8L126.9 269.8L127.5 270.9L128.1 272.0Z" class="f1" style="fill-opacity:.35"/><path d="M211.3 224.0L210.0 221.8L208.7 219.7L207.4 217.5L206.0 215.4L204.6 213.3L203.2 211.3L201.8 209.2L200.3 207.1L198.8 205.1L197.3 203.1L195.8 201.1L194.2 199.2L192.6 197.2L191.0 195.3L189.4 193.4L187.7 191.5L186.0 189.7L184.3 187.8L182.5 186.0L180.8 184.2L214.7 150.3L216.9 152.5L219.1 154.8L221.2 157.1L223.4 159.4L225.4 161.8L227.5 164.1L229.5 166.5L231.5 169.0L233.5 171.4L235.4 173.9L237.3 176.4L239.2 178.9L241.0 181.5L242.8 184.1L244.6 186.7L246.3 189.3L248.0 191.9L249.6 194.6L251.3 197.3L252.8 200.0Z" class="f1" style="fill-opacity:.5"/><path class="c2" fill="none" stroke-width="3.4" d="M211.3 224.0L252.8 200.0"/><path class="c2" fill="none" stroke-width="3.4" d="M211.3 224.0L210.0 221.8L208.7 219.7L207.4 217.5L206.0 215.4L204.6 213.3L203.2 211.3L201.8 209.2L200.3 207.1L198.8 205.1L197.3 203.1L195.8 201.1L194.2 199.2L192.6 197.2L191.0 195.3L189.4 193.4L187.7 191.5L186.0 189.7L184.3 187.8L182.5 186.0L180.8 184.2"/><text x="245.826" y="236.41" font-size="15" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">Δr</text><text x="189.39" y="215.205" font-size="15" text-anchor="end" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">rΔθ</text><text x="154.882" y="277.771" font-size="15" text-anchor="middle" style="font-style:italic;paint-order:stroke;stroke:var(--bg);stroke-width:5px">r</text><line class="line" x1="45" y1="320" x2="350" y2="320" stroke-width="1.4"/><line class="line" x1="45" y1="320" x2="45" y2="20" stroke-width="1.4"/><text x="363" y="325" font-size="15" text-anchor="middle" style="font-style:italic">x</text><text x="31" y="30" font-size="15" text-anchor="middle" style="font-style:italic">y</text></svg></div>
+  <figcaption>
+    <b>図 8.2</b>極座標の升目。同じ $\Delta r$ と $\Delta\theta$ でも、原点から遠いほど面積は大きい。</figcaption>
+</figure>
+
+<p>
+  一般の $\Phi$ でも、小さな升目 $Q$ の像の面積は、およそ $|\det D\Phi| \cdot \mu(Q)$ のはずである。像の上での $f$ の値を掛けて足し合わせると、次の公式が予想できる。</p>
+
+<div class="box thm" id="thm-change">
+  <p class="box-title"><span class="box-kind">定理 8.2</span>変数変換の公式</p>
+  <p>
+    $U \subset \mathbb{R}^n$ を開集合とし、$C^1$ 級の写像 $\Phi : U \to \mathbb{R}^n$ は単射で、$U$ 上でつねに $\det D\Phi \ne 0$ とする。$K \subset U$ が体積をもつコンパクト集合なら、$\Phi(K)$ も体積をもつ。さらに、$\Phi(K)$ 上の連続関数 $f$ について、次が成り立つ。</p>
+  $$\int_{\Phi(K)} f(\boldsymbol{x})\,d\boldsymbol{x} = \int_K f(\Phi(\boldsymbol{u}))\,|\det D\Phi(\boldsymbol{u})|\,d\boldsymbol{u}$$
+</div>
+
+<p>
+  ここで、$d\boldsymbol{x}$ は $dx_1 \cdots dx_n$ の略である。$n = 2$ のときは、「体積」を「面積」と読む。</p>
+
+<div class="box ex" id="ex-onevar">
+  <p class="box-title"><span class="box-kind">例 8.3</span>1 変数の置換積分と比べる</p>
+  <p>
+    $n = 1$, $K = [a, b]$ とすると、$\det D\Phi = \Phi'$ である。$\Phi' \gt 0$ なら、公式は置換積分（「解析 I」の定理 8.15）そのものである。</p>
+  <p>
+    $\Phi' \lt 0$ のときは、$\Phi(K) = [\Phi(b), \Phi(a)]$ で、端の大小が入れ替わる。置換積分では、$\int_{\Phi(a)}^{\Phi(b)}$ のように、<strong>積分の向き</strong>が符号を引き受けていた。集合の上の積分には向きがないので、代わりに絶対値をつける。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="proof"><span class="sec-no">4</span>公式を証明する</h2>
+
+<p>証明は長いが、考え方は 1 つである。<strong>小さな升目の上では、写像を線形写像とみなす。</strong>次の 4 段階に分ける。</p>
+
+<ul>
+  <li><strong>第 1 段階</strong>　体積 0 の集合は、写しても体積 0 である。</li>
+  <li><strong>第 2 段階</strong>　線形写像は、体積をちょうど $|\det T|$ 倍にする。</li>
+  <li><strong>第 3 段階</strong>　小さな升目の像の体積を、上から評価する。</li>
+  <li><strong>第 4 段階</strong>　足し合わせて不等式を示し、逆写像にも使って等式にする。</li>
+</ul>
+
+<p>
+  この節では、空間全体を 1 辺 $h$ の立方体（$n = 2$ なら正方形）に等分したものを使い、1 つ 1 つを<strong>升目</strong>と呼ぶ。また、距離を $\|\boldsymbol{x}\|_\infty = \max_i |x_i|$ で測る。すると、中心 $\boldsymbol{c}$、1 辺 $h$ の立方体は、$\|\boldsymbol{x} - \boldsymbol{c}\|_\infty \le \frac{h}{2}$ と書ける。行列 $A = (a_{ij})$ には、$\|A\|_\infty = \max_i \sum_j |a_{ij}|$ を使う。$\|A\boldsymbol{x}\|_\infty \le \|A\|_\infty\|\boldsymbol{x}\|_\infty$ である。</p>
+
+<h3>第 1 段階: 体積 0 の集合の像</h3>
+
+<div class="box thm" id="lem-zero">
+  <p class="box-title"><span class="box-kind">補題 8.4</span>体積 0 の集合と升目</p>
+  <p>$A \subset U$ を体積 0 のコンパクト集合とし、$\Phi : U \to \mathbb{R}^n$ を $C^1$ 級とする。</p>
+  <ul>
+    <li>(1) どんな $\varepsilon \gt 0$ に対しても、$h$ が十分小さければ、$A$ に触れる升目の体積の和は $\varepsilon$ より小さい。</li>
+    <li>(2) $\Phi(A)$ の体積は 0 である。</li>
+    <li>(3) $\Phi$ が定理 8.2 の仮定を満たすなら、体積をもつコンパクト集合 $K \subset U$ について、$\Phi(K)$ も体積をもつ。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $A$ を、体積の和が $\varepsilon$ より小さい有限個の直方体で覆う。それぞれを少し広げ、体積の和が $\varepsilon$ より小さいまま、$A$ が内部の和集合に入るようにする。$A$ はコンパクトなので、ある $\delta \gt 0$ があって、$A$ の点から $\|\cdot\|_\infty$ で $\delta$ 以内の点は、すべて、広げた直方体の和集合に入る。$h \le \delta$ なら、$A$ に触れる升目は、すべてこの和集合に含まれる。升目どうしは境界でしか重ならないので、体積の和は $\varepsilon$ より小さい。</p>
+  <p>
+    (2) $\delta \gt 0$ を小さくとり、$A$ から $\|\cdot\|_\infty$ で $\delta$ 以内の点の全体 $A'$ が $U$ に含まれるようにする。$A'$ はコンパクトなので、その上で $\|D\Phi\|_\infty \le L$ となる $L$ がある。$h \le \delta$ とし、$A$ に触れる升目を $Q$、その中心を $\boldsymbol{c}$ とする。$Q \subset A'$ である。平均値の定理（第 3 章の定理 3.13）を成分ごとに使うと、$\boldsymbol{x} \in Q$ について $\|\Phi(\boldsymbol{x}) - \Phi(\boldsymbol{c})\|_\infty \le L\|\boldsymbol{x} - \boldsymbol{c}\|_\infty$ となる。よって、$\Phi(Q)$ は 1 辺 $Lh$ の立方体に含まれる。(1) により、$\Phi(A)$ は、体積の和が $L^n\varepsilon$ より小さい有限個の立方体で覆える。</p>
+  <p>
+    (3) $\Phi(K)$ はコンパクトである。逆関数定理（第 5 章の定理 5.4）により、$K$ の内点の像は $\Phi(K)$ の内点になる。よって、$\Phi(K)$ の境界は $\Phi(\partial K)$ に含まれる。$\partial K$ は体積 0 なので、(2) により $\Phi(K)$ の境界も体積 0 である。あとは、第 7 章の定理 7.4 による。<span class="qed">∎</span>
+  </p>
+</div>
+
+<h3>第 2 段階: 線形写像の倍率</h3>
+
+<div class="box thm" id="thm-linear">
+  <p class="box-title"><span class="box-kind">定理 8.5</span>線形写像は、体積を $|\det T|$ 倍にする</p>
+  <p>$T$ を $n$ 次の正則行列とし、$K$ を体積をもつコンパクト集合とする。$\mu(T(K)) = |\det T|\,\mu(K)$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 「線形代数」の定理 7.21 では、体積の性質をいくつか認めて証明した。いまは体積の定義があるので、認めた性質を累次積分で示せる。</p>
+  <p>
+    <span class="proof-head">証明</span>正則行列は、基本行列の積である（「線形代数」の定理 2.16）。行列式は積について掛け合わされるので、$T$ が基本行列の場合に示せばよい。</p>
+  <p>
+    <strong>$K$ が直方体の場合。</strong>1 つの座標を $c$ 倍する写像や、2 つの座標を入れ替える写像では、像も直方体で、体積は $|c|$ 倍、1 倍になる。$x_i$ に $x_j$ の $a$ 倍を足す写像では、$x_i$ 以外の座標を固定した切り口を考える。切り口は区間で、写しても平行移動するだけなので、長さは変わらない。累次積分により、体積も変わらない。どの場合も、倍率は $|\det T|$ である。</p>
+  <p>
+    <strong>一般の $K$ の場合。</strong>$K$ に含まれる升目を $Q_1, \dots, Q_N$ とし、$K$ に触れるが含まれない升目を $R_1, \dots, R_M$ とする。$T(Q_i)$ どうしの共通部分は体積 0 なので、次が成り立つ。</p>
+  $$\begin{aligned} |\det T|\sum_i \mu(Q_i) &\le \mu(T(K)) \\ &\le |\det T|\left(\sum_i \mu(Q_i) + \sum_j \mu(R_j)\right) \end{aligned}$$
+  <p>
+    $\mu(K)$ についても、$|\det T|$ を除いた同じ不等式が成り立つ。$R_j$ は $\partial K$ に触れるので、補題 8.4 の (1) により、$\sum_j \mu(R_j)$ はいくらでも小さくできる。よって、$\mu(T(K)) = |\det T|\,\mu(K)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<h3>第 3 段階: 小さな升目の像</h3>
+
+<div class="box thm" id="lem-cube">
+  <p class="box-title"><span class="box-kind">補題 8.6</span>升目の像の体積</p>
+  <p>$\Phi$ は定理 8.2 の仮定を満たすとする。$Q \subset U$ を立方体、$\boldsymbol{c}$ をその中心とし、$T = D\Phi(\boldsymbol{c})$ とおく。$Q$ 上で $\|T^{-1}D\Phi(\boldsymbol{x})\|_\infty \le \lambda$ なら、次が成り立つ。</p>
+  $$\mu(\Phi(Q)) \le \lambda^n\,|\det T|\,\mu(Q)$$
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 530 230" width="530" role="img" aria-label="升目、その像を引き戻した図形、像"><path d="M28.0 162.0L112.0 162.0L112.0 78.0L28.0 78.0Z" class="f1" style="fill-opacity:.35"/><circle class="line" cx="70" cy="120" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="70" y="190" font-size="16" text-anchor="middle" style="font-style:italic">Q</text><path d="M195.5 162.0L199.3 162.6L203.2 163.1L207.0 163.5L210.8 163.8L214.6 164.1L218.5 164.3L222.3 164.4L226.1 164.4L229.9 164.3L233.7 164.1L237.6 163.8L241.4 163.5L245.2 163.1L249.0 162.6L252.8 162.0L256.7 161.3L260.5 160.6L264.3 159.7L268.1 158.8L272.0 157.8L272.9 153.8L273.8 149.8L274.6 145.8L275.4 141.8L276.1 137.8L276.7 133.9L277.3 129.9L277.8 125.9L278.3 121.9L278.7 117.9L279.0 113.9L279.3 109.9L279.5 105.9L279.7 101.9L279.8 98.0L279.9 94.0L279.9 90.0L279.8 86.0L279.7 82.0L279.5 78.0L274.9 78.6L270.4 79.1L265.8 79.5L261.2 79.8L256.6 80.1L252.1 80.3L247.5 80.4L242.9 80.4L238.3 80.3L233.7 80.1L229.2 79.8L224.6 79.5L220.0 79.1L215.4 78.6L210.8 78.0L206.3 77.3L201.7 76.6L197.1 75.7L192.5 74.8L188.0 73.8L188.9 78.2L189.8 82.6L190.6 87.0L191.4 91.4L192.1 95.8L192.7 100.3L193.3 104.7L193.8 109.1L194.3 113.5L194.7 117.9L195.0 122.3L195.3 126.7L195.5 131.1L195.7 135.5L195.8 139.9L195.9 144.4L195.9 148.8L195.8 153.2L195.7 157.6Z" class="f1" style="fill-opacity:.35"/><path d="M184.6 170.4L285.4 170.4L285.4 69.6L184.6 69.6Z" class="c2" fill="none" stroke-width="2" stroke-dasharray="5 4"/><circle class="line" cx="235" cy="120" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="235" y="196" font-size="15" text-anchor="middle">T⁻¹(Φ(Q))</text><path d="M375.7 180.0L379.8 179.3L384.0 178.5L388.2 177.7L392.4 176.7L396.7 175.6L401.0 174.5L405.4 173.2L409.8 171.9L414.2 170.5L418.7 169.0L423.2 167.3L427.8 165.6L432.3 163.8L437.0 161.9L441.6 160.0L446.3 157.9L451.1 155.7L455.8 153.4L460.6 151.1L465.5 148.6L468.4 143.9L471.2 139.2L473.9 134.6L476.6 129.9L479.2 125.3L481.7 120.7L484.2 116.1L486.6 111.5L488.9 106.9L491.2 102.4L493.4 97.9L495.5 93.4L497.6 88.9L499.6 84.5L501.5 80.1L503.3 75.6L505.1 71.3L506.9 66.9L508.5 62.5L510.1 58.2L504.6 60.5L499.1 62.6L493.6 64.7L488.2 66.7L482.8 68.5L477.5 70.3L472.2 72.0L466.9 73.6L461.7 75.1L456.5 76.6L451.4 77.9L446.2 79.1L441.2 80.2L436.1 81.3L431.1 82.3L426.2 83.1L421.2 83.9L416.4 84.6L411.5 85.2L406.7 85.6L405.8 90.2L404.8 94.7L403.8 99.3L402.7 103.9L401.5 108.5L400.2 113.1L398.9 117.7L397.5 122.4L396.1 127.1L394.6 131.8L393.0 136.5L391.3 141.3L389.6 146.1L387.8 150.8L386.0 155.7L384.1 160.5L382.1 165.3L380.0 170.2L377.9 175.1Z" class="f1" style="fill-opacity:.35"/><path d="M359.4 193.1L475.3 157.8L520.6 46.9L404.7 82.2Z" class="c2" fill="none" stroke-width="2" stroke-dasharray="5 4"/><circle class="line" cx="440" cy="120" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="440" y="218" font-size="15" text-anchor="middle">Φ(Q)</text><line class="line" x1="122" y1="120" x2="164" y2="120" stroke-width="2"/><path d="M174.0 120.0L164.0 125.0L164.0 115.0Z" style="fill:var(--text)"/><text x="148" y="106" font-size="13" text-anchor="middle">T⁻¹∘Φ</text><line class="line" x1="296" y1="120" x2="336" y2="120" stroke-width="2"/><path d="M346.0 120.0L336.0 125.0L336.0 115.0Z" style="fill:var(--text)"/><text x="321" y="106" font-size="15" text-anchor="middle" style="font-style:italic">T</text></svg></div>
+  <figcaption>
+    <b>図 8.3</b>補題 8.6 の考え方。$T^{-1}$ で引き戻すと、像は元の升目とほとんど同じ形になり、少し大きい立方体（茶色の破線）に収まる。それを $T$ で写せば、平行六面体に収まる。</figcaption>
+</figure>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\Psi = T^{-1} \circ \Phi$ とおくと、$D\Psi = T^{-1}D\Phi$ である。$Q$ の 1 辺を $h$ とする。補題 8.4 の (2) と同じく、平均値の定理により、$\Psi(Q)$ は 1 辺 $\lambda h$ の立方体に含まれる。よって、$\mu(\Psi(Q)) \le \lambda^n\mu(Q)$ である。$\Phi(Q) = T(\Psi(Q))$ なので、定理 8.5 により結論を得る。<span class="qed">∎</span>
+  </p>
+</div>
+
+<h3>第 4 段階: 足し合わせ、逆にたどる</h3>
+
+<div class="proof">
+  <p class="proof-plan">方針: まず $f \ge 0$ として、左辺が右辺以下であることを示す。次に、同じ不等式を逆写像 $\Phi^{-1}$ に使うと、逆向きの不等式になる。</p>
+  <p>
+    <span class="proof-head">定理 8.2 の証明</span>$g(\boldsymbol{u}) = f(\Phi(\boldsymbol{u}))\,|\det D\Phi(\boldsymbol{u})|$ とおく。$\Phi(K)$ が体積をもつことは、補題 8.4 の (3) で示した。</p>
+  <p>
+    <strong>(a) $f \ge 0$ なら、$\int_{\Phi(K)} f \le \int_K g$ である。</strong>$\varepsilon \gt 0$ とする。$K$ に近い点の全体 $K' \subset U$ を、補題 8.4 の証明の $A'$ と同じようにとる。$K'$ はコンパクトなので、$D\Phi$ は $K'$ 上で一様連続で、$(D\Phi)^{-1}$ は有界である。よって、$h$ が十分小さければ、$K$ に触れるどの升目の上でも、中心での微分を $T$ として、次が成り立つ。</p>
+  $$\|T^{-1}D\Phi(\boldsymbol{x})\|_\infty = \|I + T^{-1}(D\Phi(\boldsymbol{x}) - T)\|_\infty \le 1 + \varepsilon$$
+  <p>
+    $K$ に含まれる升目を $Q_i$（中心 $\boldsymbol{c}_i$）とし、$K$ に触れるが含まれない升目を $R_j$ とする。$h$ をさらに小さくして、$\sum_j \mu(R_j) \lt \varepsilon$ とする。また、$f \circ \Phi$ と $\det D\Phi$ の一様連続性により、次も成り立つとしてよい。</p>
+  $$\max_{Q_i}(f \circ \Phi) \cdot |\det D\Phi(\boldsymbol{c}_i)| \le \min_{Q_i} g + \varepsilon$$
+  <p>
+    $\Phi(K)$ は、$\Phi(Q_i)$ と $\Phi(R_j)$ で覆われる。$f \le M$, $\|D\Phi\|_\infty \le L$ とすると、$\mu(\Phi(R_j)) \le L^n\mu(R_j)$ である。補題 8.6 と合わせて、次を得る。</p>
+  $$\begin{aligned} \int_{\Phi(K)} f &\le \sum_i \max_{Q_i}(f \circ \Phi) \cdot \mu(\Phi(Q_i)) + M\sum_j \mu(\Phi(R_j)) \\ &\le (1 + \varepsilon)^n\sum_i \left(\min_{Q_i} g + \varepsilon\right)\mu(Q_i) + ML^n\varepsilon \\ &\le (1 + \varepsilon)^n\left(\int_K g + \varepsilon\mu(K)\right) + ML^n\varepsilon \end{aligned}$$
+  <p>$\varepsilon \to 0$ とすれば、求める不等式になる。</p>
+  <p>
+    <strong>(b) 逆向きの不等式。</strong>逆関数定理により、$\Phi(U)$ は開集合で、$\Phi^{-1} : \Phi(U) \to U$ は $C^1$ 級である。(a) を、写像 $\Phi^{-1}$、集合 $\Phi(K)$、関数 $g \ge 0$ に使うと、</p>
+  $$\int_K g \le \int_{\Phi(K)} g(\Phi^{-1}(\boldsymbol{x}))\,|\det D\Phi^{-1}(\boldsymbol{x})|\,d\boldsymbol{x}$$
+  <p>
+    となる。$D\Phi^{-1}(\boldsymbol{x})$ は、$D\Phi(\Phi^{-1}(\boldsymbol{x}))$ の逆行列なので、行列式どうしの積は 1 である。よって、右辺は $\int_{\Phi(K)} f$ に等しい。(a) と合わせて、等号が成り立つ。</p>
+  <p>
+    <strong>(c) 一般の $f$。</strong>$f + M \ge 0$ となる定数 $M$ をとる。$f + M$ と $M$ について公式が成り立つので、差をとれば、$f$ についても成り立つ。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (b) が、この証明の鍵である。上からの評価だけを示し、逆写像にも同じ評価を使うと、ずれる余地がなくなる。この方法は、シュワルツ（J. Schwartz）が 1954 年に発表した。</p>
+
+<!-- ================================================================ -->
+<h2 id="boundary"><span class="sec-no">5</span>境界での例外を許す</h2>
+
+<p>
+  じつは、定理 8.2 は、そのままでは極座標に使えない。円板全体を表すには $0 \le r \le R$, $0 \le \theta \le 2\pi$ とするが、$r = 0$ では行列式が 0 で、すべてが原点に写る。$\theta = 0$ と $\theta = 2\pi$ も、同じ点に写る。しかし、こうした例外は長方形の境界だけで起こり、境界の面積は 0 である。</p>
+
+<div class="box thm" id="thm-boundary">
+  <p class="box-title"><span class="box-kind">定理 8.7</span>境界では、例外があってもよい</p>
+  <p>
+    $\Phi : U \to \mathbb{R}^n$ を $C^1$ 級、$K \subset U$ を体積をもつコンパクト集合とする。$\Phi$ が $K$ の<strong>内部で</strong>単射で、そこで $\det D\Phi \ne 0$ なら、定理 8.2 の公式が成り立つ。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$K$ の内点の像は $\Phi(K)$ の内点なので、$\Phi(K)$ の境界は $\Phi(\partial K)$ に含まれ、体積 0 である。よって、$\Phi(K)$ は体積をもつ。</p>
+  <p>
+    $K$ の内部に含まれる升目の和集合を $K_h$ とする。$K_h$ は、$K$ の内部という開集合に含まれるコンパクト集合なので、定理 8.2 により、$K_h$ については公式が成り立つ。残りの $K \setminus K_h$ は、$\partial K$ に触れる升目で覆われる。その体積の和は、補題 8.4 の (1) により、$h \to 0$ のとき 0 に近づく。$\Phi(K) \setminus \Phi(K_h)$ は、それらの升目の像で覆われるので、体積はやはり 0 に近づく。$f$ と $f \circ \Phi \cdot |\det D\Phi|$ は有界だから、$K_h$ を $K$ に替えたときの両辺の変化は、どちらも 0 に近づく。よって、$K$ についても公式が成り立つ。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="examples"><span class="sec-no">6</span>座標を選んで計算する</h2>
+
+<div class="box ex" id="ex-polar">
+  <p class="box-title"><span class="box-kind">例 8.8</span>極座標</p>
+  <p>半径 $R$ の円板 $D$ の上の積分は、次のようになる。</p>
+  $$\iint_D f\,dx\,dy = \int_0^{2\pi}\left(\int_0^R f(r\cos\theta, r\sin\theta)\,r\,dr\right)d\theta$$
+  <p>
+    $f = 1$ なら $2\pi \cdot \frac{R^2}{2} = \pi R^2$ で、円の面積になる。$f = x^2 + y^2$ なら $2\pi\int_0^R r^3\,dr = \frac{\pi R^4}{2}$ である。$R = 1$ で $f = 2\sqrt{1 - x^2 - y^2}$ とすると、球の体積になる。</p>
+  $$2\pi\int_0^1 2\sqrt{1 - r^2}\,r\,dr = 2\pi\left[-\frac{2}{3}(1 - r^2)^{3/2}\right]_0^1 = \frac{4\pi}{3}$$
+  <p>縦横に切ると苦しかった根号が、<strong>倍率の $r$ のおかげで</strong>、すぐに積分できる形になった。</p>
+</div>
+
+<div class="box ex" id="ex-rotate">
+  <p class="box-title"><span class="box-kind">例 8.9</span>斜めの座標</p>
+  <p>
+    $D = \{(x, y) \mid |x| + |y| \le 1\}$ の上で、$(x + y)^2e^{x-y}$ を積分する。$u = x + y$, $v = x - y$ とおくと、範囲は $-1 \le u \le 1$, $-1 \le v \le 1$ になる。$x = \frac{u+v}{2}$, $y = \frac{u-v}{2}$ なので、行列式は $-\frac{1}{2}$ である。</p>
+  $$\begin{aligned} \iint_D (x + y)^2e^{x-y}\,dx\,dy &= \frac{1}{2}\int_{-1}^1 u^2\,du\int_{-1}^1 e^v\,dv \\ &= \frac{1}{3}\left(e - \frac{1}{e}\right) \end{aligned}$$
+  <p>変数を選ぶ手がかりは、2 つある。積分する範囲の形と、積分する関数の形である。この例では、両方が同じ変数を指している。</p>
+</div>
+
+<div class="box ex" id="ex-sphere">
+  <p class="box-title"><span class="box-kind">例 8.10</span>球座標</p>
+  <p>空間の点を、原点からの距離 $r$、$z$ 軸の正の向きからの角 $\theta$、$z$ 軸のまわりの角 $\varphi$ で表す。</p>
+  $$(x, y, z) = (r\sin\theta\cos\varphi, \ r\sin\theta\sin\varphi, \ r\cos\theta)$$
+  <p>ヤコビ行列式は、次のとおりである。</p>
+  $$\begin{vmatrix} \sin\theta\cos\varphi & r\cos\theta\cos\varphi & -r\sin\theta\sin\varphi \\ \sin\theta\sin\varphi & r\cos\theta\sin\varphi & r\sin\theta\cos\varphi \\ \cos\theta & -r\sin\theta & 0 \end{vmatrix} = r^2\sin\theta$$
+  <p>$0 \le \theta \le \pi$ なので、負にはならない。$f$ が $r$ だけの関数なら、半径 $R$ の球の上での積分は、次のようになる。</p>
+  $$\int_0^R f(r)r^2\,dr\int_0^\pi \sin\theta\,d\theta\int_0^{2\pi} d\varphi = \int_0^R f(r) \cdot 4\pi r^2\,dr$$
+  <p>$4\pi r^2$ は、半径 $r$ の球面の面積である。球を、薄い皮を重ねたものとみている。曲面の面積は、第 10 章で定める。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 430 360" width="430" role="img" aria-label="球座標の小さな升目"><line class="line" x1="150" y1="255" x2="56.1443" y2="318.822" stroke-width="1.3"/><path d="M47.9 324.4L53.3 314.7L59.0 323.0Z" style="fill:var(--text)"/><text x="35.875" y="332.445" font-size="15" text-anchor="middle" style="font-style:italic">x</text><line class="line" x1="150" y1="255" x2="368.78" y2="268.818" stroke-width="1.3"/><path d="M378.8 269.4L368.5 273.8L369.1 263.8Z" style="fill:var(--text)"/><text x="392.76" y="275.448" font-size="15" text-anchor="middle" style="font-style:italic">y</text><line class="line" x1="150" y1="255" x2="150" y2="34.1975" stroke-width="1.3"/><path d="M150.0 24.2L155.0 34.2L145.0 34.2Z" style="fill:var(--text)"/><text x="136" y="32.1975" font-size="15" text-anchor="middle" style="font-style:italic">z</text><line class="line-muted" x1="150" y1="255" x2="180.137" y2="179.514" stroke-width="1.2"/><line class="line-muted" x1="150" y1="255" x2="198.452" y2="312.091" stroke-width="1" stroke-dasharray="4 4"/><line class="line-muted" x1="198.452" y1="312.091" x2="198.452" y2="213.897" stroke-width="1" stroke-dasharray="4 4"/><line class="line-muted" x1="150" y1="255" x2="266.473" y2="296.23" stroke-width="1" stroke-dasharray="4 4"/><line class="line-muted" x1="266.473" y1="296.23" x2="266.473" y2="198.036" stroke-width="1" stroke-dasharray="4 4"/><path d="M189.4 156.3L193.1 155.6L196.8 155.0L200.4 154.3L204.0 153.6L207.6 152.8L211.2 152.1L214.7 151.3L218.2 150.5L221.6 149.7L225.1 148.8L228.4 148.0L231.8 147.1L235.1 146.2L238.3 145.3L241.6 144.3L244.7 143.4L246.3 146.6L247.9 149.8L249.4 153.1L250.9 156.4L252.4 159.7L253.9 163.1L255.3 166.5L256.6 169.9L258.0 173.3L259.3 176.8L260.6 180.3L261.8 183.8L263.0 187.3L264.2 190.9L265.4 194.4L266.5 198.0L262.6 199.2L258.6 200.4L254.6 201.5L250.6 202.6L246.4 203.7L242.3 204.7L238.1 205.8L233.8 206.8L229.5 207.8L225.2 208.7L220.8 209.6L216.4 210.6L212.0 211.4L207.5 212.3L203.0 213.1L198.5 213.9L198.0 210.2L197.5 206.4L197.0 202.7L196.5 199.0L196.0 195.3L195.5 191.7L194.9 188.0L194.4 184.4L193.8 180.8L193.2 177.2L192.6 173.7L192.0 170.1L191.4 166.6L190.7 163.2L190.1 159.7Z" class="f1" style="fill-opacity:0.22"/><path d="M180.1 179.5L180.7 178.1L181.3 176.6L181.9 175.2L182.5 173.7L183.0 172.3L183.6 170.8L184.2 169.4L184.8 167.9L185.4 166.4L185.9 165.0L186.5 163.5L187.1 162.1L187.7 160.6L188.3 159.2L188.8 157.7L189.4 156.3L190.1 159.7L190.7 163.2L191.4 166.6L192.0 170.1L192.6 173.7L193.2 177.2L193.8 180.8L194.4 184.4L194.9 188.0L195.5 191.7L196.0 195.3L196.5 199.0L197.0 202.7L197.5 206.4L198.0 210.2L198.5 213.9L197.7 214.5L197.0 215.1L196.3 215.7L195.6 216.3L194.9 216.9L194.2 217.5L193.5 218.1L192.8 218.7L192.0 219.3L191.3 219.9L190.6 220.5L189.9 221.2L189.2 221.8L188.5 222.4L187.8 223.0L187.1 223.6L186.7 220.7L186.3 217.9L186.0 215.0L185.6 212.2L185.2 209.4L184.8 206.6L184.4 203.8L183.9 201.0L183.5 198.3L183.0 195.5L182.6 192.8L182.1 190.1L181.6 187.4L181.1 184.8L180.6 182.1Z" class="f1" style="fill-opacity:0.45"/><path d="M180.1 179.5L183.0 179.0L185.8 178.5L188.5 178.0L191.3 177.4L194.0 176.9L196.8 176.3L199.5 175.7L202.1 175.1L204.8 174.5L207.4 173.8L210.0 173.2L212.5 172.5L215.1 171.8L217.6 171.1L220.0 170.4L222.4 169.6L223.8 168.0L225.2 166.4L226.6 164.7L228.0 163.1L229.4 161.4L230.8 159.8L232.2 158.2L233.6 156.5L235.0 154.9L236.4 153.2L237.8 151.6L239.2 150.0L240.6 148.3L241.9 146.7L243.3 145.0L244.7 143.4L241.6 144.3L238.3 145.3L235.1 146.2L231.8 147.1L228.4 148.0L225.1 148.8L221.6 149.7L218.2 150.5L214.7 151.3L211.2 152.1L207.6 152.8L204.0 153.6L200.4 154.3L196.8 155.0L193.1 155.6L189.4 156.3L188.8 157.7L188.3 159.2L187.7 160.6L187.1 162.1L186.5 163.5L185.9 165.0L185.4 166.4L184.8 167.9L184.2 169.4L183.6 170.8L183.0 172.3L182.5 173.7L181.9 175.2L181.3 176.6L180.7 178.1Z" class="f1" style="fill-opacity:0.32"/><path class="c1" fill="none" stroke-width="2" d="M180.1 179.5L182.0 179.2L183.9 178.9L185.8 178.5L187.6 178.2L189.5 177.8L191.3 177.4L193.1 177.1L195.0 176.7L196.8 176.3L198.6 175.9L200.4 175.5L202.1 175.1L203.9 174.7L205.7 174.2L207.4 173.8L209.1 173.4L210.8 172.9L212.5 172.5L214.2 172.0L215.9 171.6L217.6 171.1L219.2 170.6L220.8 170.1L222.4 169.6"/><path class="c1" fill="none" stroke-width="2" d="M189.4 156.3L191.9 155.9L194.3 155.4L196.8 155.0L199.2 154.5L201.6 154.0L204.0 153.6L206.4 153.1L208.8 152.6L211.2 152.1L213.5 151.6L215.8 151.0L218.2 150.5L220.5 149.9L222.8 149.4L225.1 148.8L227.3 148.3L229.6 147.7L231.8 147.1L234.0 146.5L236.2 145.9L238.3 145.3L240.5 144.7L242.6 144.0L244.7 143.4"/><path class="c1" fill="none" stroke-width="2" d="M198.5 213.9L201.5 213.4L204.5 212.8L207.5 212.3L210.5 211.7L213.4 211.1L216.4 210.6L219.3 210.0L222.3 209.3L225.2 208.7L228.1 208.1L231.0 207.4L233.8 206.8L236.7 206.1L239.5 205.4L242.3 204.7L245.1 204.0L247.8 203.3L250.6 202.6L253.3 201.9L256.0 201.1L258.6 200.4L261.3 199.6L263.9 198.8L266.5 198.0"/><path class="c1" fill="none" stroke-width="2" d="M180.1 179.5L180.5 178.5L180.9 177.6L181.3 176.6L181.7 175.6L182.1 174.7L182.5 173.7L182.8 172.7L183.2 171.8L183.6 170.8L184.0 169.8L184.4 168.9L184.8 167.9L185.2 166.9L185.5 166.0L185.9 165.0L186.3 164.0L186.7 163.1L187.1 162.1L187.5 161.1L187.9 160.2L188.3 159.2L188.6 158.2L189.0 157.3L189.4 156.3"/><path class="c1" fill="none" stroke-width="2" d="M222.4 169.6L223.4 168.6L224.3 167.5L225.2 166.4L226.2 165.3L227.1 164.2L228.0 163.1L228.9 162.0L229.9 160.9L230.8 159.8L231.7 158.7L232.7 157.6L233.6 156.5L234.5 155.4L235.4 154.3L236.4 153.2L237.3 152.1L238.2 151.0L239.2 150.0L240.1 148.9L241.0 147.8L241.9 146.7L242.9 145.6L243.8 144.5L244.7 143.4"/><path class="c1" fill="none" stroke-width="2" d="M187.1 223.6L187.5 223.2L188.0 222.8L188.5 222.4L189.0 222.0L189.4 221.6L189.9 221.2L190.4 220.7L190.9 220.3L191.3 219.9L191.8 219.5L192.3 219.1L192.8 218.7L193.2 218.3L193.7 217.9L194.2 217.5L194.7 217.1L195.1 216.7L195.6 216.3L196.1 215.9L196.6 215.5L197.0 215.1L197.5 214.7L198.0 214.3L198.5 213.9"/><path class="c1" fill="none" stroke-width="2" d="M266.5 198.0L265.7 195.6L265.0 193.3L264.2 190.9L263.4 188.5L262.6 186.1L261.8 183.8L261.0 181.4L260.2 179.1L259.3 176.8L258.4 174.5L257.5 172.2L256.6 169.9L255.7 167.6L254.8 165.3L253.9 163.1L252.9 160.8L251.9 158.6L250.9 156.4L249.9 154.2L248.9 152.0L247.9 149.8L246.9 147.7L245.8 145.5L244.7 143.4"/><path class="c1" fill="none" stroke-width="2" d="M180.1 179.5L180.5 181.3L180.8 183.0L181.1 184.8L181.5 186.5L181.8 188.3L182.1 190.1L182.4 191.9L182.7 193.7L183.0 195.5L183.3 197.3L183.6 199.2L183.9 201.0L184.2 202.9L184.5 204.7L184.8 206.6L185.0 208.4L185.3 210.3L185.6 212.2L185.8 214.1L186.1 216.0L186.3 217.9L186.6 219.8L186.8 221.7L187.1 223.6"/><path class="c1" fill="none" stroke-width="2" d="M189.4 156.3L189.9 158.6L190.3 160.9L190.7 163.2L191.2 165.5L191.6 167.8L192.0 170.1L192.4 172.5L192.8 174.8L193.2 177.2L193.6 179.6L194.0 182.0L194.4 184.4L194.7 186.8L195.1 189.2L195.5 191.7L195.8 194.1L196.2 196.6L196.5 199.0L196.9 201.5L197.2 203.9L197.5 206.4L197.8 208.9L198.1 211.4L198.5 213.9"/><path class="c1" fill="none" stroke-width="1" d="M239.1 211.4L237.1 212.0L235.1 212.6L233.1 213.2L231.0 213.8L229.0 214.4L226.9 214.9L224.8 215.5L222.7 216.0L220.6 216.6L218.4 217.1L216.3 217.6L214.1 218.1L211.9 218.6L209.7 219.1L207.5 219.6L205.3 220.1L203.0 220.6L200.8 221.0L198.5 221.5L196.2 221.9L194.0 222.3L191.7 222.8L189.4 223.2L187.1 223.6" stroke-dasharray="3 3"/><path class="c1" fill="none" stroke-width="1" d="M239.1 211.4L240.2 210.9L241.4 210.3L242.5 209.8L243.6 209.2L244.8 208.6L245.9 208.1L247.1 207.5L248.2 207.0L249.3 206.4L250.5 205.9L251.6 205.3L252.8 204.7L253.9 204.2L255.1 203.6L256.2 203.1L257.3 202.5L258.5 201.9L259.6 201.4L260.8 200.8L261.9 200.3L263.0 199.7L264.2 199.2L265.3 198.6L266.5 198.0" stroke-dasharray="3 3"/><path class="c1" fill="none" stroke-width="1" d="M239.1 211.4L238.5 209.6L237.9 207.8L237.3 206.0L236.7 204.1L236.1 202.3L235.5 200.5L234.9 198.7L234.2 197.0L233.6 195.2L232.9 193.4L232.2 191.7L231.6 189.9L230.9 188.2L230.1 186.4L229.4 184.7L228.7 183.0L227.9 181.3L227.2 179.6L226.4 177.9L225.6 176.2L224.9 174.6L224.1 172.9L223.3 171.3L222.4 169.6" stroke-dasharray="3 3"/><path class="c2" fill="none" stroke-width="3" d="M180.1 179.5L180.5 178.5L180.9 177.6L181.3 176.6L181.7 175.6L182.1 174.7L182.5 173.7L182.8 172.7L183.2 171.8L183.6 170.8L184.0 169.8L184.4 168.9L184.8 167.9L185.2 166.9L185.5 166.0L185.9 165.0L186.3 164.0L186.7 163.1L187.1 162.1L187.5 161.1L187.9 160.2L188.3 159.2L188.6 158.2L189.0 157.3L189.4 156.3"/><path class="c2" fill="none" stroke-width="3" d="M180.1 179.5L180.5 181.3L180.8 183.0L181.1 184.8L181.5 186.5L181.8 188.3L182.1 190.1L182.4 191.9L182.7 193.7L183.0 195.5L183.3 197.3L183.6 199.2L183.9 201.0L184.2 202.9L184.5 204.7L184.8 206.6L185.0 208.4L185.3 210.3L185.6 212.2L185.8 214.1L186.1 216.0L186.3 217.9L186.6 219.8L186.8 221.7L187.1 223.6"/><path class="c2" fill="none" stroke-width="3" d="M189.4 156.3L191.9 155.9L194.3 155.4L196.8 155.0L199.2 154.5L201.6 154.0L204.0 153.6L206.4 153.1L208.8 152.6L211.2 152.1L213.5 151.6L215.8 151.0L218.2 150.5L220.5 149.9L222.8 149.4L225.1 148.8L227.3 148.3L229.6 147.7L231.8 147.1L234.0 146.5L236.2 145.9L238.3 145.3L240.5 144.7L242.6 144.0L244.7 143.4"/><text x="180.773" y="157.901" font-size="14" text-anchor="end" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">Δr</text><text x="176.926" y="209.013" font-size="14" text-anchor="end" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">rΔθ</text><text x="222.174" y="138.494" font-size="14" text-anchor="start" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">r sin θ Δφ</text></svg></div>
+  <figcaption>
+    <b>図 8.4</b>球座標の小さな升目。3 つの辺は、およそ $\Delta r$、$r\Delta\theta$、$r\sin\theta\,\Delta\varphi$ で、互いに直交する。体積は、それらの積 $r^2\sin\theta\,\Delta r\,\Delta\theta\,\Delta\varphi$ に近い。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="gauss"><span class="sec-no">7</span>広義の重積分と、ガウス積分</h2>
+
+<p>
+  平面全体のような、有界でない範囲の上でも積分したい。1 変数なら、区間の端を動かせばよかった。平面では、広げ方がいろいろある。円板で広げるか、正方形で広げるか。答えが広げ方で変わっては困る。そこで、まず負の値をとらない関数で考える。</p>
+
+<div class="box def" id="def-improper">
+  <p class="box-title"><span class="box-kind">定義 8.11</span>広義の重積分</p>
+  <p>
+    $D \subset \mathbb{R}^n$ とし、$f : D \to \mathbb{R}$ を連続関数とする。</p>
+  <ul>
+    <li>(1) $f \ge 0$ のとき、$D$ に含まれ、体積をもつコンパクト集合 $K$ をすべて考える。$\int_K f$ の上限が有限なら、<span class="term">広義積分</span> $\int_D f$ は収束するといい、上限をその値とする。</li>
+    <li>(2) 一般の $f$ では、$\int_D |f|$ が収束するとき、$\int_D f$ は収束するという。$f^+ = \frac{|f| + f}{2}$, $f^- = \frac{|f| - f}{2}$ とし、値を $\int_D f^+ - \int_D f^-$ とする。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-exhaust">
+  <p class="box-title"><span class="box-kind">定理 8.12</span>どの広げ方でも、同じ値になる</p>
+  <p>$f \ge 0$ とする。</p>
+  <ul>
+    <li>(1) $K_1 \subset K_2 \subset \cdots$ は、$D$ に含まれ、体積をもつコンパクト集合の列で、$D$ に含まれるどのコンパクト集合も、ある $K_m$ に含まれるとする。このとき、$\int_D f = \displaystyle\lim_{m \to \infty}\int_{K_m} f$ である（一方が有限なら、他方も有限である）。</li>
+    <li>(2) $U$, $V$ を開集合、$\Phi : U \to V$ を $C^1$ 級の全単射とし、つねに $\det D\Phi \ne 0$ とする。このとき、$\int_V f = \int_U (f \circ \Phi)\,|\det D\Phi|$ である（一方が収束すれば、他方も収束する）。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $\int_{K_m} f$ は増加し、どれも $\int_D f$ 以下である。また、どの $K$ もある $K_m$ に含まれるので、$\int_K f \le \int_{K_m} f \le \lim \int_{K_m} f$ である。$K$ について上限をとればよい。</p>
+  <p>
+    (2) $K$ が $U$ の中で、体積をもつコンパクト集合の全体を動くとき、$\Phi(K)$ は $V$ の中で、同じ種類の集合の全体を動く（補題 8.4 の (3) を、$\Phi$ と $\Phi^{-1}$ に使う）。定理 8.2 の両辺の上限をとればよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-gauss">
+  <p class="box-title"><span class="box-kind">定理 8.13</span>ガウス積分</p>
+  $$\int_{-\infty}^{\infty} e^{-x^2}dx = \sqrt{\pi}$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 平面全体での $e^{-(x^2+y^2)}$ の積分を、円板で広げて求め、正方形で広げて求める。2 つの答えは等しい。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>円板で広げる。</strong>半径 $R$ の円板の上の積分は、極座標により、次のようになる。</p>
+  $$2\pi\int_0^R e^{-r^2}r\,dr = 2\pi\left[-\frac{1}{2}e^{-r^2}\right]_0^R = \pi(1 - e^{-R^2})$$
+  <p>$R \to \infty$ とすると、$\pi$ に近づく。</p>
+  <p>
+    <strong>正方形で広げる。</strong>$[-R, R] \times [-R, R]$ の上では、$e^{-(x^2+y^2)} = e^{-x^2}e^{-y^2}$ なので、積分は $\left(\int_{-R}^R e^{-x^2}dx\right)^2$ である。</p>
+  <p>
+    円板の列も、正方形の列も、平面のどんなコンパクト集合もいつかは含む。定理 8.12 により、2 つの極限は等しい。よって、$\left(\int_{-\infty}^{\infty} e^{-x^2}dx\right)^2 = \pi$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="widget" id="gauss-fig">
+  <p class="widget-title"><span class="tag">図 8.5 操作できます</span>円板で、正方形をはさむ</p>
+  <p class="note">左は、1 辺 $2R$ の正方形と、その内側と外側の円板である。右は、それぞれの上での $e^{-(x^2+y^2)}$ の積分を、$R$ のグラフにしたものである。</p>
+  <div class="row two">
+    <span><label for="gs-r">大きさ <output id="gs-r-out" for="gs-r"></output></label><input type="range" id="gs-r" min="1" max="30" step="1" value="10"></span>
+  </div>
+  <svg id="gs-svg" viewBox="0 0 600 290" role="img" aria-label="左に正方形と 2 つの円板、右に積分の値のグラフ"></svg>
+  <p class="verdict" id="gs-verdict" role="status"></p>
+</div>
+
+<p>
+  $e^{-x^2}$ の原始関数は、よく知っている関数では書けない。それでも、全体の積分は求まった。第 3 章の問 9 では、積分記号下の微分で同じ値を求めた。今度は、$\pi$ が現れた理由も見えている。</p>
+
+<!-- ================================================================ -->
+<h2 id="gamma"><span class="sec-no">8</span>ガンマ関数: 階乗をつなぐ</h2>
+
+<p>
+  $n!$ は、自然数でしか意味をもたない。では、$\frac{1}{2}$ の階乗は何だろうか。部分積分を繰り返すと、$\int_0^\infty x^ne^{-x}dx = n!$ が分かる。左辺なら、$n$ が自然数でなくても意味をもつ。</p>
+
+<div class="box def" id="def-gamma">
+  <p class="box-title"><span class="box-kind">定義 8.14</span>ガンマ関数とベータ関数</p>
+  <p>$s, p, q \gt 0$ とする。次の関数 $\Gamma$ を<span class="term">ガンマ関数</span>、$B$ を<span class="term">ベータ関数</span>という。</p>
+  $$\begin{aligned} \Gamma(s) &= \int_0^\infty x^{s-1}e^{-x}dx \\ B(p, q) &= \int_0^1 t^{p-1}(1 - t)^{q-1}dt \end{aligned}$$
+</div>
+
+<p>
+  どちらも収束する。$0$ の近くでは $x^{s-1}$ と比べればよく、$s \gt 0$ なので収束する。$x$ が大きいところでは、$x^{s-1}e^{-x}$ は $e^{-x/2}$ の定数倍で抑えられる。$B$ の両端も、$0$ の近くと同じである。</p>
+
+<div class="box thm" id="thm-gamma">
+  <p class="box-title"><span class="box-kind">定理 8.15</span>ガンマ関数の性質</p>
+  <ul>
+    <li>(1) $\Gamma(s + 1) = s\Gamma(s)$ である。とくに、自然数 $n$ について $\Gamma(n + 1) = n!$ である。</li>
+    <li>(2) $\Gamma\left(\frac{1}{2}\right) = \sqrt{\pi}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 部分積分により、$\int_0^\infty x^se^{-x}dx = \left[-x^se^{-x}\right]_0^\infty + s\int_0^\infty x^{s-1}e^{-x}dx$ で、第 1 項は 0 である。$\Gamma(1) = 1$ なので、繰り返せば $\Gamma(n + 1) = n!$ となる。</p>
+  <p>
+    (2) $x = t^2$ と置換すると、$\Gamma\left(\frac{1}{2}\right) = \int_0^\infty \frac{1}{t}e^{-t^2} \cdot 2t\,dt = 2\int_0^\infty e^{-t^2}dt = \sqrt{\pi}$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  「$\frac{1}{2}$ の階乗」は、$\Gamma\left(\frac{3}{2}\right) = \frac{1}{2}\Gamma\left(\frac{1}{2}\right) = \frac{\sqrt{\pi}}{2}$ である。次の定理では、2 変数の変数変換が、1 変数の積分どうしの関係を導く。</p>
+
+<div class="box thm" id="thm-beta">
+  <p class="box-title"><span class="box-kind">定理 8.16</span>ベータ関数とガンマ関数</p>
+  $$B(p, q) = \frac{\Gamma(p)\Gamma(q)}{\Gamma(p + q)}$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $\Gamma(p)\Gamma(q)$ を、$x \gt 0$, $y \gt 0$ の上の重積分とみる。$e^{-x-y}$ があるので、和 $u = x + y$ と、その中での $x$ の割合 $v$ を、新しい変数にする。</p>
+  <p>
+    <span class="proof-head">証明</span>$V = \{x \gt 0, \ y \gt 0\}$ を正方形 $\left[\frac{1}{m}, m\right] \times \left[\frac{1}{m}, m\right]$ で広げると、定理 8.12 の (1) により、</p>
+  $$\Gamma(p)\Gamma(q) = \iint_V x^{p-1}y^{q-1}e^{-x-y}\,dx\,dy$$
+  <p>
+    である。$U = \{u \gt 0, \ 0 \lt v \lt 1\}$ とし、$\Phi(u, v) = (uv, u(1 - v))$ とおく。$u = x + y$, $v = \frac{x}{x+y}$ と戻せるので、$\Phi$ は $U$ から $V$ への全単射である。行列式は $v \cdot (-u) - u(1 - v) = -u$ である。定理 8.12 の (2) により、次のようになる。</p>
+  $$\begin{aligned} \Gamma(p)\Gamma(q) &= \iint_U (uv)^{p-1}(u(1 - v))^{q-1}e^{-u}\,u\,du\,dv \\ &= \int_0^\infty u^{p+q-1}e^{-u}du\int_0^1 v^{p-1}(1 - v)^{q-1}dv \\ &= \Gamma(p + q)B(p, q) \end{aligned}$$
+  <p>2 行目では、$U$ を長方形で広げ、積に分けた。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  たとえば、$t = \sin^2\theta$ と置換すると、$B(p, q) = 2\int_0^{\pi/2} \sin^{2p-1}\theta\cos^{2q-1}\theta\,d\theta$ になる。$\sin$ と $\cos$ のべきの積分は、すべてガンマ関数で書ける。$p = q = \frac{1}{2}$ とすると、$\pi = \Gamma\left(\frac{1}{2}\right)^2$ で、ガウス積分がもう一度得られる。</p>
+
+<!-- ================================================================ -->
+<h2 id="mistakes"><span class="sec-no">9</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>$dx\,dy$ は、$dr\,d\theta$ に置き換えればよい</p>
+  <p>
+    倍率の $r$ が抜けている。この計算では、半径 $R$ の円の面積が $\int_0^{2\pi}\int_0^R dr\,d\theta = 2\pi R$ になってしまう。長さの次元をもつ量で、面積ではありえない。次元を確かめると、この間違いには気づきやすい。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>行列式が負なら、積分の符号が変わる</p>
+  <p>
+    変わらない。公式で使うのは、行列式の絶対値である。たとえば、$x$ と $y$ を入れ替える写像の行列式は $-1$ だが、図形を裏返しても、面積は変わらない。符号は、写像が向きを保つか、裏返すかを表している。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$\det D\Phi \ne 0$ なら、単射かどうかは確かめなくてよい</p>
+  <p>
+    正しくない。$\Phi(u, v) = (e^u\cos v, e^u\sin v)$ の行列式は $e^{2u}$ で、0 にならない。しかし、$0 \le u \le 1$, $0 \le v \le 4\pi$ の像は、円環を 2 周する。$|\det D\Phi|$ の積分は、円環の面積の 2 倍になる。行列式で分かるのは、小さな範囲で単射だということだけである（第 5 章の例 5.5）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>広義の重積分は、計算しやすい広げ方で極限をとればよい</p>
+  <p>
+    $|f|$ の積分が収束しないと、正しくない。$f(x, y) = \sin(x^2 + y^2)$ を、半径 $R$ の円板の上で積分すると、$\pi(1 - \cos R^2)$ となり、振動して収束しない。一方、正方形 $[-R, R] \times [-R, R]$ の上の積分は、$\pi$ に収束する。加法定理で 1 変数の積分に分けられ、$\int_{-\infty}^{\infty} \sin x^2\,dx = \int_{-\infty}^{\infty} \cos x^2\,dx = \sqrt{\frac{\pi}{2}}$ となるからである（この値は「複素解析」で示す）。条件収束する級数の和が、足す順序で変わるのと同じ現象である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">10</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の写像のヤコビ行列式を求めよ。また、それが 0 になる点を答えよ。</p>
+  <ol type="a">
+    <li>$\Phi(u, v) = (u^2 - v^2, 2uv)$</li>
+    <li>$\Phi(u, v) = (u + v, uv)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $2u \cdot 2u - (-2v) \cdot 2v = 4(u^2 + v^2)$ である。0 になるのは、原点だけである。</p>
+      <p>(b) $1 \cdot u - 1 \cdot v = u - v$ である。0 になるのは、直線 $u = v$ の上である。$(u, v)$ と $(v, u)$ は同じ点に写るので、この直線を境に、像は折り返される。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>極座標を使って、次の重積分を求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\iint_D \frac{dx\,dy}{x^2 + y^2}$, $D$ は $1 \le x^2 + y^2 \le 4$</li>
+    <li>$\displaystyle\iint_D xy\,dx\,dy$, $D$ は $x^2 + y^2 \le 1$, $x \ge 0$, $y \ge 0$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $\displaystyle 2\pi\int_1^2 \frac{1}{r^2} \cdot r\,dr = 2\pi\log 2$</p>
+      <p>(b) $\displaystyle \int_0^1 r^3\,dr\int_0^{\pi/2} \cos\theta\sin\theta\,d\theta = \frac{1}{4} \cdot \frac{1}{2} = \frac{1}{8}$</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$a, b, c \gt 0$ とする。楕円 $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} \le 1$ の面積と、楕円体 $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} + \dfrac{z^2}{c^2} \le 1$ の体積を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>楕円は、単位円板を線形写像 $(u, v) \mapsto (au, bv)$ で写したものである。行列式は $ab$ なので、面積は $\pi ab$ である。同じように、楕円体の体積は $\frac{4\pi}{3}abc$ である。</p>
+      <p>面積がこれほど簡単なのに対し、楕円の周の長さは、よく知っている関数では書けない。線形写像は、面積を一定の倍率で変えるが、長さの倍率は向きによって違うからである。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$x \gt 0$, $y \gt 0$ の範囲で、曲線 $xy = 1$, $xy = 2$ と直線 $y = x$, $y = 3x$ に囲まれた図形の面積を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $u = xy$, $v = \frac{y}{x}$ とおくと、範囲は $1 \le u \le 2$, $1 \le v \le 3$ になる。$x = \sqrt{\frac{u}{v}}$, $y = \sqrt{uv}$ と戻せるので、単射である。行列式は、逆向きに計算するほうがやさしい。</p>
+      $$\frac{\partial(u, v)}{\partial(x, y)} = \begin{vmatrix} y & x \\[0.4em] -\frac{y}{x^2} & \frac{1}{x} \end{vmatrix} = \frac{2y}{x} = 2v$$
+      <p>求める行列式は、その逆数 $\frac{1}{2v}$ である。面積は、次のようになる。</p>
+      $$\int_1^2 du\int_1^3 \frac{dv}{2v} = \frac{\log 3}{2}$$
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>（正規分布）$m$ を実数、$\sigma \gt 0$ とし、$p(x) = \dfrac{1}{\sqrt{2\pi}\,\sigma}e^{-\frac{(x-m)^2}{2\sigma^2}}$ とおく。次を示せ。</p>
+  <ol type="a">
+    <li>$\displaystyle\int_{-\infty}^{\infty} p(x)\,dx = 1$</li>
+    <li>$\displaystyle\int_{-\infty}^{\infty} (x - m)^2p(x)\,dx = \sigma^2$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$x = m + \sqrt{2}\,\sigma t$ と置換する。$dx = \sqrt{2}\,\sigma\,dt$ である。</p>
+      <p>(a) 積分は $\frac{1}{\sqrt{\pi}}\int_{-\infty}^{\infty} e^{-t^2}dt = 1$ となる。</p>
+      <p>
+        (b) 積分は $\frac{2\sigma^2}{\sqrt{\pi}}\int_{-\infty}^{\infty} t^2e^{-t^2}dt$ となる。部分積分により、</p>
+      $$\int_{-\infty}^{\infty} t \cdot te^{-t^2}dt = \left[-\frac{t}{2}e^{-t^2}\right]_{-\infty}^{\infty} + \frac{1}{2}\int_{-\infty}^{\infty} e^{-t^2}dt = \frac{\sqrt{\pi}}{2}$$
+      <p>なので、値は $\sigma^2$ である。<span class="qed">∎</span></p>
+      <p>$m$ は平均、$\sigma^2$ は分散である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$s \gt 0$ とする。次の広義積分が収束するための $s$ の条件と、そのときの値を求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\iint_{x^2+y^2 \ge 1} \frac{dx\,dy}{(x^2 + y^2)^s}$</li>
+    <li>$\displaystyle\iint_{0 \lt x^2+y^2 \le 1} \frac{dx\,dy}{(x^2 + y^2)^s}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 円環 $1 \le r \le R$ で広げると、$2\pi\int_1^R r^{1-2s}dr$ である。$R \to \infty$ で収束するのは、$1 - 2s \lt -1$、つまり $s \gt 1$ のときで、値は $\frac{\pi}{s-1}$ である。</p>
+      <p>
+        (b) 円環 $\delta \le r \le 1$ で広げると、$2\pi\int_\delta^1 r^{1-2s}dr$ である。$\delta \to 0$ で収束するのは、$s \lt 1$ のときで、値は $\frac{\pi}{1-s}$ である。</p>
+      <p>距離 $r$ の関数としては $r^{-2s}$ なので、境目は $r^{-2}$ である。1 変数では $x^{-1}$ が境目だった。$n$ 変数では、倍率 $r^{n-1}$ のために、境目は $r^{-n}$ になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$\mathbb{R}^n$ の半径 1 の球の体積 $V_n$ は、次の式で表されることを示せ。第 7 章の問 9 の $V_n = \dfrac{2\pi}{n}V_{n-2}$ を使ってよい。</p>
+  $$V_n = \frac{\pi^{n/2}}{\Gamma\left(\frac{n}{2} + 1\right)}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>右辺を $W_n$ とおく。$\Gamma\left(\frac{n}{2} + 1\right) = \frac{n}{2}\Gamma\left(\frac{n}{2}\right)$ なので、$n \ge 3$ のとき、次が成り立つ。</p>
+      $$W_n = \frac{2\pi}{n} \cdot \frac{\pi^{(n-2)/2}}{\Gamma\left(\frac{n-2}{2} + 1\right)} = \frac{2\pi}{n}W_{n-2}$$
+      <p>
+        つまり、$V_n$ と同じ漸化式を満たす。$W_1 = \frac{\sqrt{\pi}}{\Gamma(3/2)} = 2 = V_1$, $W_2 = \frac{\pi}{\Gamma(2)} = \pi = V_2$ である。よって、すべての $n$ で $V_n = W_n$ が成り立つ。<span class="qed">∎</span>
+      </p>
+      <p>$n$ が偶数か奇数かで形の違う式が、ガンマ関数によって 1 つにまとまった。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（バーゼル問題）$\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}$ を、重積分を使って示そう。「解析 I」第 9 章の問 10 の別証明である。$D$ を、正方形 $[0, 1] \times [0, 1]$ から点 $(1, 1)$ を除いた集合とし、$I = \displaystyle\iint_D \frac{dx\,dy}{1 - xy}$ とおく。</p>
+  <ol type="a">
+    <li>$I = \displaystyle\sum_{n=1}^{\infty} \frac{1}{n^2}$ を示せ。</li>
+    <li>$x = u - v$, $y = u + v$ と変換して、$I = \dfrac{\pi^2}{6}$ を示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $0 \lt a \lt 1$ とし、$Q_a = [0, a] \times [0, a]$ とおく。$Q_a$ 上では、$\frac{1}{1-xy} = \sum_{n=1}^{\infty} (xy)^{n-1}$ は一様収束するので、項別に積分できる。</p>
+      $$\iint_{Q_a} \frac{dx\,dy}{1 - xy} = \sum_{n=1}^{\infty} \left(\int_0^a x^{n-1}dx\right)^2 = \sum_{n=1}^{\infty} \frac{a^{2n}}{n^2}$$
+      <p>
+        右辺は、$0 \le a \le 1$ で一様収束するので（第 1 章の定理 1.10）、$a \to 1$ のとき $\sum \frac{1}{n^2}$ に近づく。また、$D$ に含まれるコンパクト集合 $K$ の上で、$\frac{1}{1-xy}$ は有界である。$K$ のうち $Q_a$ の外にある部分の面積は 0 に近づくので、$K$ の上の積分は $\sum \frac{1}{n^2}$ 以下である。よって、$I = \sum \frac{1}{n^2}$ である。</p>
+      <p>
+        (b) 行列式は 2 で、$1 - xy = 1 - u^2 + v^2$ である。$(u, v)$ の範囲は、$(0, 0)$, $\left(\frac{1}{2}, \pm\frac{1}{2}\right)$, $(1, 0)$ を頂点とする正方形から、$(1, 0)$ を除いたものになる。$u \le b$ の部分で広げ（$b \to 1$）、$v \ge 0$ の側を 2 倍する。$w = \sqrt{1 - u^2}$ とおくと、</p>
+      $$\int_0^c \frac{dv}{w^2 + v^2} = \frac{1}{w}\arctan\frac{c}{w}$$
+      <p>なので、次のようになる。</p>
+      $$I = 4\int_0^{1/2} \frac{1}{w}\arctan\frac{u}{w}\,du + 4\int_{1/2}^1 \frac{1}{w}\arctan\frac{1 - u}{w}\,du$$
+      <p>
+        第 1 項で $u = \sin t$ とおくと、$\arctan(\tan t) = t$ なので、$4\int_0^{\pi/6} t\,dt = \frac{\pi^2}{18}$ である。第 2 項で $u = \cos t$ とおくと、$\frac{1 - \cos t}{\sin t} = \tan\frac{t}{2}$ なので、$4\int_0^{\pi/3} \frac{t}{2}\,dt = \frac{\pi^2}{9}$ である。和は $\frac{\pi^2}{6}$ になる。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（行列式が 0 の点の像）$U \subset \mathbb{R}^2$ を開集合、$\Phi : U \to \mathbb{R}^2$ を $C^1$ 級、$K \subset U$ をコンパクト集合とする。$C = \{\boldsymbol{u} \in K \mid \det D\Phi(\boldsymbol{u}) = 0\}$ とおくと、$\Phi(C)$ の面積は 0 であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p class="proof-plan">方針: 行列式が 0 の点では、微分は平面を直線につぶす。よって、小さな升目の像は、細長い長方形に収まる。</p>
+      <p>
+        <span class="proof-head">証明</span>$K$ に近い点の全体 $K' \subset U$ を、補題 8.4 の証明と同じようにとり、$K'$ 上で $\|D\Phi\| \le L$（作用素ノルム）とする。$\varepsilon \gt 0$ とする。$D\Phi$ の一様連続性により、$h$ が十分小さければ、$K$ に触れる 1 辺 $h$ の升目 $Q$ は $K'$ に含まれ、$Q$ の 2 点での $D\Phi$ の差のノルムは $\varepsilon$ 以下になる。</p>
+      <p>
+        $Q$ が $C$ の点 $\boldsymbol{c}$ を含むとし、$T = D\Phi(\boldsymbol{c})$ とする。$\Phi(\boldsymbol{x}) - T\boldsymbol{x}$ に平均値の不等式（第 3 章の定理 3.14）を使うと、$\boldsymbol{x} \in Q$ について次が成り立つ。</p>
+      $$\|\Phi(\boldsymbol{x}) - \Phi(\boldsymbol{c}) - T(\boldsymbol{x} - \boldsymbol{c})\| \le \varepsilon\|\boldsymbol{x} - \boldsymbol{c}\| \le 2\varepsilon h$$
+      <p>
+        $\det T = 0$ なので、$T(\boldsymbol{x} - \boldsymbol{c})$ は、ある決まった直線の上にあり、長さは $2Lh$ 以下である。よって、$\Phi(Q)$ は、辺の長さが $4(L + \varepsilon)h$ と $4\varepsilon h$ の長方形に収まる。その面積は、$16(L + \varepsilon)\varepsilon\,\mu(Q)$ である。</p>
+      <p>
+        $C$ に触れる升目の面積の和は、$h$ によらない定数以下なので、$\Phi(C)$ は、面積の和がいくらでも小さい有限個の長方形で覆える（長方形は傾いているが、傾いた長方形も、面積の和がほとんど変わらない升目で覆える）。<span class="qed">∎</span>
+      </p>
+      <p>この結果は、サードの定理の特別な場合である。$C$ 自身は広い面積をもつこともあるが、像はつぶれてしまう。一般の形は、「多様体」で使う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（誤差の法則）的の中心をねらって矢を射る。横のずれと縦のずれは互いに影響せず、同じ分布に従うとする。また、当たりやすさは、中心からの距離だけで決まるとする。$f : \mathbb{R} \to \mathbb{R}$ を $C^1$ 級の正の関数とし、次の 2 つを仮定する。</p>
+  <ul>
+    <li>$f(x)f(y)$ の値は、$x^2 + y^2$ だけで決まる。</li>
+    <li>$\displaystyle\int_{-\infty}^{\infty} f(x)\,dx = 1$</li>
+  </ul>
+  <p>ある $a \gt 0$ があって、$f(x) = \sqrt{\dfrac{a}{\pi}}\,e^{-ax^2}$ となることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$F(x, y) = f(x)f(y)$ は、円の上で一定である。極座標で $\theta$ について微分すると 0 なので、第 3 章の例 3.12 により、$-yF_x + xF_y = 0$ である。つまり、</p>
+      $$yf'(x)f(y) = xf(x)f'(y)$$
+      <p>
+        である。$x, y \ne 0$ のとき、$xyf(x)f(y)$ で割ると、$\frac{f'(x)}{xf(x)} = \frac{f'(y)}{yf(y)}$ となる。左辺は $x$ だけ、右辺は $y$ だけの関数なので、共通の値は定数である。それを $-2a$ とおく。</p>
+      <p>
+        $(\log f(x))' = -2ax$ なので（$x = 0$ でも、連続性により成り立つ）、$f(x) = Ae^{-ax^2}$, $A \gt 0$ である。積分が収束するので、$a \gt 0$ でなければならない。$\int_{-\infty}^{\infty} e^{-ax^2}dx = \sqrt{\frac{\pi}{a}}$ なので、$A = \sqrt{\frac{a}{\pi}}$ である。<span class="qed">∎</span>
+      </p>
+      <p>円の対称性と、縦横の独立性。この 2 つだけから、分布の形が決まった。ハーシェルが 1850 年に示した考え方で、マクスウェルは、同じ論法で気体分子の速度の分布を導いた。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">11</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>小さな升目の像の体積は、およそ $|\det D\Phi|$ 倍になる。これが、変数変換の公式の倍率である。</li>
+    <li>公式の証明では、線形写像の倍率を求め、升目ごとに上から評価し、逆写像にも同じ評価を使う。</li>
+    <li>単射でない点や行列式が 0 の点が境界だけにあるなら、公式はそのまま使える。</li>
+    <li>極座標の倍率は $r$、球座標の倍率は $r^2\sin\theta$ である。</li>
+    <li>負の値をとらない関数の広義積分は、広げ方によらない。円板と正方形で広げて比べると、$\int_{-\infty}^{\infty} e^{-x^2}dx = \sqrt{\pi}$ が得られる。</li>
+  </ul>
+</div>
+
+<p>
+  ここまでは、図形の内部の全体で積分してきた。次の章では、曲線に沿って積分する。力に逆らって進むときの仕事のように、進む向きによって符号が変わる積分である。そして、境界の曲線に沿った積分が、内部の重積分に等しいという、微分積分学の基本定理の 2 次元版に出会う。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="07-multiple.html">第 7 章 重積分</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 9 章 線積分とグリーンの定理（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return "";
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  }
+};
+
+/* ---- 図 8.1: 升目の像の面積 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  /* p: 写像、d: ヤコビ行列(列ごと)、a: 升目の像の面積、s: 図の倍率、o: 原点の位置、x, y: 目盛り */
+  var F = {
+    A: { p: function (u, v) { return [u * Math.cos(v), u * Math.sin(v)]; }, d: function (u, v) { return [Math.cos(v), Math.sin(v), -u * Math.sin(v), u * Math.cos(v)]; }, a: function (u, v, h) { return h * h * (u + h / 2); }, s: 88, o: [398, 245], x: [1, 2], y: [1, 2] },
+    B: { p: function (u, v) { return [u + v / 2, u / 4 + v]; }, d: function () { return [1, 0.25, 0.5, 1]; }, a: function (u, v, h) { return 0.875 * h * h; }, s: 78, o: [345, 245], x: [1, 2, 3], y: [1, 2] },
+    C: { p: function (u, v) { return [u * u - v * v, 2 * u * v]; }, d: function (u, v) { return [2 * u, 2 * v, -2 * v, 2 * u]; }, a: function (u, v, h) { return 4 * h * (Math.pow(u + h, 3) - u * u * u + Math.pow(v + h, 3) - v * v * v) / 3; }, s: 26, o: [455, 245], x: [-4, -2, 2, 4], y: [2, 4, 6, 8] }
+  };
+  function path(P, close) { return P.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(2) + " " + p[1].toFixed(2); }).join("") + (close ? "Z" : ""); }
+  function draw() {
+    var q = F[$("cell-f").value], u = $("cell-u").value / 4, v = $("cell-v").value / 4, h = Math.pow(2, -$("cell-k").value), g, i, t, P = [], b, c = [], d, D, A, e;
+    var X = function (p) { return [q.o[0] + q.s * p[0], q.o[1] - q.s * p[1]]; }, at = function (a, w) { return X(q.p(a, w)); };
+    g = '<rect class="panel" x="45" y="45" width="200" height="200" stroke-width="1"/><rect class="panel" x="320" y="28" width="270" height="222" stroke-width="1"/>';
+    for (i = 0; i <= 8; i++) {
+      g += FX.line(45 + 25 * i, 45, 45 + 25 * i, 245, "line-muted", 0.7) + FX.line(45, 45 + 25 * i, 245, 45 + 25 * i, "line-muted", 0.7);
+      for (b = [], c = [], t = 0; t <= 24; t++) { b.push(at(i / 4, t / 12)); c.push(at(t / 12, i / 4)); }
+      g += '<path class="line-muted" fill="none" stroke-width="0.7" d="' + path(b) + path(c) + '"/>';
+    }
+    g += '<rect class="f1" x="' + (45 + 100 * u) + '" y="' + (245 - 100 * (v + h)) + '" width="' + 100 * h + '" height="' + 100 * h + '" style="fill-opacity:0.55"/>';
+    for (i = 0; i < 4; i++) for (t = 0; t < 24; t++) { e = t / 24 * h; P.push(i === 0 ? at(u + e, v) : i === 1 ? at(u + h, v + e) : i === 2 ? at(u + h - e, v + h) : at(u, v + h - e)); }
+    g += '<path class="f1" id="cell-img" style="fill-opacity:0.55" d="' + path(P, 1) + '"/>';
+    d = q.d(u, v); b = q.p(u, v); D = d[0] * d[3] - d[1] * d[2];
+    e = function (m, n) { return X([b[0] + h * (m * d[0] + n * d[2]), b[1] + h * (m * d[1] + n * d[3])]); };
+    g += '<path class="c2" id="cell-par" fill="none" stroke-width="2.4" stroke-dasharray="5 4" d="' + path([e(0, 0), e(1, 0), e(1, 1), e(0, 1)], 1) + '"/>';
+    c = X(b); g += '<circle class="f2" cx="' + (45 + 100 * u) + '" cy="' + (245 - 100 * v) + '" r="4.5"/><circle class="f2" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="4.5"/>';
+    for (i = 0; i <= 2; i++) { g += FX.text(45 + 100 * i, 264, String(i), 13); if (i) g += FX.text(37, 250 - 100 * i, String(i), 13, "end"); }
+    q.x.concat(0).forEach(function (x) { g += FX.text(q.o[0] + q.s * x, 266, FX.num(x), 13); });
+    q.y.forEach(function (y) { g += FX.text(313, q.o[1] - q.s * y + 5, String(y), 13, "end"); });
+    g += FX.text(145, 282, "u", 15) + FX.text(16, 150, "v", 15) + FX.text(455, 284, "x", 15) + FX.text(290, 140, "y", 15) + FX.text(145, 22, "升目", 14) + FX.text(455, 20, "像", 14);
+    $("cell-svg").innerHTML = g;
+    $("cell-u-out").textContent = "u = " + FX.num(u); $("cell-v-out").textContent = "v = " + FX.num(v); $("cell-k-out").textContent = h === 1 ? "1" : "1/" + 1 / h;
+    A = q.a(u, v, h);
+    $("cell-verdict").textContent = "升目の面積は " + (h * h).toFixed(4) + "、像の面積は " + A.toFixed(4) + "、比は " + (A / h / h).toFixed(3) + " である。角でのヤコビ行列式は " + D.toFixed(3) + " である。";
+  }
+  $("cell-f").addEventListener("change", draw);
+  ["cell-u", "cell-v", "cell-k"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 8.5: 円板で、正方形をはさむ ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, TOP = 3, S = 27;
+  function disk(r) { return Math.PI * (1 - Math.exp(-r * r)); }
+  /* 正方形の上の積分: シンプソンの公式 */
+  function line(R) { var n = 200, h = 2 * R / n, s = 0, i, x; for (i = 0; i <= n; i++) { x = -R + i * h; s += (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * Math.exp(-x * x); } return s * h / 3; }
+  function square(R) { var l = line(R); return l * l; }
+  var X = function (r) { return 340 + 240 * r / TOP; }, Y = function (z) { return 240 - 58 * z; };
+  function curve(f, cls) { var s = "", i; for (i = 0; i <= 60; i++) s += (i ? "L" : "M") + X(i / 20).toFixed(1) + " " + Y(f(i / 20)).toFixed(1); return '<path class="' + cls + '" fill="none" stroke-width="2.2" d="' + s + '"/>'; }
+  function draw() {
+    var R = $("gs-r").value / 10, big = R * Math.SQRT2, v = [disk(R), square(R), disk(big)], g, i, c = function (r, a) { return '<circle cx="145" cy="140" r="' + (S * r).toFixed(2) + '" ' + a + "/>"; };
+    g = '<rect class="panel" x="25" y="20" width="240" height="240" stroke-width="1"/>';
+    for (i = 1; i <= 12; i++) g += c(i * 0.15, 'style="fill:var(--text);fill-opacity:0.035"');
+    g += c(big, 'class="f2" style="fill-opacity:0.16"') + c(big, 'class="c2" fill="none" stroke-width="2"');
+    g += '<rect class="line" id="gs-sq" x="' + (145 - S * R).toFixed(2) + '" y="' + (140 - S * R).toFixed(2) + '" width="' + (2 * S * R).toFixed(2) + '" height="' + (2 * S * R).toFixed(2) + '" stroke-width="2.2" style="fill:var(--bg);fill-opacity:0.5"/>';
+    g += c(R, 'class="f1" style="fill-opacity:0.3"') + c(R, 'class="c1" fill="none" stroke-width="2"');
+    g += '<rect class="panel" x="340" y="40" width="240" height="200" stroke-width="1"/><line class="line" x1="340" x2="580" y1="' + Y(Math.PI).toFixed(1) + '" y2="' + Y(Math.PI).toFixed(1) + '" stroke-width="1.3" stroke-dasharray="6 5"/>';
+    g += FX.line(X(R), 40, X(R), 240, "line-muted", 1.2) + curve(function (r) { return disk(r * Math.SQRT2); }, "c2") + curve(square, "line") + curve(disk, "c1");
+    g += '<circle class="f2" cx="' + X(R) + '" cy="' + Y(v[2]).toFixed(1) + '" r="5"/><circle cx="' + X(R) + '" cy="' + Y(v[1]).toFixed(1) + '" r="5" style="fill:var(--text)"/><circle class="f1" cx="' + X(R) + '" cy="' + Y(v[0]).toFixed(1) + '" r="5"/>';
+    for (i = 0; i <= 3; i++) { g += FX.text(X(i), 259, String(i), 13); if (i < 3) g += FX.text(333, Y(i) + 5, String(i), 13, "end"); }
+    g += FX.text(333, Y(Math.PI) + 5, "π", 15, "end") + FX.text(460, 278, "R", 15) + FX.text(460, 30, "積分の値", 14);
+    $("gs-svg").innerHTML = g;
+    $("gs-r-out").textContent = "R = " + R.toFixed(1);
+    $("gs-verdict").textContent = "内側の円板で " + v[0].toFixed(4) + "、正方形で " + v[1].toFixed(4) + "、外側の円板で " + v[2].toFixed(4) + " である。" + (R >= 2.5 ? "3 つとも、π = 3.1415… にとても近い。" : "正方形での値は、2 つの円板での値の間にある。");
+  }
+  $("gs-r").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
