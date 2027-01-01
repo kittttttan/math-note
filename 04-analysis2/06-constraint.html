@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第6章 曲線・曲面と条件つき極値 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #path .two,
+  #level .two { gap: 0.4rem 1.6rem; }
+  #path .two span,
+  #level .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #path input[type="range"],
+  #level input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #path output,
+  #level output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #path-svg,
+  #level-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">解析 II</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">解析 II 第 6 章</p>
+  <h1>曲線・曲面と条件つき極値</h1>
+  <p class="subtitle">道が等高線に接するところで、高さは極値をとる</p>
+  <p class="lead">
+    山の中を自由に歩けるなら、いちばん高い所は山頂である。しかし、決められた道の上しか歩けないなら、どこがいちばん高いだろうか。この章では、まず、曲線と曲面をベクトルの言葉で扱えるようにする。次に、曲線や曲面の上に限ったときの最大・最小を、勾配の向きだけを見て求める。条件を 1 つ増やす代わりに、未知数を 1 つ増やす。これがラグランジュの乗数法である。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>曲線の接線と長さ、曲面の接平面を求められる</li>
+      <li>接空間を、微分の核として説明できる</li>
+      <li>ラグランジュの乗数法を使って、条件つきの最大・最小を求められる</li>
+      <li>候補の点が本当に最大・最小かを、存在の議論と合わせて判断できる</li>
+      <li>乗数の値がもつ意味を説明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 道の上で、いちばん高い所はどこか</h2>
+
+<p>
+  地図の上に、等高線と 1 本の道が描いてある。道は、楕円 $\frac{x^2}{4} + y^2 = 1$ の形をしている。この道の上で、高さ $f(x, y)$ がいちばん大きいのはどこだろうか。$\nabla f = \boldsymbol{0}$ となる点を探しても、そこに道が通っているとは限らない。</p>
+<p>道の上を歩いて、勾配の向きがどう変わるかを見てみよう。</p>
+
+<div class="widget" id="path">
+  <p class="widget-title"><span class="tag">図 6.1 操作できます</span>道に沿って歩き、高さを調べる</p>
+  <p class="note">左の太い曲線が道、細い曲線が $f$ の等高線である。茶色の矢印は $f$ の勾配、青の矢印は道に垂直な向きを表す（どちらも、長さではなく向きだけを示す）。右は、道の上での高さのグラフである。</p>
+  <div class="row">
+    <label for="path-f">高さ</label>
+    <select id="path-f">
+      <option value="A">A: f = x + 2y</option>
+      <option value="B">B: f = xy</option>
+      <option value="C">C: f = x² + y²</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="path-t">位置 θ = <output id="path-t-out" for="path-t"></output></label><input type="range" id="path-t" min="0" max="360" step="15" value="15"></span>
+  </div>
+  <svg id="path-svg" viewBox="0 0 600 280" role="img" aria-label="左に等高線と楕円の道、右に道の上での高さのグラフ"></svg>
+  <p class="verdict" id="path-verdict" role="status"></p>
+</div>
+
+<p>
+  高さが最大・最小になる点では、いつも、茶色の矢印と青の矢印が同じ直線の上に並んでいる。言い換えると、そこで道は等高線に接している。勾配が道に対して斜めなら、道に沿って進むだけで、高さを増やせるからである。</p>
+<p>
+  <strong>この観察を、変数や条件がいくつあっても使える定理にしたい。</strong>そのためには、「道に接する向き」や「道に垂直な向き」を、曲面や、もっと次元の高い図形でも定める必要がある。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 力のつり合いから生まれた乗数</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1630 年ごろ</time>
+    フェルマーが、極大・極小と接線を、同じ考え方で求める方法を見つける。</li>
+  <li>
+    <time>1744 年</time>
+    オイラーが、長さなどの条件のもとで、ある量を最大・最小にする曲線を求める理論をまとめる。</li>
+  <li>
+    <time>1788 年</time>
+    ラグランジュが『解析力学』で、条件のついた力学の問題を、乗数を使って解く。</li>
+  <li>
+    <time>1797 年</time>
+    ラグランジュが『解析関数論』で、同じ方法を、関数の条件つき極値の問題として述べる。</li>
+  <li>
+    <time>1827 年</time>
+    ガウスが曲面論を発表し、曲面を、2 つの変数で表される図形として研究する。</li>
+  <li>
+    <time>1951 年</time>
+    クーンとタッカーが、不等式の条件がある場合へ、乗数法を広げる。カルーシュが 1939 年に同じ結果を得ていたことが、後に知られる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>条件を消さずに、未知数を増やす</p>
+  <p>
+    針金に通したビーズのつり合いを考えよう。重力はビーズを下へ引くが、針金がビーズを支える。針金が及ぼせる力は、針金に垂直な向きだけである。だから、つり合うのは、重力が針金に垂直になる場所である。</p>
+  <p>
+    ラグランジュは、条件を使って変数を減らす代わりに、<strong>支える力の大きさを、新しい未知数 $\lambda$ として加えた</strong>。未知数は増えるが、方程式の形はそろい、どの変数も平等に扱える。『解析力学』には図が 1 つもない。力の図を描かなくても、計算だけで解けることが、ラグランジュの誇りだった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="curves"><span class="sec-no">3</span>曲線: 速度と長さ</h2>
+
+<p>平面や空間の曲線を、動く点の軌跡として表す。$t$ を時刻と考えるとよい。</p>
+
+<div class="box def" id="def-curve">
+  <p class="box-title"><span class="box-kind">定義 6.1</span>正則な曲線、接線</p>
+  <p>
+    $I$ を区間とし、$\boldsymbol{c} : I \to \mathbb{R}^n$ を $C^1$ 級とする。$\boldsymbol{c}'(t)$ を速度ベクトルという。つねに $\boldsymbol{c}'(t) \ne \boldsymbol{0}$ のとき、$\boldsymbol{c}$ は<span class="term">正則</span>な曲線であるという。このとき、$\boldsymbol{c}(t_0)$ を通り、$\boldsymbol{c}'(t_0)$ に平行な直線を、そこでの接線という。</p>
+</div>
+
+<div class="box ex" id="ex-curves">
+  <p class="box-title"><span class="box-kind">例 6.2</span>らせんと、とがった曲線</p>
+  <p>
+    $\boldsymbol{c}(t) = (\cos t, \sin t, t)$ は、円柱に巻きつくらせんである。速度 $(-\sin t, \cos t, 1)$ の長さはつねに $\sqrt{2}$ で、正則である。</p>
+  <p>
+    $\boldsymbol{c}(t) = (t^2, t^3)$ は、成分が多項式なのに、第 5 章で見た、原点でとがった曲線である。$\boldsymbol{c}'(0) = \boldsymbol{0}$ で、正則でない。動く点は、とがった所でいったん止まり、向きを変える。$C^1$ 級というだけでは、曲線の形がなめらかとはいえない。</p>
+</div>
+
+<p>速さ $\|\boldsymbol{c}'(t)\|$ を時間で積分すれば、進んだ道のりになる。</p>
+
+<div class="box def" id="def-length">
+  <p class="box-title"><span class="box-kind">定義 6.3</span>曲線の長さ</p>
+  <p>$C^1$ 級の曲線 $\boldsymbol{c} : [a, b] \to \mathbb{R}^n$ の<span class="term">長さ</span>を、次の式で定める。</p>
+  $$L = \int_a^b \|\boldsymbol{c}'(t)\|\,dt$$
+</div>
+
+<p>
+  長さは、たどる速さによらない。$t = \sigma(s)$ を、$\sigma' \gt 0$ の $C^1$ 級の関数として、$\tilde{\boldsymbol{c}}(s) = \boldsymbol{c}(\sigma(s))$ とすると、$\|\tilde{\boldsymbol{c}}'(s)\| = \|\boldsymbol{c}'(\sigma(s))\|\sigma'(s)$ なので、置換積分により、同じ値になる。</p>
+<p>
+  また、<strong>2 点を結ぶ曲線は、線分より短くならない</strong>。$\boldsymbol{u}$ を、$\boldsymbol{c}(b) - \boldsymbol{c}(a)$ と同じ向きの、長さ 1 のベクトルとすると、シュワルツの不等式により、次のようになるからである。</p>
+$$\|\boldsymbol{c}(b) - \boldsymbol{c}(a)\| = \int_a^b \boldsymbol{u} \cdot \boldsymbol{c}'(t)\,dt \le \int_a^b \|\boldsymbol{c}'(t)\|\,dt$$
+
+<div class="box ex" id="ex-cycloid">
+  <p class="box-title"><span class="box-kind">例 6.4</span>サイクロイドの長さ</p>
+  <p>
+    半径 1 の車輪が直線の上を転がるとき、縁の 1 点は、$\boldsymbol{c}(t) = (t - \sin t, \ 1 - \cos t)$ と動く。車輪が 1 回転する間（$0 \le t \le 2\pi$）の長さを求めよう。</p>
+  $$\|\boldsymbol{c}'(t)\|^2 = (1 - \cos t)^2 + \sin^2 t = 2 - 2\cos t = 4\sin^2\frac{t}{2}$$
+  <p>
+    なので、$L = \int_0^{2\pi} 2\sin\frac{t}{2}\,dt = 8$ である。円を転がしたのに、$\pi$ が現れない。この値は、1658 年にレンが発表した。$t = 0, 2\pi$ では $\boldsymbol{c}' = \boldsymbol{0}$ で、曲線は地面に着いた所でとがっている。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 505 222" width="505" role="img" aria-label="転がる車輪の縁の点が描くサイクロイドと、速度ベクトル"><line class="line" x1="15" y1="190" x2="490" y2="190" stroke-width="1.4"/><circle class="line-muted" fill="none" stroke-width="1.4" cx="183.3" cy="118" r="72"/><path class="c1" fill="none" stroke-width="2.8" d="M25.0 190.0L25.0 189.9L25.0 189.6L25.0 189.1L25.1 188.4L25.2 187.5L25.4 186.5L25.6 185.2L25.9 183.8L26.2 182.2L26.7 180.4L27.3 178.4L27.9 176.2L28.7 174.0L29.6 171.5L30.6 168.9L31.8 166.2L33.1 163.3L34.6 160.3L36.2 157.2L38.0 154.0L40.0 150.7L42.2 147.3L44.5 143.8L47.0 140.2L49.7 136.6L52.6 133.0L55.7 129.3L59.0 125.5L62.4 121.8L66.1 118.0L70.0 114.2L74.0 110.5L78.3 106.7L82.8 103.0L87.4 99.4L92.2 95.8L97.3 92.2L102.5 88.7L107.9 85.3L113.4 82.0L119.2 78.8L125.1 75.7L131.2 72.7L137.4 69.8L143.7 67.1L150.2 64.5L156.9 62.0L163.6 59.8L170.5 57.6L177.5 55.6L184.6 53.8L191.8 52.2L199.0 50.8L206.3 49.5L213.7 48.5L221.1 47.6L228.6 46.9L236.1 46.4L243.7 46.1L251.2 46.0L258.7 46.1L266.3 46.4L273.8 46.9L281.2 47.6L288.7 48.5L296.1 49.5L303.4 50.8L310.6 52.2L317.8 53.8L324.9 55.6L331.9 57.6L338.8 59.8L345.5 62.0L352.2 64.5L358.7 67.1L365.0 69.8L371.2 72.7L377.3 75.7L383.2 78.8L388.9 82.0L394.5 85.3L399.9 88.7L405.1 92.2L410.1 95.8L415.0 99.4L419.6 103.0L424.1 106.7L428.4 110.5L432.4 114.2L436.3 118.0L440.0 121.8L443.4 125.5L446.7 129.3L449.8 133.0L452.7 136.6L455.4 140.2L457.9 143.8L460.2 147.3L462.4 150.7L464.3 154.0L466.1 157.2L467.8 160.3L469.3 163.3L470.6 166.2L471.8 168.9L472.8 171.5L473.7 174.0L474.5 176.2L475.1 178.4L475.7 180.4L476.1 182.2L476.5 183.8L476.8 185.2L477.0 186.5L477.2 187.5L477.3 188.4L477.3 189.1L477.4 189.6L477.4 189.9L477.4 190.0"/><line class="line-muted" x1="183.336" y1="118" x2="125.087" y2="75.6795" stroke-width="1.4"/><line class="c2" x1="38.0444" y1="154" x2="47.4444" y2="137.719" stroke-width="2.2"/><path d="M52.4 129.1L51.8 140.2L43.1 135.2Z" class="f2"/><circle class="f1" cx="38.0" cy="154.0" r="3.5"/><line class="c2" x1="66.0973" y1="118" x2="87.8263" y2="96.2711" stroke-width="2.2"/><path d="M94.9 89.2L91.4 99.8L84.3 92.7Z" class="f2"/><circle class="f1" cx="66.1" cy="118.0" r="3.5"/><line class="c2" x1="113.443" y1="82" x2="147.982" y2="62.0585" stroke-width="2.2"/><path d="M156.6 57.1L150.5 66.4L145.5 57.7Z" class="f2"/><circle class="f1" cx="113.4" cy="82.0" r="3.5"/><line class="c2" x1="251.195" y1="46" x2="298.795" y2="46" stroke-width="2.2"/><path d="M308.8 46.0L298.8 51.0L298.8 41.0Z" class="f2"/><circle class="f1" cx="251.2" cy="46.0" r="3.5"/><line class="c2" x1="388.947" y1="82" x2="423.486" y2="101.942" stroke-width="2.2"/><path d="M432.1 106.9L421.0 106.3L426.0 97.6Z" class="f2"/><circle class="f1" cx="388.9" cy="82.0" r="3.5"/><line class="c2" x1="436.292" y1="118" x2="458.021" y2="139.729" stroke-width="2.2"/><path d="M465.1 146.8L454.5 143.3L461.6 136.2Z" class="f2"/><circle class="f1" cx="436.3" cy="118.0" r="3.5"/><line class="c2" x1="464.345" y1="154" x2="473.745" y2="170.281" stroke-width="2.2"/><path d="M478.7 178.9L469.4 172.8L478.1 167.8Z" class="f2"/><circle class="f1" cx="464.3" cy="154.0" r="3.5"/><circle class="line" cx="25" cy="190" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><circle class="line" cx="477.389" cy="190" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="29" y="212" font-size="14" text-anchor="middle">t = 0</text><text x="477.389" y="212" font-size="14" text-anchor="middle">t = 2π</text></svg></div>
+  <figcaption>
+    <b>図 6.2</b>サイクロイドと速度ベクトル（茶色、長さは 0.4 倍に縮めた）。いちばん高い所で最も速く、地面に着く瞬間に止まる。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="tangent"><span class="sec-no">4</span>曲面と接空間</h2>
+
+<p>
+  第 5 章の終わりに、方程式 $g = 0$ は、$\nabla g \ne \boldsymbol{0}$ の点の近くで、曲線や曲面を表すことを見た。方程式が $m$ 本ある場合も含めて、次のように定める。</p>
+
+<div class="box def" id="def-tangent">
+  <p class="box-title"><span class="box-kind">定義 6.5</span>なめらかな図形、接ベクトル、接空間</p>
+  <p>
+    $U$ を $\mathbb{R}^n$ の開集合、$g = (g_1, \dots, g_m) : U \to \mathbb{R}^m$ を $C^1$ 級の写像とし、$M = \{\boldsymbol{x} \in U \mid g(\boldsymbol{x}) = \boldsymbol{0}\}$ とする。</p>
+  <ul>
+    <li>(1) $\boldsymbol{a} \in M$ で、$\nabla g_1(\boldsymbol{a}), \dots, \nabla g_m(\boldsymbol{a})$ が線形独立のとき、$\boldsymbol{a}$ を $M$ の<span class="term">正則点</span>という。</li>
+    <li>(2) $M$ の中を動く $C^1$ 級の曲線 $\boldsymbol{c}$ が、時刻 0 に $\boldsymbol{a}$ を通るとする。その速度 $\boldsymbol{c}'(0)$ を、$M$ の $\boldsymbol{a}$ での<span class="term">接ベクトル</span>という。その全体を $T_{\boldsymbol{a}}M$ と書き、<span class="term">接空間</span>という。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-tangent">
+  <p class="box-title"><span class="box-kind">定理 6.6</span>接空間は、微分の核である</p>
+  <p>$\boldsymbol{a}$ が $M$ の正則点なら、次が成り立つ。</p>
+  $$\begin{aligned} T_{\boldsymbol{a}}M &= \operatorname{Ker} Dg(\boldsymbol{a}) \\ &= \{\boldsymbol{v} \mid \nabla g_i(\boldsymbol{a}) \cdot \boldsymbol{v} = 0 \ (i = 1, \dots, m)\} \end{aligned}$$
+  <p>とくに、$T_{\boldsymbol{a}}M$ は $n - m$ 次元の部分空間である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 接ベクトルが核に入ることは、連鎖律で分かる。逆に、核のベクトルを速度にもつ曲線は、陰関数定理で作る。</p>
+  <p>
+    <span class="proof-head">証明</span>$\boldsymbol{c}$ が $M$ の中を動くなら、$g(\boldsymbol{c}(t)) = \boldsymbol{0}$ である。$t = 0$ で微分すると、$Dg(\boldsymbol{a})\boldsymbol{c}'(0) = \boldsymbol{0}$ となる。</p>
+  <p>
+    逆に、$Dg(\boldsymbol{a})\boldsymbol{v} = \boldsymbol{0}$ とする。$Dg(\boldsymbol{a})$ の階数は $m$ なので、線形独立な $m$ 本の列がある。変数を並べ替えて、$\mathbb{R}^n = \mathbb{R}^{n-m} \times \mathbb{R}^m$ の点を $(\boldsymbol{x}, \boldsymbol{y})$ と書き、$g_{\boldsymbol{y}}(\boldsymbol{a})$ が正則であるとしてよい。$\boldsymbol{a} = (\boldsymbol{a}_1, \boldsymbol{a}_2)$, $\boldsymbol{v} = (\boldsymbol{p}, \boldsymbol{q})$ とする。陰関数定理により、$\boldsymbol{a}$ の近くで $M$ は $\boldsymbol{y} = \varphi(\boldsymbol{x})$ のグラフである。そこで、</p>
+  $$\boldsymbol{c}(t) = (\boldsymbol{a}_1 + t\boldsymbol{p}, \ \varphi(\boldsymbol{a}_1 + t\boldsymbol{p}))$$
+  <p>
+    とすると、$\boldsymbol{c}$ は $M$ の中を動き、$\boldsymbol{c}'(0) = (\boldsymbol{p}, D\varphi(\boldsymbol{a}_1)\boldsymbol{p})$ である。一方、$g_{\boldsymbol{x}}\boldsymbol{p} + g_{\boldsymbol{y}}\boldsymbol{q} = \boldsymbol{0}$ なので、$\boldsymbol{q} = -g_{\boldsymbol{y}}^{-1}g_{\boldsymbol{x}}\boldsymbol{p} = D\varphi(\boldsymbol{a}_1)\boldsymbol{p}$ である。よって、$\boldsymbol{c}'(0) = \boldsymbol{v}$ となる。次元は、次元定理（「線形代数」の定理 5.8）から分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 400 280" width="400" role="img" aria-label="球面に接する平面と、球面の上の曲線の速度、勾配"><circle cx="190" cy="170" r="95" style="fill:var(--accent);fill-opacity:.1;stroke:var(--accent)" stroke-width="1.4"/><path class="line-muted" fill="none" stroke-width="0.8" d="M167.2 111.9L170.6 112.6L174.0 113.1L177.6 113.6L181.2 113.9L184.9 114.1L188.6 114.2L192.4 114.2L196.1 114.1L199.8 113.8L203.4 113.5L206.9 113.0L210.3 112.4L213.6 111.7L216.8 110.9L219.8 110.0L222.6 109.0L225.2 107.9L227.6 106.7L229.8 105.5L231.7 104.2L233.3 102.8L234.7 101.4L235.8 99.9L236.7 98.5L237.2 97.0L237.5 95.4L237.4 93.9L237.1 92.4L236.5 90.9L235.6 89.4L234.4 88.0L232.9 86.6L231.2 85.2L229.2 83.9L227.0 82.7L224.5 81.6L221.9 80.5"/><path class="line-muted" fill="none" stroke-width="0.8" d="M157.4 80.8L154.8 81.9L152.4 83.0L150.2 84.3L148.3 85.6L146.7 87.0L145.3 88.4L144.2 89.8L143.3 91.3L142.8 92.8L142.5 94.3L142.6 95.8L142.9 97.4L143.5 98.9L144.4 100.3L145.6 101.8L147.1 103.2L148.8 104.5L150.8 105.8L153.0 107.0L155.5 108.2L158.1 109.2L161.0 110.2L164.0 111.1L167.2 111.9"/><path class="line-muted" fill="none" stroke-width="0.8" d="M150.6 156.1L156.3 157.2L162.3 158.2L168.5 159.0L174.8 159.6L181.2 160.0L187.6 160.2L194.1 160.1L200.5 159.9L206.9 159.5L213.2 158.8L219.3 158.0L225.2 156.9L231.0 155.7L236.4 154.3L241.6 152.8L246.5 151.0L251.0 149.1L255.1 147.1L258.9 145.0L262.2 142.7L265.1 140.4L267.5 137.9L269.4 135.4L270.9 132.8L271.8 130.2L272.2 127.6L272.2 125.0L271.6 122.3L270.5 119.7"/><path class="line-muted" fill="none" stroke-width="0.8" d="M109.1 120.4L108.2 123.0L107.8 125.7L107.8 128.3L108.4 130.9L109.5 133.5L111.1 136.1L113.1 138.6L115.7 141.0L118.6 143.3L122.1 145.6L125.9 147.7L130.2 149.7L134.8 151.5L139.7 153.2L145.0 154.7L150.6 156.1"/><path class="line-muted" fill="none" stroke-width="0.8" d="M144.5 204.0L151.1 205.3L158.1 206.5L165.2 207.4L172.4 208.1L179.8 208.5L187.3 208.7L194.7 208.7L202.2 208.4L209.5 207.9L216.7 207.2L223.8 206.2L230.7 205.0L237.3 203.6L243.6 202.0L249.6 200.2L255.2 198.2L260.4 196.0L265.2 193.7L269.5 191.2L273.4 188.6L276.7 185.8L279.5 183.0L281.7 180.1L283.4 177.2L284.5 174.1L285.0 171.1"/><path class="line-muted" fill="none" stroke-width="0.8" d="M95.1 171.9L95.8 175.0L97.0 178.0L98.8 180.9L101.2 183.8L104.1 186.6L107.6 189.3L111.6 191.9L116.0 194.3L120.9 196.6L126.3 198.7L132.0 200.7L138.1 202.4L144.5 204.0"/><path class="line-muted" fill="none" stroke-width="0.8" d="M150.6 242.8L156.3 244.0L162.3 245.0L168.5 245.8L174.8 246.3L181.2 246.7L187.6 246.9L194.1 246.9L200.5 246.6L206.9 246.2L213.2 245.6L219.3 244.7L225.2 243.7L231.0 242.5L236.4 241.1L241.6 239.5L246.5 237.8L251.0 235.9L255.1 233.9L258.9 231.7L262.2 229.5L265.1 227.1L267.5 224.7L269.4 222.1"/><path class="line-muted" fill="none" stroke-width="0.8" d="M111.1 222.8L113.1 225.3L115.7 227.7L118.6 230.1L122.1 232.3L125.9 234.4L130.2 236.4L134.8 238.2L139.7 239.9L145.0 241.5L150.6 242.8"/><path class="line-muted" fill="none" stroke-width="0.8" d="M167.2 262.1L170.6 262.8L174.0 263.4L177.6 263.8L181.2 264.2L184.9 264.4L188.6 264.5L192.4 264.5L196.1 264.3L199.8 264.1L203.4 263.7L206.9 263.2L210.3 262.6L213.6 261.9L216.8 261.1L219.8 260.2"/><path class="line-muted" fill="none" stroke-width="0.8" d="M161.0 260.5L164.0 261.3L167.2 262.1"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L186.4 86.2L182.9 89.6L179.4 93.6L175.9 98.0L172.6 102.9L169.3 108.1L166.2 113.8L163.2 119.8L160.4 126.1L157.8 132.7L155.4 139.5L153.2 146.5L151.2 153.7L149.4 160.9L147.9 168.2L146.7 175.5L145.7 182.8L145.0 190.0L144.6 197.1L144.5 204.0L144.6 210.7L145.0 217.1L145.7 223.3L146.7 229.1L147.9 234.6L149.4 239.7L151.2 244.3L153.2 248.5L155.4 252.2L157.8 255.4L160.4 258.0L163.2 260.2L166.2 261.7L169.3 262.7"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L190.2 86.6L190.4 90.4L190.5 94.7L190.7 99.5L190.9 104.7L191.0 110.3L191.2 116.3L191.3 122.6L191.5 129.2L191.6 136.0L191.7 143.1L191.8 150.3L191.9 157.7L192.0 165.1L192.1 172.6L192.1 180.0L192.2 187.4L192.2 194.7L192.2 201.8L192.2 208.7L192.2 215.4L192.2 221.8L192.2 227.9L192.1 233.6L192.1 239.0L192.0 243.9L191.9 248.3L191.8 252.3L191.7 255.8L191.6 258.7L191.5 261.1L191.3 262.9L191.2 264.2L191.0 264.9"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L193.9 86.1L197.7 89.5L201.5 93.4L205.3 97.7L208.9 102.5L212.4 107.7L215.8 113.3L219.1 119.3L222.1 125.5L225.0 132.1L227.6 138.8L230.0 145.8L232.1 152.9L234.0 160.1L235.7 167.4L237.0 174.7L238.1 181.9L238.8 189.1L239.3 196.2L239.4 203.1L239.3 209.8L238.8 216.2L238.1 222.4L237.0 228.3L235.7 233.8L234.0 238.9L232.1 243.5L230.0 247.7L227.6 251.5L225.0 254.7L222.1 257.4L219.1 259.6L215.8 261.2"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L196.5 85.0L203.0 87.2L209.5 90.0L215.8 93.2L221.9 97.0L227.8 101.1L233.6 105.7L239.0 110.7L244.1 116.1L249.0 121.8L253.4 127.8L257.4 134.0L261.1 140.5L264.3 147.2L267.0 154.0L269.3 160.9L271.1 167.8L272.3 174.8L273.1 181.7L273.4 188.6L273.1 195.3L272.3 201.9L271.1 208.3L269.3 214.5L267.0 220.4L264.3 225.9L261.1 231.2L257.4 236.0L253.4 240.5L249.0 244.5"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L197.5 83.5L204.9 84.2L212.2 85.4L219.3 87.2L226.3 89.5L233.1 92.3L239.6 95.6L245.8 99.3L251.7 103.4L257.2 108.0L262.2 113.0L266.8 118.3L271.0 123.9L274.6 129.8L277.7 136.0L280.3 142.3L282.3 148.9L283.8 155.5L284.7 162.3"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L196.4 81.9L202.7 81.2L208.9 80.9L215.1 81.3L221.0 82.1L226.8 83.6L232.4 85.5L237.7 88.0L242.7 91.0"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L193.6 80.9L197.1 79.0L200.6 77.7L204.1 77.0L207.4 76.9"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L189.8 80.5L189.6 78.3L189.5 76.6L189.3 75.5L189.1 75.0"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L186.1 80.9L182.3 79.1L178.5 77.9L174.7 77.3L171.1 77.2L167.6 77.7"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L183.5 82.1L177.0 81.4L170.5 81.3L164.2 81.8L158.1 82.8L152.2 84.3L146.4 86.3L141.0 88.9L135.9 92.0"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L182.5 83.6L175.1 84.5L167.8 85.9L160.7 87.8L153.7 90.2L146.9 93.1L140.4 96.5L134.2 100.4L128.3 104.6L122.8 109.3L117.8 114.4L113.2 119.8L109.0 125.5L105.4 131.4L102.3 137.6L99.7 144.1L97.7 150.6L96.2 157.3L95.3 164.1L95.0 170.9"/><path class="line-muted" fill="none" stroke-width="0.8" d="M190.0 83.3L183.6 85.1L177.3 87.5L171.1 90.4L164.9 93.7L159.0 97.6L153.2 101.9L147.6 106.6L142.3 111.7L137.3 117.1L132.6 122.9L128.3 129.0L124.4 135.3L120.8 141.9L117.7 148.6L115.0 155.4L112.8 162.4L111.1 169.3L109.9 176.3L109.1 183.3L108.9 190.2L109.1 196.9L109.9 203.5L111.1 209.8L112.8 216.0L115.0 221.8L117.7 227.3L120.8 232.5L124.4 237.3L128.3 241.7L132.6 245.6"/><path d="M139.1 86.5L184.2 217.9L309.3 190.1L264.2 58.7Z" style="fill:var(--accent-2);fill-opacity:.2;stroke:var(--accent-2)" stroke-width="1.4"/><path class="c1" fill="none" stroke-width="3" d="M121.1 132.7L124.4 131.7L127.8 130.9L131.4 130.2L135.1 129.5L139.0 129.0L142.9 128.6L147.0 128.2L151.3 128.0L155.6 127.9L160.0 127.9L164.5 128.0L169.0 128.2L173.6 128.5L178.2 128.9L182.9 129.4L187.5 130.0L192.2 130.7L196.9 131.5L201.6 132.4L206.2 133.4L210.8 134.5L215.3 135.7L219.8 136.9L224.2 138.3L228.5 139.7L232.8 141.2L236.9 142.8L240.9 144.4L244.7 146.1L248.5 147.9L252.1 149.7L255.5 151.6L258.8 153.5L261.8 155.5L264.8 157.5L267.5 159.5L270.0 161.5L272.4 163.6L274.5 165.7L276.4 167.8L278.1 169.9L279.6 172.0L280.9 174.1L281.9 176.2L282.7 178.3L283.3 180.3L283.6 182.3L283.7 184.3"/><line class="c2" x1="224.217" y1="138.291" x2="274.002" y2="154.111" stroke-width="3"/><path d="M283.5 157.1L272.5 158.9L275.5 149.3Z" class="f2"/><line class="line" x1="224.217" y1="138.291" x2="247.678" y2="116.549" stroke-width="2.4"/><path d="M255.0 109.8L251.1 120.2L244.3 112.9Z" style="fill:var(--text)"/><circle class="line" cx="224.217" cy="138.291" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="263.013" y="113.752" font-size="16" text-anchor="start">∇g</text><text x="293.533" y="165.14" font-size="16" text-anchor="start" style="font-style:italic;font-weight:700">v</text></svg></div>
+  <figcaption>
+    <b>図 6.3</b>球面の上の曲線（青）の速度（茶色）は、接平面に含まれ、勾配（上向きの矢印）と直交する。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-planes">
+  <p class="box-title"><span class="box-kind">例 6.7</span>接平面の式</p>
+  <p>空間の曲面 $g(x, y, z) = 0$ の、点 $\boldsymbol{a}$ での接平面は、$\nabla g(\boldsymbol{a})$ に垂直な平面なので、次の式で表される。</p>
+  $$\nabla g(\boldsymbol{a}) \cdot (\boldsymbol{x} - \boldsymbol{a}) = 0$$
+  <p>
+    球面 $x^2 + y^2 + z^2 = r^2$ の点 $(a, b, c)$ では、$2a(x - a) + 2b(y - b) + 2c(z - c) = 0$、つまり $ax + by + cz = r^2$ である。高校で学んだ円の接線の公式 $ax + by = r^2$ と、同じ形をしている。</p>
+</div>
+
+<div class="box ex" id="ex-param">
+  <p class="box-title"><span class="box-kind">例 6.8</span>パラメータで表した曲面</p>
+  <p>曲面は、2 つの変数で表すこともできる。半径 1 の球面なら、次のとおりである。</p>
+  $$\Phi(\theta, \varphi) = (\sin\theta\cos\varphi, \ \sin\theta\sin\varphi, \ \cos\theta)$$
+  <p>
+    $\varphi$ を固定して $\theta$ を動かすと経線、$\theta$ を固定して $\varphi$ を動かすと緯線になる。それぞれの速度 $\Phi_\theta$ と $\Phi_\varphi$ は接ベクトルで、線形独立なら接空間の基底になる。両方に垂直なベクトルは、外積で求められる。</p>
+  $$\Phi_\theta \times \Phi_\varphi = \sin\theta \ \Phi(\theta, \varphi)$$
+  <p>
+    球面では、中心からの向きが、接平面に垂直な向きである。$\sin\theta = 0$ となる北極と南極では、すべての経線が集まり、この表し方は使えない。この外積は、第 10 章で曲面の面積を求めるときに使う。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="lagrange"><span class="sec-no">5</span>ラグランジュの乗数法</h2>
+
+<p>$M$ の点 $\boldsymbol{a}$ の十分近くにある、$M$ のすべての点で $f(\boldsymbol{x}) \le f(\boldsymbol{a})$ となるとき、$f$ は、条件 $g = \boldsymbol{0}$ のもとで $\boldsymbol{a}$ で極大であるという。極小も同じように定める。</p>
+
+<div class="box thm" id="thm-lagrange">
+  <p class="box-title"><span class="box-kind">定理 6.9</span>ラグランジュの乗数法</p>
+  <p>
+    $f : U \to \mathbb{R}$ と $g = (g_1, \dots, g_m) : U \to \mathbb{R}^m$ は $C^1$ 級とする。$f$ が、条件 $g = \boldsymbol{0}$ のもとで、$M$ の正則点 $\boldsymbol{a}$ で極値をとるなら、次を満たす実数 $\lambda_1, \dots, \lambda_m$ がある。</p>
+  $$\nabla f(\boldsymbol{a}) = \lambda_1\nabla g_1(\boldsymbol{a}) + \dots + \lambda_m\nabla g_m(\boldsymbol{a})$$
+  <p>この $\lambda_i$ を、<span class="term">ラグランジュの乗数</span>という。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $M$ の中をどの向きに動いても、$f$ の変化の割合は 0 である。だから、$\nabla f$ は接空間に垂直である。接空間に垂直なベクトルは、$\nabla g_i$ の線形結合しかない。</p>
+  <p>
+    <span class="proof-head">証明</span>$\boldsymbol{v} \in T_{\boldsymbol{a}}M$ とし、$M$ の中を動く曲線 $\boldsymbol{c}$ で、$\boldsymbol{c}(0) = \boldsymbol{a}$, $\boldsymbol{c}'(0) = \boldsymbol{v}$ となるものをとる。$f(\boldsymbol{c}(t))$ は $t = 0$ で極値をとるので、微分は 0 である。連鎖律により、$\nabla f(\boldsymbol{a}) \cdot \boldsymbol{v} = 0$ となる。つまり、$\nabla f(\boldsymbol{a})$ は $T_{\boldsymbol{a}}M$ と直交する。</p>
+  <p>
+    $W$ を、$\nabla g_1(\boldsymbol{a}), \dots, \nabla g_m(\boldsymbol{a})$ が張る部分空間とする。定理 6.6 により、$T_{\boldsymbol{a}}M = W^{\perp}$ である。$\nabla f(\boldsymbol{a})$ を $W$ へ正射影して、$\nabla f(\boldsymbol{a}) = \boldsymbol{w} + \boldsymbol{u}$, $\boldsymbol{w} \in W$, $\boldsymbol{u} \in W^{\perp}$ と分ける。$\boldsymbol{u} \in T_{\boldsymbol{a}}M$ なので、$0 = \nabla f(\boldsymbol{a}) \cdot \boldsymbol{u} = \|\boldsymbol{u}\|^2$ である。よって、$\boldsymbol{u} = \boldsymbol{0}$ で、$\nabla f(\boldsymbol{a}) = \boldsymbol{w} \in W$ となる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  未知数は、$\boldsymbol{a}$ の $n$ 個の成分と、$m$ 個の乗数である。方程式も、上の $n$ 個と、条件の $m$ 個がある。個数がそろうので、候補は多くの場合、有限個に絞られる。定理が与えるのは<strong>候補</strong>である。最大・最小を求めるときは、次の順に進める。</p>
+<ol>
+  <li>最大・最小が存在することを確かめる。$M$ が有界閉集合なら、第 2 章の定理 2.14 による。</li>
+  <li>乗数法で候補を求める。正則点でない点があれば、それも候補に加える。</li>
+  <li>候補での $f$ の値を比べる。</li>
+</ol>
+
+<div class="box ex" id="ex-ellipse">
+  <p class="box-title"><span class="box-kind">例 6.10</span>図 6.1 の答え合わせ</p>
+  <p>
+    $g(x, y) = \frac{x^2}{4} + y^2 - 1$, $f(x, y) = x + 2y$ とする。楕円は有界閉集合なので、最大・最小が存在する。楕円の上で $\nabla g = \left(\frac{x}{2}, 2y\right) \ne \boldsymbol{0}$ なので、すべての点が正則点である。</p>
+  $$1 = \lambda \cdot \frac{x}{2}, \quad 2 = \lambda \cdot 2y, \quad \frac{x^2}{4} + y^2 = 1$$
+  <p>
+    はじめの 2 つから $x = \frac{2}{\lambda}$, $y = \frac{1}{\lambda}$ である。条件に代入すると $\frac{2}{\lambda^2} = 1$ で、$\lambda = \pm\sqrt{2}$ となる。候補は $\pm\left(\sqrt{2}, \frac{1}{\sqrt{2}}\right)$ で、最大値は $2\sqrt{2}$、最小値は $-2\sqrt{2}$ である。図では、$\theta = 45°$ と $225°$ の点にあたる。</p>
+</div>
+
+<div class="box ex" id="ex-disk">
+  <p class="box-title"><span class="box-kind">例 6.11</span>曲がった境界をもつ範囲での最大・最小</p>
+  <p>第 4 章で残した問題を解こう。$f(x, y) = x^2 + 2y^2 - x$ の、閉円板 $x^2 + y^2 \le 1$ での最大値と最小値を求める。閉円板は有界閉集合なので、どちらも存在する。</p>
+  <p><strong>内部。</strong>$\nabla f = (2x - 1, 4y) = \boldsymbol{0}$ から、停留点は $\left(\frac{1}{2}, 0\right)$ で、値は $-\frac{1}{4}$ である。</p>
+  <p>
+    <strong>境界。</strong>$g = x^2 + y^2 - 1$ として、$2x - 1 = 2\lambda x$, $4y = 2\lambda y$ を解く。$y = 0$ なら $x = \pm 1$ で、値は 0 と 2 である。$y \ne 0$ なら $\lambda = 2$ で、$x = -\frac{1}{2}$, $y = \pm\frac{\sqrt{3}}{2}$ となり、値は $\frac{9}{4}$ である。</p>
+  <p>比べると、最大値は $\frac{9}{4}$、最小値は $-\frac{1}{4}$ である。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 330 310" width="330" role="img" aria-label="楕円の等高線と単位円。5 つの候補の点に値を示す"><svg x="20" y="10" width="290" height="290" viewBox="20 10 290 290"><rect class="panel" x="20.5" y="10.5" width="289" height="289" stroke-width="1"/><ellipse class="line-muted" fill="none" stroke-width="1.2" cx="217.5" cy="155" rx="25.7" ry="18.2"/><ellipse class="line-muted" fill="none" stroke-width="1.2" cx="217.5" cy="155" rx="52.5" ry="37.1"/><ellipse class="line-muted" fill="none" stroke-width="1.2" cx="217.5" cy="155" rx="81.3" ry="57.5"/><ellipse class="line-muted" fill="none" stroke-width="1.2" cx="217.5" cy="155" rx="110.1" ry="77.9"/><ellipse class="line-muted" fill="none" stroke-width="1.2" cx="217.5" cy="155" rx="138.9" ry="98.2"/><ellipse class="line-muted" fill="none" stroke-width="1.2" cx="217.5" cy="155" rx="166.0" ry="117.4"/><ellipse class="line-muted" fill="none" stroke-width="1.2" cx="217.5" cy="155" rx="196.4" ry="138.9"/><ellipse class="line-muted" fill="none" stroke-width="1.2" cx="217.5" cy="155" rx="227.6" ry="161.0"/><ellipse class="c2" fill="none" stroke-width="2.2" cx="217.5" cy="155" rx="166.0" ry="117.4"/><circle class="c1" fill="none" stroke-width="3" cx="165" cy="155" r="105"/></svg><circle class="line" cx="217.5" cy="155" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="217.5" y="179" font-size="15" text-anchor="middle" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">−1/4</text><circle class="line" cx="270" cy="155" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="280" y="149" font-size="15" text-anchor="start" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">0</text><circle class="line" cx="60" cy="155" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="50" y="149" font-size="15" text-anchor="end" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">2</text><circle class="line" cx="112.5" cy="64.0673" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="104.5" y="54.0673" font-size="15" text-anchor="end" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">9/4</text><circle class="line" cx="112.5" cy="245.933" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="104.5" y="265.933" font-size="15" text-anchor="end" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">9/4</text></svg></div>
+  <figcaption>
+    <b>図 6.4</b>$x^2 + 2y^2 - x$ の等高線と、単位円（太い線）。5 つの候補と、そこでの値を示した。茶色は高さ $\frac{9}{4}$ の等高線である。境界の上の候補では、円が等高線に接している。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-two">
+  <p class="box-title"><span class="box-kind">例 6.12</span>条件が 2 つある場合</p>
+  <p>円柱 $x^2 + y^2 = 1$ と平面 $x + y + z = 1$ の交わりは、楕円である。その上で、高さ $z$ が最大・最小になる点を求める。2 つの条件の勾配に、乗数 $\lambda$, $\mu$ をつける。</p>
+  $$(0, 0, 1) = \lambda(2x, 2y, 0) + \mu(1, 1, 1)$$
+  <p>
+    第 3 成分から $\mu = 1$ である。すると $2\lambda x = 2\lambda y = -1$ なので、$x = y$ で、円柱の条件から $x = y = \pm\frac{1}{\sqrt{2}}$ となる。$z = 1 - x - y$ は、$1 \mp \sqrt{2}$ である。最大値は $1 + \sqrt{2}$、最小値は $1 - \sqrt{2}$ である（2 つの勾配は、楕円の上でつねに線形独立である）。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="applications"><span class="sec-no">6</span>応用: 固有値と不等式</h2>
+
+<p>乗数法は、計算の道具にとどまらない。対称行列の固有値が、最大値の問題から出てくる。</p>
+
+<div class="box thm" id="thm-eigen">
+  <p class="box-title"><span class="box-kind">定理 6.13</span>最大の固有値は、2 次形式の最大値である</p>
+  <p>
+    $A$ を $n$ 次の実数の対称行列とする。単位球面 $\|\boldsymbol{x}\| = 1$ の上で、$f(\boldsymbol{x}) = \boldsymbol{x}^{\mathsf{T}}A\boldsymbol{x}$ は最大値をもつ。最大値を $\lambda$ とし、$\boldsymbol{v}$ で最大になるとすると、$A\boldsymbol{v} = \lambda\boldsymbol{v}$ である。$\lambda$ は、$A$ の最大の固有値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>単位球面は有界閉集合なので、最大値がある。$g(\boldsymbol{x}) = \boldsymbol{x} \cdot \boldsymbol{x} - 1$ とすると、$\nabla g = 2\boldsymbol{x}$ は球面の上で $\boldsymbol{0}$ でない。$A$ は対称なので、</p>
+  $$f(\boldsymbol{x} + \boldsymbol{h}) = f(\boldsymbol{x}) + 2A\boldsymbol{x} \cdot \boldsymbol{h} + \boldsymbol{h}^{\mathsf{T}}A\boldsymbol{h}$$
+  <p>
+    で、$\nabla f = 2A\boldsymbol{x}$ である。乗数法により、ある実数 $\mu$ について $A\boldsymbol{v} = \mu\boldsymbol{v}$ となる。$\boldsymbol{v}$ との内積をとると、$\lambda = f(\boldsymbol{v}) = \mu$ である。$\nu$ が $A$ の固有値で、$\boldsymbol{w}$ がその長さ 1 の固有ベクトルなら、$\nu = f(\boldsymbol{w}) \le \lambda$ なので、$\lambda$ は最大の固有値である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  この証明は、<strong>対称行列が実数の固有値をもつこと</strong>を、固有方程式も複素数も使わずに示している。$\boldsymbol{v}$ と直交するベクトルだけに範囲を絞り、同じことを繰り返せば、次の固有ベクトルが見つかる。$n$ 回繰り返すと、スペクトル定理になる（問 8）。</p>
+
+<div class="box ex" id="ex-amgm">
+  <p class="box-title"><span class="box-kind">例 6.14</span>相加平均と相乗平均</p>
+  <p>
+    $c \gt 0$ とする。$x_1, \dots, x_n \ge 0$, $x_1 + \dots + x_n = c$ のもとで、積 $P = x_1x_2\cdots x_n$ の最大値を求める。この範囲は有界閉集合なので、最大値がある。すべての $x_i$ が $\frac{c}{n}$ なら $P \gt 0$ なので、$P = 0$ となる点、つまり、ある $x_i$ が 0 の点は、最大を与えない。</p>
+  <p>
+    よって、最大を与える点では、すべての $x_i$ が正である。そこで乗数法を使うと、$\frac{\partial P}{\partial x_i} = \frac{P}{x_i} = \lambda$ が、すべての $i$ で成り立つ。$x_i = \frac{P}{\lambda}$ は $i$ によらないので、$x_i = \frac{c}{n}$ である。したがって、$P \le \left(\frac{c}{n}\right)^n$、つまり次の不等式が得られる。</p>
+  $$\sqrt[n]{x_1x_2\cdots x_n} \le \frac{x_1 + \dots + x_n}{n}$$
+</div>
+
+<!-- ================================================================ -->
+<h2 id="multiplier"><span class="sec-no">7</span>乗数は、何を表しているか</h2>
+
+<p>
+  $\lambda$ は、答えが出れば捨ててしまう、補助の未知数に見える。しかし、意味がある。条件を $g(\boldsymbol{x}) = c$ とし、$c$ を少し緩めてみよう。最大値は、どれだけ増えるだろうか。</p>
+
+<div class="widget" id="level">
+  <p class="widget-title"><span class="tag">図 6.5 操作できます</span>等高線を上げていき、道に接したところで止める</p>
+  <p class="note">条件は $x + 2y = c$、高さは $f = xy$ である（$x, y \gt 0$ の範囲）。左の直線が道、茶色の曲線が高さ $k$ の等高線である。右は、$c$ と最大値 $M(c)$ の関係で、茶色の横線は、いまの高さ $k$ を表す。</p>
+  <div class="row two">
+    <span><label for="level-c">c = <output id="level-c-out" for="level-c"></output></label><input type="range" id="level-c" min="2" max="6" step="1" value="4"></span>
+    <span><label for="level-k">k = <output id="level-k-out" for="level-k"></output></label><input type="range" id="level-k" min="0.125" max="5" step="0.125" value="1"></span>
+  </div>
+  <svg id="level-svg" viewBox="0 0 600 280" role="img" aria-label="左に直線の道と等高線、右に最大値のグラフ"></svg>
+  <p class="verdict" id="level-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-shadow">
+  <p class="box-title"><span class="box-kind">定理 6.15</span>乗数は、最大値の変化の割合である</p>
+  <p>
+    $f$, $g$ は $C^1$ 級とする。条件 $g(\boldsymbol{x}) = c$ のもとで、$f$ は $\boldsymbol{x}(c)$ で最大値 $M(c)$ をとり、$\boldsymbol{x}(c)$ は $c$ の $C^1$ 級の関数とする。また、$\nabla f(\boldsymbol{x}(c)) = \lambda(c)\nabla g(\boldsymbol{x}(c))$ とする。このとき、次が成り立つ。</p>
+  $$M'(c) = \lambda(c)$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$g(\boldsymbol{x}(c)) = c$ を $c$ で微分すると、$\nabla g(\boldsymbol{x}(c)) \cdot \boldsymbol{x}'(c) = 1$ である。よって、次のようになる。</p>
+  $$M'(c) = \nabla f(\boldsymbol{x}(c)) \cdot \boldsymbol{x}'(c) = \lambda(c)\nabla g(\boldsymbol{x}(c)) \cdot \boldsymbol{x}'(c) = \lambda(c)$$
+  <p>最小値についても、同じことが成り立つ。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex" id="ex-budget">
+  <p class="box-title"><span class="box-kind">例 6.16</span>図 6.5 の答え合わせ</p>
+  <p>
+    $y = \lambda$, $x = 2\lambda$ なので、条件から $4\lambda = c$ である。最大を与える点は $\left(\frac{c}{2}, \frac{c}{4}\right)$、最大値は $M(c) = \frac{c^2}{8}$ で、確かに $M'(c) = \frac{c}{4} = \lambda$ となる。</p>
+  <p>
+    $c$ を予算、$f$ を満足の度合いと読むと、$\lambda$ は、予算を 1 単位増やしたとき、満足がおよそどれだけ増えるかを表す。経済学では、これを<strong>影の価格</strong>と呼ぶ。力学では、同じ乗数が、針金がビーズを支える力を表す。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>乗数法で見つかった点では、必ず極値をとる</p>
+  <p>
+    正しくない。条件 $y = 0$ のもとで $f(x, y) = x^3$ を考える。原点では $\nabla f = \boldsymbol{0} = 0 \cdot \nabla g$ なので、候補になる。しかし、$x$ 軸の上で $x^3$ は増え続けるので、極値ではない。条件のない場合の停留点と、事情は同じである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$\nabla g = \boldsymbol{0}$ となる点は、気にしなくてよい</p>
+  <p>
+    正しくない。条件 $y^2 - x^3 = 0$ のもとで、$f(x, y) = x$ の最小値を求める。$x^3 = y^2 \ge 0$ なので、最小値は 0 で、原点でとる。ところが、原点では $\nabla f = (1, 0)$, $\nabla g = (0, 0)$ なので、$\nabla f = \lambda\nabla g$ となる $\lambda$ はない。最小を与える点が、曲線のとがった所にあったのである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>条件を使って文字を消せば、ふつうの極値の問題になる</p>
+  <p>
+    注意がいる。$x^2 - y^2 = 1$ のもとで、$x^2 + y^2$ の最小値を求める。$y^2 = x^2 - 1$ を代入すると $2x^2 - 1$ で、微分して 0 になるのは $x = 0$ だけである。しかし、$x = 0$ となる点は、曲線の上にない。文字を消すと、<strong>$|x| \ge 1$ という範囲</strong>が見えなくなる。正しい最小値は、$(\pm 1, 0)$ での 1 である。乗数法なら、この 2 点がそのまま候補として出てくる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>候補の中でいちばん大きい値が、最大値である</p>
+  <p>
+    最大値があると分かっている場合に限って、正しい。$xy = 1$ のもとで $f = x + y$ を考えると、候補は $(1, 1)$ と $(-1, -1)$ で、値は 2 と $-2$ である。しかし、$x$ を大きくすれば $f$ はいくらでも大きくなり、2 は最大値ではない。$(1, 1)$ では、むしろ極小である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次を求めよ。</p>
+  <ol type="a">
+    <li>らせん $\boldsymbol{c}(t) = (\cos t, \sin t, t)$ の、$t = \frac{\pi}{2}$ での接線と、$0 \le t \le 2\pi$ の部分の長さ</li>
+    <li>曲面 $x^2 + 2y^2 + 3z^2 = 6$ の、点 $(1, 1, 1)$ での接平面</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $\boldsymbol{c}'\left(\frac{\pi}{2}\right) = (-1, 0, 1)$ なので、接線は $\left(0, 1, \frac{\pi}{2}\right) + s(-1, 0, 1)$ である。速さはつねに $\sqrt{2}$ なので、長さは $2\sqrt{2}\pi$ である。</p>
+      <p>(b) 勾配は $(2x, 4y, 6z) = (2, 4, 6)$ なので、$2(x - 1) + 4(y - 1) + 6(z - 1) = 0$、つまり $x + 2y + 3z = 6$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$x^2 + y^2 = 25$ のもとで、$3x + 4y$ の最大値と最小値を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        円は有界閉集合なので、どちらも存在する。$3 = 2\lambda x$, $4 = 2\lambda y$ から、$x : y = 3 : 4$ である。条件により、候補は $(3, 4)$ と $(-3, -4)$ で、最大値は 25、最小値は $-25$ である。</p>
+      <p>$\boldsymbol{a} = (3, 4)$ とすると、$|\boldsymbol{a} \cdot \boldsymbol{x}| \le \|\boldsymbol{a}\|\,\|\boldsymbol{x}\|$ というシュワルツの不等式の、等号が成り立つ場合である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>平面 $2x + y - 2z = 9$ の上で、原点にいちばん近い点と、その距離を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $f = x^2 + y^2 + z^2$ を最小にする。平面の上の 1 点を選び、原点との距離を $R$ とすると、最小を調べるには、平面のうち、原点から $R$ 以内の部分だけを見ればよい。これは有界閉集合なので、最小値がある。</p>
+      <p>
+        $(2x, 2y, 2z) = \lambda(2, 1, -2)$ から、$(x, y, z) = \frac{\lambda}{2}(2, 1, -2)$ である。平面の式に代入すると $\frac{9\lambda}{2} = 9$ で、$\lambda = 2$ となる。最も近い点は $(2, 1, -2)$、距離は 3 である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>曲面 $xyz = 1$（$x, y, z \gt 0$）の接平面と、3 つの座標平面で囲まれる四面体の体積は、接点によらず一定であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>接点を $(a, b, c)$, $abc = 1$ とする。勾配は $(bc, ca, ab) = \left(\frac{1}{a}, \frac{1}{b}, \frac{1}{c}\right)$ なので、接平面は $\frac{x}{a} + \frac{y}{b} + \frac{z}{c} = 3$ である。座標軸とは、$(3a, 0, 0)$, $(0, 3b, 0)$, $(0, 0, 3c)$ で交わる。四面体の体積は $\frac{1}{6} \cdot 3a \cdot 3b \cdot 3c = \frac{27}{6}abc = \frac{9}{2}$ で、一定である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$f(x, y) = x^2 + xy + y^2$ の、閉円板 $x^2 + y^2 \le 1$ での最大値と最小値を、2 通りの方法で求めよ。</p>
+  <ol type="a">
+    <li>停留点と、ラグランジュの乗数法を使う。</li>
+    <li>2 次形式の固有値を使う。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        (a) 内部の停留点は原点だけで、値は 0 である。境界では、$2x + y = 2\lambda x$, $x + 2y = 2\lambda y$ を解く。2 式を足すと $3(x + y) = 2\lambda(x + y)$、引くと $x - y = 2\lambda(x - y)$ である。$x = y = 0$ は条件に合わないので、$x = y$（$\lambda = \frac{3}{2}$）か $x = -y$（$\lambda = \frac{1}{2}$）である。$x = y = \pm\frac{1}{\sqrt{2}}$ では値が $\frac{3}{2}$、$x = -y = \pm\frac{1}{\sqrt{2}}$ では $\frac{1}{2}$ になる。よって、最大値は $\frac{3}{2}$、最小値は 0 である。</p>
+      <p>
+        (b) 対応する行列は $\begin{pmatrix} 1 & 1/2 \\ 1/2 & 1 \end{pmatrix}$ で、固有値は $\frac{3}{2}$ と $\frac{1}{2}$ である。$\frac{1}{2}\|\boldsymbol{x}\|^2 \le f(\boldsymbol{x}) \le \frac{3}{2}\|\boldsymbol{x}\|^2$ なので、$\|\boldsymbol{x}\| \le 1$ では、最大値は $\frac{3}{2}$、最小値は 0 である。</p>
+      <p>乗数 $\lambda$ が、そのまま固有値になっている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>体積 $V$ が一定の円柱形の缶（ふたと底がある）で、表面積が最小になるのは、高さが底面の直径に等しいときであることを示せ。また、そのときの乗数の意味を述べよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>半径を $r$、高さを $h$ とすると、$S = 2\pi r^2 + 2\pi rh$ を、$\pi r^2h = V$ のもとで最小にする問題である。$h$ を消すと $S = 2\pi r^2 + \frac{2V}{r}$ で、$r \to 0$ でも $r \to \infty$ でも限りなく大きくなるので、最小値が存在する。</p>
+      $$4\pi r + 2\pi h = \lambda \cdot 2\pi rh, \quad 2\pi r = \lambda \cdot \pi r^2$$
+      <p>2 つめの式から $\lambda = \frac{2}{r}$ である。1 つめに代入すると $4\pi r + 2\pi h = 4\pi h$、つまり $h = 2r$ となる。<span class="qed">∎</span></p>
+      <p>定理 6.15 により、$\lambda = \frac{2}{r}$ は、体積を 1 単位増やしたとき、最小の表面積がおよそどれだけ増えるかを表す。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（反射の法則）$\boldsymbol{p}$, $\boldsymbol{q}$ を平面の 2 点とし、$\boldsymbol{p}$, $\boldsymbol{q}$ を通らない正則な曲線 $g(\boldsymbol{x}) = 0$ を鏡とする。鏡の上の点 $\boldsymbol{x}$ を経由する道のり $f(\boldsymbol{x}) = \|\boldsymbol{x} - \boldsymbol{p}\| + \|\boldsymbol{x} - \boldsymbol{q}\|$ が、$\boldsymbol{a}$ で極値をとるとする。$\boldsymbol{a}$ から $\boldsymbol{p}$ への向きと、$\boldsymbol{a}$ から $\boldsymbol{q}$ への向きは、鏡の接線と等しい角をなすことを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$\boldsymbol{x} \ne \boldsymbol{p}$ のとき、$\nabla\|\boldsymbol{x} - \boldsymbol{p}\| = \frac{\boldsymbol{x} - \boldsymbol{p}}{\|\boldsymbol{x} - \boldsymbol{p}\|}$ である。$\boldsymbol{a}$ から $\boldsymbol{p}$, $\boldsymbol{q}$ へ向かう長さ 1 のベクトルを、$\boldsymbol{u}$, $\boldsymbol{w}$ とすると、$\nabla f(\boldsymbol{a}) = -(\boldsymbol{u} + \boldsymbol{w})$ となる。乗数法により、これは $\nabla g(\boldsymbol{a})$ の実数倍で、接ベクトルと直交する。$\boldsymbol{t}$ を、長さ 1 の接ベクトルとすると、$\boldsymbol{u} \cdot \boldsymbol{t} = -\boldsymbol{w} \cdot \boldsymbol{t} = \boldsymbol{w} \cdot (-\boldsymbol{t})$ である。つまり、$\boldsymbol{u}$ と $\boldsymbol{t}$ のなす角は、$\boldsymbol{w}$ と $-\boldsymbol{t}$ のなす角に等しい。<span class="qed">∎</span>
+      </p>
+      <p>
+        鏡が、$\boldsymbol{p}$ と $\boldsymbol{q}$ を焦点とする楕円なら、$f$ は一定なので、どの点でもこの関係が成り立つ。一方の焦点から出た光は、楕円のどこで反射しても、もう一方の焦点に集まる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$A$ を $n$ 次の対称行列、$\boldsymbol{v}_1$ を定理 6.13 の固有ベクトルとする。$n \ge 2$ とし、$\|\boldsymbol{x}\| = 1$, $\boldsymbol{x} \cdot \boldsymbol{v}_1 = 0$ という 2 つの条件のもとで、$\boldsymbol{x}^{\mathsf{T}}A\boldsymbol{x}$ を最大にする点を $\boldsymbol{v}_2$ とする。$\boldsymbol{v}_2$ も $A$ の固有ベクトルであることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>条件を満たす点の全体は有界閉集合なので、最大を与える点がある。2 つの条件の勾配は $2\boldsymbol{x}$ と $\boldsymbol{v}_1$ で、直交し、どちらも $\boldsymbol{0}$ でないので、線形独立である。乗数法により、ある $\lambda$, $\mu$ について、</p>
+      $$2A\boldsymbol{v}_2 = 2\lambda\boldsymbol{v}_2 + \mu\boldsymbol{v}_1$$
+      <p>
+        となる。$\boldsymbol{v}_1$ との内積をとる。左辺は $2A\boldsymbol{v}_2 \cdot \boldsymbol{v}_1 = 2\boldsymbol{v}_2 \cdot A\boldsymbol{v}_1 = 2\lambda_1\boldsymbol{v}_2 \cdot \boldsymbol{v}_1 = 0$（$\lambda_1$ は $\boldsymbol{v}_1$ の固有値）、右辺は $\mu$ なので、$\mu = 0$ である。よって、$A\boldsymbol{v}_2 = \lambda\boldsymbol{v}_2$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        条件 $\boldsymbol{x} \cdot \boldsymbol{v}_2 = 0$ を加えて同じことを続けると、固有ベクトルからなる正規直交基底ができる。スペクトル定理の、行列式を使わない証明である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（アダマールの不等式）$n$ 次の実数の行列 $X$ の行を、$\boldsymbol{x}_1, \dots, \boldsymbol{x}_n$ とする。</p>
+  <ol type="a">
+    <li>$\|\boldsymbol{x}_1\| = \dots = \|\boldsymbol{x}_n\| = 1$ のもとで $\det X$ が最大になるとき、$\boldsymbol{x}_1, \dots, \boldsymbol{x}_n$ は互いに直交することを示せ。</li>
+    <li>一般の $X$ について、$|\det X| \le \|\boldsymbol{x}_1\| \cdots \|\boldsymbol{x}_n\|$ を示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 条件を満たす行列の全体は、$\mathbb{R}^{n^2}$ の有界閉集合なので、最大値がある。$\det I = 1$ なので、最大値は正である。$\boldsymbol{x}_i$ の成分についての $\det X$ の偏微分係数は、その余因子である。第 $i$ 行の余因子を並べたベクトルを $\boldsymbol{C}_i$ とする。条件 $\|\boldsymbol{x}_i\|^2 = 1$ の勾配は、$\boldsymbol{x}_i$ の成分のところだけに $2\boldsymbol{x}_i$ が並ぶので、線形独立である。乗数法により、$\boldsymbol{C}_i = 2\lambda_i\boldsymbol{x}_i$ となる。</p>
+      <p>
+        余因子展開により、$\boldsymbol{x}_i \cdot \boldsymbol{C}_i = \det X$ であり、$k \ne i$ なら $\boldsymbol{x}_k \cdot \boldsymbol{C}_i = 0$ である（同じ行が 2 つある行列の行列式になる）。前者から $2\lambda_i = \det X \ne 0$、後者から $2\lambda_i\boldsymbol{x}_k \cdot \boldsymbol{x}_i = 0$ なので、$\boldsymbol{x}_k \cdot \boldsymbol{x}_i = 0$ である。</p>
+      <p>
+        (b) (a) により、最大を与える $X$ は直交行列で、行列式は 1 である。よって、行の長さがすべて 1 なら $\det X \le 1$ である。1 つの行の符号を変えれば、$-\det X \le 1$ も分かる。長さ 0 の行があれば、両辺とも 0 である。そうでなければ、各行を長さで割った行列にこの結果を使うと、行列式の多重線形性により、結論が得られる。<span class="qed">∎</span>
+      </p>
+      <p>$|\det X|$ は、行ベクトルが張る平行体の体積である。辺の長さを決めたとき、体積が最大になるのは、辺が互いに直交する箱である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（2 次の判定）$f$, $g$ は $C^2$ 級の実数値関数で、$\boldsymbol{a}$ は $g = 0$ の正則点とし、$\nabla f(\boldsymbol{a}) = \lambda\nabla g(\boldsymbol{a})$ とする。$L = f - \lambda g$ とおく。$\boldsymbol{0}$ でないすべての $\boldsymbol{v} \in T_{\boldsymbol{a}}M$ について $\boldsymbol{v}^{\mathsf{T}}HL(\boldsymbol{a})\boldsymbol{v} \gt 0$ なら、$f$ は、条件 $g = 0$ のもとで、$\boldsymbol{a}$ で狭義の極小であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>そうでないとする。$M$ の点の列 $\boldsymbol{x}_k = \boldsymbol{a} + \boldsymbol{h}_k$ で、$\boldsymbol{h}_k \ne \boldsymbol{0}$, $\boldsymbol{h}_k \to \boldsymbol{0}$, $f(\boldsymbol{x}_k) \le f(\boldsymbol{a})$ となるものがある。$\boldsymbol{u}_k = \frac{\boldsymbol{h}_k}{\|\boldsymbol{h}_k\|}$ は長さ 1 なので、ボルツァーノ・ワイエルシュトラスの定理により、部分列をとって、$\boldsymbol{u}_k \to \boldsymbol{u}$, $\|\boldsymbol{u}\| = 1$ としてよい。</p>
+      <p>
+        $0 = g(\boldsymbol{x}_k) - g(\boldsymbol{a})$ を $\|\boldsymbol{h}_k\|$ で割って $k \to \infty$ とすると、$\nabla g(\boldsymbol{a}) \cdot \boldsymbol{u} = 0$ となる。よって、$\boldsymbol{u} \in T_{\boldsymbol{a}}M$ である。</p>
+      <p>
+        一方、$M$ の上では $L = f$ で、$\nabla L(\boldsymbol{a}) = \boldsymbol{0}$ である。テイラーの定理（定理 4.5）により、</p>
+      $$0 \ge \frac{L(\boldsymbol{x}_k) - L(\boldsymbol{a})}{\|\boldsymbol{h}_k\|^2} = \frac{1}{2}\boldsymbol{u}_k^{\mathsf{T}}HL(\boldsymbol{a})\boldsymbol{u}_k + \frac{r(\boldsymbol{h}_k)}{\|\boldsymbol{h}_k\|^2}$$
+      <p>となり、$k \to \infty$ とすると $\boldsymbol{u}^{\mathsf{T}}HL(\boldsymbol{a})\boldsymbol{u} \le 0$ である。これは仮定に反する。<span class="qed">∎</span></p>
+      <p>調べるのは、$f$ ではなく $L$ のヘッセ行列で、向きも接ベクトルに限る。曲面の曲がり方の影響が、$-\lambda g$ の項に入っている。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>曲線の長さは、速さの積分である。たどり方によらない。</li>
+    <li>$g = \boldsymbol{0}$ で表される図形の接空間は、正則点では $Dg$ の核で、勾配 $\nabla g_i$ に垂直なベクトルの全体である。</li>
+    <li>条件つきの極値をとる正則点では、$\nabla f$ は $\nabla g_i$ の線形結合になる。</li>
+    <li>乗数法が与えるのは候補である。存在の確認と、正則でない点の検討を忘れてはならない。</li>
+    <li>乗数は、条件を少し緩めたときの、最大値の変化の割合を表す。</li>
+  </ul>
+</div>
+
+<p>
+  ここまでの 4 章で、多変数の微分の話が一区切りついた。次は積分である。曲線の下の面積は、区間を細かく分けて求めた。曲面の下の体積も、平面を細かく分ければ求められそうである。だが、積分する範囲は、もう区間ではなく、さまざまな形の図形である。そもそも、図形の面積とは何だろうか。次の章は、そこから始める。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="05-inverse.html">第 5 章 逆関数定理と陰関数定理</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 7 章 重積分（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return "";
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  }
+};
+
+/* ---- 図 6.1: 道に沿って歩き、高さを調べる ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, U = 60, CX = 170, CY = 140, GX = 395, GW = 180, GY = 230, GH = 190;
+  /* f: 高さ、d: 勾配、s: 等高線の間隔、r: 右のグラフの範囲 */
+  var F = {
+    A: { f: function (x, y) { return x + 2 * y; }, d: function () { return [1, 2]; }, s: 0.7071, r: [-4, 4] },
+    B: { f: function (x, y) { return x * y; }, d: function (x, y) { return [y, x]; }, s: 0.5, r: [-1.5, 1.5] },
+    C: { f: function (x, y) { return x * x + y * y; }, d: function (x, y) { return [2 * x, 2 * y]; }, s: 1, r: [0, 5] }
+  };
+  function contour(f, c) {
+    var s = "", i, j, a, b, p, q, t, P, h = 1 / 12, E = [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]], at = function (i, j) { return f((i - 32) * h, (j - 24) * h) - c - 1e-7; };
+    function one(e) {
+      p = at(i + e[0], j + e[1]); q = at(i + e[2], j + e[3]);
+      if ((p < 0) !== (q < 0)) { t = p / (p - q); a = i + e[0] + t * (e[2] - e[0]) - 32; b = j + e[1] + t * (e[3] - e[1]) - 24; P.push((CX + U * h * a).toFixed(1) + " " + (CY - U * h * b).toFixed(1)); }
+    }
+    for (i = 0; i < 64; i++) for (j = 0; j < 48; j++) { P = []; E.forEach(one); if (P.length > 1) s += "M" + P[0] + "L" + P[1]; if (P.length > 3) s += "M" + P[2] + "L" + P[3]; }
+    return s;
+  }
+  function draw() {
+    var q = F[$("path-f").value], T = Number($("path-t").value), t = T * Math.PI / 180, x = 2 * Math.cos(t), y = Math.sin(t), z = q.f(x, y), d = q.d(x, y), n = [x / 2, 2 * y], D = -d[0] * 2 * Math.sin(t) + d[1] * Math.cos(t), g, i, c, s = "", l, m, lo = 1e9, hi = -1e9, v, Z = function (v) { return GY - GH * (v - q.r[0]) / (q.r[1] - q.r[0]); }, X = CX + U * x, Y = CY - U * y;
+    g = '<rect class="panel" x="10" y="20" width="320" height="240" stroke-width="1"/>';
+    for (i = -9; i <= 9; i++) { c = !i && q === F.B ? "M10 140L330 140M170 20L170 260" : contour(q.f, i * q.s); if (c) g += '<path class="line-muted" data-c="' + i * q.s + '" fill="none" stroke-width="1.1" d="' + c + '"/>'; }
+    g += '<ellipse class="line" cx="' + CX + '" cy="' + CY + '" rx="' + 2 * U + '" ry="' + U + '" fill="none" stroke-width="3"/>';
+    l = Math.sqrt(d[0] * d[0] + d[1] * d[1]); g += FX.arrow(X, Y, X + 50 * d[0] / l, Y - 50 * d[1] / l, 2);
+    l = Math.sqrt(n[0] * n[0] + n[1] * n[1]); g += FX.arrow(X, Y, X + 32 * n[0] / l, Y - 32 * n[1] / l, 1);
+    g += '<circle class="line" cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="5" stroke-width="2" style="fill:var(--bg)"/>';
+    for (i = 0; i <= 120; i++) { v = q.f(2 * Math.cos(i * Math.PI / 60), Math.sin(i * Math.PI / 60)); lo = Math.min(lo, v); hi = Math.max(hi, v); s += (i ? "L" : "M") + (GX + GW * i / 120).toFixed(1) + " " + Z(v).toFixed(1); }
+    g += '<rect class="panel" x="' + GX + '" y="' + (GY - GH) + '" width="' + GW + '" height="' + GH + '" stroke-width="1"/>';
+    [lo, hi].forEach(function (v) { g += FX.line(GX, Z(v).toFixed(1), GX + GW, Z(v).toFixed(1), "line-muted", 1) + FX.text(GX - 7, (Z(v) + 5).toFixed(1), FX.num(v), 13, "end"); });
+    g += '<path class="line" fill="none" stroke-width="2.2" d="' + s + '"/><circle class="f2" id="path-dot" cx="' + (GX + GW * T / 360).toFixed(1) + '" cy="' + Z(z).toFixed(2) + '" r="6.5"/>';
+    g += FX.text(GX, 250, "0°", 13) + FX.text(GX + GW / 2, 250, "180°", 13) + FX.text(GX + GW, 250, "360°", 13) + FX.text(GX + GW / 2, 270, "位置 θ", 14);
+    $("path-svg").innerHTML = g;
+    $("path-t-out").textContent = T + "°";
+    m = "点 (" + FX.num(x) + ", " + FX.num(y) + ") で、高さは " + FX.num(z) + " である。";
+    if (Math.abs(D) < 1e-9) m += "勾配は道に垂直で、∇f = λ∇g、λ = " + FX.num((d[0] * n[0] + d[1] * n[1]) / (n[0] * n[0] + n[1] * n[1])) + " である。ここで、道の上での" + (hi - z < 1e-6 ? "最大" : "最小") + "になる。";
+    else m += "勾配は、道に対して斜めである。θ が増える向きに進むと、" + (D > 0 ? "登り" : "下り") + "になる。";
+    $("path-verdict").textContent = m;
+  }
+  $("path-f").addEventListener("change", draw);
+  $("path-t").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 6.5: 等高線を上げていき、道に接したところで止める ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var X = function (x) { return 40 + 45 * x; }, Y = function (y) { return 235 - 45 * y; }, P = function (c) { return 400 + 27 * c; }, Q = function (k) { return 235 - 38 * k; };
+  function draw() {
+    var c = Number($("level-c").value), k = Number($("level-k").value), M = c * c / 8, D = c * c - 8 * k, g, i, x, s = "", m;
+    g = '<rect class="panel" x="40" y="35" width="290" height="200" stroke-width="1"/>';
+    for (i = 1; i <= 6; i++) g += FX.text(X(i), 253, String(i), 13);
+    for (i = 1; i <= 4; i++) g += FX.text(33, Y(i) + 5, String(i), 13, "end");
+    for (i = 0; i <= 60; i++) { x = k / 4.4 + (6.44 - k / 4.4) * i * i / 3600; s += (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(k / x).toFixed(1); }
+    g += FX.line(X(0), Y(c / 2), X(c), Y(0), "c1", 3) + '<path class="c2" id="level-curve" fill="none" stroke-width="2.4" d="' + s + '"/>';
+    if (D >= 0) [-1, 1].slice(D ? 0 : 1).forEach(function (e) { x = (c + e * Math.sqrt(D)) / 2; g += '<circle class="line" data-p="1" cx="' + X(x).toFixed(2) + '" cy="' + Y(k / x).toFixed(2) + '" r="5" stroke-width="2" style="fill:var(--bg)"/>'; });
+    g += FX.text(X(0) + 10, 27, "y", 15) + FX.text(342, 240, "x", 15);
+    g += '<rect class="panel" x="400" y="35" width="180" height="200" stroke-width="1"/>';
+    for (s = "", i = 0; i <= 50; i++) { x = 6.4 * i / 50; s += (i ? "L" : "M") + P(x).toFixed(1) + " " + Q(x * x / 8).toFixed(1); }
+    g += '<path class="line" fill="none" stroke-width="2.2" d="' + s + '"/>' + FX.line(400, Q(k), 580, Q(k), "c2", 2);
+    g += '<circle class="f1" cx="' + P(c) + '" cy="' + Q(M) + '" r="6"/>';
+    for (i = 2; i <= 6; i++) g += FX.text(P(i), 253, String(i), 13);
+    for (i = 1; i <= 5; i++) g += FX.text(393, Q(i) + 5, String(i), 13, "end");
+    g += FX.text(490, 27, "最大値 M(c)", 14) + FX.text(592, 240, "c", 15);
+    $("level-svg").innerHTML = g;
+    $("level-c-out").textContent = c; $("level-k-out").textContent = k;
+    if (D > 0) m = "高さ " + k + " の等高線は、道と 2 点で交わる。その間では、道のほうが高い。もっと上げられる。";
+    else if (!D) m = "高さ " + k + " の等高線は、道と 1 点で接する。これが最大値である。乗数は λ = " + FX.num(c / 4) + " で、右のグラフの傾きに等しい。";
+    else m = "高さ " + k + " の等高線は、道と出会わない。上げすぎである。";
+    $("level-verdict").textContent = m;
+  }
+  ["level-c", "level-k"].forEach(function (id) { $(id).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
