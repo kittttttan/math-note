@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第9章 線積分とグリーンの定理 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #work .two,
+  #wind .two { gap: 0.4rem 1.6rem; }
+  #work .two span,
+  #wind .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #work input[type="range"],
+  #wind input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #work output,
+  #wind output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #work-svg,
+  #wind-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">解析 II</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">解析 II 第 9 章</p>
+  <h1>線積分とグリーンの定理</h1>
+  <p class="subtitle">道に沿って積分し、境界から内部を知る</p>
+  <p class="lead">
+    重い荷物を引いて、ある場所から別の場所へ行く。必要な仕事は、通る道によって変わるだろうか。この問いから、曲線に沿った積分が生まれる。この章では、線積分が道によらない条件を調べる。鍵は 2 つある。小さな渦がないことと、領域に穴がないことである。境界の積分と内部の積分を結ぶグリーンの定理が、2 つの鍵をつなぐ。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>ベクトル場の線積分を計算し、向きを変えるとどうなるかを説明できる</li>
+      <li>ポテンシャルがあることと、積分が道によらないことの関係を示せる</li>
+      <li>グリーンの定理を証明し、面積の計算に使える</li>
+      <li>領域に穴があると何が起こるかを、例を挙げて説明できる</li>
+      <li>閉曲線の回転数を求められる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 遠回りすると、仕事は変わるか</h2>
+
+<p>
+  平面の各点に、力のベクトルが決まっているとする。風や水の流れを思い浮かべてもよい。その中を、点 $(1, 0)$ から点 $(-1, 0)$ まで動く。力が動きを助ければ仕事は正、逆らえば負である。道のり全体で足し合わせた値は、道の選び方によるだろうか。</p>
+
+<div class="widget" id="work">
+  <p class="widget-title"><span class="tag">図 9.1 操作できます</span>道を変えて、仕事を比べる</p>
+  <p class="note">左の矢印は、各点での力の向きを表す。青い道に沿って、右の点から左の点まで動く。右の図は、道のふくらみ $b$ と仕事の関係である。</p>
+  <div class="row">
+    <label for="work-f">力の場</label>
+    <select id="work-f">
+      <option value="A">A: 力 &#40;1, y&#41;</option>
+      <option value="B">B: 力 &#40;−y, x&#41;</option>
+      <option value="C">C: 力 &#40;−y, x&#41; を r² で割ったもの</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="work-b">ふくらみ <output id="work-b-out" for="work-b"></output></label><input type="range" id="work-b" min="-8" max="8" step="1" value="4"></span>
+  </div>
+  <svg id="work-svg" viewBox="0 0 600 300" role="img" aria-label="左に力の場と道、右にふくらみと仕事のグラフ"></svg>
+  <p class="verdict" id="work-verdict" role="status"></p>
+</div>
+
+<p>
+  3 つの場で、様子がまったく違う。A では、どの道でも仕事は同じである。B では、道を変えるたびに値が変わる。C は奇妙である。道を少し変えても値は変わらないのに、<strong>原点をまたいだ瞬間に</strong>、値が飛ぶ。</p>
+<p>A と B の違いは、何で決まるのか。C の原点では、何が起こっているのか。この 2 つの問いに答えるのが、この章の目標である。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 地球の形から、電気の理論へ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1740 年ごろ</time>
+    クレローが、$P\,dx + Q\,dy$ がある関数の全微分になる条件を調べる。1743 年の、地球の形についての本でも、つり合いの条件として使う。</li>
+  <li>
+    <time>1820 年代</time>
+    コリオリらが、機械の働きを論じる中で、力と距離の積を「仕事」と呼ぶ。</li>
+  <li>
+    <time>1828 年</time>
+    グリーンが、電気と磁気の理論についての小論を自費で出版する。「ポテンシャル」という語を使い、内部の積分と境界の積分を結ぶ式を示す。</li>
+  <li>
+    <time>1846 年</time>
+    コーシーが、平面の閉曲線に沿う積分と、内部の重積分の関係を、証明なしで発表する。</li>
+  <li>
+    <time>1851 年</time>
+    リーマンが、学位論文でその証明を与え、複素数の関数の理論に使う。切れ目を入れて、穴のない面に直す考えも述べる。</li>
+  <li>
+    <time>1854 年</time>
+    アムスラーが、図形の縁をなぞると面積が読める器具、プラニメーターを発明する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>粉屋の小論</p>
+  <p>
+    グリーンは、イギリスのノッティンガムのパン屋の子で、父の風車小屋で働きながら、ほぼ独学で数学を学んだ。1828 年の小論を買ったのは、50 人ほどの予約者だけで、学界にはほとんど知られなかった。</p>
+  <p>
+    グリーンは 1841 年に亡くなる。その数年後、若いトムソン（のちのケルヴィン卿）が小論を見つけて価値に気づき、雑誌に載せて広めた。なお、この章で学ぶ平面の形の定理は、小論にそのまま書かれているわけではない。小論にあるのは、空間での似た式である。平面の形を発表したのは、コーシーとリーマンである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="line"><span class="sec-no">3</span>線積分</h2>
+
+<p>
+  平面の開集合 $U$ の各点に、ベクトル $\boldsymbol{F}(x, y) = (P(x, y), Q(x, y))$ を対応させる写像を、$U$ 上の<span class="term">ベクトル場</span>という。力が一定で、まっすぐ動くなら、仕事は力と変位の内積である。曲線は、短い変位 $\boldsymbol{c}'(t)\,\Delta t$ をつないだものとみなせる。</p>
+
+<div class="box def" id="def-line">
+  <p class="box-title"><span class="box-kind">定義 9.1</span>線積分</p>
+  <p>
+    $\boldsymbol{F} = (P, Q)$ を $U$ 上の連続なベクトル場、$\boldsymbol{c} = (c_1, c_2) : [a, b] \to U$ を $C^1$ 級の曲線とする。$\boldsymbol{c}$ に沿う $\boldsymbol{F}$ の<span class="term">線積分</span>を、次のように定める。</p>
+  $$\int_{\boldsymbol{c}} \boldsymbol{F} \cdot d\boldsymbol{x} = \int_a^b \boldsymbol{F}(\boldsymbol{c}(t)) \cdot \boldsymbol{c}'(t)\,dt$$
+  <p>
+    成分で書いて、$\displaystyle\int_{\boldsymbol{c}} P\,dx + Q\,dy$ とも表す。有限個の $C^1$ 級の曲線をつないだもの（<span class="term">区分的に $C^1$ 級</span>の曲線）では、それぞれの線積分の和とする。始点と終点が同じ曲線を<span class="term">閉曲線</span>といい、その上の線積分を $\displaystyle\oint$ で表すこともある。</p>
+</div>
+
+<div class="box ex" id="ex-line">
+  <p class="box-title"><span class="box-kind">例 9.2</span>図 9.1 の仕事を計算する</p>
+  <p>図 9.1 の道は、$\boldsymbol{c}(t) = (\cos t, b\sin t)$, $0 \le t \le \pi$ である。$\boldsymbol{c}'(t) = (-\sin t, b\cos t)$ である。</p>
+  <p><strong>A の場合。</strong>$\boldsymbol{F} = (1, y)$ では、$b$ によらない。</p>
+  $$\int_0^\pi (-\sin t + b^2\sin t\cos t)\,dt = -2$$
+  <p><strong>B の場合。</strong>$\boldsymbol{F} = (-y, x)$ では、$b$ に比例する。</p>
+  $$\int_0^\pi (b\sin^2 t + b\cos^2 t)\,dt = \pi b$$
+  <p><strong>C の場合。</strong>$b = 1$ のとき、道は単位円の上にあるので $x^2 + y^2 = 1$ で、値は B と同じ $\pi$ である。$b = -1$ なら $-\pi$ である。</p>
+</div>
+
+<div class="box thm" id="thm-line">
+  <p class="box-title"><span class="box-kind">定理 9.3</span>線積分の性質</p>
+  <ul>
+    <li>(1) $t = \sigma(s)$ が $C^1$ 級で、始点を始点に、終点を終点に対応させるなら、$\boldsymbol{c}$ と $\boldsymbol{c} \circ \sigma$ の線積分は等しい。つまり、たどる速さによらない。</li>
+    <li>(2) 曲線を逆向きにたどると、線積分の符号が変わる。</li>
+    <li>(3) 曲線の上で $\|\boldsymbol{F}\| \le M$ とし、曲線の長さを $L$ とすると、線積分の絶対値は $ML$ 以下である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$C^1$ 級の曲線で示せばよい。$\sigma : [\alpha, \beta] \to [a, b]$ とする。$(\boldsymbol{c} \circ \sigma)'(s) = \boldsymbol{c}'(\sigma(s))\,\sigma'(s)$ なので、置換積分により、次が成り立つ。</p>
+  $$\begin{aligned} &\int_\alpha^\beta \boldsymbol{F}(\boldsymbol{c}(\sigma(s))) \cdot \boldsymbol{c}'(\sigma(s))\,\sigma'(s)\,ds \\ &\quad = \int_{\sigma(\alpha)}^{\sigma(\beta)} \boldsymbol{F}(\boldsymbol{c}(t)) \cdot \boldsymbol{c}'(t)\,dt \end{aligned}$$
+  <p>
+    $\sigma(\alpha) = a$, $\sigma(\beta) = b$ なら (1) が、$\sigma(\alpha) = b$, $\sigma(\beta) = a$ なら (2) が得られる。(3) は、シュワルツの不等式により、$|\boldsymbol{F} \cdot \boldsymbol{c}'| \le M\|\boldsymbol{c}'\|$ であることと、曲線の長さの定義（第 6 章の定義 6.3）から分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) が、重積分との大きな違いである。集合の上の積分には向きがなかった。線積分には向きがある。行きに助けてくれた風は、帰りには逆らう。</p>
+
+<!-- ================================================================ -->
+<h2 id="potential"><span class="sec-no">4</span>ポテンシャル: 道によらない場</h2>
+
+<p>
+  図 9.1 の A では、なぜ仕事が道によらなかったのだろうか。$\varphi(x, y) = x + \frac{y^2}{2}$ とおくと、$\nabla\varphi = (1, y) = \boldsymbol{F}$ である。ベクトル場が、ある関数の勾配になっている。</p>
+
+<div class="box def" id="def-potential">
+  <p class="box-title"><span class="box-kind">定義 9.4</span>領域とポテンシャル</p>
+  <p>
+    $U \subset \mathbb{R}^2$ を開集合とする。$U$ のどの 2 点も、$U$ の中の折れ線で結べるとき、$U$ を<span class="term">領域</span>という。</p>
+  <p>
+    $U$ 上のベクトル場 $\boldsymbol{F}$ について、$\nabla\varphi = \boldsymbol{F}$ となる $C^1$ 級の関数 $\varphi : U \to \mathbb{R}$ を、$\boldsymbol{F}$ の<span class="term">ポテンシャル</span>という。</p>
+</div>
+
+<p>
+  弧状連結な開集合（第 2 章の定義 2.16）は領域である。2 点を結ぶ連続な曲線を細かく分け、分点を線分で結べばよい。物理では、符号を変えた $-\varphi$ をポテンシャルと呼ぶことが多い。</p>
+
+<div class="box thm" id="thm-ftc">
+  <p class="box-title"><span class="box-kind">定理 9.5</span>勾配の線積分</p>
+  <p>$\varphi : U \to \mathbb{R}$ を $C^1$ 級とする。$U$ の中の、点 $\boldsymbol{a}$ から点 $\boldsymbol{b}$ への区分的に $C^1$ 級の曲線 $\boldsymbol{c}$ について、次が成り立つ。</p>
+  $$\int_{\boldsymbol{c}} \nabla\varphi \cdot d\boldsymbol{x} = \varphi(\boldsymbol{b}) - \varphi(\boldsymbol{a})$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$C^1$ 級の部分では、連鎖律により $\nabla\varphi(\boldsymbol{c}(t)) \cdot \boldsymbol{c}'(t) = \frac{d}{dt}\varphi(\boldsymbol{c}(t))$ である（第 3 章の例 3.11）。微分積分学の基本定理により、積分は両端での $\varphi$ の差になる。つなぐと、途中の値は打ち消し合う。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>これは、<strong>微分積分学の基本定理の、曲線に沿った形</strong>である。左辺は道の全体に関わるが、右辺は両端だけで決まる。逆も成り立つ。</p>
+
+<div class="box thm" id="thm-equiv">
+  <p class="box-title"><span class="box-kind">定理 9.6</span>道によらないことと、ポテンシャル</p>
+  <p>領域 $U$ 上の連続なベクトル場 $\boldsymbol{F}$ について、次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) $\boldsymbol{F}$ は、$U$ 上でポテンシャルをもつ。</li>
+    <li>(2) $U$ の中の区分的に $C^1$ 級の曲線に沿う線積分は、始点と終点だけで決まる。</li>
+    <li>(3) $U$ の中の区分的に $C^1$ 級の閉曲線に沿う線積分は、つねに 0 である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 難しいのは (2) ⇒ (1) である。1 点を決め、そこからの線積分を $\varphi$ とする。1 変数で、不定積分から原始関数を作ったのと同じである。</p>
+  <p><span class="proof-head">証明</span>(1) ⇒ (3): 定理 9.5 で、$\boldsymbol{a} = \boldsymbol{b}$ とすればよい。</p>
+  <p>(3) ⇒ (2): 始点と終点が同じ 2 つの曲線について、一方を進み、他方を逆向きに戻ると、閉曲線になる。その線積分は 0 なので、2 つの線積分は等しい。</p>
+  <p>
+    (2) ⇒ (1): 点 $\boldsymbol{a} \in U$ を決め、$\boldsymbol{a}$ から $(x, y)$ までの線積分を $\varphi(x, y)$ とおく。$U$ は領域なので曲線があり、(2) により値は曲線によらない。$|h|$ が小さいとき、$(x + h, y)$ へは、$(x, y)$ から水平な線分で行けるので、</p>
+  $$\begin{aligned} \frac{\varphi(x + h, y) - \varphi(x, y)}{h} &= \frac{1}{h}\int_0^h P(x + t, y)\,dt \\ &\to P(x, y) \quad (h \to 0) \end{aligned}$$
+  <p>である。同じように、$\varphi_y = Q$ である。$P$, $Q$ は連続なので、$\varphi$ は $C^1$ 級で、$\nabla\varphi = \boldsymbol{F}$ である。<span class="qed">∎</span></p>
+</div>
+
+<p>ポテンシャルがあるかどうかを、曲線をすべて調べずに見分けたい。次の条件は、すぐに確かめられる。</p>
+
+<div class="box thm" id="thm-closed">
+  <p class="box-title"><span class="box-kind">定理 9.7</span>ポテンシャルをもつための必要条件</p>
+  <p>$C^1$ 級のベクトル場 $\boldsymbol{F} = (P, Q)$ が $U$ 上でポテンシャルをもつなら、$U$ 上で $\dfrac{\partial P}{\partial y} = \dfrac{\partial Q}{\partial x}$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$P = \varphi_x$, $Q = \varphi_y$ とする。$\varphi$ は $C^2$ 級なので、微分の順序を交換できる（第 4 章の定理 4.2）。$P_y = \varphi_{xy} = \varphi_{yx} = Q_x$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>図 9.1 の B では、$P_y = -1$, $Q_x = 1$ なので、ポテンシャルはない。だから、仕事は道によって変わった。</p>
+
+<div class="box ex" id="ex-find">
+  <p class="box-title"><span class="box-kind">例 9.8</span>ポテンシャルを見つける</p>
+  <p>
+    $\boldsymbol{F} = (2xy + 1, x^2 + 3y^2)$ では、$P_y = 2x = Q_x$ である。$\varphi_x = 2xy + 1$ を $x$ で積分すると、$\varphi = x^2y + x + g(y)$ となる。$g$ は $y$ だけの関数である。$\varphi_y = x^2 + g'(y)$ が $x^2 + 3y^2$ に等しいので、$g(y) = y^3$ でよい。つまり、$\varphi = x^2y + x + y^3$ である。</p>
+</div>
+
+<div class="box ex" id="ex-angle">
+  <p class="box-title"><span class="box-kind">例 9.9</span>角の場: 逆は成り立たない</p>
+  <p>図 9.1 の C は、平面から原点を除いた領域 $U_0$ の上の、次のベクトル場である。</p>
+  $$\boldsymbol{A}(x, y) = \left(\frac{-y}{x^2 + y^2}, \ \frac{x}{x^2 + y^2}\right)$$
+  <p>$P_y$ と $Q_x$ は、どちらも $\dfrac{y^2 - x^2}{(x^2 + y^2)^2}$ で、等しい。ところが、単位円 $\boldsymbol{c}(t) = (\cos t, \sin t)$ を 1 周すると、線積分は</p>
+  $$\int_0^{2\pi} (\sin^2 t + \cos^2 t)\,dt = 2\pi$$
+  <p>
+    となり、0 ではない。定理 9.6 により、$U_0$ 上のポテンシャルはない。</p>
+  <p>
+    この場の正体は、<strong>角</strong>である。右半平面 $x \gt 0$ では、$\arctan\frac{y}{x}$ の勾配が $\boldsymbol{A}$ になる。線積分は、原点から見た角の変化を測っている。1 周すると、角は $2\pi$ 増える。だから、平面全体で 1 つの値をもつ関数としては、角を定められない。</p>
+</div>
+
+<p>
+  $P_y = Q_x$ は、各点の近くだけを見る条件である。ポテンシャルがあるかどうかは、領域の全体に関わる。この隙間を埋めるために、まず、$Q_x - P_y$ が何を測っているのかを調べよう。</p>
+
+<!-- ================================================================ -->
+<h2 id="green"><span class="sec-no">5</span>グリーンの定理</h2>
+
+<p>
+  閉曲線に沿う線積分は、内部のどこかから来ているはずである。内部を升目に切り、それぞれの縁を同じ向きに回る。となり合う升目の共通の辺は、2 回、逆向きに通るので、打ち消し合う。残るのは、外側の縁だけである。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 520 246" width="520" role="img" aria-label="左に、それぞれ反時計回りに回る 9 個の升目。右に、外側の縁だけを回る向き"><rect class="line-muted" x="30" y="30" width="62" height="62" stroke-width="1"/><rect class="c1" x="39" y="39" width="44" height="44" fill="none" stroke-width="1.8"/><path class="f1" d="M66.0 83.0L56.0 86.8L56.0 79.2Z"/><path class="f1" d="M56.0 39.0L66.0 35.2L66.0 42.8Z"/><path class="f1" d="M83.0 56.0L86.8 66.0L79.2 66.0Z"/><path class="f1" d="M39.0 66.0L35.2 56.0L42.8 56.0Z"/><rect class="line-muted" x="30" y="92" width="62" height="62" stroke-width="1"/><rect class="c1" x="39" y="101" width="44" height="44" fill="none" stroke-width="1.8"/><path class="f1" d="M66.0 145.0L56.0 148.8L56.0 141.2Z"/><path class="f1" d="M56.0 101.0L66.0 97.2L66.0 104.8Z"/><path class="f1" d="M83.0 118.0L86.8 128.0L79.2 128.0Z"/><path class="f1" d="M39.0 128.0L35.2 118.0L42.8 118.0Z"/><rect class="line-muted" x="30" y="154" width="62" height="62" stroke-width="1"/><rect class="c1" x="39" y="163" width="44" height="44" fill="none" stroke-width="1.8"/><path class="f1" d="M66.0 207.0L56.0 210.8L56.0 203.2Z"/><path class="f1" d="M56.0 163.0L66.0 159.2L66.0 166.8Z"/><path class="f1" d="M83.0 180.0L86.8 190.0L79.2 190.0Z"/><path class="f1" d="M39.0 190.0L35.2 180.0L42.8 180.0Z"/><rect class="line-muted" x="92" y="30" width="62" height="62" stroke-width="1"/><rect class="c1" x="101" y="39" width="44" height="44" fill="none" stroke-width="1.8"/><path class="f1" d="M128.0 83.0L118.0 86.8L118.0 79.2Z"/><path class="f1" d="M118.0 39.0L128.0 35.2L128.0 42.8Z"/><path class="f1" d="M145.0 56.0L148.8 66.0L141.2 66.0Z"/><path class="f1" d="M101.0 66.0L97.2 56.0L104.8 56.0Z"/><rect class="line-muted" x="92" y="92" width="62" height="62" stroke-width="1"/><rect class="c1" x="101" y="101" width="44" height="44" fill="none" stroke-width="1.8"/><path class="f1" d="M128.0 145.0L118.0 148.8L118.0 141.2Z"/><path class="f1" d="M118.0 101.0L128.0 97.2L128.0 104.8Z"/><path class="f1" d="M145.0 118.0L148.8 128.0L141.2 128.0Z"/><path class="f1" d="M101.0 128.0L97.2 118.0L104.8 118.0Z"/><rect class="line-muted" x="92" y="154" width="62" height="62" stroke-width="1"/><rect class="c1" x="101" y="163" width="44" height="44" fill="none" stroke-width="1.8"/><path class="f1" d="M128.0 207.0L118.0 210.8L118.0 203.2Z"/><path class="f1" d="M118.0 163.0L128.0 159.2L128.0 166.8Z"/><path class="f1" d="M145.0 180.0L148.8 190.0L141.2 190.0Z"/><path class="f1" d="M101.0 190.0L97.2 180.0L104.8 180.0Z"/><rect class="line-muted" x="154" y="30" width="62" height="62" stroke-width="1"/><rect class="c1" x="163" y="39" width="44" height="44" fill="none" stroke-width="1.8"/><path class="f1" d="M190.0 83.0L180.0 86.8L180.0 79.2Z"/><path class="f1" d="M180.0 39.0L190.0 35.2L190.0 42.8Z"/><path class="f1" d="M207.0 56.0L210.8 66.0L203.2 66.0Z"/><path class="f1" d="M163.0 66.0L159.2 56.0L166.8 56.0Z"/><rect class="line-muted" x="154" y="92" width="62" height="62" stroke-width="1"/><rect class="c1" x="163" y="101" width="44" height="44" fill="none" stroke-width="1.8"/><path class="f1" d="M190.0 145.0L180.0 148.8L180.0 141.2Z"/><path class="f1" d="M180.0 101.0L190.0 97.2L190.0 104.8Z"/><path class="f1" d="M207.0 118.0L210.8 128.0L203.2 128.0Z"/><path class="f1" d="M163.0 128.0L159.2 118.0L166.8 118.0Z"/><rect class="line-muted" x="154" y="154" width="62" height="62" stroke-width="1"/><rect class="c1" x="163" y="163" width="44" height="44" fill="none" stroke-width="1.8"/><path class="f1" d="M190.0 207.0L180.0 210.8L180.0 203.2Z"/><path class="f1" d="M180.0 163.0L190.0 159.2L190.0 166.8Z"/><path class="f1" d="M207.0 180.0L210.8 190.0L203.2 190.0Z"/><path class="f1" d="M163.0 190.0L159.2 180.0L166.8 180.0Z"/><line class="line" x1="235" y1="123" x2="275" y2="123" stroke-width="2"/><path d="M285.0 123.0L275.0 128.0L275.0 118.0Z" style="fill:var(--text)"/><line class="line-muted" x1="367" y1="30" x2="367" y2="216" stroke-width="1" stroke-dasharray="4 4"/><line class="line-muted" x1="305" y1="92" x2="491" y2="92" stroke-width="1" stroke-dasharray="4 4"/><line class="line-muted" x1="429" y1="30" x2="429" y2="216" stroke-width="1" stroke-dasharray="4 4"/><line class="line-muted" x1="305" y1="154" x2="491" y2="154" stroke-width="1" stroke-dasharray="4 4"/><rect class="c1" x="305" y="30" width="186" height="186" fill="none" stroke-width="3"/><path class="f1" d="M405.0 216.0L391.0 221.2L391.0 210.8Z"/><path class="f1" d="M391.0 30.0L405.0 24.8L405.0 35.2Z"/><path class="f1" d="M491.0 116.0L496.2 130.0L485.8 130.0Z"/><path class="f1" d="M305.0 130.0L299.8 116.0L310.2 116.0Z"/></svg></div>
+  <figcaption>
+    <b>図 9.2</b>小さな升目を回る線積分をすべて足すと、内部の辺は打ち消し合い、外側の縁を回る線積分になる。</figcaption>
+</figure>
+
+<p>
+  1 つの升目を回る線積分は、どれくらいだろうか。左下の角を $(x, y)$、辺の長さを $h$, $k$ とする。下の辺と上の辺では、進む向きが逆なので、$P$ の寄与は、およそ $(P(x, y) - P(x, y + k))h \approx -P_y\,hk$ である。左右の辺からは、およそ $Q_x\,hk$ が出る。合わせて、$(Q_x - P_y)\,hk$ である。$hk$ は升目の面積である。これを足し合わせれば、次の定理が予想できる。</p>
+
+<div class="box def" id="def-region">
+  <p class="box-title"><span class="box-kind">定義 9.10</span>縦線形の図形と、境界の向き</p>
+  <ul>
+    <li>(1) $[a, b]$ 上の連続関数 $\varphi_1 \le \varphi_2$ によって、$a \le x \le b$, $\varphi_1(x) \le y \le \varphi_2(x)$ と表される図形を<span class="term">縦線形</span>、$x$ と $y$ を入れ替えた形の図形を<span class="term">横線形</span>という。</li>
+    <li>(2) この章では、境界が有限個の区分的に $C^1$ 級の閉曲線からなり、縦に切って有限個の縦線形の図形に分けることも、横に切って有限個の横線形の図形に分けることもできる図形を、<span class="term">よい図形</span>と呼ぶ。</li>
+    <li>(3) よい図形 $D$ の境界 $\partial D$ には、$D$ を<strong>左手に見て</strong>進む向きをつける。</li>
+  </ul>
+</div>
+
+<p>
+  円板、多角形、円環などは、どれもよい図形である。穴のある図形では、外側の縁は反時計回り、穴の縁は時計回りになる。なお、(2) の「よい図形」は、この章だけの呼び方である。</p>
+
+<div class="box thm" id="thm-green">
+  <p class="box-title"><span class="box-kind">定理 9.11</span>グリーンの定理</p>
+  <p>$D$ をよい図形とし、$P$, $Q$ は、$D$ を含む開集合で $C^1$ 級とする。次が成り立つ。</p>
+  $$\oint_{\partial D} P\,dx + Q\,dy = \iint_D \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right)dx\,dy$$
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 410 278" width="410" role="img" aria-label="縦線形の図形と、境界の向き"><path d="M90.0 193.9L94.9 195.0L99.8 196.0L104.8 197.0L109.7 198.1L114.6 199.1L119.5 200.2L124.4 201.2L129.4 202.3L134.3 203.3L139.2 204.4L144.1 205.4L149.0 206.4L154.0 207.5L158.9 208.5L163.8 209.5L168.7 210.4L173.6 211.4L178.6 212.3L183.5 213.3L188.4 214.2L193.3 215.0L198.2 215.9L203.2 216.7L208.1 217.5L213.0 218.2L217.9 219.0L222.8 219.7L227.8 220.3L232.7 221.0L237.6 221.6L242.5 222.1L247.4 222.6L252.4 223.1L257.3 223.5L262.2 223.9L267.1 224.3L272.0 224.6L277.0 224.8L281.9 225.1L286.8 225.2L291.7 225.4L296.6 225.5L301.6 225.5L306.5 225.5L311.4 225.4L316.3 225.4L321.2 225.2L326.2 225.0L331.1 224.8L336.0 224.5L336.0 96.4L331.1 94.9L326.2 93.4L321.2 91.9L316.3 90.4L311.4 88.8L306.5 87.2L301.6 85.7L296.6 84.1L291.7 82.5L286.8 81.0L281.9 79.5L277.0 78.0L272.0 76.5L267.1 75.1L262.2 73.7L257.3 72.4L252.4 71.1L247.4 69.8L242.5 68.6L237.6 67.5L232.7 66.5L227.8 65.5L222.8 64.6L217.9 63.8L213.0 63.0L208.1 62.4L203.2 61.8L198.2 61.3L193.3 60.9L188.4 60.6L183.5 60.4L178.6 60.2L173.6 60.2L168.7 60.3L163.8 60.4L158.9 60.7L154.0 61.0L149.0 61.4L144.1 61.9L139.2 62.5L134.3 63.2L129.4 64.0L124.4 64.8L119.5 65.7L114.6 66.7L109.7 67.8L104.8 68.9L99.8 70.1L94.9 71.4L90.0 72.7Z" class="f1" style="fill-opacity:.2"/><path class="c1" fill="none" stroke-width="3" d="M90.0 193.9L94.9 195.0L99.8 196.0L104.8 197.0L109.7 198.1L114.6 199.1L119.5 200.2L124.4 201.2L129.4 202.3L134.3 203.3L139.2 204.4L144.1 205.4L149.0 206.4L154.0 207.5L158.9 208.5L163.8 209.5L168.7 210.4L173.6 211.4L178.6 212.3L183.5 213.3L188.4 214.2L193.3 215.0L198.2 215.9L203.2 216.7L208.1 217.5L213.0 218.2L217.9 219.0L222.8 219.7L227.8 220.3L232.7 221.0L237.6 221.6L242.5 222.1L247.4 222.6L252.4 223.1L257.3 223.5L262.2 223.9L267.1 224.3L272.0 224.6L277.0 224.8L281.9 225.1L286.8 225.2L291.7 225.4L296.6 225.5L301.6 225.5L306.5 225.5L311.4 225.4L316.3 225.4L321.2 225.2L326.2 225.0L331.1 224.8L336.0 224.5"/><path class="c1" fill="none" stroke-width="3" d="M90.0 72.7L94.9 71.4L99.8 70.1L104.8 68.9L109.7 67.8L114.6 66.7L119.5 65.7L124.4 64.8L129.4 64.0L134.3 63.2L139.2 62.5L144.1 61.9L149.0 61.4L154.0 61.0L158.9 60.7L163.8 60.4L168.7 60.3L173.6 60.2L178.6 60.2L183.5 60.4L188.4 60.6L193.3 60.9L198.2 61.3L203.2 61.8L208.1 62.4L213.0 63.0L217.9 63.8L222.8 64.6L227.8 65.5L232.7 66.5L237.6 67.5L242.5 68.6L247.4 69.8L252.4 71.1L257.3 72.4L262.2 73.7L267.1 75.1L272.0 76.5L277.0 78.0L281.9 79.5L286.8 81.0L291.7 82.5L296.6 84.1L301.6 85.7L306.5 87.2L311.4 88.8L316.3 90.4L321.2 91.9L326.2 93.4L331.1 94.9L336.0 96.4"/><line class="c1" x1="90" y1="193.936" x2="90" y2="72.6704" stroke-width="3"/><line class="c1" x1="336" y1="224.541" x2="336" y2="96.4291" stroke-width="3"/><path class="f1" d="M219.9 219.3L205.3 222.4L206.9 212.0Z"/><path class="f1" d="M206.1 62.0L220.7 58.8L219.2 69.2Z"/><path class="f1" d="M336.0 153.5L341.2 167.5L330.8 167.5Z"/><path class="f1" d="M90.0 140.3L84.8 126.3L95.2 126.3Z"/><line class="line" x1="30" y1="250" x2="375" y2="250" stroke-width="1.3"/><path d="M385.0 250.0L375.0 255.0L375.0 245.0Z" style="fill:var(--text)"/><line class="line" x1="40" y1="262" x2="40" y2="32" stroke-width="1.3"/><path d="M40.0 22.0L45.0 32.0L35.0 32.0Z" style="fill:var(--text)"/><text x="397" y="255" font-size="15" text-anchor="middle" style="font-style:italic">x</text><text x="24" y="32" font-size="15" text-anchor="middle" style="font-style:italic">y</text><line class="line-muted" x1="90" y1="193.936" x2="90" y2="250" stroke-width="1" stroke-dasharray="4 4"/><text x="90" y="269" font-size="15" text-anchor="middle" style="font-style:italic">a</text><line class="line-muted" x1="336" y1="224.541" x2="336" y2="250" stroke-width="1" stroke-dasharray="4 4"/><text x="336" y="269" font-size="15" text-anchor="middle" style="font-style:italic">b</text><text x="210" y="241.788" font-size="14" text-anchor="middle">y = φ₁(x)</text><text x="210" y="46.6127" font-size="14" text-anchor="middle">y = φ₂(x)</text><text x="210" y="150.7" font-size="17" text-anchor="middle" style="font-style:italic">D</text></svg></div>
+  <figcaption>
+    <b>図 9.3</b>縦線形の図形の境界。左右の縦の辺では $x$ が変わらないので、$P\,dx$ の積分は 0 である。下の縁は右へ、上の縁は左へ進む。</figcaption>
+</figure>
+
+<div class="proof">
+  <p class="proof-plan">方針: $P$ の項と $Q$ の項を、別々に示す。$P$ には縦線形、$Q$ には横線形の分け方を使い、どちらも 1 変数の微分積分学の基本定理に帰着させる。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>$D$ が縦線形の場合の $P$ の項。</strong>縦の辺では $dx = 0$ なので、上下の縁だけを考える。下の縁を、左から右へ $\boldsymbol{c}(t) = (c_1(t), \varphi_1(c_1(t)))$ と表すと、置換積分により、$P\,dx$ の積分は $\int_a^b P(x, \varphi_1(x))\,dx$ になる。上の縁は右から左へ進むので、符号が変わる。よって、次のようになる。</p>
+  $$\begin{aligned} \oint_{\partial D} P\,dx &= \int_a^b \left(P(x, \varphi_1(x)) - P(x, \varphi_2(x))\right)dx \\ &= -\int_a^b \left(\int_{\varphi_1(x)}^{\varphi_2(x)} \frac{\partial P}{\partial y}\,dy\right)dx \\ &= -\iint_D \frac{\partial P}{\partial y}\,dx\,dy \end{aligned}$$
+  <p>
+    <strong>一般の $D$ の場合の $P$ の項。</strong>$D$ を縦線形の図形 $D_1, \dots, D_m$ に分け、それぞれの式を足す。右辺の和は、$D$ の上の重積分である。左辺では、切り口の縦の線分からの寄与は 0 である。切り口以外の縁は、すべて $D$ の境界の一部で、向きも同じである。よって、左辺の和は $\oint_{\partial D} P\,dx$ である。</p>
+  <p>
+    <strong>$Q$ の項。</strong>$D$ が横線形 $c \le y \le d$, $\psi_1(y) \le x \le \psi_2(y)$ なら、右の縁は上へ、左の縁は下へ進む。今度は符号が逆になり、次を得る。</p>
+  $$\begin{aligned} \oint_{\partial D} Q\,dy &= \int_c^d \left(Q(\psi_2(y), y) - Q(\psi_1(y), y)\right)dy \\ &= \iint_D \frac{\partial Q}{\partial x}\,dx\,dy \end{aligned}$$
+  <p>一般の $D$ でも、横線形に分けて足せば同じである。2 つの式を足すと、定理になる。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  左辺は境界だけ、右辺は内部だけの積分である。1 変数の $f(b) - f(a) = \int_a^b f'(x)\,dx$ と並べてみよう。区間の境界は、両端の 2 点である。<strong>「境界での値」と「内部での微分」を結ぶ</strong>という形が、次元を 1 つ上げて現れた。</p>
+
+<!-- ================================================================ -->
+<h2 id="use"><span class="sec-no">6</span>面積と、渦の強さ</h2>
+
+<div class="box ex" id="ex-area">
+  <p class="box-title"><span class="box-kind">例 9.12</span>縁をなぞって、面積を求める</p>
+  <p>$P = -\frac{y}{2}$, $Q = \frac{x}{2}$ とすると、$Q_x - P_y = 1$ である。よって、よい図形 $D$ の面積は、境界だけから求まる。</p>
+  $$\mu(D) = \frac{1}{2}\oint_{\partial D} x\,dy - y\,dx$$
+  <p>
+    楕円 $(a\cos t, b\sin t)$ では、$\frac{1}{2}\int_0^{2\pi} (ab\cos^2 t + ab\sin^2 t)\,dt = \pi ab$ となる。$P = 0$, $Q = x$ を選んで、$\mu(D) = \oint x\,dy$ としてもよい。プラニメーターは、縁をなぞる間にこの種の線積分を歯車で足していく器具である。</p>
+</div>
+
+<div class="box ex" id="ex-rot">
+  <p class="box-title"><span class="box-kind">例 9.13</span>$Q_x - P_y$ は、渦の強さである</p>
+  <p>
+    点 $\boldsymbol{a}$ を中心とする半径 $r$ の円板を $D_r$ とする。$Q_x - P_y$ は連続なので、グリーンの定理により、次が成り立つ。</p>
+  $$\frac{1}{\pi r^2}\oint_{\partial D_r} \boldsymbol{F} \cdot d\boldsymbol{x} \to \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right)(\boldsymbol{a}) \quad (r \to 0)$$
+  <p>
+    つまり、$Q_x - P_y$ は、その点のまわりを回る流れの、面積あたりの強さである。これを<span class="term">回転</span>といい、$\operatorname{rot}\boldsymbol{F}$ と書く。水の流れに小さな羽根車を浮かべたとき、羽根車が回る速さにあたる。</p>
+  <p>
+    見かけにだまされてはいけない。$\boldsymbol{F} = (y, 0)$ は、まっすぐな流れだが、上ほど速いので、羽根車は時計回りに回る。$\operatorname{rot}\boldsymbol{F} = -1$ である。一方、角の場 $\boldsymbol{A}$ は、原点のまわりをぐるぐる回っているが、原点以外のどの点でも $\operatorname{rot}\boldsymbol{A} = 0$ である。外側ほど遅いので、羽根車は、向きを変えずに運ばれていく。</p>
+</div>
+
+<div class="box ex" id="ex-hole">
+  <p class="box-title"><span class="box-kind">例 9.14</span>原点を囲む曲線</p>
+  <p>
+    よい図形 $D$ が、原点を内部に含み、境界は 1 つの閉曲線 $\boldsymbol{c}$（反時計回り）とする。角の場 $\boldsymbol{A}$ の線積分を求めよう。$\boldsymbol{A}$ は原点で定義されないので、$D$ にグリーンの定理は使えない。</p>
+  <p>
+    そこで、原点を中心とする小さな円板をくり抜いた図形 $D'$ に使う。$D'$ の上では $Q_x - P_y = 0$ なので、境界の全体を回る線積分は 0 である。くり抜いた円の縁は時計回りに通るので、次のようになる。</p>
+  $$\oint_{\boldsymbol{c}} \boldsymbol{A} \cdot d\boldsymbol{x} - \oint_{\text{小さな円}} \boldsymbol{A} \cdot d\boldsymbol{x} = 0$$
+  <p>小さな円を反時計回りに 1 周する線積分は、半径によらず $2\pi$ である。よって、どんな形の $\boldsymbol{c}$ でも、線積分は $2\pi$ である。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 380 270" width="380" role="img" aria-label="原点のまわりを円の形にくり抜いた図形と、境界の向き"><path class="f1" fill-rule="evenodd" style="fill-opacity:.2" d="M328.7 135.0L329.4 129.6L329.5 124.1L328.9 118.7L327.6 113.3L325.6 108.1L322.9 103.0L319.6 98.2L315.5 93.6L310.9 89.4L305.7 85.5L300.0 82.1L294.0 79.1L287.6 76.5L280.9 74.4L274.1 72.7L267.3 71.4L260.5 70.6L253.7 70.0L247.1 69.8L240.8 69.8L234.7 70.1L228.8 70.4L223.3 70.8L218.0 71.2L213.0 71.5L208.2 71.7L203.5 71.7L199.0 71.6L194.5 71.3L190.0 70.7L185.4 70.0L180.6 69.0L175.7 67.9L170.4 66.7L164.8 65.5L158.9 64.2L152.7 63.0L146.1 61.9L139.1 61.1L131.9 60.5L124.5 60.3L116.9 60.4L109.2 61.1L101.5 62.2L94.0 63.9L86.6 66.1L79.7 68.8L73.1 72.1L67.1 75.9L61.7 80.1L57.0 84.8L53.0 89.8L49.9 95.2L47.7 100.7L46.2 106.5L45.7 112.3L46.0 118.1L47.0 123.9L48.8 129.5L51.3 135.0L54.4 140.3L58.0 145.3L62.0 150.0L66.4 154.5L71.0 158.6L75.8 162.5L80.6 166.1L85.6 169.4L90.5 172.6L95.3 175.5L100.1 178.3L104.7 180.9L109.3 183.4L113.7 185.9L118.0 188.3L122.3 190.7L126.5 193.1L130.7 195.5L134.9 197.8L139.2 200.2L143.6 202.5L148.1 204.7L152.8 206.9L157.6 208.9L162.6 210.8L167.7 212.6L173.1 214.1L178.6 215.4L184.2 216.5L190.0 217.3L195.9 217.8L201.8 218.0L207.7 217.9L213.7 217.5L219.6 216.8L225.5 215.9L231.3 214.6L237.0 213.2L242.6 211.4L248.1 209.5L253.4 207.4L258.7 205.1L263.9 202.6L268.9 199.9L273.9 197.1L278.7 194.2L283.5 191.1L288.2 187.9L292.8 184.5L297.3 180.9L301.6 177.1L305.8 173.2L309.9 169.1L313.6 164.8L317.2 160.2L320.3 155.5L323.1 150.6L325.5 145.5L327.4 140.3L328.7 135.0ZM222.0 135.0L221.8 131.7L221.3 128.3L220.4 125.1L219.2 122.0L217.7 119.0L215.9 116.2L213.8 113.6L211.4 111.2L208.8 109.1L206.0 107.3L203.0 105.8L199.9 104.6L196.7 103.7L193.3 103.2L190.0 103.0L186.7 103.2L183.3 103.7L180.1 104.6L177.0 105.8L174.0 107.3L171.2 109.1L168.6 111.2L166.2 113.6L164.1 116.2L162.3 119.0L160.8 122.0L159.6 125.1L158.7 128.3L158.2 131.7L158.0 135.0L158.2 138.3L158.7 141.7L159.6 144.9L160.8 148.0L162.3 151.0L164.1 153.8L166.2 156.4L168.6 158.8L171.2 160.9L174.0 162.7L177.0 164.2L180.1 165.4L183.3 166.3L186.7 166.8L190.0 167.0L193.3 166.8L196.7 166.3L199.9 165.4L203.0 164.2L206.0 162.7L208.8 160.9L211.4 158.8L213.8 156.4L215.9 153.8L217.7 151.0L219.2 148.0L220.4 144.9L221.3 141.7L221.8 138.3L222.0 135.0Z"/><path class="c1" fill="none" stroke-width="3" d="M328.7 135.0L329.4 129.6L329.5 124.1L328.9 118.7L327.6 113.3L325.6 108.1L322.9 103.0L319.6 98.2L315.5 93.6L310.9 89.4L305.7 85.5L300.0 82.1L294.0 79.1L287.6 76.5L280.9 74.4L274.1 72.7L267.3 71.4L260.5 70.6L253.7 70.0L247.1 69.8L240.8 69.8L234.7 70.1L228.8 70.4L223.3 70.8L218.0 71.2L213.0 71.5L208.2 71.7L203.5 71.7L199.0 71.6L194.5 71.3L190.0 70.7L185.4 70.0L180.6 69.0L175.7 67.9L170.4 66.7L164.8 65.5L158.9 64.2L152.7 63.0L146.1 61.9L139.1 61.1L131.9 60.5L124.5 60.3L116.9 60.4L109.2 61.1L101.5 62.2L94.0 63.9L86.6 66.1L79.7 68.8L73.1 72.1L67.1 75.9L61.7 80.1L57.0 84.8L53.0 89.8L49.9 95.2L47.7 100.7L46.2 106.5L45.7 112.3L46.0 118.1L47.0 123.9L48.8 129.5L51.3 135.0L54.4 140.3L58.0 145.3L62.0 150.0L66.4 154.5L71.0 158.6L75.8 162.5L80.6 166.1L85.6 169.4L90.5 172.6L95.3 175.5L100.1 178.3L104.7 180.9L109.3 183.4L113.7 185.9L118.0 188.3L122.3 190.7L126.5 193.1L130.7 195.5L134.9 197.8L139.2 200.2L143.6 202.5L148.1 204.7L152.8 206.9L157.6 208.9L162.6 210.8L167.7 212.6L173.1 214.1L178.6 215.4L184.2 216.5L190.0 217.3L195.9 217.8L201.8 218.0L207.7 217.9L213.7 217.5L219.6 216.8L225.5 215.9L231.3 214.6L237.0 213.2L242.6 211.4L248.1 209.5L253.4 207.4L258.7 205.1L263.9 202.6L268.9 199.9L273.9 197.1L278.7 194.2L283.5 191.1L288.2 187.9L292.8 184.5L297.3 180.9L301.6 177.1L305.8 173.2L309.9 169.1L313.6 164.8L317.2 160.2L320.3 155.5L323.1 150.6L325.5 145.5L327.4 140.3L328.7 135.0"/><path class="c2" fill="none" stroke-width="3" d="M222.0 135.0L221.8 131.7L221.3 128.3L220.4 125.1L219.2 122.0L217.7 119.0L215.9 116.2L213.8 113.6L211.4 111.2L208.8 109.1L206.0 107.3L203.0 105.8L199.9 104.6L196.7 103.7L193.3 103.2L190.0 103.0L186.7 103.2L183.3 103.7L180.1 104.6L177.0 105.8L174.0 107.3L171.2 109.1L168.6 111.2L166.2 113.6L164.1 116.2L162.3 119.0L160.8 122.0L159.6 125.1L158.7 128.3L158.2 131.7L158.0 135.0L158.2 138.3L158.7 141.7L159.6 144.9L160.8 148.0L162.3 151.0L164.1 153.8L166.2 156.4L168.6 158.8L171.2 160.9L174.0 162.7L177.0 164.2L180.1 165.4L183.3 166.3L186.7 166.8L190.0 167.0L193.3 166.8L196.7 166.3L199.9 165.4L203.0 164.2L206.0 162.7L208.8 160.9L211.4 158.8L213.8 156.4L215.9 153.8L217.7 151.0L219.2 148.0L220.4 144.9L221.3 141.7L221.8 138.3L222.0 135.0"/><path class="f1" d="M287.6 76.2L302.5 77.1L298.2 86.7Z"/><path class="f1" d="M87.2 65.6L99.4 57.0L102.1 67.2Z"/><path class="f1" d="M124.1 191.7L109.3 189.5L114.5 180.3Z"/><path class="f1" d="M279.9 193.6L270.5 205.2L265.2 196.1Z"/><path class="f2" d="M197.0 103.0L183.0 108.2L183.0 97.8Z"/><path class="f2" d="M183.0 167.0L197.0 161.8L197.0 172.2Z"/><circle class="line" cx="190" cy="135" r="4.5" stroke-width="1.8" style="fill:var(--text)"/><text x="203" y="152" font-size="14" text-anchor="middle" style="font-style:italic">O</text><text x="112" y="141" font-size="17" text-anchor="middle" style="font-style:italic">D′</text><text x="262.784" y="61.8441" font-size="17" text-anchor="middle" style="font-weight:bold;font-style:italic">c</text></svg></div>
+  <figcaption>
+    <b>図 9.4</b>原点のまわりをくり抜いた図形 $D'$。$D'$ を左手に見て進むと、外側は反時計回り、内側は時計回りになる。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="topology"><span class="sec-no">7</span>穴のない領域</h2>
+
+<p>$P_y = Q_x$ なのにポテンシャルがない例では、領域に穴があいていた。穴がなければ、どうだろうか。まず、とくに簡単な形の領域で調べる。</p>
+
+<div class="box thm" id="thm-star">
+  <p class="box-title"><span class="box-kind">定理 9.15</span>星形の領域では、ポテンシャルがある</p>
+  <p>
+    開集合 $U$ に点 $\boldsymbol{a}$ があって、$U$ のどの点 $\boldsymbol{x}$ についても、$\boldsymbol{a}$ と $\boldsymbol{x}$ を結ぶ線分が $U$ に含まれるとする。このような $U$ を<span class="term">星形</span>という。$U$ 上の $C^1$ 級のベクトル場 $\boldsymbol{F} = (P, Q)$ が $P_y = Q_x$ を満たすなら、$\boldsymbol{F}$ は $U$ 上でポテンシャルをもつ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $\boldsymbol{a}$ から $\boldsymbol{x}$ まで、線分に沿って線積分した値を $\varphi(\boldsymbol{x})$ とする。</p>
+  <p>
+    <span class="proof-head">証明</span>平行移動して、$\boldsymbol{a} = \boldsymbol{0}$ としてよい。線分 $t(x, y)$, $0 \le t \le 1$ に沿う線積分を、$\varphi$ とおく。</p>
+  $$\varphi(x, y) = \int_0^1 \left(xP(tx, ty) + yQ(tx, ty)\right)dt$$
+  <p>積分記号の中で $x$ について微分する（第 3 章の問 9）。$Q_x = P_y$ を使うと、次のようになる。</p>
+  $$\begin{aligned} \varphi_x(x, y) &= \int_0^1 \left(P + txP_x + tyQ_x\right)(tx, ty)\,dt \\ &= \int_0^1 \left(P + t(xP_x + yP_y)\right)(tx, ty)\,dt \\ &= \int_0^1 \frac{d}{dt}\left(tP(tx, ty)\right)dt = P(x, y) \end{aligned}$$
+  <p>同じように、$\varphi_y = Q$ である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  円板や長方形、平面の全体は、この条件を満たす。だから、どんな領域でも、<strong>各点の近くではポテンシャルがある</strong>。問題は、近くのポテンシャルをつないでいったとき、1 周して元の値に戻るかどうかである。次の定理は、曲線をずらしても、そのずれが変わらないことを示す。</p>
+
+<div class="box thm" id="thm-homotopy">
+  <p class="box-title"><span class="box-kind">定理 9.16</span>閉曲線を連続的に変形しても、線積分は変わらない</p>
+  <p>
+    $U$ 上の $C^1$ 級のベクトル場 $\boldsymbol{F} = (P, Q)$ は、$P_y = Q_x$ を満たすとする。区分的に $C^1$ 級の閉曲線 $\boldsymbol{c}_0, \boldsymbol{c}_1 : [0, 1] \to U$ が、<span class="term">$U$ の中で連続的に変形できる</span>とする。つまり、連続写像 $H : [0, 1] \times [0, 1] \to U$ があって、</p>
+  $$H(t, 0) = \boldsymbol{c}_0(t), \quad H(t, 1) = \boldsymbol{c}_1(t), \quad H(0, s) = H(1, s)$$
+  <p>を満たすとする。このとき、$\boldsymbol{c}_0$ と $\boldsymbol{c}_1$ に沿う $\boldsymbol{F}$ の線積分は等しい。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 変形の全体を、小さな升目に分ける。1 つの升目の像は小さな円板に収まり、その中ではポテンシャルがある。あとは、図 9.2 と同じように、辺を打ち消し合わせる。</p>
+  <p>
+    <span class="proof-head">証明</span>$H$ の像はコンパクトなので、ある $\delta \gt 0$ があって、像のどの点を中心とする半径 $\delta$ の開円板も、$U$ に含まれる。$H$ は一様連続なので（第 2 章の定理 2.14）、$N$ を大きくとり、$[0, 1] \times [0, 1]$ を 1 辺 $\frac{1}{N}$ の升目に分けると、どの升目の像も、$\boldsymbol{p}_{ij} = H\left(\frac{i}{N}, \frac{j}{N}\right)$ を中心とする半径 $\delta$ の開円板 $B_{ij}$ に収まる。ここで、$(i, j)$ は升目の左下の角を表す。</p>
+  <p>
+    $B_{ij}$ の上では、定理 9.15 により $\boldsymbol{F}$ はポテンシャルをもつ。よって、四角形 $\boldsymbol{p}_{i,j} \to \boldsymbol{p}_{i+1,j} \to \boldsymbol{p}_{i+1,j+1} \to \boldsymbol{p}_{i,j+1} \to \boldsymbol{p}_{i,j}$ の辺に沿う線積分は 0 である。$j$ を決めて、$i = 0, \dots, N - 1$ について足す。となりの四角形との共通の辺は打ち消し合い、両端の辺も、$H(0, s) = H(1, s)$ により打ち消し合う。残るのは、次の 2 つの折れ線についての線積分の差である。</p>
+  $$\begin{aligned} &\boldsymbol{p}_{0,j} \to \boldsymbol{p}_{1,j} \to \cdots \to \boldsymbol{p}_{N,j} \\ &\boldsymbol{p}_{0,j+1} \to \boldsymbol{p}_{1,j+1} \to \cdots \to \boldsymbol{p}_{N,j+1} \end{aligned}$$
+  <p>
+    差が 0 なので、2 つの線積分は等しい。$j$ を 1 つずつ進めれば、$j = 0$ の折れ線と $j = N$ の折れ線の線積分も等しい。</p>
+  <p>
+    最後に、$\boldsymbol{c}_0$ と $j = 0$ の折れ線を比べる。$\boldsymbol{c}_0$ の、$\frac{i}{N} \le t \le \frac{i+1}{N}$ の部分と、両端を結ぶ線分は、同じ円板 $B_{i0}$ に収まる。そこではポテンシャルがあるので、2 つの線積分は等しい。$\boldsymbol{c}_1$ と $j = N$ の折れ線についても、同じである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-simply">
+  <p class="box-title"><span class="box-kind">定理 9.17</span>単連結な領域では、ポテンシャルがある</p>
+  <p>
+    領域 $U$ の中のどの閉曲線も、$U$ の中で 1 点まで連続的に変形できるとき、$U$ は<span class="term">単連結</span>であるという。単連結な領域の上の $C^1$ 級のベクトル場 $\boldsymbol{F} = (P, Q)$ が $P_y = Q_x$ を満たすなら、$\boldsymbol{F}$ はポテンシャルをもつ。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>1 点にとどまる曲線に沿う線積分は 0 である。定理 9.16 により、どの閉曲線に沿う線積分も 0 になる。あとは、定理 9.6 による。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  単連結とは、大まかにいえば「穴がない」ことである。輪ゴムを領域の中に置き、穴に引っかからずに縮められるなら、単連結である。平面から原点を除いた領域は、単連結ではない。もし単位円を 1 点まで縮められるなら、角の場の線積分は 0 のはずだが、実際は $2\pi$ だからである。<strong>積分の計算が、図形の穴を検出した。</strong>穴を調べるこの方法は、「多様体」でさらに育てる。</p>
+
+<!-- ================================================================ -->
+<h2 id="winding"><span class="sec-no">8</span>回転数: 穴のまわりを何周するか</h2>
+
+<p>角の場は、原点のまわりの角の変化を測る。交わりのある複雑な閉曲線でも、出発点に戻れば、角の変化は $2\pi$ の整数倍のはずである。図で確かめよう。</p>
+
+<div class="widget" id="wind">
+  <p class="widget-title"><span class="tag">図 9.5 操作できます</span>原点から見た角を、数え続ける</p>
+  <p class="note">点が閉曲線の上を進む。茶色の線分は、原点と点を結ぶ。右の図は、出発してからの角の変化を、$2\pi$ を単位として表す。</p>
+  <div class="row">
+    <label for="wind-f">曲線</label>
+    <select id="wind-f">
+      <option value="A">A: 原点を囲む円</option>
+      <option value="B">B: 原点を囲まない円</option>
+      <option value="C">C: 二重に回る曲線</option>
+      <option value="D">D: 8 の字</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="wind-t">進みぐあい <output id="wind-t-out" for="wind-t"></output></label><input type="range" id="wind-t" min="0" max="40" step="1" value="12"></span>
+  </div>
+  <svg id="wind-svg" viewBox="0 0 600 300" role="img" aria-label="左に閉曲線と動く点、右に角の変化のグラフ"></svg>
+  <p class="verdict" id="wind-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-winding">
+  <p class="box-title"><span class="box-kind">定理 9.18</span>回転数は整数である</p>
+  <p>$\boldsymbol{c} : [a, b] \to \mathbb{R}^2$ を、原点を通らない区分的に $C^1$ 級の閉曲線とする。次の値は整数である。これを、$\boldsymbol{c}$ の原点のまわりの<span class="term">回転数</span>という。</p>
+  $$n(\boldsymbol{c}) = \frac{1}{2\pi}\oint_{\boldsymbol{c}} \frac{-y\,dx + x\,dy}{x^2 + y^2}$$
+  <p>原点を除いた平面の中で連続的に変形しても、回転数は変わらない。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 角の変化 $\theta(t)$ を積分で定め、点の向きが、ちょうど $\theta(t)$ だけ回ることを示す。1 周すると向きは元に戻るので、角は $2\pi$ の整数倍である。</p>
+  <p>
+    <span class="proof-head">証明</span>$\boldsymbol{w}(t) = \frac{\boldsymbol{c}(t)}{\|\boldsymbol{c}(t)\|}$ とおき、$\boldsymbol{c}$ の $a$ から $t$ までの部分に沿う、角の場の線積分を $\theta(t)$ とおく。$\boldsymbol{c} = (c_1, c_2)$, $\boldsymbol{w} = (w_1, w_2)$ とすると、</p>
+  $$\theta' = \frac{c_1c_2' - c_2c_1'}{c_1^2 + c_2^2} = w_1w_2' - w_2w_1'$$
+  <p>
+    である。2 つめの等号は、$c_i = \|\boldsymbol{c}\|w_i$ を代入すると、$\|\boldsymbol{c}\|$ の微分を含む項が打ち消し合うことから分かる。$\|\boldsymbol{w}\| = 1$ なので、$w_1w_1' + w_2w_2' = 0$ である。2 つの式から、$w_1' = -\theta'w_2$, $w_2' = \theta'w_1$ が得られる。</p>
+  <p>
+    $\boldsymbol{w}(t)$ を、角 $-\theta(t)$ だけ回したベクトルを $(u_1, u_2)$ とする。$u_1 = w_1\cos\theta + w_2\sin\theta$ を微分すると、</p>
+  $$u_1' = (-\theta'w_2 + \theta'w_2)\cos\theta + (\theta'w_1 - \theta'w_1)\sin\theta = 0$$
+  <p>
+    となり、同じように $u_2' = 0$ である。つまり、$\boldsymbol{w}(t)$ は、$\boldsymbol{w}(a)$ を角 $\theta(t)$ だけ回したものである。$\boldsymbol{w}(b) = \boldsymbol{w}(a)$ なので、$\theta(b)$ は $2\pi$ の整数倍である。変形で変わらないことは、定理 9.16 による。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  回転数は整数なので、少し変形しただけでは変わりようがない。変わるのは、曲線が原点を横切るときだけである。図 9.1 の C で値が飛んだのも、そのためである。問 9 と問 10 では、この「変わりにくさ」が、意外な定理を導く。</p>
+
+<!-- ================================================================ -->
+<h2 id="mistakes"><span class="sec-no">9</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>出発点に戻れば、仕事の合計は 0 である</p>
+  <p>
+    ポテンシャルがある場に限る。$\boldsymbol{F} = (-y, x)$ の中で単位円を反時計回りに 1 周すると、線積分は $2\pi$ である。力が位置だけで決まっていても、ポテンシャルがなければ、回るたびに仕事を取り出せる。一方、重力にはポテンシャルがあるので、坂道をどう回っても、出発点に戻れば合計は 0 である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>グリーンの定理では、境界の上だけで $P$, $Q$ が定義されていればよい</p>
+  <p>
+    正しくない。角の場 $\boldsymbol{A}$ を単位円板に使うと、左辺は $2\pi$、右辺は 0 になってしまう。$\boldsymbol{A}$ が原点で定義されないからである。たった 1 点でも、内部に例外があれば、定理は使えない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>領域に穴があれば、ポテンシャルはない</p>
+  <p>
+    正しくない。穴は、ポテンシャルがない<strong>かもしれない</strong>ことを意味するだけである。原点を除いた平面の上で、$\left(\frac{x}{x^2+y^2}, \frac{y}{x^2+y^2}\right)$ は、ポテンシャル $\frac{1}{2}\log(x^2 + y^2)$ をもつ。向きが角の場と違い、原点から外へ向かう場である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>境界の向きは、いつも反時計回りである</p>
+  <p>
+    正しくない。向きの規則は、「図形を左手に見る」である。穴の縁では、時計回りになる。円環 $1 \le x^2 + y^2 \le 4$ の面積を例 9.12 の式で求めるとき、両方の円を反時計回りにすると $4\pi + \pi = 5\pi$ となり、正しい値 $3\pi$ にならない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">10</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$\boldsymbol{F} = (y, 2x)$ とする。点 $(0, 0)$ から $(1, 1)$ まで、次の曲線に沿う線積分を求めよ。</p>
+  <ol type="a">
+    <li>線分</li>
+    <li>放物線 $y = x^2$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $\boldsymbol{c}(t) = (t, t)$ なので、$\displaystyle\int_0^1 (t + 2t)\,dt = \frac{3}{2}$ である。</p>
+      <p>(b) $\boldsymbol{c}(t) = (t, t^2)$ なので、$\displaystyle\int_0^1 (t^2 + 2t \cdot 2t)\,dt = \frac{5}{3}$ である。</p>
+      <p>値が違うので、$\boldsymbol{F}$ はポテンシャルをもたない。実際、$P_y = 1$, $Q_x = 2$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次のベクトル場が平面上でポテンシャルをもつかどうかを調べ、もつなら 1 つ求めよ。</p>
+  <ol type="a">
+    <li>$(y^2 + 2x, \ 2xy)$</li>
+    <li>$(xy, \ xy)$</li>
+    <li>$(e^x\cos y, \ -e^x\sin y)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $P_y = 2y = Q_x$ なので、もつ。$\varphi = xy^2 + x^2$ である。</p>
+      <p>(b) $P_y = x$, $Q_x = y$ なので、もたない。</p>
+      <p>(c) $P_y = -e^x\sin y = Q_x$ なので、もつ。$\varphi = e^x\cos y$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>単位円を反時計回りに 1 周するとき、$\displaystyle\oint (x^2 - y^3)\,dx + (x^3 + y^2)\,dy$ を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>グリーンの定理と極座標により、次のようになる。</p>
+      $$\iint_{x^2+y^2 \le 1} 3(x^2 + y^2)\,dx\,dy = 3 \cdot 2\pi\int_0^1 r^3\,dr = \frac{3\pi}{2}$$
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>例 9.12 を使って、次の図形の面積を求めよ。</p>
+  <ol type="a">
+    <li>曲線 $(\cos^3 t, \sin^3 t)$, $0 \le t \le 2\pi$（アステロイド）で囲まれた図形</li>
+    <li>頂点が、反時計回りに $(x_1, y_1), \dots, (x_n, y_n)$ である多角形</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $x\,dy - y\,dx$ は、$3\cos^4 t\sin^2 t + 3\sin^4 t\cos^2 t = 3\sin^2 t\cos^2 t$ に $dt$ を掛けたものになる。</p>
+      $$\frac{3}{2}\int_0^{2\pi} \sin^2 t\cos^2 t\,dt = \frac{3}{8}\int_0^{2\pi} \sin^2 2t\,dt = \frac{3\pi}{8}$$
+      <p>
+        (b) 点 $(x_i, y_i)$ から $(x_{i+1}, y_{i+1})$ への線分は、$t$ を $0$ から $1$ まで動かして $(x_i + t\,\Delta x, y_i + t\,\Delta y)$ と表せる。$x\,\Delta y - y\,\Delta x$ は $t$ によらず、$x_i\,\Delta y - y_i\,\Delta x = x_iy_{i+1} - x_{i+1}y_i$ である。よって、面積は次のとおりである（$x_{n+1} = x_1$, $y_{n+1} = y_1$ とする）。</p>
+      $$\frac{1}{2}\sum_{i=1}^n (x_iy_{i+1} - x_{i+1}y_i)$$
+      <p>各項は、原点と 2 つの頂点が作る三角形の、符号つきの面積である。測量でも使われる公式である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>（エネルギーの保存）質量 $m$ の点が、力 $\boldsymbol{F} = -\nabla V$ を受けて、運動方程式 $m\boldsymbol{c}''(t) = \boldsymbol{F}(\boldsymbol{c}(t))$ に従って動くとする。$V$ は $C^1$ 級、$\boldsymbol{c}$ は $C^2$ 級である。次を示せ。</p>
+  <ol type="a">
+    <li>時刻 $t_0$ から $t_1$ までに力がした仕事は、$\frac{1}{2}m\|\boldsymbol{c}'\|^2$ の変化に等しい。</li>
+    <li>$\frac{1}{2}m\|\boldsymbol{c}'(t)\|^2 + V(\boldsymbol{c}(t))$ は、時刻によらず一定である。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p><span class="proof-head">証明</span>(a) $\frac{d}{dt}\|\boldsymbol{c}'\|^2 = 2\boldsymbol{c}'' \cdot \boldsymbol{c}'$ なので、次のようになる。</p>
+      $$\int_{t_0}^{t_1} \boldsymbol{F}(\boldsymbol{c}(t)) \cdot \boldsymbol{c}'(t)\,dt = \int_{t_0}^{t_1} m\boldsymbol{c}'' \cdot \boldsymbol{c}'\,dt = \left[\frac{1}{2}m\|\boldsymbol{c}'\|^2\right]_{t_0}^{t_1}$$
+      <p>
+        (b) 定理 9.5 により、仕事は $-V(\boldsymbol{c}(t_1)) + V(\boldsymbol{c}(t_0))$ にも等しい。(a) と合わせて移項すれば、$t_0$ と $t_1$ で値が等しいことが分かる。<span class="qed">∎</span>
+      </p>
+      <p>(a) は、どんな力でも成り立つ。(b) には、ポテンシャルが必要である。ポテンシャルをもつ力を「保存力」と呼ぶのは、このためである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>（流れの出入り）$D$ をよい図形とする。$\partial D$ の各部分を、$\boldsymbol{c}'(t) \ne \boldsymbol{0}$ となる $C^1$ 級の曲線 $\boldsymbol{c}(t) = (c_1(t), c_2(t))$ で表し、$\boldsymbol{n} = \frac{(c_2', -c_1')}{\|\boldsymbol{c}'\|}$ とおく。これは、外向きの、長さ 1 の法線ベクトルである。$ds = \|\boldsymbol{c}'(t)\|\,dt$ とする。</p>
+  <ol type="a">
+    <li>$D$ を含む開集合で $C^1$ 級のベクトル場 $\boldsymbol{F} = (P, Q)$ について、次を示せ。$$\oint_{\partial D} \boldsymbol{F} \cdot \boldsymbol{n}\,ds = \iint_D \left(\frac{\partial P}{\partial x} + \frac{\partial Q}{\partial y}\right)dx\,dy$$</li>
+    <li>$u$ が $D$ を含む開集合で調和関数（$C^2$ 級で $u_{xx} + u_{yy} = 0$）なら、$\displaystyle\oint_{\partial D} \nabla u \cdot \boldsymbol{n}\,ds = 0$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\boldsymbol{F} \cdot \boldsymbol{n}\,ds = (Pc_2' - Qc_1')\,dt$ なので、左辺は $\oint -Q\,dx + P\,dy$ である。グリーンの定理で、$P$ の代わりに $-Q$ を、$Q$ の代わりに $P$ を使えば、右辺になる。</p>
+      <p>(b) (a) を $\boldsymbol{F} = \nabla u$ に使うと、右辺は $u_{xx} + u_{yy}$ の積分で、0 である。<span class="qed">∎</span></p>
+      <p>(a) の左辺は、境界を通って外へ流れ出る量である。右辺の $P_x + Q_y$ は、各点での湧き出しの強さを表す。次の章では、これを 3 次元に広げる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$U_0$ を、平面から原点を除いた領域とし、$\boldsymbol{A}$ を例 9.9 の角の場とする。$U_0$ 上の $C^1$ 級のベクトル場 $\boldsymbol{F} = (P, Q)$ が $P_y = Q_x$ を満たすなら、ある定数 $k$ と、$U_0$ 上の $C^1$ 級の関数 $\varphi$ があって、$\boldsymbol{F} = k\boldsymbol{A} + \nabla\varphi$ となることを示せ。$U_0$ の中の閉曲線は、単位円を $n$ 周する曲線（$n$ は整数。0 周は 1 点）へ、$U_0$ の中で連続的に変形できることを使ってよい。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>単位円を反時計回りに 1 周する、$\boldsymbol{F}$ の線積分を $2\pi k$ とおき、$\boldsymbol{G} = \boldsymbol{F} - k\boldsymbol{A}$ とする。$\boldsymbol{G}$ も同じ条件を満たし、単位円に沿う線積分は $2\pi k - 2\pi k = 0$ である。単位円を $n$ 周しても 0 である。定理 9.16 により、$U_0$ の中のどの閉曲線に沿う線積分も 0 になる。定理 9.6 により、$\boldsymbol{G} = \nabla\varphi$ となる $\varphi$ がある。<span class="qed">∎</span>
+      </p>
+      <p>
+        つまり、穴が 1 つのとき、$P_y = Q_x$ を満たすのにポテンシャルをもたない場は、本質的に角の場の定数倍しかない。<strong>条件を満たす場の空間を、ポテンシャルをもつ場の空間で割ると、次元が穴の数になる。</strong>この見方は、ド・ラームの理論として「多様体」で学ぶ。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（等周不等式）長さ $L$ の正則な $C^1$ 級の閉曲線で囲まれた、よい図形の面積を $A$ とする。$4\pi A \le L^2$ を示そう。図形を、2 本の直線 $x = -r$ と $x = r$ にちょうどはさまれるように置く。境界を、$x = r$ の上の点から出発して、反時計回りに、長さ $s$ を使って $(x(s), y(s))$, $0 \le s \le L$ と表す。$x(s_0) = -r$ となる $s_0$ をとり、$0 \le s \le s_0$ で $\bar{y} = \sqrt{r^2 - x(s)^2}$、$s_0 \le s \le L$ で $\bar{y} = -\sqrt{r^2 - x(s)^2}$ とおく。</p>
+  <ol type="a">
+    <li>$\displaystyle A + \pi r^2 = \int_0^L (xy' - \bar{y}x')\,ds$ を示せ。</li>
+    <li>$A + \pi r^2 \le rL$ を示し、$4\pi A \le L^2$ を導け。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 例 9.12 により、$A = \int_0^L xy'\,ds$ である。また、$x(s)$ についての置換積分により、</p>
+      $$-\int_0^{s_0} \bar{y}x'\,ds = -\int_r^{-r} \sqrt{r^2 - x^2}\,dx = \frac{\pi r^2}{2}$$
+      <p>である。$s_0 \le s \le L$ の部分も、同じ値になる。足せばよい。</p>
+      <p>(b) $s$ は長さなので、$x'^2 + y'^2 = 1$ である。また、$x^2 + \bar{y}^2 = r^2$ である。シュワルツの不等式により、次が成り立つ。</p>
+      $$xy' - \bar{y}x' \le \sqrt{x^2 + \bar{y}^2}\sqrt{y'^2 + x'^2} = r$$
+      <p>
+        積分して、$A + \pi r^2 \le rL$ である。相加平均と相乗平均の関係により、$2\sqrt{A \cdot \pi r^2} \le A + \pi r^2 \le rL$ となる。両辺を 2 乗して $r^2$ で割ると、$4\pi A \le L^2$ である。<span class="qed">∎</span>
+      </p>
+      <p>円では等号が成り立つ。つまり、長さが同じ閉曲線の中で、円が最も広い面積を囲む。シュミットが 1939 年に示した証明である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（ブラウワーの不動点定理）$D$ を単位円板 $x^2 + y^2 \le 1$、$S$ をその境界の円とする。</p>
+  <ol type="a">
+    <li>連続写像 $g : D \to S$ で、$S$ の各点を動かさないものは、ないことを示せ。</li>
+    <li>どんな連続写像 $f : D \to D$ にも、$f(\boldsymbol{x}) = \boldsymbol{x}$ となる点があることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) そのような $g$ があるとする。$H(t, s) = g(s\cos 2\pi t, s\sin 2\pi t)$ は、値が $S$ に入るので、原点を通らない連続的な変形である。$s = 1$ では、単位円を 1 周する曲線で、回転数は 1 である。$s = 0$ では、1 点 $g(\boldsymbol{0})$ にとどまる曲線で、回転数は 0 である。定理 9.18 に矛盾する。</p>
+      <p>
+        (b) $f(\boldsymbol{x}) = \boldsymbol{x}$ となる点がないとする。$f(\boldsymbol{x})$ から $\boldsymbol{x}$ へ向かう半直線が、$\boldsymbol{x}$ またはその先で円 $S$ と交わる点を、$g(\boldsymbol{x})$ とする。$\boldsymbol{u} = \boldsymbol{x} - f(\boldsymbol{x}) \ne \boldsymbol{0}$ として、$g(\boldsymbol{x}) = \boldsymbol{x} + \lambda\boldsymbol{u}$ とおくと、$\lambda$ は、2 次方程式 $\|\boldsymbol{x} + \lambda\boldsymbol{u}\|^2 = 1$ の大きいほうの根である。</p>
+      <p>
+        根の公式の根号の中は、つねに正である。$\|\boldsymbol{x}\| \lt 1$ のときは、2 根の積が負だからである。$\|\boldsymbol{x}\| = 1$ のときは、$\boldsymbol{x} \cdot \boldsymbol{u} = 1 - \boldsymbol{x} \cdot f(\boldsymbol{x}) \gt 0$ なので、2 根は 0 と負の数である。よって、$g$ は連続で、$S$ の上では $\lambda = 0$、つまり $g(\boldsymbol{x}) = \boldsymbol{x}$ となる。(a) に矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>円板をどんなに伸び縮みさせ、折り曲げて、元の円板の中に戻しても、動かなかった点が必ずある。この定理は、$n$ 次元の球でも成り立つ。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（代数学の基本定理）$p(z) = z^n + a_{n-1}z^{n-1} + \cdots + a_0$ を、複素数係数の $n$ 次の多項式とし、$n \ge 1$ とする。$p(z) = 0$ となる複素数 $z$ がないと仮定して、矛盾を導け。複素数 $x + iy$ を、平面の点 $(x, y)$ とみなす。第 2 章の問 10 の別証明である。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p class="proof-plan">方針: 大きな円を $p$ で写した曲線の回転数を、2 通りに求める。</p>
+      <p>
+        <span class="proof-head">証明</span>$\omega(t) = \cos 2\pi t + i\sin 2\pi t$ とおく。$R \gt 0$ を、$R \gt 1$ かつ $R \gt |a_{n-1}| + \cdots + |a_0|$ となるようにとり、閉曲線 $\boldsymbol{c}(t) = p(R\omega(t))$ を考える。</p>
+      <p>
+        <strong>回転数は 0 である。</strong>$H(t, s) = p(sR\omega(t))$ は、仮定により 0 にならない。$s = 1$ の $\boldsymbol{c}$ を、$s = 0$ の 1 点 $a_0$ まで、原点を通らずに変形できる。</p>
+      <p>
+        <strong>回転数は $n$ である。</strong>$|z| = R$ のとき、$|a_{n-1}z^{n-1} + \cdots + a_0| \le (|a_{n-1}| + \cdots + |a_0|)R^{n-1} \lt R^n = |z^n|$ である。よって、$K(t, s) = z^n + s(a_{n-1}z^{n-1} + \cdots + a_0)$, $z = R\omega(t)$ は 0 にならない。$s = 1$ の $\boldsymbol{c}$ を、$s = 0$ の曲線 $(R\omega(t))^n = R^n(\cos 2\pi nt + i\sin 2\pi nt)$ まで変形できる。これは、原点のまわりを $n$ 周する。</p>
+      <p>$n \ge 1$ なので、矛盾である。<span class="qed">∎</span></p>
+      <p>第 2 章の証明は、最小値の存在を使った。今度の証明では、$n$ 次の多項式に $n$ 個の根がある理由が、回転数として見えている。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">11</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>線積分は、曲線に沿って、ベクトル場と速度の内積を積分したものである。逆向きにたどると、符号が変わる。</li>
+    <li>ポテンシャルがあることと、線積分が道によらないことは同値である。そのとき、線積分は両端での値の差になる。</li>
+    <li>グリーンの定理は、境界を回る線積分を、内部での $Q_x - P_y$ の重積分に直す。</li>
+    <li>$P_y = Q_x$ は、ポテンシャルをもつための必要条件である。単連結な領域では、十分条件にもなる。</li>
+    <li>角の場の線積分から、回転数が決まる。回転数は整数で、原点を横切らない限り変わらない。</li>
+  </ul>
+</div>
+
+<p>
+  グリーンの定理は、平面の図形とその縁の曲線を結ぶ。次の章では、舞台を空間に移す。空間の中の曲面と、その縁の曲線を結ぶのがストークスの定理、立体と、その表面を結ぶのがガウスの定理である。まず、曲面の面積を定めることから始める。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="08-change.html">第 8 章 変数変換</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 10 章 面積分とベクトル解析の定理（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return "";
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  }
+};
+
+/* ---- 図 9.1: 道を変えて、仕事を比べる ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, PI = Math.PI;
+  var F = {
+    A: { f: function (x, y) { return [1, y]; }, w: function () { return -2; }, t: "どの道でも同じである。" },
+    B: { f: function (x, y) { return [-y, x]; }, w: function (b) { return PI * b; }, t: "道を変えると、値も変わる。" },
+    C: { f: function (x, y) { var r = x * x + y * y; return [-y / r, x / r]; }, w: function (b) { return b > 0 ? PI : -PI; }, t: "原点をまたがない限り、値は変わらない。" }
+  };
+  var X = function (x) { return 140 + 50 * x; }, Y = function (y) { return 145 - 50 * y; }, B = function (b) { return 460 + 55 * b; }, W = function (w) { return 145 - 15 * w; };
+  function small(x, y, v) {
+    var d = Math.sqrt(v[0] * v[0] + v[1] * v[1]), u, w, a, b;
+    if (!(d > 1e-9)) return "";
+    u = v[0] / d; w = -v[1] / d; a = X(x) + 9 * u; b = Y(y) + 9 * w;
+    return '<path class="line-muted" stroke-width="1.1" d="M' + (X(x) - 9 * u).toFixed(1) + " " + (Y(y) - 9 * w).toFixed(1) + "L" + a.toFixed(1) + " " + b.toFixed(1) + "M" + (a - 5 * u - 3 * w).toFixed(1) + " " + (b - 5 * w + 3 * u).toFixed(1) + "L" + a.toFixed(1) + " " + b.toFixed(1) + "L" + (a - 5 * u + 3 * w).toFixed(1) + " " + (b - 5 * w - 3 * u).toFixed(1) + '"/>';
+  }
+  function draw() {
+    var k = $("work-f").value, q = F[k], b = $("work-b").value / 4, bad = k === "C" && b === 0, g, i, j, s = "", t;
+    g = '<rect class="panel" x="25" y="30" width="230" height="230" stroke-width="1"/>';
+    for (i = -4; i <= 4; i++) for (j = -4; j <= 4; j++) if (i || j || k !== "C") g += small(i / 2, j / 2, q.f(i / 2, j / 2));
+    for (i = 0; i <= 60; i++) { t = PI * i / 60; s += (i ? "L" : "M") + X(Math.cos(t)).toFixed(2) + " " + Y(b * Math.sin(t)).toFixed(2); }
+    g += '<path class="c1" id="work-path" fill="none" stroke-width="3" d="' + s + '"/>';
+    g += '<path class="f1" d="M' + (X(0) - 7) + " " + Y(b) + "l12 -7v14Z" + '"/>';
+    if (k === "C") g += '<circle class="line" cx="140" cy="145" r="4.5" stroke-width="1.8" style="fill:var(--bg)"/>';
+    g += '<circle cx="' + X(1) + '" cy="145" r="5" style="fill:var(--text)"/><circle class="f2" cx="' + X(-1) + '" cy="145" r="5"/>';
+    g += '<rect class="panel" x="345" y="35" width="230" height="220" stroke-width="1"/>' + FX.line(345, 145, 575, 145, "line-muted", 0.8) + FX.line(460, 35, 460, 255, "line-muted", 0.8);
+    if (k === "C") g += '<path class="line" fill="none" stroke-width="2.2" d="M' + B(-2) + " " + W(-PI).toFixed(1) + "L460 " + W(-PI).toFixed(1) + "M460 " + W(PI).toFixed(1) + "L" + B(2) + " " + W(PI).toFixed(1) + '"/>' + [PI, -PI].map(function (w) { return '<circle class="line" cx="460" cy="' + W(w).toFixed(1) + '" r="4" stroke-width="1.6" style="fill:var(--bg)"/>'; }).join("");
+    else g += FX.line(B(-2), W(q.w(-2)).toFixed(1), B(2), W(q.w(2)).toFixed(1), "line", 2.2);
+    if (!bad) g += '<circle class="f1" id="work-dot" cx="' + B(b) + '" cy="' + W(q.w(b)).toFixed(2) + '" r="6"/>';
+    for (i = -2; i <= 2; i++) g += FX.text(B(i), 273, FX.num(i), 13) + FX.text(338, W(i * PI) + 5, i ? (i < 0 ? "−" : "") + (Math.abs(i) === 2 ? "2" : "") + "π" : "0", 13, "end");
+    g += FX.text(460, 292, "b", 15) + FX.text(460, 24, "仕事", 14);
+    $("work-svg").innerHTML = g;
+    $("work-b-out").textContent = "b = " + FX.num(b);
+    $("work-verdict").textContent = bad ? "この道は原点を通る。原点では力が定まらないので、仕事も定まらない。" : "仕事は " + q.w(b).toFixed(3).replace("-", "−") + " である。" + q.t;
+  }
+  $("work-f").addEventListener("change", draw);
+  $("work-b").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 9.5: 原点から見た角を数える ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, PI = Math.PI, N = 800;
+  var F = {
+    A: function (t) { return [0.5 + 1.5 * Math.cos(t), 1.5 * Math.sin(t)]; },
+    B: function (t) { return [1.1 + 0.8 * Math.cos(t), 0.5 + 0.8 * Math.sin(t)]; },
+    C: function (t) { var r = 0.8 + 1.6 * Math.cos(t); return [r * Math.cos(t) - 0.4, r * Math.sin(t)]; },
+    D: function (t) { return [1.5 * Math.sin(t) - 0.6, 1.2 * Math.sin(2 * t)]; }
+  };
+  var X = function (p) { return [145 + 52 * p[0], 145 - 52 * p[1]]; }, T = function (i) { return 345 + 230 * i / N; }, Z = function (a) { return 195 - 65 * a / (2 * PI); };
+  function path(P) { return P.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(2) + " " + p[1].toFixed(2); }).join(""); }
+  function draw() {
+    var f = F[$("wind-f").value], m = $("wind-t").value * 20, P = [], A = [0], G = [[T(0), Z(0)]], i, p, q, g, c, n;
+    for (i = 0; i <= N; i++) {
+      p = f(2 * PI * i / N); P.push(X(p));
+      if (i) { A.push(A[i - 1] + Math.atan2(q[0] * p[1] - q[1] * p[0], q[0] * p[0] + q[1] * p[1])); G.push([T(i), Z(A[i])]); }
+      q = p;
+    }
+    g = '<rect class="panel" x="25" y="25" width="240" height="240" stroke-width="1"/><path class="line-muted" fill="none" stroke-width="1.6" d="' + path(P) + '"/>';
+    if (m) g += '<path class="c1" fill="none" stroke-width="3.2" d="' + path(P.slice(0, m + 1)) + '"/>';
+    c = P[m]; g += FX.line(145, 145, c[0].toFixed(1), c[1].toFixed(1), "c2", 2.2) + '<circle cx="145" cy="145" r="4.5" style="fill:var(--text)"/><circle class="f2" id="wind-pt" cx="' + c[0].toFixed(2) + '" cy="' + c[1].toFixed(2) + '" r="6"/>';
+    g += '<rect class="panel" x="345" y="45" width="230" height="228" stroke-width="1"/>';
+    for (i = -1; i <= 2; i++) { if (i > -1) g += FX.line(345, Z(2 * PI * i), 575, Z(2 * PI * i), "line-muted", 0.8); g += FX.text(338, Z(2 * PI * i) + 5, FX.num(i), 13, "end"); }
+    g += FX.line(345, Z(-2 * PI).toFixed(1), 575, Z(-2 * PI).toFixed(1), "line-muted", 0.8);
+    g += '<path class="line-muted" fill="none" stroke-width="1.4" stroke-dasharray="4 4" d="' + path(G) + '"/>';
+    if (m) g += '<path class="c1" fill="none" stroke-width="3" d="' + path(G.slice(0, m + 1)) + '"/>';
+    g += '<circle class="f2" cx="' + T(m) + '" cy="' + Z(A[m]).toFixed(1) + '" r="6"/>' + FX.text(460, 292, "進みぐあい", 14) + FX.text(460, 32, "角の変化 ÷ 2π", 14);
+    $("wind-svg").innerHTML = g;
+    $("wind-t-out").textContent = m / N * 100 + "%";
+    n = Math.round(A[N] / 2 / PI);
+    $("wind-verdict").textContent = m === N ? "1 周して、出発点に戻った。回転数は " + FX.num(n) + " である。" + (n < 0 ? "負の値は、時計回りを表す。" : n ? "" : "増えた分だけ、減っている。") : "ここまでの角の変化は、2π の " + (A[m] / 2 / PI).toFixed(3).replace("-", "−").replace("−0.000", "0.000") + " 倍である。";
+  }
+  $("wind-f").addEventListener("change", draw);
+  $("wind-t").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
