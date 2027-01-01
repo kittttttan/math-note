@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第3章 収束の判定 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="単調収束定理は、増え続けるか減り続ける数列にしか使えない。この章では、数列の一部だけを取り出す「部分列」と、項どうしの近さを見る「コーシー列」を使って、どんな数列にも使える判定法を手に入れる。">
+<link rel="canonical" href="https://math.kittttttan.info/02-analysis1/03-convergence.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第3章 収束の判定 | 数学ノート">
+<meta property="og:description" content="単調収束定理は、増え続けるか減り続ける数列にしか使えない。この章では、数列の一部だけを取り出す「部分列」と、項どうしの近さを見る「コーシー列」を使って、どんな数列にも使える判定法を手に入れる。">
+<meta property="og:url" content="https://math.kittttttan.info/02-analysis1/03-convergence.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -60,6 +75,9 @@
   <span class="crumb">解析 I</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -144,9 +162,9 @@
 <div class="box hist">
   <p class="box-title"><span class="box-kind">背景</span>1 つの穴と、2 つの名前</p>
   <p>
-    ボルツァーノは聖職者でもあり、プラハの大学で宗教学を教えていた。しかし、進歩的な考えが当局ににらまれ、1819 年に職を追われる。自由な出版も許されず、数学の仕事の多くは、死後まで原稿のまま残された。現在の定理の名前は、彼とワイエルシュトラスの 2 人にちなんでいる。</p>
+    ボルツァーノは聖職者でもあり、プラハの大学で宗教哲学を教えていた。しかし、進歩的な考えが当局ににらまれ、1819 年に職を追われる。自由な出版も許されず、数学の仕事の多くは、死後まで原稿のまま残された。現在の定理の名前は、彼とワイエルシュトラスの 2 人にちなんでいる。</p>
   <p>
-    ボルツァーノもコーシーも、「項どうしが近づけば収束する」ことの証明には穴があった。<strong>近づいていく先に、本当に数があるのか</strong>を説明できなかったのである。それには、実数とは何かを先に決めておく必要があった。カントールは話を逆転させ、収束するべき数列そのものを材料にして、実数を作った。</p>
+    ボルツァーノは「項どうしが近づけば収束する」ことを証明しようとしたが、その証明には穴があった。コーシーは、証明なしで使った。どちらも、<strong>近づいていく先に、本当に数があるのか</strong>を説明できなかったのである。それには、実数とは何かを先に決めておく必要があった。カントールは話を逆転させ、収束するべき数列そのものを材料にして、実数を作った。</p>
 </div>
 
 <!-- ================================================================ -->
@@ -701,6 +719,22 @@
 <p>
   A と B の歩みは、実は無限個の数の足し算だった。$1 + \frac{1}{2} + \frac{1}{3} + \cdots$ は限りなく大きくなり、$1 - \frac{1}{2} + \frac{1}{3} - \cdots$ は 1 つの値に落ち着く。次章では、このような「級数」を正面から扱う。足す順番を変えると和が変わってしまうという、有限の足し算では考えられない現象にも出会う。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>H. K. Strick, "Bernard Bolzano (October 5, 1781 – December 18, 1848)", trans. D. Kramer, MacTutor History of Mathematics Archive, University of St Andrews. (初出 Spektrum der Wissenschaft, 2006). <a href="https://mathshistory.st-andrews.ac.uk/Strick/Bolzano.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">ボルツァーノの 1817 年の収束条件、コーシーの 1821 年、ワイエルシュトラスの定理、1819 年の解任。</span></li>
+  <li>S. Russ, K. Trlifajová, "Bolzano's measurable numbers: are they real?", arXiv:1805.02237. <a href="https://ar5iv.arxiv.org/html/1805.02237">ar5iv.arxiv.org</a><span class="supports">ボルツァーノが収束条件の証明を試みたこと、コーシーは証明しなかったこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Bernard Placidus Johann Nepomuk Bolzano", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Bolzano/">mathshistory.st-andrews.ac.uk</a><span class="supports">ボルツァーノの経歴（司祭、宗教哲学の講座、1819 年 12 月の停職、出版の禁止、遺稿）。</span></li>
+  <li>"Bernard Bolzano", Stanford Encyclopedia of Philosophy. <a href="https://plato.stanford.edu/entries/bolzano/">plato.stanford.edu</a><span class="supports">ボルツァーノの解任を 1820 年 1 月とする記述、1817 年の論文にある収束条件とボルツァーノ・ワイエルシュトラスの定理。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "The real numbers: Stevin to Hilbert", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Real_numbers_2/">mathshistory.st-andrews.ac.uk</a><span class="supports">カントールの 1872 年のコーシー列による実数、デデキントの 1872 年の出版、ワイエルシュトラスの講義。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Georg Ferdinand Ludwig Philipp Cantor", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cantor/">mathshistory.st-andrews.ac.uk</a><span class="supports">カントールの 1872 年の無理数の定義とデデキントの同年の出版。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "René Maurice Fréchet", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Frechet/">mathshistory.st-andrews.ac.uk</a><span class="supports">フレシェの 1906 年の学位論文と距離空間。</span></li>
+  <li>B. Bolzano, Rein analytischer Beweis des Lehrsatzes, daß zwischen je zwey Werthen, die ein entgegengesetztes Resultat gewähren, wenigstens eine reelle Wurzel der Gleichung liege, Prag: Gottlieb Haase, 1817 (Vorrede, pp. 3–5). Czech Digital Mathematics Library. <a href="https://dml.cz/dmlcz/400017">dml.cz</a><span class="supports">1817 年の論文の書誌（プラハ、Gottlieb Haase 刊）。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -711,6 +745,13 @@
     <a href="04-series.html">第 4 章 級数</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

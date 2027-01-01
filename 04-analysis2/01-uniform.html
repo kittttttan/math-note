@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第1章 一様収束 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="「解析 I」では、数の列の極限を調べた。この章では、関数の列の極限を調べる。連続な関数の極限は連続だろうか。積分や微分は、極限と順序を入れ替えられるだろうか。答えは、関数が「点ごとに」近づくのか、「全体でいっせいに」近づくのかで変わる。">
+<link rel="canonical" href="https://math.kittttttan.info/04-analysis2/01-uniform.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第1章 一様収束 | 数学ノート">
+<meta property="og:description" content="「解析 I」では、数の列の極限を調べた。この章では、関数の列の極限を調べる。連続な関数の極限は連続だろうか。積分や微分は、極限と順序を入れ替えられるだろうか。答えは、関数が「点ごとに」近づくのか、「全体でいっせいに」近づくのかで変わる。">
+<meta property="og:url" content="https://math.kittttttan.info/04-analysis2/01-uniform.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">解析 II</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -131,7 +149,7 @@
     ワイエルシュトラスが、至る所で連続で、どの点でも微分できない関数を、三角関数の級数で作る。</li>
   <li>
     <time>1885 年</time>
-    70 歳を前にしたワイエルシュトラスが、どんな連続関数も多項式で一様に近似できることを証明する。</li>
+    70 歳になる年のワイエルシュトラスが、どんな連続関数も多項式で一様に近似できることを証明する。</li>
   <li>
     <time>1912 年</time>
     ベルンシュタインが、確率の考えを使って、この定理の短い証明を与える。</li>
@@ -647,6 +665,22 @@ $$\begin{aligned} \text{各点収束: }& \forall \varepsilon \gt 0\ \ \forall x 
 <p>
   この章で扱った関数の変数は、まだ 1 つだった。次の章からは、変数が 2 つ以上ある関数に進む。数直線の上では、点に近づく道は右と左しかない。平面では、まっすぐでも、渦を巻いても、放物線に沿っても近づける。「近づく」という言葉の意味を、もう一度確かめるところから始めよう。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Karl Weierstrass", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Weierstrass/">mathshistory.st-andrews.ac.uk</a><span class="supports">ワイエルシュトラスの生年月日と、1872 年の至る所微分不可能な連続関数。</span></li>
+  <li>A. Pinkus, "Weierstrass and Approximation Theory"(History of Approximation Theory のサイトに掲載の PDF). <a href="https://history-of-approximation-theory.com/fpapers/wap.pdf">history-of-approximation-theory.com</a><span class="supports">1885 年の多項式近似定理と、ベルンシュタインの確率による証明。</span></li>
+  <li>S. Bernstein, "Démonstration du théorème de Weierstrass fondée sur le calcul des probabilités", Communications de la Société mathématique de Kharkow, 2-ème série, 13 (1912), no. 1, 1–2. <a href="https://www.mathnet.ru/eng/khmo107">mathnet.ru</a><span class="supports">ベルンシュタインの 1912 年の論文の書誌（2 ページの証明）。</span></li>
+  <li>C. Goldstein, "Un arithméticien contre l'arithmétisation : les principes de Charles Hermite"(著者のサイトに掲載の PDF). エルミートの手紙(Correspondance d'Hermite et de Stieltjes, 第 2 巻, p. 318)を引用. <a href="https://www.imj-prg.fr/~catherine.goldstein/HermiteFondements.pdf">imj-prg.fr</a><span class="supports">エルミートの 1893 年の手紙の原文と出典。</span></li>
+  <li>"Weierstrass function", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Weierstrass_function_(nowhere-differentiable_function)">en.wikipedia.org</a><span class="supports">1872 年 7 月 18 日の発表、cos の級数による定義、エルミートの手紙の日付、ブラウン運動への応用。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Joseph Fourier", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Fourier/">mathshistory.st-andrews.ac.uk</a><span class="supports">フーリエの 1807 年の論文と、三角級数展開への異議。</span></li>
+  <li>W. Williams, "On the convergency of Fourier's series", Philosophical Magazine (1896). DOI: 10.1080/14786449608620898. <a href="https://zenodo.org/records/1864473/files/article.pdf">zenodo.org</a><span class="supports">ストークス（1847 年）とザイデル（1848 年）による、不連続点の近くでの限りなく遅い収束の発見。</span></li>
+  <li>A. Genocchi, Calcolo differenziale e principii di calcolo integrale, pubblicato con aggiunte dal Dr. Giuseppe Peano, Torino: Fratelli Bocca, 1884(Internet Archive の電子版). <a href="https://www.archive.org/download/calcolodifferenz00genouoft/calcolodifferenz00genouoft_bw.pdf">archive.org</a><span class="supports">コーシー『解析教程』の該当箇所と、アーベルによる指摘（ペアノの注）。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の科目</small>
@@ -657,6 +691,13 @@ $$\begin{aligned} \text{各点収束: }& \forall \varepsilon \gt 0\ \ \forall x 
     <a href="02-limits.html">第 2 章 多変数の極限と連続</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

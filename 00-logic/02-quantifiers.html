@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第2章 述語と量化子 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="数学の定理のほとんどは、「すべての〜について」か「ある〜が存在して」の形をしている。この 2 つの言葉を記号にし、否定の作り方と、2 つを並べるときの順序の意味を調べる。">
+<link rel="canonical" href="https://math.kittttttan.info/00-logic/02-quantifiers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第2章 述語と量化子 | 数学ノート">
+<meta property="og:description" content="数学の定理のほとんどは、「すべての〜について」か「ある〜が存在して」の形をしている。この 2 つの言葉を記号にし、否定の作り方と、2 つを並べるときの順序の意味を調べる。">
+<meta property="og:url" content="https://math.kittttttan.info/00-logic/02-quantifiers.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -69,6 +84,9 @@
   <span class="crumb">論理と証明</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -145,7 +163,7 @@
     アーベルが、この定理には例外があると指摘する。三角関数を無限に足し合わせた級数で、各項は連続なのに、和が不連続になるものがあった。</li>
   <li>
     <time>1847 年ごろ〜</time>
-    ストークスとザイデルが、それぞれ独立に、例外が生じる仕組みを分析する。収束の速さが場所によって際限なく遅くなることが原因だった。この区別は、ワイエルシュトラスの講義を通じて「一様収束」の概念として定着した。</li>
+    ストークスとザイデルが、それぞれ独立に、例外が生じる仕組みを分析する。収束の速さが場所によって際限なく遅くなることが原因だった。ワイエルシュトラスも、この 2 人とは別に同じ区別に到達していた。彼の講義を通じて、これが「一様収束」の概念として定着した。</li>
   <li>
     <time>1879 年</time>
     フレーゲが『概念記法』で、「すべて」を表す記号を導入し、何重にも重なった文を曖昧さなく書けるようにする。</li>
@@ -843,6 +861,22 @@ $$
 <p>
   これで、数学の文を正確に読むための道具がそろった。次章では書く側に回る。直接証明、対偶による証明、背理法という 3 つの型を整理し、$\sqrt{2}$ が無理数であることや、素数が無限にあることを証明する。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>T. Bascelli, P. Błaszczyk, A. Borovik, V. Kanovei, K. U. Katz, M. G. Katz, S. S. Kutateladze, T. McGaffey, D. M. Schaps, D. Sherry, "Cauchy's infinitesimals, his sum theorem, and foundational paradigms", Foundations of Science, doi:10.1007/s10699-017-9534-y. arXiv:1704.07723 (2017). <a href="https://arxiv.org/pdf/1704.07723">arxiv.org</a><span class="supports">コーシーの 1821 年の定理、アーベルの反例、1853 年の改訂、歴史家の論争。</span></li>
+  <li>W. Ewald, "The Emergence of First-Order Logic", The Stanford Encyclopedia of Philosophy (2018). <a href="https://plato.stanford.edu/entries/logic-firstorder-emergence/">plato.stanford.edu</a><span class="supports">フレーゲ、パース（quantifier の語）、ペアノ、ゲンツェン、三段論法の限界。</span></li>
+  <li>"Earliest Uses of Symbols of Set Theory and Logic", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Miller/mathsym/set/">mathshistory.st-andrews.ac.uk</a><span class="supports">∃（ペアノ、1897 年）と ∀（ゲンツェン、1935 年）の初出。</span></li>
+  <li>K. Viertel, "The development of the concept of uniform convergence in Karl Weierstrass's lectures and publications between 1861 and 1886", Archive for History of Exact Sciences 75 (2021), 455–490. <a href="https://link.springer.com/article/10.1007/s00407-020-00266-9">link.springer.com</a><span class="supports">ワイエルシュトラスの講義での一様収束の展開、ザイデル・ストークスとの関係。</span></li>
+  <li>"Peirce's Deductive Logic", The Stanford Encyclopedia of Philosophy. <a href="https://plato.stanford.edu/entries/peirce-logic/">plato.stanford.edu</a><span class="supports">パースと弟子ミッチェルの量化の記法（1883 年、1885 年）。</span></li>
+  <li>R. Cook, "Frege's Logic", The Stanford Encyclopedia of Philosophy (2023). <a href="https://plato.stanford.edu/entries/frege-logic/">plato.stanford.edu</a><span class="supports">フレーゲ『概念記法』（1879 年）の全称の記法。</span></li>
+  <li>L. Euler, "Extrait d'une lettre de M. Euler le père à M. Bernoulli concernant le Mémoire imprimé parmi ceux de 1771, p. 318", Nouveaux Mémoires de l'Académie royale des sciences de Berlin, 1772 年の巻 (1774), 35–36 (E461). The Euler Archive. <a href="https://scholarlycommons.pacific.edu/euler-works/461/">scholarlycommons.pacific.edu</a><span class="supports">オイラーの素数を生む式（ベルヌーイ宛の手紙、1772 年の巻）。</span></li>
+  <li>Heffernan, Lord, MacHale, "Euler's prime-producing polynomial revisited", The Mathematical Gazette (2024), doi:10.1017/mag.2024.11. <a href="https://www.tandfonline.com/doi/pdf/10.1017/mag.2024.11">tandfonline.com</a><span class="supports">オイラーの式のもとの形（41 − x + xx）。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -853,6 +887,13 @@ $$
     <a href="03-proofs.html">第 3 章 証明の型</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

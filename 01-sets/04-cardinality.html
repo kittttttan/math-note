@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第4章 濃度 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="自然数は無限にある。実数も無限にある。では、どちらが多いのか。「無限なのだから比べられない」と思うかもしれないが、全単射を使えば、この問いに正確な意味を与えて答えることができる。この章では、無限に大小があることを証明する。">
+<link rel="canonical" href="https://math.kittttttan.info/01-sets/04-cardinality.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第4章 濃度 | 数学ノート">
+<meta property="og:description" content="自然数は無限にある。実数も無限にある。では、どちらが多いのか。「無限なのだから比べられない」と思うかもしれないが、全単射を使えば、この問いに正確な意味を与えて答えることができる。この章では、無限に大小があることを証明する。">
+<meta property="og:url" content="https://math.kittttttan.info/01-sets/04-cardinality.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -76,6 +91,9 @@
   <span class="crumb">集合と写像</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -147,7 +165,7 @@
     <time>1920 年代</time>
     ヒルベルトが、講義のなかで無限ホテルのたとえを使う。</li>
   <li>
-    <time>1940 年、1963 年</time>
+    <time>1938 年、1963 年</time>
     ゲーデルとコーエンの仕事により、自然数と実数の間の大きさの無限があるかという問いは、標準的な公理からは決められないことが分かる（第 7 節）。</li>
 </ol>
 
@@ -492,7 +510,7 @@
   <p>
     「$|\mathbb{N}| \lt |X| \lt |\mathbb{R}|$ となる集合 $X$ は存在しない」という主張を、<span class="term">連続体仮説</span>という。カントールはこれが正しいと信じ、長いあいだ証明を試みたが成功しなかった。1900 年、ヒルベルトは、数学の未解決問題の一覧の最初にこの問題を置いた。</p>
   <p>
-    結末は予想外だった。1940 年にゲーデルが「標準的な公理系（ZFC）から、連続体仮説の否定は証明できない」ことを、1963 年にコーエンが「ZFC から、連続体仮説は証明できない」ことを示した（どちらも、ZFC に矛盾がないことを前提とする）。つまり、<strong>現在の標準的な公理からは、正しいとも正しくないとも決められない</strong>。まだ解けていないのではなく、決められないことが証明されたのである。</p>
+    結末は予想外だった。1938 年にゲーデルが「標準的な公理系（ZFC）から、連続体仮説の否定は証明できない」ことを、1963 年にコーエンが「ZFC から、連続体仮説は証明できない」ことを示した（どちらも、ZFC に矛盾がないことを前提とする）。つまり、<strong>現在の標準的な公理からは、正しいとも正しくないとも決められない</strong>。まだ解けていないのではなく、決められないことが証明されたのである。</p>
 </div>
 
 <!-- ================================================================ -->
@@ -710,6 +728,22 @@
 <p>
   この章では、「各 $n$ について 1 つずつ選ぶ」という操作を、断りつきで使った。無限個の選択を一斉に行ってよいのか。また、2 つの濃度は、いつでも大小を比べられるのだろうか。次章では、順序を一般的に扱い、この 2 つの問いが 1 つの公理に行き着くことを見る。やや発展的な内容なので、先に「解析 I」や「線形代数」へ進み、必要になってから戻ってもよい。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Georg Cantor", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cantor/">mathshistory.st-andrews.ac.uk</a><span class="supports">カントールの 1874 年の非可算性、1877 年のデデキント宛ての手紙と「見えるが信じられない」、連続体仮説の証明の試み、超越数についての帰結。</span></li>
+  <li>José Ferreirós, "The Early Development of Set Theory", The Stanford Encyclopedia of Philosophy (first published 2007, substantive revision 2025). <a href="https://plato.stanford.edu/entries/settheory-early/">plato.stanford.edu</a><span class="supports">カントールの対角線論法とカントールの定理、ボルツァーノ『無限の逆説』の 1851 年の死後出版。</span></li>
+  <li>Peter Koellner, "The Continuum Hypothesis", The Stanford Encyclopedia of Philosophy (first published 2013). <a href="https://plato.stanford.edu/entries/continuum-hypothesis/">plato.stanford.edu</a><span class="supports">連続体仮説の独立性: ゲーデル（1938 年）とコーエン（1963 年）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Infinity", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Infinity/">mathshistory.st-andrews.ac.uk</a><span class="supports">ガリレオの 1638 年の議論と結論。</span></li>
+  <li>Helge Kragh, "The True (?) Story of Hilbert's Infinite Hotel", arXiv:1403.0059 (2014). <a href="https://arxiv.org/abs/1403.0059">arxiv.org</a><span class="supports">ヒルベルトの無限ホテルが 1924〜25 年の講義に由来すること。</span></li>
+  <li>Joan Bagaria, "Set Theory", The Stanford Encyclopedia of Philosophy (first published 2014, substantive revision 2023). <a href="https://plato.stanford.edu/entries/set-theory/">plato.stanford.edu</a><span class="supports">ヒルベルトの第 1 問題（1900 年）、ゲーデルの 1938 年の証明。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Carl Louis Ferdinand von Lindemann", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Lindemann/">mathshistory.st-andrews.ac.uk</a><span class="supports">リンデマンによる π の超越性の証明（1882 年）。</span></li>
+  <li>"Turing Machines", The Stanford Encyclopedia of Philosophy (first published 2018, substantive revision 2025). <a href="https://plato.stanford.edu/entries/turing-machine/">plato.stanford.edu</a><span class="supports">チューリングの 1936 年論文での対角線論法。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -720,6 +754,13 @@
     <a href="05-order.html">第 5 章 順序と選択公理</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

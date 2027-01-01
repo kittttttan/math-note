@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第4章 高階の微分と極値 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="前の章では、関数を 1 次式で近似した。傾きが 0 の点では、1 次の近似は「平らである」としか教えてくれない。この章では、近似を 2 次まで進める。2 次の項を表すのは対称行列で、その固有値の符号が、山頂と谷底と峠を見分ける。">
+<link rel="canonical" href="https://math.kittttttan.info/04-analysis2/04-extrema.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第4章 高階の微分と極値 | 数学ノート">
+<meta property="og:description" content="前の章では、関数を 1 次式で近似した。傾きが 0 の点では、1 次の近似は「平らである」としか教えてくれない。この章では、近似を 2 次まで進める。2 次の項を表すのは対称行列で、その固有値の符号が、山頂と谷底と峠を見分ける。">
+<meta property="og:url" content="https://math.kittttttan.info/04-analysis2/04-extrema.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">解析 II</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -659,6 +677,22 @@ $$\boldsymbol{h}^{\mathsf{T}}A\boldsymbol{h} = \lambda_1t_1^2 + \dots + \lambda_
 <p>
   これまでは、与えられた関数を近似してきた。次の章では、向きを逆にする。1 次の近似が逆にたどれるなら、もとの写像も逆にたどれるだろうか。$x^2 + y^2 = 1$ のような方程式は、いつ $y$ について解けるだろうか。どちらの問いにも、微分という線形写像の性質が答えを出す。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>A. Genocchi, Calcolo differenziale e principii di calcolo integrale, pubblicato con aggiunte dal Dr. Giuseppe Peano, Torino: Fratelli Bocca, 1884(Internet Archive の電子版). <a href="https://www.archive.org/download/calcolodifferenz00genouoft/calcolodifferenz00genouoft_bw.pdf">archive.org</a><span class="supports">原典。セレーの極値の判定法への反例（注 N. 133–136）と、ヘッシアンの名の由来の注。</span></li>
+  <li>H. A. Schwarz, "Ueber ein vollständiges System von einander unabhängiger Voraussetzungen zum Beweise des Satzes ∂/∂y(∂f/∂x) = ∂/∂x(∂f/∂y)"(1873 年 8 月 19 日の講演. Archives des Sciences physiques et naturelles, Genève, 1873, 38–44), Gesammelte mathematische Abhandlungen 第 2 巻, p. 275 以下(Internet Archive の電子版). <a href="https://archive.org/stream/gesammeltemathem02schwuoft/gesammeltemathem02schwuoft_djvu.txt">archive.org</a><span class="supports">原典。微分の順序の交換の証明と、交換できない例。</span></li>
+  <li>"Symmetry of second derivatives", Wikipedia (English), History の節. <a href="https://en.wikipedia.org/wiki/Symmetry_of_second_derivatives">en.wikipedia.org</a><span class="supports">微分の順序の交換の証明の歴史。オイラー、クレロー、リンデレーフ、シュワルツ。</span></li>
+  <li>S. Dolecki, G. H. Greco, "Towards historical roots of necessary conditions of optimality: Regula of Peano", Control and Cybernetics 36 (2007), 491–518. arXiv:1002.4581. <a href="https://arxiv.org/pdf/1002.4581">arxiv.org</a><span class="supports">ペアノの 1884 年の指摘が極値の理論の作り直しを促したこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Otto Hesse", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Hesse/">mathshistory.st-andrews.ac.uk</a><span class="supports">ヘッセが 1842 年にヘッセ行列式を導入したこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Marston Morse", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Morse/">mathshistory.st-andrews.ac.uk</a><span class="supports">モースの 1925 年の論文。</span></li>
+  <li>"Lagrange, Joseph Louis", Dictionary of Scientific Biography(MacTutor に収録の PDF). <a href="https://mathshistory.st-andrews.ac.uk/DSB/Lagrange.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">ラグランジュの 1759 年の極大・極小の論文。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Jean Le Rond d'Alembert", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/DAlembert/">mathshistory.st-andrews.ac.uk</a><span class="supports">ダランベールの 1747 年の弦の振動の論文。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -669,6 +703,13 @@ $$\boldsymbol{h}^{\mathsf{T}}A\boldsymbol{h} = \lambda_1t_1^2 + \dots + \lambda_
     <a href="05-inverse.html">第 5 章 逆関数定理と陰関数定理</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

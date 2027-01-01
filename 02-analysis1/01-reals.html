@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第1章 実数の連続性 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="高校の微分積分は、「限りなく近づく」という言葉と、数直線の絵に支えられていた。「解析 I」では、この 2 つをすべて証明に置き換える。そのためにまず、実数とは何かをはっきりさせる。">
+<link rel="canonical" href="https://math.kittttttan.info/02-analysis1/01-reals.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第1章 実数の連続性 | 数学ノート">
+<meta property="og:description" content="高校の微分積分は、「限りなく近づく」という言葉と、数直線の絵に支えられていた。「解析 I」では、この 2 つをすべて証明に置き換える。そのためにまず、実数とは何かをはっきりさせる。">
+<meta property="og:url" content="https://math.kittttttan.info/02-analysis1/01-reals.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -53,6 +68,9 @@
   <span class="crumb">解析 I</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -122,7 +140,7 @@
     ボルツァーノが、連続関数の中間値の定理を、図形に頼らずに証明しようとする。そのなかで、上限の存在にあたる性質の大切さに気づいた。</li>
   <li>
     <time>1821 年</time>
-    コーシーが『解析教程』で、極限を土台にして微分積分を組み立て直す。ただし、実数そのものの性質は、証明なしに使われていた。</li>
+    コーシーが『解析教程』で、極限を土台にして解析を組み立て直しはじめる（微分と積分は 1823 年の講義録で扱った）。ただし、実数そのものの性質は、証明なしに使われていた。</li>
   <li>
     <time>1872 年</time>
     デデキントが『連続性と無理数』を、カントールが別の方法による実数の構成を発表する。有理数から実数を作り、「穴がない」ことを証明できるようになった。</li>
@@ -679,6 +697,22 @@
 <p>
   この章で、証明の合言葉「どんな $\varepsilon > 0$ に対しても」が何度も現れた。次章では、この言葉で「限りなく近づく」を定義する。高校では計算の道具だった数列の極限が、証明できる対象に変わる。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>R. Dedekind, "Continuity and Irrational Numbers", in Essays on the Theory of Numbers, trans. W. W. Beman, Open Court, 1901 (原著 Stetigkeit und irrationale Zahlen, 1872). Project Gutenberg eBook #21016. <a href="https://www.gutenberg.org/ebooks/21016">gutenberg.org</a><span class="supports">デデキント自身による 1858 年チューリッヒでの講義の回想と、直線の連続性の原理。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "The real numbers: Stevin to Hilbert", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Real_numbers_2/">mathshistory.st-andrews.ac.uk</a><span class="supports">ボルツァーノ 1817 年、コーシー 1821 年、デデキントとカントールの 1872 年の実数論。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Julius Wilhelm Richard Dedekind", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Dedekind/">mathshistory.st-andrews.ac.uk</a><span class="supports">1858 年秋のチューリッヒ着任、11 月 24 日の着想、1872 年の出版。</span></li>
+  <li>C. Gilain, "Cauchy et le cours d'analyse de l'École polytechnique", Bulletin de la Sabix 5 (1989), 3–31. <a href="https://journals.openedition.org/sabix/569">journals.openedition.org</a><span class="supports">『解析教程』（1821 年）の範囲と、1823 年の微分積分の講義録。</span></li>
+  <li>K. Trlifajová, "Bernard Bolzano: from Topological to Arithmetical Continuum and Back Again", arXiv:2508.06897 (2025). <a href="https://arxiv.org/html/2508.06897v1">arxiv.org</a><span class="supports">ボルツァーノの 1817 年の論文にある上限の定理（§12）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Georg Ferdinand Ludwig Philipp Cantor", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cantor/">mathshistory.st-andrews.ac.uk</a><span class="supports">カントールの 1872 年の実数の定義と 1874 年の非可算性の論文。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "The real numbers: Pythagoras to Stevin", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Real_numbers_1/">mathshistory.st-andrews.ac.uk</a><span class="supports">無理量の発見と『原論』第 5 巻の帰属についての慎重な記述。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "A history of the calculus", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/The_rise_of_calculus/">mathshistory.st-andrews.ac.uk</a><span class="supports">ニュートンとライプニッツによる微分積分の成立と無限小。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の科目</small>
@@ -689,6 +723,13 @@
     <a href="02-sequences.html">第 2 章 数列の極限</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

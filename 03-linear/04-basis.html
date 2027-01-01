@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第4章 基底と次元 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="前の章で、矢印も、f″ = −f の解も、2 つの数で表された。この「2」は、表し方をどう工夫しても変わらないのだろうか。この章では、むだのないベクトルの組「基底」を定義し、その個数がどの基底でも同じであることを証明する。">
+<link rel="canonical" href="https://math.kittttttan.info/03-linear/04-basis.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第4章 基底と次元 | 数学ノート">
+<meta property="og:description" content="前の章で、矢印も、f″ = −f の解も、2 つの数で表された。この「2」は、表し方をどう工夫しても変わらないのだろうか。この章では、むだのないベクトルの組「基底」を定義し、その個数がどの基底でも同じであることを証明する。">
+<meta property="og:url" content="https://math.kittttttan.info/03-linear/04-basis.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -53,6 +68,9 @@
   <span class="crumb">線形代数</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -733,6 +751,22 @@
 <p>
   座標を使えば、どんな $n$ 次元の空間のベクトルも、$n$ 個の数の組で表せる。では、すべての $n$ 次元の空間は、$K^n$ と「同じ」だと言ってよいのだろうか。次の章では、空間と空間をつなぐ線形写像を調べ、この「同じ」に正確な意味を与える。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">13</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Hermann Günter Grassmann", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Grassmann/">mathshistory.st-andrews.ac.uk</a><span class="supports">グラスマンが線形独立、次元、和と交わりの次元の公式を得ていたこと。</span></li>
+  <li>U. Stammbach, "Zur Entstehung der Mengenlehre II: Aus Briefen zwischen Richard Dedekind und Georg Cantor", Elemente der Mathematik 73 (2018), 122–129. DOI 10.4171/EM/361. <a href="https://ems.press/content/serial-article-files/45615">ems.press</a><span class="supports">1877 年のカントールとデデキントの手紙（「je le vois, mais je ne le crois pas」、デデキントの不連続性の予想、座標の個数としての次元）とブラウワー。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Georg Cantor", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cantor/">mathshistory.st-andrews.ac.uk</a><span class="supports">カントールの 1877 年の 1 対 1 対応と「I see it, but I don't believe it」。</span></li>
+  <li>L. E. J. Brouwer, "Beweis der Invarianz der Dimensionenzahl", Mathematische Annalen 70 (1911), 161–165. <a href="https://eudml.org/doc/158491">eudml.org</a><span class="supports">ブラウワーの次元の不変性の証明（1911 年）。</span></li>
+  <li>G. Hamel, "Eine Basis aller Zahlen und die unstetigen Lösungen der Funktionalgleichung: f(x+y) = f(x) + f(y)", Mathematische Annalen 60 (1905), 459–462. <a href="https://link.springer.com/doi/10.1007/BF01457624">link.springer.com</a><span class="supports">ハメルの 1905 年の論文の題と掲載誌(関数方程式 f(x+y)=f(x)+f(y) の不連続な解)。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Georg Karl Wilhelm Hamel", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Hamel/">mathshistory.st-andrews.ac.uk</a><span class="supports">ハメル基底が 1905 年で、選択公理を使ったこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Ernst Steinitz", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Steinitz/">mathshistory.st-andrews.ac.uk</a><span class="supports">取り替え定理が 1913 年の論文に現れること。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Abstract linear spaces", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Abstract_linear_spaces/">mathshistory.st-andrews.ac.uk</a><span class="supports">ペアノの 1888 年の次元の定義。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -743,6 +777,13 @@
     <a href="05-maps.html">第 5 章 線形写像</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

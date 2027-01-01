@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>この教材について | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="数学ノートは、生成 AI を使って作った教材である。このページでは、どのように作ったか、内容をどこまで確かめてあるか、誤りを見つけたときにどうすればよいかを説明する。">
+<link rel="canonical" href="https://math.kittttttan.info/about.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="この教材について | 数学ノート">
+<meta property="og:description" content="数学ノートは、生成 AI を使って作った教材である。このページでは、どのように作ったか、内容をどこまで確かめてあるか、誤りを見つけたときにどうすればよいかを説明する。">
+<meta property="og:url" content="https://math.kittttttan.info/about.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="index.html">数学ノート</a>
+  <span class="crumb">この教材について</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="このページの内容"></nav>
+
+<main>
+
+<header class="home-head">
+  <h1>この教材について</h1>
+  <p class="lead">
+    数学ノートは、生成 AI を使って作った教材である。このページでは、どのように作ったか、内容をどこまで確かめてあるか、誤りを見つけたときにどうすればよいかを説明する。</p>
+</header>
+
+<h2 id="ai">生成 AI を使っている</h2>
+
+<p>
+  本文、図、操作できる図のプログラム、演習とその解答は、生成 AI（Anthropic の Claude）が書いた。対象とする読者、扱う分野と順序、章の構成は作者が決めた。</p>
+<p>
+  AI は、もっともらしいが誤った文章を書くことがある。そのため、確かめ方を内容の種類ごとに分けている。次の節で、確かめたことと、確かめていないことを述べる。</p>
+
+<h2 id="accuracy">どこまで確かめてあるか</h2>
+
+<h3>数式の記法</h3>
+<p>
+  すべての数式が正しく表示できることを、プログラムで検査している。「論理と証明」の真理値表は、各列が見出しの式どおりの値になっていることも検査している。ただし、これは記法の検査であり、式の内容が正しいことの検査ではない。</p>
+
+<h3>歴史の記述</h3>
+<p>
+  人物、年、著作、出来事の経緯は、2027 年 1 月に資料と照らし合わせた。照合した資料は、各章の終わりの「出典」に挙げてある。照合の結果、資料と食い違っていた記述や、言い過ぎだった記述は直した。ただし、出来事の流れをまとめた説明のように、資料で直接には確かめられない文も残っている。</p>
+<p>
+  この照合にも AI を使った。資料の多くは、セント・アンドルーズ大学の MacTutor History of Mathematics Archive などの、Web で読める二次資料である。原典や専門の数学史の研究書までさかのぼって確かめたものは少ない。論文や書籍のなかには、本文の全体を読めず、要旨や、検索で得られた抜粋で確かめたものもある。歴史について正確な知識が必要なときは、出典に挙げた資料と、そこからたどれる文献を読んでほしい。</p>
+
+<h3>定義、定理、証明、演習の解答</h3>
+<p>
+  扱っているのは、大学の数学科で標準的に教えられている内容である。しかし、専門家による査読は受けていない。証明の抜けや、解答の誤りが残っているかもしれない。</p>
+<p>
+  数学は、自分で確かめることができる学問である。証明は 1 行ずつ追い、納得できない行があれば、教材のほうを疑ってほしい。単位や試験にかかわる学習では、下の「あわせて読む本」に挙げたような教科書を手もとに置くことを勧める。</p>
+
+<h2 id="report">誤りを見つけたら</h2>
+
+<p>
+  誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。章の名前と、節の番号か定理の番号を書いてもらえると、場所がすぐに分かる。教材のソースは <a href="https://github.com/kittttttan/math-note">GitHub</a> で公開している。</p>
+
+<h2 id="books">あわせて読む本</h2>
+
+<p>
+  この教材の出典ではないが、同じ範囲を扱う定評のある教科書を挙げる。この教材で考え方をつかみ、教科書で細部を確かめる、という読み方ができる。</p>
+
+<ul class="refs">
+  <li>松坂和夫『集合・位相入門』（松坂和夫 数学入門シリーズ 1、新装版）岩波書店、2018 年。<span class="supports">「集合と写像」の全体。</span></li>
+  <li>杉浦光夫『解析入門 I』『解析入門 II』東京大学出版会、1980 年、1985 年。<span class="supports">「解析 I」と「解析 II」の全体。</span></li>
+  <li>齋藤正彦『線型代数入門』（基礎数学 1）東京大学出版会、1966 年。<span class="supports">「線形代数」の全体。</span></li>
+</ul>
+
+<h2 id="license">ライセンス</h2>
+
+<p>
+  この教材の文章、図、演習とその解答は、<a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">クリエイティブ・コモンズ 表示 4.0 国際ライセンス</a>（CC BY 4.0）で公開している。出所を示せば、営利かどうかを問わず、転載、配布、翻訳、改変ができる。授業や勉強会で配るのに、許可をとる必要はない。</p>
+<p>出所は、たとえば次のように示す。改変したときは、改変したことも示す。</p>
+
+<blockquote>
+  <p>「数学ノート」（kittttttan）https://math.kittttttan.info/ 、CC BY 4.0</p>
+</blockquote>
+
+<p>
+  操作できる図のプログラムなど、教材に含まれるプログラムは、<a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。どの部分がどちらのライセンスにあたるかは、<a href="https://github.com/kittttttan/math-note/blob/main/LICENSE.md">リポジトリの LICENSE.md</a> に書いた。</p>
+<p>
+  AI が生成したものに著作権が認められるかどうかは、国や地域によって扱いが異なる。著作権が認められない部分があっても、作者は、上のライセンスより厳しい条件を求めない。</p>
+
+<h2 id="software">使っているソフトウェア</h2>
+
+<p>
+  数式の表示には <a href="https://katex.org/">KaTeX</a> を使っている。KaTeX は MIT ライセンスで公開されている。それ以外に、外部のサービスやプログラムは読み込んでいない。閲覧の記録をとる仕組みも入れていない。配色の設定だけを、読者のブラウザの中に保存している。</p>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/auto-render.min.js"></script>
+<script defer src="assets/main.js"></script>
+</body>
+</html>

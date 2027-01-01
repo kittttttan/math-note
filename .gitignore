@@ -1,0 +1,2 @@
+# 転送先(アカウント名を含む)。tools/deploy.sh が読む
+.deploy.env

@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第9章 線積分とグリーンの定理 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="重い荷物を引いて、ある場所から別の場所へ行く。必要な仕事は、通る道によって変わるだろうか。この問いから、曲線に沿った積分が生まれる。この章では、線積分が道によらない条件を調べる。鍵は 2 つある。">
+<link rel="canonical" href="https://math.kittttttan.info/04-analysis2/09-green.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第9章 線積分とグリーンの定理 | 数学ノート">
+<meta property="og:description" content="重い荷物を引いて、ある場所から別の場所へ行く。必要な仕事は、通る道によって変わるだろうか。この問いから、曲線に沿った積分が生まれる。この章では、線積分が道によらない条件を調べる。鍵は 2 つある。">
+<meta property="og:url" content="https://math.kittttttan.info/04-analysis2/09-green.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">解析 II</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -125,7 +143,7 @@
     リーマンが、学位論文でその証明を与え、複素数の関数の理論に使う。切れ目を入れて、穴のない面に直す考えも述べる。</li>
   <li>
     <time>1854 年</time>
-    アムスラーが、図形の縁をなぞると面積が読める器具、プラニメーターを発明する。</li>
+    アムスラーが、図形の縁をなぞると面積が読める器具、極プラニメーターを発明する。それまでの器具より仕組みが簡単で、広く使われるようになる。</li>
 </ol>
 
 <div class="box hist">
@@ -699,6 +717,22 @@
 <p>
   グリーンの定理は、平面の図形とその縁の曲線を結ぶ。次の章では、舞台を空間に移す。空間の中の曲面と、その縁の曲線を結ぶのがストークスの定理、立体と、その表面を結ぶのがガウスの定理である。まず、曲面の面積を定めることから始める。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>V. J. Katz, "The History of Stokes' Theorem", Mathematics Magazine 52 (3), 1979, pp. 146–156. doi:10.2307/2690275.<span class="supports">グリーンの定理の歴史: グリーン（1828）、コーシー（1846、証明なし）、リーマン（1851、証明）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "George Green", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Green/">mathshistory.st-andrews.ac.uk</a><span class="supports">グリーンの生涯、1828 年の小論、予約者 51 人、トムソンによる再発見。</span></li>
+  <li>"Riemann, Georg Friedrich Bernhard", Complete Dictionary of Scientific Biography(MacTutor に置かれた PDF). <a href="https://mathshistory.st-andrews.ac.uk/DSB/Riemann.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">リーマンの学位論文の横断線と単連結、グリーンの定理の使用。</span></li>
+  <li>"Clairaut, Alexis-Claude", Complete Dictionary of Scientific Biography(MacTutor に置かれた PDF). <a href="https://mathshistory.st-andrews.ac.uk/DSB/Clairaut.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">クレローの 1739〜40 年の積分法の研究と 1743 年の『地球形状論』。</span></li>
+  <li>M. J. de Oliveira, "Exact and inexact differentials in the early development of mechanics and thermodynamics", Revista Brasileira de Ensino de Física 42, 2020. doi:10.1590/1806-9126-RBEF-2019-0192. <a href="https://www.scielo.br/j/rbef/a/hN43kZp8mDpdHQ78PXnZqnB/?lang=en">scielo.br</a><span class="supports">クレローの完全微分の条件（1740 年度の論文）と 1743 年の本。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Gaspard Gustave de Coriolis", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Coriolis/">mathshistory.st-andrews.ac.uk</a><span class="supports">コリオリの 1829 年の著作と「仕事」の語。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Jacob Amsler", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Amsler/">mathshistory.st-andrews.ac.uk</a><span class="supports">アムスラーの極プラニメーター（1854 年発明、1856 年発表）。</span></li>
+  <li>E. Schmidt, "Über das isoperimetrische Problem im Raum von n Dimensionen", Mathematische Zeitschrift 44 (1939), pp. 689–788(EuDML の書誌). <a href="https://eudml.org/doc/168833">eudml.org</a><span class="supports">シュミットの 1939 年の論文の書誌。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -709,6 +743,13 @@
     <a href="10-stokes.html">第 10 章 面積分とベクトル解析の定理</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

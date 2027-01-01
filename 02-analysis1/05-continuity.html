@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第5章 関数の極限と連続 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="この章では、関数の極限と連続を ε と δ を使って定義する。そのうえで、連続関数の 3 つの大きな定理、中間値の定理、最大値の定理、一様連続性の定理を証明する。">
+<link rel="canonical" href="https://math.kittttttan.info/02-analysis1/05-continuity.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第5章 関数の極限と連続 | 数学ノート">
+<meta property="og:description" content="この章では、関数の極限と連続を ε と δ を使って定義する。そのうえで、連続関数の 3 つの大きな定理、中間値の定理、最大値の定理、一様連続性の定理を証明する。">
+<meta property="og:url" content="https://math.kittttttan.info/02-analysis1/05-continuity.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -44,6 +59,9 @@
   <span class="crumb">解析 I</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -121,7 +139,7 @@
 <div class="box hist">
   <p class="box-title"><span class="box-kind">背景</span>あたりまえのことを、なぜ証明するのか</p>
   <p>
-    ボルツァーノの時代、中間値の定理は「連続な曲線は、横切らずに反対側へ行けない」という図形の直観で説明されていた。ボルツァーノは、これを<strong>順序が逆だ</strong>と批判した。曲線についての直観は、数と関数の性質から説明されるべきもので、証明の根拠にはならない、というのである。</p>
+    ボルツァーノの時代、中間値の定理は「連続な曲線は、横切らずに反対側へ行けない」という図形の直観で説明されていた。ボルツァーノは、これを<strong>順序が逆だ</strong>と批判した。数と関数についての真理を、その応用の 1 つにすぎない幾何学から借りた事実で証明するのは、正しい方法に反する、というのである。</p>
   <p>
     この批判は正しかった。その後の数学には、いたるところ連続なのに、どこにも接線が引けない曲線まで現れた。図を描いて納得する方法は、図に描ける関数にしか通用しない。</p>
 </div>
@@ -703,6 +721,22 @@
 <p>
   次章では、$\displaystyle\lim_{h \to 0} \frac{f(a + h) - f(a)}{h}$ という、特別な極限を調べる。高校でおなじみの微分である。増減表がなぜ正しいのかを支えるのは平均値の定理であり、その証明では、いま示した最大値の定理が主役になる。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "The function concept", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Functions/">mathshistory.st-andrews.ac.uk</a><span class="supports">オイラーの「連続」の意味、ディリクレの関数、ワイエルシュトラスの 1872 年の例。</span></li>
+  <li>H. K. Strick, "Bernard Bolzano (October 5, 1781 – December 18, 1848)", trans. D. Kramer, MacTutor History of Mathematics Archive, University of St Andrews. (初出 Spektrum der Wissenschaft, 2006). <a href="https://mathshistory.st-andrews.ac.uk/Strick/Bolzano.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">ボルツァーノの 1817 年の連続の定義、ボルツァーノ自身の微分できない関数。</span></li>
+  <li>"Cauchy's Calculus", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Extras/Cauchy_Calculus/">mathshistory.st-andrews.ac.uk</a><span class="supports">コーシーの『解析教程』の連続の定義。</span></li>
+  <li>G. Sinkevich, "Rolle Theorem and Bolzano-Cauchy Theorem from the end of the 17th century to K. Weierstrass epoch", arXiv:1503.03118. <a href="https://arxiv.org/abs/1503.03118">arxiv.org</a><span class="supports">ワイエルシュトラスの 1861 年の講義と ε-δ による連続の定義。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Heinrich Eduard Heine", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Heine/">mathshistory.st-andrews.ac.uk</a><span class="supports">ハイネの一様連続の概念と 1872 年の定理、ディリクレの先行。</span></li>
+  <li>G. Darboux, "Mémoire sur les fonctions discontinues", Annales scientifiques de l'École Normale Supérieure, Sér. 2, 4 (1875), 57–112. <a href="https://www.numdam.org/item/ASENS_1875_2_4__57_0/">numdam.org</a><span class="supports">ダルブーの 1875 年の論文の書誌。</span></li>
+  <li>B. Bolzano, Rein analytischer Beweis des Lehrsatzes, daß zwischen je zwey Werthen, die ein entgegengesetztes Resultat gewähren, wenigstens eine reelle Wurzel der Gleichung liege, Prag: Gottlieb Haase, 1817 (Vorrede, pp. 3–5). Czech Digital Mathematics Library. <a href="https://dml.cz/dmlcz/400017">dml.cz</a><span class="supports">ボルツァーノの 1817 年の論文の序文（原文）。幾何学的な考察にもとづく証明への批判。</span></li>
+  <li>"Intuition and Rigor" (ボルツァーノの序文の英訳の抜粋。出典は J. Fauvel, J. Gray (eds.), The History of Mathematics: A Reader, 1987), cut-the-knot.org. <a href="https://www.cut-the-knot.org/fta/bolzano.shtml">cut-the-knot.org</a><span class="supports">ボルツァーノの序文の英訳の抜粋（幾何学から借りた真理、正しい方法への違反）。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -713,6 +747,13 @@
     <a href="06-derivative.html">第 6 章 微分</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

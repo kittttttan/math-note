@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第6章 微分 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="微分の計算は、高校で十分に練習した。この章では、その計算規則を定義から証明しなおし、さらに「導関数が正なら増加する」がなぜ正しいのかを問う。答えの中心にあるのは、平均値の定理である。">
+<link rel="canonical" href="https://math.kittttttan.info/02-analysis1/06-derivative.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第6章 微分 | 数学ノート">
+<meta property="og:description" content="微分の計算は、高校で十分に練習した。この章では、その計算規則を定義から証明しなおし、さらに「導関数が正なら増加する」がなぜ正しいのかを問う。答えの中心にあるのは、平均値の定理である。">
+<meta property="og:url" content="https://math.kittttttan.info/02-analysis1/06-derivative.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -43,6 +58,9 @@
   <span class="crumb">解析 I</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -737,6 +755,22 @@
 <p>
   次章では、微分を何度も繰り返す。1 次式による近似を、2 次、3 次、さらに高い次数の多項式による近似へと進めるのが、テイラーの定理である。平均値の定理は、その最初の一歩にあたる。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "A history of the calculus", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/The_rise_of_calculus/">mathshistory.st-andrews.ac.uk</a><span class="supports">フェルマーからニュートン、ライプニッツ、バークリまでの微積分の成立の流れと年。</span></li>
+  <li>J. V. Grabiner, "The Origins of Cauchy's Theory of the Derivative", Historia Mathematica 5 (1978), no. 4, 379-409. doi:10.1016/0315-0860(78)90208-2. <a href="https://scholarship.claremont.edu/pitzer_fac_pub/110">scholarship.claremont.edu</a><span class="supports">コーシーが導関数を極限で定義し、平均値の定理を軸に理論を組んだこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "George Berkeley", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Berkeley/">mathshistory.st-andrews.ac.uk</a><span class="supports">バークリ『解析学者』（1734） の批判の内容と「消え去った量の幽霊」の原文。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Michel Rolle", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Rolle/">mathshistory.st-andrews.ac.uk</a><span class="supports">ロルの定理の初出（1691 年の著作）と命名。</span></li>
+  <li>"Earliest Uses of Symbols of Calculus", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Miller/mathsym/calculus/">mathshistory.st-andrews.ac.uk</a><span class="supports">dx, dy と f'(x) の記号の初出。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Pierre de Fermat", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/">mathshistory.st-andrews.ac.uk</a><span class="supports">フェルマーの極大・極小と接線の方法が 1630 年代に伝わったこと。</span></li>
+  <li>P. C. Allaart, K. Kawamura, "The Takagi function: a survey", Real Analysis Exchange 37 (2011/12), no. 1, 1-54. arXiv:1110.1691. <a href="https://arxiv.org/abs/1110.1691">arxiv.org</a><span class="supports">高木関数（1903 年）とその簡単さ。</span></li>
+  <li>S. Adams, "The Jagged, Monstrous Function That Broke Calculus", Quanta Magazine, 2025-01-23. <a href="https://www.quantamagazine.org/the-jagged-monstrous-function-that-broke-calculus-20250123/">quantamagazine.org</a><span class="supports">アンペールの 1806 年の「証明」とワイエルシュトラス関数の衝撃。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -747,6 +781,13 @@
     <a href="07-taylor.html">第 7 章 テイラーの定理</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

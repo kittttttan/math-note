@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第3章 同値関係と商集合 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="違うものを、ある観点から「同じ」とみなす。分数の約分も、曜日の計算も、図形の合同も、そうしている。この章では、「同じとみなしてよい」ための条件を取り出し、同じものどうしをまとめて新しい集合を作る。">
+<link rel="canonical" href="https://math.kittttttan.info/01-sets/03-equivalence.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第3章 同値関係と商集合 | 数学ノート">
+<meta property="og:description" content="違うものを、ある観点から「同じ」とみなす。分数の約分も、曜日の計算も、図形の合同も、そうしている。この章では、「同じとみなしてよい」ための条件を取り出し、同じものどうしをまとめて新しい集合を作る。">
+<meta property="og:url" content="https://math.kittttttan.info/01-sets/03-equivalence.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -62,6 +77,9 @@
   <span class="crumb">集合と写像</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -760,6 +778,21 @@
 <p>
   この章では「同じとみなす」基準をいろいろ考えた。次章では、集合そのものを比べる基準を考える。2 つの集合の間に全単射があるとき、要素の個数が「同じ」とみなすのである。有限集合なら当たり前のこの基準を無限集合に使うと、直観を裏切る事実が次々に現れる。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>G. Frege, Die Grundlagen der Arithmetik (1884), §64, §68 (Project Gutenberg eBook #48312). <a href="https://www.gutenberg.org/cache/epub/48312/pg48312-images.html">gutenberg.org</a><span class="supports">フレーゲ『算術の基礎』§64（平行から方向の等しさへ）と §68（方向を概念の外延として定義）。</span></li>
+  <li>C. F. Gauss, Disquisitiones Arithmeticae (1801), First Section, arts. 1–2 and footnote (English translation, Wikisource). <a href="https://en.wikisource.org/wiki/Translation:Disquisitiones_Arithmeticae/First_Section">en.wikisource.org</a><span class="supports">ガウス『整数論』第 1〜2 条の合同の定義、記号 ≡ の導入とその理由。</span></li>
+  <li>D. E. Joyce, "Euclid's Elements, Book I, Common Notions", Clark University. <a href="https://mathcs.clarku.edu/~djoyce/elements/bookI/cn.html">mathcs.clarku.edu</a><span class="supports">『原論』第 1 巻の共通概念 1。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Georg Cantor", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cantor/">mathshistory.st-andrews.ac.uk</a><span class="supports">1872 年のカントールとデデキントによる実数の構成。</span></li>
+  <li>"Dedekind's Contributions to the Foundations of Mathematics", The Stanford Encyclopedia of Philosophy (first published 2008, substantive revision 2025). <a href="https://plato.stanford.edu/entries/dedekind-foundations/">plato.stanford.edu</a><span class="supports">カントールの構成がコーシー列の同値類によること、デデキントの切断（1872 年）。</span></li>
+  <li>A. Asghari, "Equivalence: an attempt at a history of the idea", Synthese 196 (2019), 4657–4677. doi:10.1007/s11229-018-1674-2. <a href="https://link.springer.com/doi/10.1007/s11229-018-1674-2">link.springer.com</a><span class="supports">「同値関係」「同値類」という用語が 1920〜30 年代に代数と位相幾何で定着した経緯。</span></li>
+  <li>"Logicism and Neologicism", The Stanford Encyclopedia of Philosophy (first published 2013, substantive revision 2023). <a href="https://plato.stanford.edu/entries/logicism/">plato.stanford.edu</a><span class="supports">平行と方向がフレーゲの代表的な例であること。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -770,6 +803,13 @@
     <a href="04-cardinality.html">第 4 章 濃度</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第2章 多変数の極限と連続 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="変数が 2 つになると、点に近づく道は無数にある。どの直線に沿って近づいても同じ値になるのに、極限が存在しないことさえある。この章では、点どうしの距離を使って、極限と連続をもう一度定める。">
+<link rel="canonical" href="https://math.kittttttan.info/04-analysis2/02-limits.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第2章 多変数の極限と連続 | 数学ノート">
+<meta property="og:description" content="変数が 2 つになると、点に近づく道は無数にある。どの直線に沿って近づいても同じ値になるのに、極限が存在しないことさえある。この章では、点どうしの距離を使って、極限と連続をもう一度定める。">
+<meta property="og:url" content="https://math.kittttttan.info/04-analysis2/02-limits.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">解析 II</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -139,7 +157,7 @@
 <div class="box hist">
   <p class="box-title"><span class="box-kind">背景</span>反例を作る名人</p>
   <p>
-    ペアノは、自然数の公理や論理の記号でも知られている。1884 年の教科書は、病気がちだったジェノッキの講義を、若い助手のペアノがまとめたものだった。ところが、そこには、定評のある教科書の誤りを指摘する注や反例が数多く加えられていた。ジェノッキは、自分はこの本に関わっていないと、わざわざ雑誌に発表している。</p>
+    ペアノは、自然数の公理や論理の記号でも知られている。1884 年の教科書は、病気がちだったジェノッキの講義を、若い助手のペアノがまとめたものだった。ところが、そこには、定評のある教科書の誤りを指摘する注や反例が数多く加えられていた。ジェノッキは、自分はこの本に関わっていないと、わざわざ公に表明している。</p>
   <p>
     反例は、あら探しのためのものではない。<strong>どの仮定が本当に必要なのかを教えてくれる。</strong>「直線ごとに見る」「変数ごとに見る」という自然な方法がうまくいかないと分かったからこそ、距離を使った、どの向きも区別しない定義が定着した。</p>
 </div>
@@ -662,6 +680,22 @@
 <p>
   連続な関数のグラフは、破れていない曲面である。しかし、連続なだけでは、折れ曲がっているかもしれない。次の章では、曲面に「接する平面」を考える。1 変数の微分は接線の傾きという 1 つの数だったが、平面の傾きは、1 つの数では表せない。微分とは何かを、線形写像の言葉で定め直すことになる。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>A. Genocchi, Calcolo differenziale e principii di calcolo integrale, pubblicato con aggiunte dal Dr. Giuseppe Peano, Torino: Fratelli Bocca, 1884(Internet Archive の電子版). <a href="https://www.archive.org/download/calcolodifferenz00genouoft/calcolodifferenz00genouoft_bw.pdf">archive.org</a><span class="supports">原典。コーシーの誤りを指摘する注(N. 99)、どの方向からの極限も 0 なのに連続でない例(N. 123)、教科書の誤りを指摘する注。</span></li>
+  <li>K. C. Ciesielski, D. Miller, "A continuous tale on continuous and separately continuous functions", Real Analysis Exchange 41 (1) (2016), 19–54. <a href="https://community.wvu.edu/~kciesiel/ProfessionalStuff/prepF/120.TaleOfContinuity/TaleOfContinuity.html">community.wvu.edu</a><span class="supports">コーシーの主張、1870 年のハイネとトーメの反例、ジェノッキ・ペアノの例 xy²/（x²+y⁴）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Giuseppe Peano", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Peano/">mathshistory.st-andrews.ac.uk</a><span class="supports">ペアノの経歴、1884 年の本とジェノッキの言明、1890 年の空間充填曲線、自然数の公理。</span></li>
+  <li>G. H. Moore, "The emergence of open sets, closed sets, and limit points in analysis and topology", Historia Mathematica 35 (2008), 220–241. <a href="https://www.cs.tufts.edu/~nr/cs257/archive/gregory-moore/open-sets.pdf">cs.tufts.edu</a><span class="supports">カントールが 1884 年に閉集合を定義したこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Maurice Fréchet", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Frechet/">mathshistory.st-andrews.ac.uk</a><span class="supports">フレシェの 1906 年の学位論文と距離空間。</span></li>
+  <li>"Peano, Giuseppe", Dictionary of Scientific Biography(MacTutor に収録の PDF). <a href="https://mathshistory.st-andrews.ac.uk/DSB/Peano.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">1884 年の本の成り立ちと、ジェノッキが公に関与を否定したこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Angelo Genocchi", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Genocchi/">mathshistory.st-andrews.ac.uk</a><span class="supports">ジェノッキの体調と、本の大部分がペアノの仕事であること。</span></li>
+  <li>"Maestro di controesempi"(ペアノの解説記事), Università Bocconi, matematica.unibocconi.eu 掲載の PDF. <a href="https://matematica.unibocconi.eu/sites/default/files/media/attach/GP_2.pdf">matematica.unibocconi.eu</a><span class="supports">ペアノの注と反例、コーシーの誤りの指摘、反例をシュワルツとトーメが知っていたこと。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -672,6 +706,13 @@
     <a href="03-total.html">第 3 章 全微分</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

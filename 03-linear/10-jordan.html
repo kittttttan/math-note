@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第10章 ジョルダン標準形 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="固有ベクトルが足りない行列は、対角化できない。では、あきらめるしかないのだろうか。この章では、複素数の行列なら、どんなものでも「対角行列に、いくつかの 1 を添えただけ」の形にできることを示す。">
+<link rel="canonical" href="https://math.kittttttan.info/03-linear/10-jordan.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第10章 ジョルダン標準形 | 数学ノート">
+<meta property="og:description" content="固有ベクトルが足りない行列は、対角化できない。では、あきらめるしかないのだろうか。この章では、複素数の行列なら、どんなものでも「対角行列に、いくつかの 1 を添えただけ」の形にできることを示す。">
+<meta property="og:url" content="https://math.kittttttan.info/03-linear/10-jordan.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">線形代数</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -126,7 +144,7 @@
 <div class="box hist">
   <p class="box-title"><span class="box-kind">背景</span>美しい形か、計算できる条件か</p>
   <p>
-    ジョルダンの方法は、行列を目に見える簡単な形に直す。ただし、固有方程式の根が必要である。5 次以上の方程式の根は、一般には、四則とべき根だけの式では書けない。クロネッカーは、この点を批判した。2 つの行列が相似かどうかは、行列式と、多項式の最大公約数を使えば、根を求めず、四則計算だけで判定できるからである。ジョルダンは、自分の方法のほうが、行列の働きがよく見えると反論した。</p>
+    ジョルダンの方法は、行列を目に見える簡単な形に直す。ただし、固有方程式の根が必要である。5 次以上の方程式の根は、一般には、四則とべき根だけの式では書けない。クロネッカーは、この点を批判した。2 つの行列が相似かどうかは、行列式と、多項式の最大公約数を使えば、根を求めず、四則計算だけで判定できるからである。ジョルダンは、自分の方法のほうが単純で、いちばん簡単な形そのものを与えると反論した。</p>
   <p>
     どちらも正しかった。2 人は、同じ事実を違う側から見ていたのである。現在では、理論の見通しをよくするためにジョルダン標準形を、根を求めずに相似かどうかを調べるために、最大公約数による方法を使う。<strong>「どの基底で見ると、いちばん見やすいか」という第 6 章の問いに、最終的な答えを与えたのが、この標準形である。</strong>
   </p>
@@ -645,6 +663,21 @@
 <p>
   この科目で扱ったのは、まっすぐなものだけである。だが、曲がったものも、ごく小さな範囲ではまっすぐに見える。多変数の関数の微分は、各点での線形写像であり、その行列式は体積の倍率に、対称行列の固有値は極大・極小の判定になる。次の科目「解析 II」では、「解析 I」の極限と、この科目の行列が、1 つに合流する。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>F. Brechenmacher, "Algebraic generality vs arithmetic generality in the controversy between C. Jordan and L. Kronecker (1874)", arXiv:0712.2566 (2007). <a href="https://arxiv.org/pdf/0712.2566">arxiv.org</a><span class="supports">1874 年のジョルダンとクロネッカーの論争の経緯、クロネッカーの批判（有理的な計算、最大公約数）、ジョルダンの反論（単純さ）、フロベニウス 1878・1879 年による統合。</span></li>
+  <li>F. Brechenmacher, "La controverse de 1874 entre Camille Jordan et Leopold Kronecker", Revue d'histoire des mathématiques 13 (2007), no. 2, 187–257. <a href="https://www.numdam.org/item/RHM_2007__13_2_187_0/">numdam.org</a><span class="supports">同じ論争についての査読つき論文（書誌と要旨を確認）。</span></li>
+  <li>J. Bečvář, "Kanonické tvary", in: Z historie lineární algebry (Dějiny matematiky, sv. 35), Matfyzpress, Praha, 2007, pp. 191–244. <a href="https://dml.cz/bitstream/handle/10338.dmlcz/400928/DejinyMat_35-2007-1_9.pdf">dml.cz</a><span class="supports">ワイエルシュトラス 1868 年の単因子、ジョルダン 1870 年の標準形（有限体の上）、クロネッカー 1874 年、フロベニウス 1878 年の最小多項式。</span></li>
+  <li>G. Peano, "Intégration par séries des équations différentielles linéaires", Mathematische Annalen 32 (1888), 450–456 (電子版: P. Caressa による翻刻). <a href="https://www.caressa.it/pdf/peano00.pdf">caressa.it</a><span class="supports">ペアノが行列の指数関数の級数で連立線形微分方程式の解を表したこと（原典）。</span></li>
+  <li>E. Luciano, "At the Origins of Functional Analysis: G. Peano and M. Gramegna on Ordinary Differential Equations", Revue d'histoire des mathématiques 12 (2006), no. 1, 35–79. <a href="https://www.numdam.org/item/RHM_2006__12_1_35_0">numdam.org</a><span class="supports">ペアノの 1887 年（伊語）と 1888 年（仏語）の論文の書誌と位置づけ。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Matrices and determinants", MacTutor History of Mathematics Archive, University of St Andrews (1996). <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/">mathshistory.st-andrews.ac.uk</a><span class="supports">ジョルダン標準形が 1870 年の著書に有限体の上で現れたこと。</span></li>
+  <li>F. Brechenmacher, "L'identité algébrique d'une pratique portée par la discussion sur l'équation à l'aide de laquelle on détermine les inégalités séculaires des planètes (1766-1874)", Sciences et Techniques en Perspective, IIe série, fasc. 1 (2007), 5–85; arXiv:0704.2931. <a href="https://arxiv.org/pdf/0704.2931">arxiv.org</a><span class="supports">クロネッカーの算術的な理想と、ジョルダンの「標準形は単純だ」という主張の対立（要旨）。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -655,6 +688,13 @@
     <a href="../04-analysis2/01-uniform.html">解析 II 第 1 章 一様収束</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

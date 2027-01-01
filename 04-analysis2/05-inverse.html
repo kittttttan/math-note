@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第5章 逆関数定理と陰関数定理 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="連立 1 次方程式が解けるかどうかは、行列式で分かる。では、曲がった方程式はどうだろうか。式を変形して解けることは、めったにない。この章では、「解の式は書けなくても、解が存在し、なめらかに変わること」を、微分だけから証明する。">
+<link rel="canonical" href="https://math.kittttttan.info/04-analysis2/05-inverse.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第5章 逆関数定理と陰関数定理 | 数学ノート">
+<meta property="og:description" content="連立 1 次方程式が解けるかどうかは、行列式で分かる。では、曲がった方程式はどうだろうか。式を変形して解けることは、めったにない。この章では、「解の式は書けなくても、解が存在し、なめらかに変わること」を、微分だけから証明する。">
+<meta property="og:url" content="https://math.kittttttan.info/04-analysis2/05-inverse.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">解析 II</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -599,6 +617,22 @@ $$\varphi'(a) = -\frac{F_x(a, b)}{F_y(a, b)}$$
 <p>
   勾配が $\boldsymbol{0}$ でなければ、方程式 $F = 0$ は、なめらかな曲線や曲面を表す。次の章では、その上を歩く。接線や接平面を求め、曲線や曲面の上に限ったときの最大・最小を調べよう。第 4 章で残した、曲がった境界の上での最大・最小の問題も、そこで片がつく。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>S. G. Krantz, H. R. Parks, The Implicit Function Theorem: History, Theory, and Applications, Birkhäuser, 2002. <a href="https://link.springer.com/10.1007/978-1-4614-5981-1">link.springer.com</a><span class="supports">陰関数定理の歴史。ニュートン、コーシー、ディニ。</span></li>
+  <li>F. Smithies, "The Lagrange series and the Turin memoirs", Cauchy and the Creation of Complex Function Theory, Cambridge University Press, 1997, 第 6 章, 147–185. <a href="https://www.cambridge.org/core/books/cauchy-and-the-creation-of-complex-function-theory/lagrange-series-and-the-turin-memoirs/4DB09A5198606F5268F2A03D14A3805A">cambridge.org</a><span class="supports">コーシーの 1831 年のトリノの論文（陰関数のべき級数展開と優級数の方法）。</span></li>
+  <li>É. Ghys, A Singular Mathematical Promenade, Lyon: ENS Éditions, 2017. arXiv:1612.06373. <a href="https://arxiv.org/pdf/1612.06373">arxiv.org</a><span class="supports">ニュートンの De analysi（1669 年）と De methodis（1671 年）、級数解とニュートン法。</span></li>
+  <li>É. Picard, "Mémoire sur la théorie des équations aux dérivées partielles et la méthode des approximations successives", Journal de Mathématiques Pures et Appliquées, 4e série, 6 (1890), 145–210. <a href="https://numdam.org/item/JMPA_1890_4_6__145_0/">numdam.org</a><span class="supports">ピカールの 1890 年の逐次近似法の論文の書誌。</span></li>
+  <li>"Banach fixed-point theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Banach_fixed-point_theorem">en.wikipedia.org</a><span class="supports">バナッハの不動点定理（1922 年）と、ピカールの逐次近似法との関係。</span></li>
+  <li>O. R. B. de Oliveira, "The Implicit and the Inverse Function Theorems: Easy Proofs", arXiv:1212.2066. <a href="https://www.ime.usp.br/~oliveira/1212.2066v1.pdf">ime.usp.br</a><span class="supports">ディニ（1876 年）による多変数・連立の陰関数定理の証明。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "René Descartes", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Descartes/">mathshistory.st-andrews.ac.uk</a><span class="supports">デカルトの『幾何学』（1637 年）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Émile Picard", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Picard_Emile/">mathshistory.st-andrews.ac.uk</a><span class="supports">ピカールが逐次近似法で微分方程式の解の存在を示したこと。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -609,6 +643,13 @@ $$\varphi'(a) = -\frac{F_x(a, b)}{F_y(a, b)}$$
     <a href="06-constraint.html">第 6 章 曲線・曲面と条件つき極値</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

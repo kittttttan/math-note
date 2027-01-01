@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第3章 全微分 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="1 変数の微分は、グラフを接線で近似することだった。変数が増えると、接線は接平面に、傾きという 1 つの数は行列に変わる。この章では、微分を「1 点の近くで、関数をいちばんよく近似する線形写像」として定め直す。">
+<link rel="canonical" href="https://math.kittttttan.info/04-analysis2/03-total.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第3章 全微分 | 数学ノート">
+<meta property="og:description" content="1 変数の微分は、グラフを接線で近似することだった。変数が増えると、接線は接平面に、傾きという 1 つの数は行列に変わる。この章では、微分を「1 点の近くで、関数をいちばんよく近似する線形写像」として定め直す。">
+<meta property="og:url" content="https://math.kittttttan.info/04-analysis2/03-total.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">解析 II</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -113,7 +131,7 @@
 <ol class="timeline">
   <li>
     <time>1730〜40 年代</time>
-    クレロー、オイラー、ダランベールらが、地球の形や弦の振動を調べる中で、変数を 1 つずつ動かす微分を使い始める。</li>
+    クレロー、オイラー、ダランベールらが、地球の形や弦の振動を調べる中で、変数を 1 つずつ動かす微分を本格的に使うようになる。</li>
   <li>
     <time>1786 年</time>
     ルジャンドルが、偏微分の記号として $\partial$ を使う。しかし、すぐには広まらなかった。</li>
@@ -631,6 +649,22 @@ $$\frac{\partial z}{\partial x_i} = \frac{\partial z}{\partial y_1}\frac{\partia
 <p>
   1 次の近似は、曲面がどちらに傾いているかを教えてくれる。では、傾きがどの方向にも 0 の点では、何が起きているのだろうか。山頂かもしれないし、谷底かもしれない。そのどちらでもない、峠かもしれない。見分けるには、2 次の近似が必要になる。次の章では、そこに対称行列の固有値が現れる。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>"Fréchet differential", Encyclopedia of Mathematics, EMS Press. <a href="https://encyclopediaofmath.org/wiki/Frechet_differential">encyclopediaofmath.org</a><span class="supports">微分の現在の定義の来歴。ワイエルシュトラスの 1861 年の講義、19 世紀末の教科書（シュトルツ、ヤング）、フレシェの 1911 年の論文。</span></li>
+  <li>S. Dolecki, G. H. Greco, "Towards historical roots of necessary conditions of optimality: Regula of Peano", Control and Cybernetics 36 (2007), 491–518. arXiv:1002.4581. <a href="https://arxiv.org/pdf/1002.4581">arxiv.org</a><span class="supports">シュトルツ（1893 年）、ピアポント、ヤングによる多変数の微分可能性と、フレシェの 1911 年の定義。</span></li>
+  <li>J. Miller, "Earliest Uses of Symbols of Calculus"(MacTutor History of Mathematics Archive に収録). <a href="https://mathshistory.st-andrews.ac.uk/Miller/mathsym/calculus/">mathshistory.st-andrews.ac.uk</a><span class="supports">偏微分の記号 ∂ の歴史。コンドルセ、ルジャンドル（1786 年）、ヤコビ（1841 年）。</span></li>
+  <li>F. Smithies, "Maurice Fréchet"(追悼記事), Royal Society of Edinburgh Year Book 1975, 31–33(MacTutor に収録). <a href="https://mathshistory.st-andrews.ac.uk/Obituaries/Frechet_RSE_Obituary">mathshistory.st-andrews.ac.uk</a><span class="supports">汎関数のフレシェ微分（1911 年）と、1925 年の拡張。</span></li>
+  <li>S. B. Engelsman, Families of Curves and the Origins of Partial Differentiation, North-Holland Mathematics Studies 93, Elsevier(出版社の書籍紹介ページ). <a href="https://shop.elsevier.com/books/families-of-curves-and-the-origins-of-partial-differentiation/engelsman/978-0-444-86897-8">shop.elsevier.com</a><span class="supports">偏微分の成立が 1690〜1740 年の曲線族の問題にあること。</span></li>
+  <li>R. Roy, "Calculus of Several Variables", Sources in the Development of Mathematics, Cambridge University Press, 2011, 第 19 章, 346–366. <a href="https://www.cambridge.org/core/books/abs/sources-in-the-development-of-mathematics/calculus-of-several-variables/76928E6068E544AD88FC1ECCEA5F4759">cambridge.org</a><span class="supports">多変数の微積分の始まり。ニュートン、ライプニッツ、ベルヌーイ、クレロー、オイラーら。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Carl Jacobi", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Jacobi/">mathshistory.st-andrews.ac.uk</a><span class="supports">ヤコビの 1841 年の論文 De determinantibus functionalibus。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Jean Le Rond d'Alembert", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/DAlembert/">mathshistory.st-andrews.ac.uk</a><span class="supports">ダランベールの 1747 年の弦の振動の論文と、偏微分方程式。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -641,6 +675,13 @@ $$\frac{\partial z}{\partial x_i} = \frac{\partial z}{\partial y_1}\frac{\partia
     <a href="04-extrema.html">第 4 章 高階の微分と極値</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

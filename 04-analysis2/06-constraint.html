@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第6章 曲線・曲面と条件つき極値 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="山の中を自由に歩けるなら、いちばん高い所は山頂である。しかし、決められた道の上しか歩けないなら、どこがいちばん高いだろうか。この章では、まず、曲線と曲面をベクトルの言葉で扱えるようにする。">
+<link rel="canonical" href="https://math.kittttttan.info/04-analysis2/06-constraint.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第6章 曲線・曲面と条件つき極値 | 数学ノート">
+<meta property="og:description" content="山の中を自由に歩けるなら、いちばん高い所は山頂である。しかし、決められた道の上しか歩けないなら、どこがいちばん高いだろうか。この章では、まず、曲線と曲面をベクトルの言葉で扱えるようにする。">
+<meta property="og:url" content="https://math.kittttttan.info/04-analysis2/06-constraint.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">解析 II</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -585,6 +603,22 @@ $$\|\boldsymbol{c}(b) - \boldsymbol{c}(a)\| = \int_a^b \boldsymbol{u} \cdot \bol
 <p>
   ここまでの 4 章で、多変数の微分の話が一区切りついた。次は積分である。曲線の下の面積は、区間を細かく分けて求めた。曲面の下の体積も、平面を細かく分ければ求められそうである。だが、積分する範囲は、もう区間ではなく、さまざまな形の図形である。そもそも、図形の面積とは何だろうか。次の章は、そこから始める。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. Miller, "Earliest Known Uses of Some of the Words of Mathematics (L)", LAGRANGE MULTIPLIER の項, MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Miller/mathword/l/">mathshistory.st-andrews.ac.uk</a><span class="supports">乗数法が『解析力学』（1788） と『解析関数論』（1797, p. 198） に現れること。</span></li>
+  <li>P. Bussotti, "On the Genesis of the Lagrange Multipliers", Journal of Optimization Theory and Applications 117 (3), 2003, pp. 453–459. <a href="https://link.springer.com/article/10.1023/A:1023952102705">link.springer.com</a><span class="supports">乗数が静力学の拘束つきのつり合いの問題から生まれたこと。</span></li>
+  <li>"Joseph-Louis Lagrange: Analytical Mechanics"(『解析力学』序文の英訳), MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Extras/Lagrange_Analytical_Mechanics/">mathshistory.st-andrews.ac.uk</a><span class="supports">『解析力学』の序文「図は 1 つもない」と刊行年。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Pierre de Fermat", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/">mathshistory.st-andrews.ac.uk</a><span class="supports">フェルマーの極大・極小と接線の方法の時期。</span></li>
+  <li>L. Euler, Methodus inveniendi lineas curvas maximi minimive proprietate gaudentes, Lausanne &amp; Genève: M.-M. Bousquet, 1744(Library of Congress 書誌). <a href="https://www.loc.gov/item/04028085">loc.gov</a><span class="supports">オイラー『Methodus inveniendi』（1744） の書誌。</span></li>
+  <li>C. F. Gauss, General Investigations of Curved Surfaces of 1827 and 1825(Morehead らによる英訳), Project Gutenberg EBook #36856. <a href="https://Gutenberg.org/files/36856/36856-pdf.pdf">Gutenberg.org</a><span class="supports">ガウスの曲面論の提出（1827）と印刷（1828）、座標 p, q。</span></li>
+  <li>T. H. Kjeldsen, "A Contextualized Historical Analysis of the Kuhn–Tucker Theorem in Nonlinear Programming: The Impact of World War II", Historia Mathematica 27 (4), 2000, pp. 331–361. doi:10.1006/hmat.2000.2289. <a href="https://www.math.u-szeged.hu/~hajnal/courses/MSc_Optimalizalas/Kjeldsen.pdf">math.u-szeged.hu</a><span class="supports">カルーシュの修士論文が未刊行で注目されなかった経緯。</span></li>
+  <li>"Cycloid", Famous Curves Index, MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Curves/Cycloid/">mathshistory.st-andrews.ac.uk</a><span class="supports">レンがサイクロイドの弧の長さ 8a を求めたこと。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -595,6 +629,13 @@ $$\|\boldsymbol{c}(b) - \boldsymbol{c}(a)\| = \int_a^b \boldsymbol{u} \cdot \bol
     <a href="07-multiple.html">第 7 章 重積分</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

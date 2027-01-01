@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第8章 固有値と対角化 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="どんなに複雑な線形変換でも、ある特別な方向に限れば、ベクトルを何倍かするだけのことが多い。その方向を基底に選べば、行列は対角行列になり、100 回の繰り返しも一瞬で計算できる。">
+<link rel="canonical" href="https://math.kittttttan.info/03-linear/08-eigen.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第8章 固有値と対角化 | 数学ノート">
+<meta property="og:description" content="どんなに複雑な線形変換でも、ある特別な方向に限れば、ベクトルを何倍かするだけのことが多い。その方向を基底に選べば、行列は対角行列になり、100 回の繰り返しも一瞬で計算できる。">
+<meta property="og:url" content="https://math.kittttttan.info/03-linear/08-eigen.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">線形代数</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -116,8 +134,8 @@
     <time>1740 年代</time>
     ダランベールが、おもりのついた弦の振動を、連立した微分方程式として調べる。単純な振動の重ね合わせに分ける考えが育っていく。</li>
   <li>
-    <time>1750 年代</time>
-    オイラーが、剛体の回転を研究し、どんな物体にも、直交する 3 本の特別な回転軸があることに気づく。</li>
+    <time>1750〜60 年代</time>
+    ゼーグナーが、どんな物体にも、直交する 3 本の特別な回転軸があることを示す。オイラーはこれを使って、1765 年に剛体の回転の方程式を導く。</li>
   <li>
     <time>1829 年</time>
     コーシーが、対称な係数をもつ場合に、いまの言葉でいう固有値がすべて実数であることを証明する。</li>
@@ -709,6 +727,21 @@ $$A^k\boldsymbol{x} = c_1\lambda_1^k\boldsymbol{p}_1 + \dots + c_n\lambda_n^k\bo
 <p>
   図 8.1 では、「引き伸ばし」「折り返し」「射影」の 3 つだけで、固有ベクトルの 2 本の直線が直角に交わっていた。この 3 つの行列に共通するのは、対称行列だということである。それは偶然ではない。次の章では、内積を導入して長さと角度を測れるようにし、対称行列はいつも直交する基底で対角化できることを証明する。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Matrices and determinants", MacTutor History of Mathematics Archive, University of St Andrews (1996). <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/">mathshistory.st-andrews.ac.uk</a><span class="supports">ダランベールの弦の研究と固有値の起源、ケイリー 1858 年とフロベニウス 1878 年（ケイリー・ハミルトンの定理）。</span></li>
+  <li>J. Bečvář, "Kanonické tvary", in: Z historie lineární algebry (Dějiny matematiky, sv. 35), Matfyzpress, Praha, 2007, pp. 191–244. <a href="https://dml.cz/bitstream/handle/10338.dmlcz/400928/DejinyMat_35-2007-1_9.pdf">dml.cz</a><span class="supports">ダランベール 1743 年、オイラーの剛体の 3 著作（1765 年）、ラグランジュとラプラスの永年方程式、コーシー 1829 年の実根の証明。</span></li>
+  <li>J. Miller, "Earliest Known Uses of Some of the Words of Mathematics (E)" (entry EIGENVALUE, EIGENFUNCTION, EIGENVECTOR), hosted at MacTutor History of Mathematics Archive. <a href="https://mathshistory.st-andrews.ac.uk/Miller/mathword/e">mathshistory.st-andrews.ac.uk</a><span class="supports">eigen の語とヒルベルト 1904 年、secular・characteristic の語の由来。</span></li>
+  <li>A. P. Youschkevitch, A. T. Grigorian, "Segner, János-András (Johann Andreas von)", Complete Dictionary of Scientific Biography (Encyclopedia.com). <a href="https://www.encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/segner-janos-andras-johann-andreas-von">encyclopedia.com</a><span class="supports">ゼーグナーが慣性主軸を導入し、オイラーがそれを使ったこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Johann Andreas von Segner", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Segner/">mathshistory.st-andrews.ac.uk</a><span class="supports">ゼーグナーが「どんな剛体にも 3 本の軸がある」ことを見つけたこと（補強）。</span></li>
+  <li>F. Brechenmacher, "Algebraic generality vs arithmetic generality in the controversy between C. Jordan and L. Kronecker (1874)", arXiv:0712.2566 (2007). <a href="https://arxiv.org/pdf/0712.2566">arxiv.org</a><span class="supports">ダランベール（おもり 2〜3 個）からラグランジュ 1766 年、ラプラス、コーシー 1829 年にいたる「永年不等の方程式」の議論。</span></li>
+  <li>S. Brin, L. Page, "The Anatomy of a Large-Scale Hypertextual Web Search Engine", Computer Networks 30 (1998), 107–117. <a href="https://research.google/pubs/the-anatomy-of-a-large-scale-hypertextual-web-search-engine/">research.google</a><span class="supports">PageRank の論文の書誌（1998 年）と、リンク行列の主固有ベクトルであること。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -719,6 +752,13 @@ $$A^k\boldsymbol{x} = c_1\lambda_1^k\boldsymbol{p}_1 + \dots + c_n\lambda_n^k\bo
     <a href="09-inner.html">第 9 章 内積と対称行列</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

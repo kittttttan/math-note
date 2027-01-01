@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第10章 面積分とベクトル解析の定理 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="球面の面積 4πr² は、高校でも使った。しかし、曲がった面の面積とは、何のことだろうか。曲線の長さは折れ線で近似できたが、面では、同じ考えが思いがけず失敗する。">
+<link rel="canonical" href="https://math.kittttttan.info/04-analysis2/10-stokes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第10章 面積分とベクトル解析の定理 | 数学ノート">
+<meta property="og:description" content="球面の面積 4πr² は、高校でも使った。しかし、曲がった面の面積とは、何のことだろうか。曲線の長さは折れ線で近似できたが、面では、同じ考えが思いがけず失敗する。">
+<meta property="og:url" content="https://math.kittttttan.info/04-analysis2/10-stokes.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">解析 II</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -627,6 +645,22 @@ $$\int_{\partial M} \omega = \int_M d\omega$$
 <p>
   これで、段階 1 の科目がすべて終わった。ここから先は、道が分かれる。「連続」や「コンパクト」という言葉を、ユークリッド空間の外へ広げるのが「位相空間」である。角の場と線積分は、「複素解析」でコーシーの積分定理として花開く。有理数の点の集まりにも大きさを与えるのが「測度とルベーグ積分」、曲面の上の微積分を完成させるのが「多様体」である。まず「位相空間」へ進もう。ほかの科目の共通の言葉になる。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>V. J. Katz, "The History of Stokes' Theorem", Mathematics Magazine 52 (3), 1979, pp. 146–156. doi:10.2307/2690275.<span class="supports">発散定理とストークスの定理の歴史（オストログラツキー、トムソンの手紙、1854 年の試験）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Mikhail Vasilevich Ostrogradski", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Ostrogradski/">mathshistory.st-andrews.ac.uk</a><span class="supports">オストログラツキーが 1826 年 2 月 13 日にパリへ提出した論文と、1831 年の刊行。</span></li>
+  <li>"Divergence theorem", Wikipedia (English), History の節(Gauss 1813、Ostrogradsky 1826/1831 の原典の書誌を含む). <a href="https://en.wikipedia.org/wiki/Divergence_theorem">en.wikipedia.org</a><span class="supports">ガウス（1813）の特別な場合、オストログラツキー（1826）の一般の証明と原典の書誌。</span></li>
+  <li>"Smith's Prize Examination, February 1854"(ストークス出題の試験問題の翻刻), James Clerk Maxwell Foundation. <a href="https://ClerkMaxwellFoundation.org/SmithsPrizeExam_Stokes.pdf">ClerkMaxwellFoundation.org</a><span class="supports">1854 年 2 月のスミス賞試験の問題と、マクスウェルの受験。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "James Clerk Maxwell", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Maxwell/">mathshistory.st-andrews.ac.uk</a><span class="supports">マクスウェルの『電気磁気論』（1873）。</span></li>
+  <li>G. H. Greco, S. Mazzucchi, E. M. Pagani, "Peano on definition of surface area", arXiv:1412.2691, 2014. <a href="https://arxiv.org/pdf/1412.2691">arxiv.org</a><span class="supports">シュワルツの 1880 年 12 月 20 日の手紙と、ペアノの 1882 年の発見。</span></li>
+  <li>É. Cartan, "Sur certaines expressions différentielles et le problème de Pfaff", Annales scientifiques de l'École Normale Supérieure (3) 16 (1899), pp. 239–332(Numdam). <a href="https://www.numdam.org/item/ASENS_1899_3_16__239_0">numdam.org</a><span class="supports">カルタンの 1899 年の論文の書誌。</span></li>
+  <li>C. Schmid, "Newton's superb theorem: An elementary geometric proof", arXiv:1201.6534. <a href="https://arxiv.org/pdf/1201.6534">arxiv.org</a><span class="supports">ニュートンの証明が幾何学によること。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -637,6 +671,13 @@ $$\int_{\partial M} \omega = \int_M d\omega$$
     <span class="pending">位相空間（準備中）</span>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

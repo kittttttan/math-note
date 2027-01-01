@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第1章 連立一次方程式と掃き出し法 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="線形代数は、「まっすぐなもの」の数学である。直線、平面、そしてそれらを何次元にも広げたものを扱う。その出発点は、中学校から解いてきた連立一次方程式である。">
+<link rel="canonical" href="https://math.kittttttan.info/03-linear/01-systems.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第1章 連立一次方程式と掃き出し法 | 数学ノート">
+<meta property="og:description" content="線形代数は、「まっすぐなもの」の数学である。直線、平面、そしてそれらを何次元にも広げたものを扱う。その出発点は、中学校から解いてきた連立一次方程式である。">
+<meta property="og:url" content="https://math.kittttttan.info/03-linear/01-systems.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -54,6 +69,9 @@
   <span class="crumb">線形代数</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -86,6 +104,7 @@
 <blockquote>
   <p>
     上等の稲 3 束、中等の稲 2 束、下等の稲 1 束から、合わせて 39 斗の実がとれる。上等 2 束、中等 3 束、下等 1 束からは 34 斗、上等 1 束、中等 2 束、下等 3 束からは 26 斗とれる。それぞれ 1 束からは何斗とれるか。</p>
+  <p class="cite">『九章算術』巻第八「方程」第 1 問。原文を現代の言葉に直した。</p>
 </blockquote>
 
 <p>1 束からとれる量を、上等から順に $x$, $y$, $z$ とすると、次の連立方程式になる。</p>
@@ -128,7 +147,7 @@ $$\begin{aligned} 3x + 2y + z &= 39 \\ 2x + 3y + z &= 34 \\ x + 2y + 3z &= 26 \e
     中国の『九章算術』が、「方程」という章で連立一次方程式の解き方を述べる。係数だけを盤の上に並べ、式どうしを引いて未知数を消していく。</li>
   <li>
     <time>1683 年</time>
-    関孝和が、連立方程式から未知数を消去する研究のなかで、いまの行列式にあたる式を扱う。ライプニッツも、1693 年の手紙で同じ種類の式を書いている。</li>
+    関孝和が『解伏題之法』で、高次の連立方程式から未知数を消去する研究のなかで、いまの行列式にあたる式を扱う。ライプニッツも、1693 年のロピタルあての手紙で、連立一次方程式について同じ種類の式を書いている。</li>
   <li>
     <time>1750 年</time>
     クラメルが、解を係数だけで表す公式を発表する。</li>
@@ -694,6 +713,22 @@ $$\begin{aligned} 3x + 2y + z &= 39 \\ 2x + 3y + z &= 34 \\ x + 2y + 3z &= 26 \e
 <p>
   この章では、行列は係数を並べた表にすぎなかった。次の章では、行列を、<strong>点を点に写す写像</strong>とみる。すると、連立一次方程式を解くことは「写った先から、元の点を探すこと」になり、行列どうしの掛け算が自然に現れる。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>『九章算術』巻第八「方程」, 中文維基文庫 (Wikisource). <a href="https://zh.wikisource.org/wiki/%E4%B9%9D%E7%AB%A0%E7%AE%97%E8%A1%93">zh.wikisource.org</a><span class="supports">巻第八「方程」第 1 問の原文と答、方程術、正負術。問題が 18 問あること。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Nine Chapters on the Mathematical Art", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Nine_chapters/">mathshistory.st-andrews.ac.uk</a><span class="supports">『九章算術』の成立年代の諸説、第 8 章の内容（18 問、消去法、負の数の規則）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Matrices and determinants", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/">mathshistory.st-andrews.ac.uk</a><span class="supports">関孝和 1683 年とライプニッツ 1693 年、クラメル 1750 年、ガウスとパラス、フロベニウスの階数、『九章算術』の計算盤。</span></li>
+  <li>J. F. Grcar, "How Ordinary Elimination Became Gaussian Elimination", arXiv:0907.2397. <a href="https://arxiv.org/abs/0907.2397v3">arxiv.org</a><span class="supports">ガウスの 1810 年のパラス論文、算木による計算、第 8 章第 1 問、消去法の歴史。</span></li>
+  <li>S. C. Althoen, R. McLaughlin, "Gauss–Jordan Reduction: A Brief History", American Mathematical Monthly 94 (1987), no. 2, 130–142.<span class="supports">ヴィルヘルム・ジョルダンの 1888 年の教科書とガウス・ジョルダン法。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Takakazu Shinsuke Seki", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Seki/">mathshistory.st-andrews.ac.uk</a><span class="supports">関孝和が 1683 年に行列式を研究したこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Gabriel Cramer", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cramer/">mathshistory.st-andrews.ac.uk</a><span class="supports">クラメルの公式が 1750 年の著書にあること。</span></li>
+  <li>"Fangcheng (mathematics)", Wikipedia. <a href="https://en.wikipedia.org/wiki/Fangcheng_(mathematics)">en.wikipedia.org</a><span class="supports">「方程」の意味と、19 世紀末から equation の意味で使われたこと。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の科目</small>
@@ -704,6 +739,13 @@ $$\begin{aligned} 3x + 2y + z &= 39 \\ 2x + 3y + z &= 34 \\ x + 2y + 3z &= 26 \e
     <a href="02-matrices.html">第 2 章 行列と一次変換</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

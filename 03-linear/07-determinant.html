@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第7章 行列式 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="行列式は、計算規則だけを覚えると、符号の並んだ奇妙な式に見える。しかし、その正体は「面積や体積が何倍になるか」である。この章では、面積がもつ 3 つの性質だけを取り出し、そこから公式も、積の規則も、逆行列の公式も導く。">
+<link rel="canonical" href="https://math.kittttttan.info/03-linear/07-determinant.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第7章 行列式 | 数学ノート">
+<meta property="og:description" content="行列式は、計算規則だけを覚えると、符号の並んだ奇妙な式に見える。しかし、その正体は「面積や体積が何倍になるか」である。この章では、面積がもつ 3 つの性質だけを取り出し、そこから公式も、積の規則も、逆行列の公式も導く。">
+<meta property="og:url" content="https://math.kittttttan.info/03-linear/07-determinant.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">線形代数</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -134,7 +152,7 @@
 <div class="box hist">
   <p class="box-title"><span class="box-kind">背景</span>公式から、規則へ</p>
   <p>
-    ケイリーが行列の計算を論じたのは 1858 年である。行列式のほうが、100 年以上も古い。行列式は、連立方程式を解くと分母に必ず現れる式として見つかった。日本とヨーロッパで、ほとんど同じ時期に、互いに知らないまま発見されている。</p>
+    ケイリーが行列の計算を論じたのは 1858 年である。行列式のほうが、100 年以上も古い。行列式は、連立方程式から未知数を消去する計算のなかで見つかった。日本とヨーロッパで、ほとんど同じ時期に、互いに知らないまま発見されている。</p>
   <p>
     当時の行列式は、長い公式そのものだった。19 世紀の後半になると、ワイエルシュトラスらが、見方を逆転させた。行列式を、いくつかの単純な規則を満たすただ 1 つの関数として特徴づけたのである。この章も、その順序で進む。<strong>公式は覚えるものではなく、規則から出てくるもの</strong>になる。</p>
 </div>
@@ -258,7 +276,7 @@
 <div class="box ex" id="ex-fifteen">
   <p class="box-title"><span class="box-kind">例 7.6</span>15 パズルの 14 と 15 は入れ替えられない</p>
   <p>
-    $4 \times 4$ の枠に 1 から 15 のコマを入れ、空いたマスへ隣のコマを滑らせる。1880 年ごろ、14 と 15 だけが逆になった配置から元に戻す問題が、欧米で大流行した。どれほど工夫しても、戻せない。</p>
+    $4 \times 4$ の枠に 1 から 15 のコマを入れ、空いたマスへ隣のコマを滑らせる。1880 年ごろ、このパズルが欧米で大流行した。なかでも、14 と 15 だけが逆になった配置を元に戻す問題が評判になった。どれほど工夫しても、戻せない。</p>
   <p>
     空きマスを 16 と考えると、1 手は、16 と隣のコマの入れ替えである。だから、1 手ごとに置換の符号が変わる。一方、盤を市松模様に塗ると、1 手ごとに空きマスの色も変わる。空きマスが右下から出発して右下に戻ったのなら、手数は偶数である。よって、着ける配置は偶置換だけである。14 と 15 だけの入れ替えは奇置換なので、<strong>何手かけても決して着けない。</strong>
   </p>
@@ -738,6 +756,18 @@ $$\begin{pmatrix} + & - & + \\ - & + & - \\ + & - & + \end{pmatrix}$$
 <p>
   これで、見やすい基底を探す道具がそろった。写すとスカラー倍になるだけのベクトル、つまり $A\boldsymbol{p} = c\boldsymbol{p}$ となる $\boldsymbol{p} \ne \boldsymbol{0}$ があるのは、$A - cI$ が正則でないとき、つまり $\det(A - cI) = 0$ のときである。次の章では、この方程式を解いて、行列を対角行列に変える。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Matrices and determinants", MacTutor History of Mathematics Archive, University of St Andrews (1996). <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/">mathshistory.st-andrews.ac.uk</a><span class="supports">関孝和 1683 年、ライプニッツ 1693 年、クラメル 1750 年、ラプラス 1772 年、コーシーとビネ 1812 年、ヤコビ 1841 年、ケイリー 1858 年、ワイエルシュトラスの公理的な定義（1903 年公刊）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Alexandre-Théophile Vandermonde", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Vandermonde/">mathshistory.st-andrews.ac.uk</a><span class="supports">ヴァンデルモンドの 4 論文の年（消去についての論文は 1772 年）と、行列式を関数として扱ったこと。</span></li>
+  <li>J. Bečvář, "Kanonické tvary", in: Z historie lineární algebry (Dějiny matematiky, sv. 35), Matfyzpress, Praha, 2007, pp. 191–244. <a href="https://dml.cz/bitstream/handle/10338.dmlcz/400928/DejinyMat_35-2007-1_9.pdf">dml.cz</a><span class="supports">ラプラスの論文の刊行年の表記（1776 年）。</span></li>
+  <li>E. W. Weisstein, "15 Puzzle", MathWorld — A Wolfram Web Resource. <a href="https://mathworld.wolfram.com/15Puzzle.html">mathworld.wolfram.com</a><span class="supports">15 パズルの流行の時期（1880 年、米国と欧州）、発明者、ロイドの主張が虚偽であること、ジョンソンとストーリーの 1879 年の結果。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -748,6 +778,13 @@ $$\begin{pmatrix} + & - & + \\ - & + & - \\ + & - & + \end{pmatrix}$$
     <a href="08-eigen.html">第 8 章 固有値と対角化</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

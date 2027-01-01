@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第1章 命題と論理結合子 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="数学の文章は、「でない」「かつ」「または」「ならば」で文をつないで作られている。どれも日常で使う言葉だが、日常の感覚のまま読むと、数学の文は読み違える。この章では、これらの言葉の意味を、解釈の余地がなくなるところまで決める。">
+<link rel="canonical" href="https://math.kittttttan.info/00-logic/01-propositions.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第1章 命題と論理結合子 | 数学ノート">
+<meta property="og:description" content="数学の文章は、「でない」「かつ」「または」「ならば」で文をつないで作られている。どれも日常で使う言葉だが、日常の感覚のまま読むと、数学の文は読み違える。この章では、これらの言葉の意味を、解釈の余地がなくなるところまで決める。">
+<meta property="og:url" content="https://math.kittttttan.info/00-logic/01-propositions.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -66,6 +81,9 @@
   <span class="crumb">論理と証明</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -113,7 +131,7 @@
 </div>
 
 <p>
-  これは心理学者ピーター・ウェイソンが 1966 年に発表した問題で、「ウェイソンの選択課題」と呼ばれている。大学生を対象にした実験でも、正しく答えられる人は 1 割前後にとどまることが繰り返し報告されてきた。いちばん多い誤答は「A と 4」である。</p>
+  これは心理学者ピーター・ウェイソンが 1966 年に発表した問題で、「ウェイソンの選択課題」と呼ばれている。大学生を対象にした実験でも、正しく答えられる人は 1 割に満たないことが繰り返し報告されてきた。いちばん多い誤答は「A と 4」である。</p>
 
 <p>
   面白いのは、論理の形をまったく変えずに題材だけを変えると、急に易しくなることだ。4 人の客がいて、それぞれ「ビールを飲んでいる」「お茶を飲んでいる」「25 歳」「16 歳」だと分かっている。規則は「ビールを飲んでいるならば、20 歳以上である」。誰を調べるべきか。ビールを飲んでいる人の年齢と、16 歳の人の飲み物だ、とほとんどの人がすぐに答えられる。カードの問題と同じ形をしているのに、である。</p>
@@ -142,7 +160,7 @@
     ジョージ・ブールが『論理の数学的分析』で、真偽を数のように計算する代数を作る（1854 年の『思考の法則』で発展させた）。同じ年にオーガスタス・ド・モルガンも『形式論理学』を出版した。この章の定理のひとつに彼の名前がついている。</li>
   <li>
     <time>1879 年</time>
-    ゴットロープ・フレーゲが『概念記法』で「すべての」「ある」を扱う記号を導入し、数学の証明をすべて書ける論理を初めて作る。こちらは次章の主題になる。</li>
+    ゴットロープ・フレーゲが『概念記法』で「すべての」を表す記号を導入し（「ある」は否定と組み合わせて表す）、数学の証明を書き表せるだけの力をもつ論理を初めて作る。こちらは次章の主題になる。</li>
   <li>
     <time>1920 年代初頭</time>
     真理値表が現在の形で広まる。ウィトゲンシュタインの『論理哲学論考』とエミール・ポストの論文（ともに 1921 年）による。それ以前にパースが同様の表を書いていたことも知られている。</li>
@@ -952,7 +970,7 @@
       <p>また $P \land Q \equiv \lnot\lnot(P \land Q) \equiv \lnot(P \uparrow Q)$ であり、否定は上の式で表せるから、</p>
       $$P \land Q \equiv (P \uparrow Q) \uparrow (P \uparrow Q).$$
       <p>
-        (a) と合わせると、この章に出てきた結合子はすべて $\uparrow$ ひとつで表せることになる。この事実は 1913 年にヘンリー・シェファーが発表した。$\uparrow$ は電子回路では NAND と呼ばれ、NAND 回路だけを組み合わせてどんな論理回路でも作れることの根拠になっている。</p>
+        (a) と合わせると、この章に出てきた結合子はすべて $\uparrow$ ひとつで表せることになる。結合子が 1 つで足りることは、1913 年にヘンリー・シェファーが発表した（シェファーがおもに使ったのは、「どちらでもない」を表す結合子のほうだった）。$\uparrow$ は電子回路では NAND と呼ばれ、NAND 回路だけを組み合わせてどんな論理回路でも作れることの根拠になっている。</p>
     </div>
   </details>
 </div>
@@ -1016,12 +1034,38 @@
 <p>
   この章では、$x$ のような文字を含む文を「条件」と呼んで脇に置き、「すべての $x$ について」という言い回しも説明なしに使った。数学の命題のほとんどは、じつは「すべての〜について」か「ある〜が存在して」の形をしている。次章では、この 2 つの言い回しを記号 $\forall$, $\exists$ で表し、その否定の作り方と、2 つを並べるときの順序の問題を扱う。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>S. Bobzien, "Ancient Logic", The Stanford Encyclopedia of Philosophy (2006 年公開、2020 年改訂). <a href="https://plato.stanford.edu/entries/logic-ancient/">plato.stanford.edu</a><span class="supports">アリストテレスの三段論法、フィロンの条件文、ディオドロスとの対立、クリュシッポスの命題論理。</span></li>
+  <li>S. Burris, "George Boole", The Stanford Encyclopedia of Philosophy (2010 年公開、2026 年改訂). <a href="https://plato.stanford.edu/entries/boole/">plato.stanford.edu</a><span class="supports">ブールの 1847 年と 1854 年の著作、ド・モルガン『形式論理学』（1847 年）。</span></li>
+  <li>W. Ewald, "The Emergence of First-Order Logic", The Stanford Encyclopedia of Philosophy (2018). <a href="https://plato.stanford.edu/entries/logic-firstorder-emergence/">plato.stanford.edu</a><span class="supports">19 世紀の解析学と量化子の順序、フレーゲの位置づけ。</span></li>
+  <li>"Truth table", Wikipedia (英語版). <a href="https://en.wikipedia.org/wiki/Truth_table">en.wikipedia.org</a><span class="supports">真理値表: ウィトゲンシュタインとポスト（1921 年）、パースの先行。</span></li>
+  <li>O. Makridis, "The Sheffer Stroke", Internet Encyclopedia of Philosophy. <a href="https://iep.utm.edu/sheffers/">iep.utm.edu</a><span class="supports">シェファーの 1913 年の論文（NOR を使用）、パースの先行、『プリンキピア』第 2 版。</span></li>
+  <li>"Quotations by William of Ockham", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Ockham/quotations/">mathshistory.st-andrews.ac.uk</a><span class="supports">オッカムがド・モルガンの法則にあたる内容を言葉で述べていたこと。</span></li>
+  <li>C. E. Shannon, "A Symbolic Analysis of Relay and Switching Circuits", 修士論文, Massachusetts Institute of Technology (1937 年 8 月 10 日付). MIT DSpace. <a href="https://dspace.mit.edu/bitstream/handle/1721.1/11173/34541425.pdf%20?sequence=1">dspace.mit.edu</a><span class="supports">シャノンの修士論文の原本（1937 年 8 月 10 日付）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Gottfried Wilhelm von Leibniz", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Leibniz/">mathshistory.st-andrews.ac.uk</a><span class="supports">ライプニッツが推論を計算に還元しようとしたこと（1666 年、1680 年代）。</span></li>
+  <li>"Wason selection task", Wikipedia (英語版). <a href="https://en.wikipedia.org/wiki/Wason_selection_task">en.wikipedia.org</a><span class="supports">ウェイソンの選択課題（1966 年）と正答率。</span></li>
+  <li>Oaksford, Chater, "A Rational Analysis of the Selection Task as Optimal Data Selection", Psychological Review (1994). <a href="https://pages.ucsd.edu/~mckenzie/OaksfordChaterPsychReview1994.pdf">pages.ucsd.edu</a><span class="supports">選択課題の答えの分布（p と q が最多、正答は 4%）。</span></li>
+  <li>"Goldbach Conjecture", MathWorld (Wolfram Research). <a href="https://mathworld.wolfram.com/GoldbachConjecture.html">mathworld.wolfram.com</a><span class="supports">ゴールドバッハ予想と 1742 年の書簡。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div class="next">
     <small>次の章</small>
     <a href="02-quantifiers.html">第 2 章 述語と量化子</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

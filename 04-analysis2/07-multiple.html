@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第7章 重積分 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="1 変数の積分では、区間を細かく分けた。2 変数の積分では、平面の図形を細かく分ける。ところが、区間と違って、図形にはさまざまな形がある。この章では、まず、どんな図形なら面積があるといえるのかを決める。">
+<link rel="canonical" href="https://math.kittttttan.info/04-analysis2/07-multiple.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第7章 重積分 | 数学ノート">
+<meta property="og:description" content="1 変数の積分では、区間を細かく分けた。2 変数の積分では、平面の図形を細かく分ける。ところが、区間と違って、図形にはさまざまな形がある。この章では、まず、どんな図形なら面積があるといえるのかを決める。">
+<meta property="og:url" content="https://math.kittttttan.info/04-analysis2/07-multiple.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">解析 II</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -385,7 +403,7 @@ $$\mu(E) = \int_p^q \mu(E_z)\,dz$$
     $x^2 + z^2 \le 1$ と $y^2 + z^2 \le 1$ の共通部分 $E$ の体積を求める。立体の形を思い浮かべるのは難しいが、切り口は簡単である。高さ $z$ では、$|x| \le \sqrt{1 - z^2}$, $|y| \le \sqrt{1 - z^2}$ なので、1 辺 $2\sqrt{1 - z^2}$ の正方形になる。</p>
   $$\mu(E) = \int_{-1}^1 4(1 - z^2)\,dz = \frac{16}{3}$$
   <p>
-    円柱から作ったのに、$\pi$ が現れない。アルキメデスは、この値を知っていた。中国では、3 世紀の劉徽がこの立体を考え、5 世紀の祖沖之と祖暅が体積を求めて、球の体積を導いた。</p>
+    円柱から作ったのに、$\pi$ が現れない。アルキメデスは、この値を知っていた。中国では、3 世紀の劉徽がこの立体を考え、5 世紀から 6 世紀にかけて、祖沖之と子の祖暅が体積を求めて、球の体積を導いた。</p>
 </div>
 
 <figure class="fig">
@@ -627,6 +645,22 @@ $$\mu(E) = \int_p^q \mu(E_z)\,dz$$
 <p>
   累次積分は、縦と横に切る方法である。しかし、円板のような図形を縦横に切ると、$\sqrt{1 - x^2}$ が現れて、計算が苦しくなる。円には、円に合った切り方があるはずである。次の章では、図形を曲がった升目で切り分ける。そのとき、升目の面積の倍率として、ヤコビ行列式が現れる。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>"Archimedes on mechanical and geometric methods"(『方法』序文の英訳), MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Extras/Archimedes_The_Method/">mathshistory.st-andrews.ac.uk</a><span class="supports">アルキメデス『方法』の序文にある、2 本の円柱の共通部分の体積。</span></li>
+  <li>"Cauchy, Augustin-Louis", Complete Dictionary of Scientific Biography(MacTutor に置かれた PDF). <a href="https://mathshistory.st-andrews.ac.uk/DSB/Cauchy.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">コーシーの 1814 年の論文と、積分の順序の入れ替え。</span></li>
+  <li>"Jordan measure", Encyclopedia of Mathematics, EMS Press. <a href="https://encyclopediaofmath.org:443/wiki/Jordan_measure">encyclopediaofmath.org:443</a><span class="supports">ペアノ（1887）とジョルダン（1892）による面積（容量）の定義。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Bonaventura Francesco Cavalieri", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cavalieri/">mathshistory.st-andrews.ac.uk</a><span class="supports">カヴァリエリの 1635 年の著作。</span></li>
+  <li>L. Euler, "De formulis integralibus duplicatis" (E391), Novi Commentarii academiae scientiarum Petropolitanae 14 (1770), pp. 72–103(Euler-Kreis Mainz のドイツ語訳、A. Aycock 訳). <a href="https://download.uni-mainz.de/mathematik/Algebraische Geometrie/Euler-Kreis Mainz/E391___Deutsch (002).pdf">download.uni-mainz.de</a><span class="supports">オイラー E391 の書誌（1768 年執筆、1770 年刊）。</span></li>
+  <li>G. Peano, "Sur une courbe, qui remplit toute une aire plane", Mathematische Annalen 36 (1890), pp. 157–160. doi:10.1007/BF01199438. <a href="https://link.springer.com/article/10.1007%2FBF01199438">link.springer.com</a><span class="supports">ペアノの曲線（1890）。</span></li>
+  <li>"Henri Lebesgue"(London Mathematical Society の追悼記事), MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/LMS/lebesgue_lms_obit.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">ルベーグの 1902 年の学位論文。</span></li>
+  <li>"A Few of My Favorite Spaces: The Bicylinder", Roots of Unity, Scientific American(ブログ). <a href="https://www.scientificamerican.com/blog/roots-of-unity/a-few-of-my-favorite-spaces-the-bicylinder/">scientificamerican.com</a><span class="supports">劉徽と祖沖之・祖暅による球の体積の導出の経緯。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -637,6 +671,13 @@ $$\mu(E) = \int_p^q \mu(E_z)\,dz$$
     <a href="08-change.html">第 8 章 変数変換</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

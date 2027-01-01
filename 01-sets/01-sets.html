@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第1章 集合と演算 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="現代の数学は、数も関数も図形も、すべて集合の言葉で書く。この章では、集合を作り、比べ、組み合わせる方法を学ぶ。「論理と証明」で学んだ「かつ」「または」「すべての」「ある」が、そのまま集合の演算になる。">
+<link rel="canonical" href="https://math.kittttttan.info/01-sets/01-sets.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第1章 集合と演算 | 数学ノート">
+<meta property="og:description" content="現代の数学は、数も関数も図形も、すべて集合の言葉で書く。この章では、集合を作り、比べ、組み合わせる方法を学ぶ。「論理と証明」で学んだ「かつ」「または」「すべての」「ある」が、そのまま集合の演算になる。">
+<meta property="og:url" content="https://math.kittttttan.info/01-sets/01-sets.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -47,6 +62,9 @@
   <span class="crumb">集合と写像</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -779,6 +797,22 @@ $$
 <p>
   集合だけでは、ものが並んでいるだけで、互いの関係がない。次章では、集合と集合を結ぶ「写像」を扱う。高校で学んだ関数を、数に限らない一般の集合に広げたものであり、数学のほとんどすべての分野が「集合と、その間の写像」の研究として書ける。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>José Ferreirós, "The Early Development of Set Theory", The Stanford Encyclopedia of Philosophy (first published 2007, substantive revision 2025). <a href="https://plato.stanford.edu/entries/settheory-early/">plato.stanford.edu</a><span class="supports">カントールの三角級数から点集合への歩み、1874 年論文が集合論の誕生とされること、デデキント 1888 年。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Georg Cantor", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cantor/">mathshistory.st-andrews.ac.uk</a><span class="supports">カントールの 1870〜72 年の三角級数の論文、1873 年末の証明と 1874 年の発表。</span></li>
+  <li>Harry Deutsch, Oliver Marshall, Andrew David Irvine, "Russell's Paradox", The Stanford Encyclopedia of Philosophy (first published 1995, substantive revision 2026). <a href="https://plato.stanford.edu/entries/russell-paradox/">plato.stanford.edu</a><span class="supports">ラッセルの 1901 年の発見、1902 年 6 月 16 日のフレーゲ宛ての手紙、第 2 巻が印刷中だったこと。</span></li>
+  <li>Bertrand Russell to Gottlob Frege, 16 June 1902, BRACERS record 53946 (with editorial notes), Bertrand Russell Archives, McMaster University. <a href="https://bracers.mcmaster.ca/53946">bracers.mcmaster.ca</a><span class="supports">フレーゲが第 2 巻の付録に書いた文（英訳）。</span></li>
+  <li>"Zermelo's Axiomatization of Set Theory", The Stanford Encyclopedia of Philosophy (first published 2013). <a href="https://plato.stanford.edu/entries/zermelo-set-theory/">plato.stanford.edu</a><span class="supports">ツェルメロの 1908 年の公理化、フレンケルとスコーレムの置換公理、クラトフスキーの 1921 年の順序対。</span></li>
+  <li>Joan Bagaria, "Set Theory", The Stanford Encyclopedia of Philosophy (first published 2014, substantive revision 2023). <a href="https://plato.stanford.edu/entries/set-theory/">plato.stanford.edu</a><span class="supports">ZFC という名称と、スコーレムとフレンケルによる整備。</span></li>
+  <li>"Earliest Uses of Symbols of Set Theory and Logic", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Miller/mathsym/set/">mathshistory.st-andrews.ac.uk</a><span class="supports">ペアノが 1889 年に所属の記号としてイプシロンを使ったこと。</span></li>
+  <li>Helge Kragh, "The True (?) Story of Hilbert's Infinite Hotel", arXiv:1403.0059 (2014). <a href="https://arxiv.org/abs/1403.0059">arxiv.org</a><span class="supports">ヒルベルトの「楽園」の言葉が 1925 年のミュンスターでの講演のものであること。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の科目</small>
@@ -789,6 +823,13 @@ $$
     <a href="02-maps.html">第 2 章 写像</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

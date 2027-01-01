@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第9章 内積と対称行列 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="ここまでの線形代数には、長さも角度もなかった。使ってよいのは、足し算とスカラー倍だけだった。この章では、内積という 1 つの道具を加えて、長さと角度を測れるようにする。">
+<link rel="canonical" href="https://math.kittttttan.info/03-linear/09-inner.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第9章 内積と対称行列 | 数学ノート">
+<meta property="og:description" content="ここまでの線形代数には、長さも角度もなかった。使ってよいのは、足し算とスカラー倍だけだった。この章では、内積という 1 つの道具を加えて、長さと角度を測れるようにする。">
+<meta property="og:url" content="https://math.kittttttan.info/03-linear/09-inner.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">線形代数</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -757,6 +775,19 @@
 <p>
   対称行列は、いつも対角化できる理想的な行列だった。反対の端には、固有ベクトルが足りず、どうしても対角化できない行列がある。最後の章では、そのような行列にも、対角行列にいちばん近い標準の形があることを示す。ジョルダン標準形である。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "The Missing Planet", MacTutor History of Mathematics Archive, University of St Andrews (2022). <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Missing_Planet/">mathshistory.st-andrews.ac.uk</a><span class="supports">ピアッツィによるケレスの発見（1801 年 1 月 1 日）、観測期間、ガウスの軌道計算、1801 年 12 月 7 日の再発見。</span></li>
+  <li>S. M. Stigler, "Gauss and the Invention of Least Squares", The Annals of Statistics 9 (1981), no. 3, 465–474. <a href="https://scilit.com/publications/dbfb486a8be46a15fdf28758e3f8a837">scilit.com</a><span class="supports">ルジャンドル 1805 年とガウス 1809 年、最小二乗法の先取権論争。</span></li>
+  <li>J. Bečvář, "Kanonické tvary", in: Z historie lineární algebry (Dějiny matematiky, sv. 35), Matfyzpress, Praha, 2007, pp. 191–244. <a href="https://dml.cz/bitstream/handle/10338.dmlcz/400928/DejinyMat_35-2007-1_9.pdf">dml.cz</a><span class="supports">コーシー 1829 年（実対称の場合の固有値と直交変換）、ヒルベルト 1904〜1910 年の積分方程式の報告とスペクトル理論。</span></li>
+  <li>F. Kronz, T. Lupher, "Quantum Theory and Mathematical Rigor", Stanford Encyclopedia of Philosophy (first published 2004, substantive revision 2024). <a href="https://plato.stanford.edu/ENTRIES/qt-nvd/">plato.stanford.edu</a><span class="supports">フォン・ノイマンによるヒルベルト空間の定式化（1927 年の論文、1932 年の著書）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Jorgen Pedersen Gram", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Gram/">mathshistory.st-andrews.ac.uk</a><span class="supports">グラム・シュミットの直交化がラプラスにさかのぼり、コーシーも 1836 年に使っていたこと。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -767,6 +798,13 @@
     <a href="10-jordan.html">第 10 章 ジョルダン標準形</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第2章 写像 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="高校で学んだ関数は、数に数を対応させるものだった。対応させるものを数に限らず、一般の集合の要素に広げたものが写像である。この章では、写像を合成し、元に戻し、集合を写す方法を学ぶ。">
+<link rel="canonical" href="https://math.kittttttan.info/01-sets/02-maps.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第2章 写像 | 数学ノート">
+<meta property="og:description" content="高校で学んだ関数は、数に数を対応させるものだった。対応させるものを数に限らず、一般の集合の要素に広げたものが写像である。この章では、写像を合成し、元に戻し、集合を写す方法を学ぶ。">
+<meta property="og:url" content="https://math.kittttttan.info/01-sets/02-maps.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -51,6 +66,9 @@
   <span class="crumb">集合と写像</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -117,8 +135,8 @@
     <time>1888 年</time>
     デデキントが『数とは何か、何であるべきか』で、数とは限らないものの集まりの間の対応を「写像」と呼び、一般的に論じる。</li>
   <li>
-    <time>20 世紀前半</time>
-    写像を順序対の集合とみなす定義が整う。「単射」「全射」「全単射」にあたるフランス語の用語は、数学者集団ブルバキの著作を通じて広まった。</li>
+    <time>20 世紀前半〜半ば</time>
+    写像を順序対の集合とみなす定義が整う。「単射」「全射」「全単射」にあたるフランス語の用語は、1950 年代に、数学者集団ブルバキの著作を通じて広まった。</li>
 </ol>
 
 <div class="box hist">
@@ -752,6 +770,21 @@ $$\text{どの } x \in X \text{ に対しても、} (x, y) \in G \text{ とな�
 <p>
   単射でない写像は、違う要素を 1 つにまとめてしまう。これは欠点のように見えるが、見方を変えれば、「同じ値を持つものを仲間とみなす」分類の道具になる。次章では、この「仲間とみなす」ことを同値関係として取り出し、仲間の集まりを新しい要素とする集合を作る。例 2.3 で写像になりそこねた「分子を対応させる」対応の問題も、そこで片づく。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "The function concept", MacTutor History of Mathematics Archive, University of St Andrews (2005). <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Functions/">mathshistory.st-andrews.ac.uk</a><span class="supports">ライプニッツの 1673 年の用例、オイラーの 1748 年の定義、弦の振動の論争、フーリエの主張。</span></li>
+  <li>G. Lejeune Dirichlet, "Sur la convergence des séries trigonométriques qui servent à représenter une fonction arbitraire entre des limites données", Journal für die reine und angewandte Mathematik 4 (1829), 157–169. Transcription: arXiv:0806.1294. <a href="https://arxiv.org/pdf/0806.1294">arxiv.org</a><span class="supports">ディリクレの 1829 年論文の末尾にある、有理数と無理数で値が変わる関数の例（原文）。</span></li>
+  <li>"History of the function concept", Wikipedia (English). Quotes Dirichlet's 1837 paper "Über die Darstellung ganz willkürlicher Funktionen durch Sinus- und Cosinusreihen" in translation. <a href="https://en.wikipedia.org/wiki/History_of_the_function_concept">en.wikipedia.org</a><span class="supports">ディリクレの 1837 年の定義の訳と評価をめぐる異論、デデキント 1888 年、順序対による定義（1914〜1939 年）。</span></li>
+  <li>"Earliest Known Uses of Some of the Words of Mathematics (F)", entry FUNCTION, MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Miller/mathword/f/">mathshistory.st-andrews.ac.uk</a><span class="supports">function の語の初出（1673 年の手稿、1692 年・1694 年の印刷物）。</span></li>
+  <li>"Earliest Uses of Function Symbols", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Miller/mathsym/functions/">mathshistory.st-andrews.ac.uk</a><span class="supports">オイラーが 1734 年に f(x) の記法を使ったこと。</span></li>
+  <li>"Earliest Known Uses of Some of the Words of Mathematics (I)", entry INJECTION, SURJECTION and BIJECTION, MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Miller/mathword/i/">mathshistory.st-andrews.ac.uk</a><span class="supports">injection, surjection, bijection がブルバキの 1954 年の著作で導入されたこと。</span></li>
+  <li>"Dedekind's Contributions to the Foundations of Mathematics", The Stanford Encyclopedia of Philosophy (first published 2008, substantive revision 2025). <a href="https://plato.stanford.edu/entries/dedekind-foundations/">plato.stanford.edu</a><span class="supports">デデキント 1888 年の「写像(Abbildung)」。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -762,6 +795,13 @@ $$\text{どの } x \in X \text{ に対しても、} (x, y) \in G \text{ とな�
     <a href="03-equivalence.html">第 3 章 同値関係と商集合</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

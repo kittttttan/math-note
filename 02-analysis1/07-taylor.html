@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第7章 テイラーの定理 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="前章では、微分を「1 次式による近似」ととらえた。この章では、微分を繰り返すことで、2 次、3 次と近似の精度を上げていく。大切なのは、近似の式そのものよりも、誤差を表す式である。">
+<link rel="canonical" href="https://math.kittttttan.info/02-analysis1/07-taylor.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第7章 テイラーの定理 | 数学ノート">
+<meta property="og:description" content="前章では、微分を「1 次式による近似」ととらえた。この章では、微分を繰り返すことで、2 次、3 次と近似の精度を上げていく。大切なのは、近似の式そのものよりも、誤差を表す式である。">
+<meta property="og:url" content="https://math.kittttttan.info/02-analysis1/07-taylor.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -43,6 +58,9 @@
   <span class="crumb">解析 I</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -703,6 +721,22 @@ $$x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$$
 <p>
   ここまでは、関数を細かく見る道具を作ってきた。次章では反対に、細かい部分を足し合わせて全体を求める。積分である。面積とは何かを定義し、連続関数が積分できることを、第 5 章のハイネの定理を使って証明する。そして、微分と積分が互いに逆の操作であることを示す。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Brook Taylor", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Taylor/">mathshistory.st-andrews.ac.uk</a><span class="supports">テイラーの定理の初出（1715 年）と、グレゴリーらの先行、ラグランジュによる再評価。</span></li>
+  <li>J. V. Grabiner, "The Algebraic Background of the Theory of Analytic Functions", in: A Historian Looks Back: The Calculus as Algebra and Selected Writings, Mathematical Association of America, 2010, 37-62. <a href="https://www.cambridge.org/core/books/historian-looks-back/algebraic-background-of-the-theory-of-analytic-functions/2CEC8DDF8D4F7EF68B426055D4E20B30">cambridge.org</a><span class="supports">ラグランジュが導関数を級数の係数で定義したこと、剰余項の最初の式を与えたこと。</span></li>
+  <li>H. Freudenthal, "Cauchy, Augustin-Louis", Dictionary of Scientific Biography (MacTutor 所蔵の PDF 版). <a href="https://mathshistory.st-andrews.ac.uk/DSB/Cauchy.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">コーシーの例 exp（−1/x²） とテイラー級数への警告。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Madhava", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Madhava/">mathshistory.st-andrews.ac.uk</a><span class="supports">ケーララ学派とマーダヴァの級数。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "James Gregory", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Gregory/">mathshistory.st-andrews.ac.uk</a><span class="supports">グレゴリーの 1671 年の手紙と級数展開。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Nicolaus Mercator", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Mercator_Nicolaus/">mathshistory.st-andrews.ac.uk</a><span class="supports">メルカトルの log(1 + x) の級数（1668 年）。</span></li>
+  <li>Isaac Newton, "History of the Method of Fluxions" (MS Add. 3968, ff. 146r-171r, Cambridge University Library), The Newton Project, NATP00356. <a href="https://www.newtonproject.ox.ac.uk/view/texts/diplomatic/NATP00356">newtonproject.ox.ac.uk</a><span class="supports">ニュートンの一般二項定理の発見の時期。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Colin Maclaurin", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Maclaurin/">mathshistory.st-andrews.ac.uk</a><span class="supports">マクローリン『流率論』（1742 年）とマクローリン級数。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -713,6 +747,13 @@ $$x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$$
     <a href="08-integral.html">第 8 章 積分</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

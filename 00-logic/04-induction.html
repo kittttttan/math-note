@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第4章 数学的帰納法 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="「すべての自然数 n について P(n)」を、有限の長さの文章で証明する。そのための道具が数学的帰納法である。">
+<link rel="canonical" href="https://math.kittttttan.info/00-logic/04-induction.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第4章 数学的帰納法 | 数学ノート">
+<meta property="og:description" content="「すべての自然数 n について P(n)」を、有限の長さの文章で証明する。そのための道具が数学的帰納法である。">
+<meta property="og:url" content="https://math.kittttttan.info/00-logic/04-induction.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -50,6 +65,9 @@
   <span class="crumb">論理と証明</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -679,6 +697,21 @@ $${}_{n-1}\mathrm{C}_0 + {}_{n-1}\mathrm{C}_1 + {}_{n-1}\mathrm{C}_2 + {}_{n-1}\
 <p>
   この科目では、「自然数全体」「条件を満たすものの集まり」といった言葉を、詳しい説明なしに使ってきた。次の科目「集合と写像」では、これらを正面から扱う。そこでは、「自然数全体と実数全体では、どちらが多いか」という問いに、はっきりした答えが出る。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>E. Reck, "Dedekind's Contributions to the Foundations of Mathematics", The Stanford Encyclopedia of Philosophy (2025 年版). <a href="https://plato.stanford.edu/entries/dedekind-foundations/">plato.stanford.edu</a><span class="supports">デデキント（1888 年）とペアノ（1889 年）による自然数の公理的な特徴づけと帰納法。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Francesco Maurolico", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Maurolico/">mathshistory.st-andrews.ac.uk</a><span class="supports">マウロリコ Arithmeticorum libri duo（1575 年刊）と奇数の和の証明。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Abu Bekr ibn Muhammad ibn al-Husayn Al-Karaji", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Al-Karaji/">mathshistory.st-andrews.ac.uk</a><span class="supports">アル＝カラジーの年代、バグダード、立方数の和と帰納法に近い論法。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Augustus De Morgan", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/De_Morgan/">mathshistory.st-andrews.ac.uk</a><span class="supports">ド・モルガンが 1838 年に「数学的帰納法」の語を導入したこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Pierre de Fermat", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/">mathshistory.st-andrews.ac.uk</a><span class="supports">フェルマーの無限降下法（1659 年の書簡）。</span></li>
+  <li>"The Towers of Hanoi", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Extras/Hanoi/">mathshistory.st-andrews.ac.uk</a><span class="supports">リュカのハノイの塔（1883 年）と伝説。</span></li>
+  <li>B. Pascal, Traité du triangle arithmétique (1654 年執筆、1665 年刊) の英訳 "Treatise on the Arithmetical Triangle", Pulskamp のサイト。 <a href="https://gtfp.cs.rhul.ac.uk/pulskamp/Pascal/Sources/arith_triangle.pdf">gtfp.cs.rhul.ac.uk</a><span class="supports">パスカル『数三角形論』の英訳（第 12 の帰結）。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -689,6 +722,13 @@ $${}_{n-1}\mathrm{C}_0 + {}_{n-1}\mathrm{C}_1 + {}_{n-1}\mathrm{C}_2 + {}_{n-1}\
     <a href="../01-sets/01-sets.html">集合と写像 第 1 章 集合と演算</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

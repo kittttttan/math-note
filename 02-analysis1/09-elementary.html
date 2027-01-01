@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第9章 べき級数と初等関数 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="指数関数、対数関数、三角関数は、これまで高校で学んだ性質を借りて、例と演習のなかでだけ使ってきた。この章で、その借りを返す。無限に長い多項式であるべき級数を調べ、項ごとに微分や積分ができることを証明する。">
+<link rel="canonical" href="https://math.kittttttan.info/02-analysis1/09-elementary.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第9章 べき級数と初等関数 | 数学ノート">
+<meta property="og:description" content="指数関数、対数関数、三角関数は、これまで高校で学んだ性質を借りて、例と演習のなかでだけ使ってきた。この章で、その借りを返す。無限に長い多項式であるべき級数を調べ、項ごとに微分や積分ができることを証明する。">
+<meta property="og:url" content="https://math.kittttttan.info/02-analysis1/09-elementary.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -43,6 +58,9 @@
   <span class="crumb">解析 I</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -110,7 +128,7 @@
 <ol class="timeline">
   <li>
     <time>14〜16 世紀</time>
-    南インドのケーララ地方で、$\sin$ や円周率を表す級数が見つかる。16 世紀の書物は、これを 14 世紀の天文学者マーダヴァの業績として伝えている。</li>
+    南インドのケーララ地方で、$\sin$ や円周率を表す級数が見つかる。16 世紀の書物は、これを 14〜15 世紀の天文学者マーダヴァの業績として伝えている。</li>
   <li>
     <time>1614 年</time>
     ネイピアが、掛け算を足し算に直すための数表とともに、対数を発表する。</li>
@@ -891,6 +909,23 @@
 <p>
   この先には、2 つの問いが残っている。変数が 2 つ以上になると、微分や積分はどう変わるのか。関数の列の極限は、いつ微分や積分と入れ替えられるのか。これらは「解析 II」で扱う。多変数の微分は、曲がったものをまっすぐなもので近似することであり、「まっすぐなもの」の理論が先に必要になる。それが、次の科目「線形代数」である。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Madhava", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Madhava/">mathshistory.st-andrews.ac.uk</a><span class="supports">マーダヴァの生没年と級数、後のケーララの書物による伝承。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Leonhard Euler", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Euler/">mathshistory.st-andrews.ac.uk</a><span class="supports">オイラー『無限解析入門』（1748 年）、オイラーの公式、バーゼル問題。</span></li>
+  <li>H. Freudenthal, "Cauchy, Augustin-Louis", Dictionary of Scientific Biography (MacTutor 所蔵の PDF 版). <a href="https://mathshistory.st-andrews.ac.uk/DSB/Cauchy.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">コーシー『解析教程』（1821 年）の n 乗根による収束判定。</span></li>
+  <li>S. A. Carrillo, "Where did the examples of Abel's continuity theorem go?", arXiv:2010.10290 [math.HO], 2020. <a href="https://arxiv.org/abs/2010.10290">arxiv.org</a><span class="supports">アーベルの二項級数の論文（1826 年）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "John Napier", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Napier/">mathshistory.st-andrews.ac.uk</a><span class="supports">ネイピアの対数の発表（1614 年）。</span></li>
+  <li>Isaac Newton, "History of the Method of Fluxions" (MS Add. 3968, ff. 146r-171r, Cambridge University Library), The Newton Project, NATP00356. <a href="https://www.newtonproject.ox.ac.uk/view/texts/diplomatic/NATP00356">newtonproject.ox.ac.uk</a><span class="supports">ニュートンの一般二項定理の発見の時期。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Nicolaus Mercator", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Mercator_Nicolaus/">mathshistory.st-andrews.ac.uk</a><span class="supports">メルカトルの log(1 + x) の級数（1668 年）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "A chronology of π", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_chronology/">mathshistory.st-andrews.ac.uk</a><span class="supports">マチンの 100 桁（1706 年）と ENIAC の 2037 桁（1949 年）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "A history of Pi", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/">mathshistory.st-andrews.ac.uk</a><span class="supports">円周率の計算法が多角形から級数へ移ったこと、ライプニッツの級数の収束の遅さ。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -901,6 +936,13 @@
     <a href="../03-linear/01-systems.html">線形代数 第 1 章 連立一次方程式と掃き出し法</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

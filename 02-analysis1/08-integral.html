@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第8章 積分 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="高校では、積分を「微分の逆」として習い、それで面積が求まると教わった。この章では順序を改める。まず面積を、微分とは無関係に定義する。次に、どんな関数の面積が定まるのかを調べる。">
+<link rel="canonical" href="https://math.kittttttan.info/02-analysis1/08-integral.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第8章 積分 | 数学ノート">
+<meta property="og:description" content="高校では、積分を「微分の逆」として習い、それで面積が求まると教わった。この章では順序を改める。まず面積を、微分とは無関係に定義する。次に、どんな関数の面積が定まるのかを調べる。">
+<meta property="og:url" content="https://math.kittttttan.info/02-analysis1/08-integral.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -43,6 +58,9 @@
   <span class="crumb">解析 I</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -743,6 +761,22 @@
 <p>
   これで、極限、微分、積分の道具がそろった。最後の章では、べき級数を項ごとに微分、積分できることを証明し、これまで例のなかで借りてきた $e^x$, $\log x$, $\sin x$, $\cos x$ を、いよいよ正式に定義する。円周率 $\pi$ の定義も、そこで与える。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>D. M. Bressoud, "Historical Reflections on Teaching the Fundamental Theorem of Integral Calculus", The American Mathematical Monthly 118 (2011), no. 2, 99 以下. doi:10.4169/amer.math.monthly.118.02.099. <a href="https://www.math.unipd.it/~alvise/TALKS/LINCEI/PDF/Bressoud-HistoricalReflectionsTeaching-2011.pdf">math.unipd.it</a><span class="supports">微分積分学の基本定理の歴史、18 世紀の積分の定義、コーシー（1823 年）とリーマン（1854 年）の定積分の定義。</span></li>
+  <li>C. Hollings, "BO1 History of Mathematics, Lecture XI: 19th-century rigour in real analysis, Part 2: Integration" (講義スライド, MT 2020), Mathematical Institute, University of Oxford. <a href="https://courses.maths.ox.ac.uk/mod/resource/view.php?id=46769">courses.maths.ox.ac.uk</a><span class="supports">18 世紀の積分観、フーリエがコーシーに与えた影響、コーシー・リーマン・ルベーグの積分。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Gaston Darboux", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Darboux/">mathshistory.st-andrews.ac.uk</a><span class="supports">ダルブーの上の和・下の和による定式化（1875 年）。</span></li>
+  <li>"Earliest Uses of Symbols of Calculus", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Miller/mathsym/calculus/">mathshistory.st-andrews.ac.uk</a><span class="supports">記号 ∫ の初出（1675 年の手稿）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Bonaventura Cavalieri", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cavalieri/">mathshistory.st-andrews.ac.uk</a><span class="supports">カヴァリエリの不可分者の方法（1635 年）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Archimedes", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Archimedes/">mathshistory.st-andrews.ac.uk</a><span class="supports">アルキメデス『放物線の求積』。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "The function concept", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Functions/">mathshistory.st-andrews.ac.uk</a><span class="supports">18 世紀の関数の概念と、フーリエによる変化。</span></li>
+  <li>I. Niven, "A simple proof that π is irrational", Bulletin of the American Mathematical Society 53 (1947), no. 6, 509. doi:10.1090/S0002-9904-1947-08821-2. <a href="https://www.colorado.edu/amath/sites/default/files/attached-files/niven_pi_irrational_bams_1947.pdf">colorado.edu</a><span class="supports">π の無理数性のニーベンによる証明（1947 年）。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -753,6 +787,13 @@
     <a href="09-elementary.html">第 9 章 べき級数と初等関数</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

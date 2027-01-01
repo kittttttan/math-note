@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第5章 順序と選択公理 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="前章では、「各 n について 1 つずつ選ぶ」という操作を、断りつきで使った。どれを選ぶかを言えないまま、無限個の選択を一斉に行ってよいのだろうか。">
+<link rel="canonical" href="https://math.kittttttan.info/01-sets/05-order.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第5章 順序と選択公理 | 数学ノート">
+<meta property="og:description" content="前章では、「各 n について 1 つずつ選ぶ」という操作を、断りつきで使った。どれを選ぶかを言えないまま、無限個の選択を一斉に行ってよいのだろうか。">
+<meta property="og:url" content="https://math.kittttttan.info/01-sets/05-order.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -73,6 +88,9 @@
   <span class="crumb">集合と写像</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -149,14 +167,14 @@
     <time>1922 年、1935 年</time>
     クラトフスキーと、のちにツォルンが、現在「ツォルンの補題」と呼ばれる形の原理を発表する。順序の言葉で書かれた使いやすい道具として、代数学を中心に広まった。</li>
   <li>
-    <time>1940 年、1963 年</time>
+    <time>1938 年、1963 年</time>
     ゲーデルとコーエンの仕事により、選択公理は、集合論の残りの公理からは証明も否定もできないことが分かる。</li>
 </ol>
 
 <div class="box hist">
   <p class="box-title"><span class="box-kind">背景</span>反対した人も、使っていた</p>
   <p>
-    論争のなかで、皮肉なことが明らかになっていった。選択公理に批判的だった数学者たちの仕事にも、この公理を<strong>それと気づかずに使っている箇所</strong>があったのである。前章の「可算個の可算集合の和集合は高々可算である」もその 1 つで、当時は当たり前のように使われていた。</p>
+    論争のなかで、皮肉なことが明らかになっていった。選択公理に批判的だった数学者たちの仕事にも、この公理を<strong>それと気づかずに使っている箇所</strong>があったのである。前章の「可算個の可算集合の和集合は高々可算である」の証明も、各 $n$ について全射を一斉に選ぶところで、この公理を使っている。</p>
   <p>
     ツェルメロの功績は、新しい操作を発明したことではない。誰もが無意識に行っていた操作を取り出して、名前をつけ、賛成か反対かを議論できるようにしたことである。</p>
 </div>
@@ -801,6 +819,22 @@
 <p>
   次は、いよいよ数学の本体に入る。「解析 I」は、例 5.5 で触れた実数の上限から始まり、極限と微分積分を土台から組み立てる。「線形代数」は、ベクトルと行列の背後にある構造を調べる。どちらを先に読んでもよい。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>John L. Bell, "The Axiom of Choice", The Stanford Encyclopedia of Philosophy (first published 2008, substantive revision 2021). <a href="https://plato.stanford.edu/entries/axiom-choice/">plato.stanford.edu</a><span class="supports">ツェルメロの 1904 年の定式化と論争、1908 年の 2 論文、クラトフスキー（1922 年）とツォルン（1935 年）、バナッハ–タルスキー（1924 年）、ゲーデルとコーエン。</span></li>
+  <li>"Zermelo's Axiomatization of Set Theory", The Stanford Encyclopedia of Philosophy (first published 2013). <a href="https://plato.stanford.edu/entries/zermelo-set-theory/">plato.stanford.edu</a><span class="supports">カントールの 1883 年の「思考法則」、1904 年の証明、1908 年の新しい証明と公理化。</span></li>
+  <li>R. Baire, É. Borel, J. Hadamard, H. Lebesgue, "Cinq lettres sur la théorie des ensembles", Bulletin de la Société Mathématique de France 33 (1905), 261–273. doi:10.24033/bsmf.761. <a href="https://www.numdam.org/item/BSMF_1905__33__261_1">numdam.org</a><span class="supports">ベール、ボレル、アダマール、ルベーグの 1905 年の往復書簡（原典の書誌）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Ernst Zermelo", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Zermelo/">mathshistory.st-andrews.ac.uk</a><span class="supports">ツェルメロが 1908 年に、批判者も選択公理を使っていると論じたこと。</span></li>
+  <li>Andreas Blass, Dhruv Kulshreshtha, "A Gentle Introduction to the Axiom of Choice", arXiv:2509.01830 (2025). <a href="https://arxiv.org/html/2509.01830v2">arxiv.org</a><span class="supports">反対者の多くが選択公理に暗黙のうちに頼っていたこと、バナッハ–タルスキーの 1924 年の論文。</span></li>
+  <li>"Dedekind's Contributions to the Foundations of Mathematics", The Stanford Encyclopedia of Philosophy (first published 2008, substantive revision 2025). <a href="https://plato.stanford.edu/entries/dedekind-foundations/">plato.stanford.edu</a><span class="supports">デデキントの 1888 年の無限集合の定義。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "A history of set theory", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Beginnings_of_set_theory/">mathshistory.st-andrews.ac.uk</a><span class="supports">カントールが選択公理を特別扱いせずに使っていたこと、ペアノ（1890 年）の先行する言及、ゲーデル（1940 年）とコーエン（1963 年）。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Kurt Gödel", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Godel/">mathshistory.st-andrews.ac.uk</a><span class="supports">ゲーデルの 1940 年の単行本。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -811,6 +845,13 @@
     <a href="../02-analysis1/01-reals.html">解析 I 第 1 章 実数の連続性</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

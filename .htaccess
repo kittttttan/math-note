@@ -1,0 +1,46 @@
+# さくらのレンタルサーバ用の設定。
+#
+# - Options は書かない。さくらでは .htaccess に Options を書くと 500 エラーになる。
+# - HTTP から HTTPS への転送は、ここではなくコントロールパネルで設定する
+#   (ドメイン/SSL → 設定 → HTTPS転送設定)。
+# - 変更したら tools/check-live.sh で応答を確かめる。
+
+AddDefaultCharset UTF-8
+ErrorDocument 404 /404.html
+
+# .git など、ドットで始まるものは見せない。証明書の更新に使う .well-known は除く
+RedirectMatch 404 "/\.(?!well-known/)"
+
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/svg+xml .svg
+</IfModule>
+
+# 章の HTML は大きいもので 300KB、katex.min.js は 270KB ある。圧縮して送る
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml
+  AddOutputFilterByType DEFLATE application/javascript text/javascript image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # ファイル名に版が入っていないので、HTML・CSS・JS は毎回サーバーに確かめさせる
+  # (変わっていなければ 304 が返るだけで、本体は送られない)
+  <FilesMatch "\.(html|css|js|xml|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+
+  <FilesMatch "\.(ico|png|svg)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+
+  # KaTeX のフォントは、KaTeX を入れ替えないかぎり変わらない
+  <FilesMatch "\.woff2$">
+    Header set Cache-Control "public, max-age=31536000"
+  </FilesMatch>
+
+  # HTTPS での表示を確かめてから有効にする。一度送ると、ブラウザは期間中 HTTP に戻れない
+  # Header set Strict-Transport-Security "max-age=31536000"
+</IfModule>

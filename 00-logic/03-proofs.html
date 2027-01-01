@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第3章 証明の型 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="前の 2 章で、数学の文を正確に読む道具がそろった。この章では書く側に回る。証明にはいくつかの決まった型があり、それぞれ「何を仮定し、何を目指すか」が違う。">
+<link rel="canonical" href="https://math.kittttttan.info/00-logic/03-proofs.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第3章 証明の型 | 数学ノート">
+<meta property="og:description" content="前の 2 章で、数学の文を正確に読む道具がそろった。この章では書く側に回る。証明にはいくつかの決まった型があり、それぞれ「何を仮定し、何を目指すか」が違う。">
+<meta property="og:url" content="https://math.kittttttan.info/00-logic/03-proofs.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">論理と証明</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -110,7 +128,7 @@ $$p^2 - 2q^2 = 0$$
 <ol class="timeline">
   <li>
     <time>紀元前 5 世紀ごろ</time>
-    正方形の辺と対角線の比が整数の比で表せないことが知られるようになる。ピタゴラス派の発見とされる。発見者のヒッパソスが罰として海で溺れたという話が有名だが、後世の伝承であり、史実かどうかは分からない。</li>
+    正方形の辺と対角線の比が整数の比で表せないことが知られるようになる。ピタゴラス派の発見とされる。この秘密を外に漏らした者が海で溺れたという話が有名で、その人物はヒッパソスだとされることが多い。しかし、これは数百年後の伝承であり、古代の資料にヒッパソスを発見者と書いたものはない。</li>
   <li>
     <time>紀元前 4 世紀</time>
     アリストテレスが背理法の例として、「もし対角線と辺の比が整数の比なら、奇数が偶数に等しくなってしまう」という証明に触れている。この章で書く証明と同じ筋道だと考えられている。</li>
@@ -122,7 +140,7 @@ $$p^2 - 2q^2 = 0$$
     ブラウワーが、無限の対象について排中律「$P$ または $\lnot P$」を無条件に使うことを批判する。背理法で「存在しないはずがない」と示しても、そのものを見つけたことにはならない、という立場である。ヒルベルトはこれに反対し、激しい論争になった。</li>
   <li>
     <time>1976 年</time>
-    アッペルとハーケンが、膨大な場合分けをコンピュータで処理して四色定理を証明したと発表する。人が全体を目で確かめられない証明を認めてよいのか、という議論を呼んだ。2005 年には、ゴンティエが証明全体を検証用のソフトウェアで確かめている。</li>
+    アッペルとハーケンが、膨大な場合分けをコンピュータで処理して四色定理を証明したと発表する。人が全体を目で確かめられない証明を認めてよいのか、という議論を呼んだ。2005 年には、ゴンティエとヴェルナーが証明全体を検証用のソフトウェアで確かめている。</li>
 </ol>
 
 <div class="box hist">
@@ -705,6 +723,24 @@ $$p^2 - 2q^2 = 0$$
 <p>
   この章では「最小のものを取る」という論法を 2 度使った。空でない自然数の集まりには必ず最小のものがある、という性質によっている。次章では、この性質の裏返しである数学的帰納法を扱う。「すべての自然数 $n$ について」という命題を証明する、もっとも強力な道具である。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>C. Huffman, "Pythagoreanism", The Stanford Encyclopedia of Philosophy (2024 年版). <a href="https://plato.stanford.edu/entries/pythagoreanism/">plato.stanford.edu</a><span class="supports">ヒッパソスの年代、無理量の発見と溺死の伝承の信頼性。</span></li>
+  <li>M. van Atten, "Luitzen Egbertus Jan Brouwer", The Stanford Encyclopedia of Philosophy (2003 年公開、2020 年改訂). <a href="https://plato.stanford.edu/entries/brouwer/">plato.stanford.edu</a><span class="supports">ブラウワーの 1908 年の論文、1920 年代の基礎論争とヒルベルト。</span></li>
+  <li>G. H. Hardy, A Mathematician's Apology, Cambridge University Press, 1940 (初版 1940 年 11 月). Internet Archive の電子版。 <a href="https://archive.org/stream/AMathematiciansApology-G.h.Hardy/mathsapology-hardy_djvu.txt">archive.org</a><span class="supports">ハーディ『ある数学者の弁明』（1940 年）の 2 つの定理と背理法のたとえ。</span></li>
+  <li>"Four color theorem", Wikipedia (英語版). ゴンティエについては G. Gonthier, "Formal Proof—The Four-Color Theorem", Notices of the AMS 55(11) (2008), 1382–1393 を引いている。 <a href="https://en.wikipedia.org/wiki/Four_color_theorem">en.wikipedia.org</a><span class="supports">1976 年 6 月の発表、計算機証明への異論、2005 年の Coq による形式化。</span></li>
+  <li>D. E. Joyce, "Euclid's Elements, Book IX, Proposition 20", Clark University. <a href="https://mathcs.clarku.edu/~djoyce/java/elements/bookIX/propIX20.html">mathcs.clarku.edu</a><span class="supports">『原論』第 9 巻命題 20（素数の無限性）。</span></li>
+  <li>S. Ofman, "Une nouvelle démonstration d'irrationalité de racine carrée de 2 d'après les Analytiques d'Aristote", Philosophie antique (2010), doi:10.4000/philosant.2120. arXiv:1408.2094. <a href="https://arxiv.org/pdf/1408.2094">arxiv.org</a><span class="supports">アリストテレス『分析論前書』41a26–32 の通約不可能性の証明とその再構成。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Johann Peter Gustav Lejeune Dirichlet", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Dirichlet/">mathshistory.st-andrews.ac.uk</a><span class="supports">ディリクレの算術級数定理（1837 年）。</span></li>
+  <li>"Gelfond's Theorem", MathWorld (Wolfram Research). <a href="https://mathworld.wolfram.com/GelfondsTheorem.html">mathworld.wolfram.com</a><span class="supports">ゲルフォント＝シュナイダーの定理（1934 年）。</span></li>
+  <li>Miller, Montague, "Irrationality from The Book", arXiv:0909.4913. <a href="https://arxiv.org/pdf/0909.4913">arxiv.org</a><span class="supports">テネンバウムの幾何学的証明（1950 年代初め）。</span></li>
+  <li>"Mathematical proof", Wikipedia (英語版), History の節. <a href="https://en.wikipedia.org/wiki/Mathematical_proof">en.wikipedia.org</a><span class="supports">証明がギリシャ数学の産物であること、ユークリッドの公理的方法。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -715,6 +751,13 @@ $$p^2 - 2q^2 = 0$$
     <a href="04-induction.html">第 4 章 数学的帰納法</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第5章 線形写像 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="第 2 章では、行列を ℝⁿ から ℝᵐ への写像とみた。この章では、微分や積分、数列をずらす操作も含めて、和とスカラー倍を保つ写像をまとめて調べる。">
+<link rel="canonical" href="https://math.kittttttan.info/03-linear/05-maps.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第5章 線形写像 | 数学ノート">
+<meta property="og:description" content="第 2 章では、行列を ℝⁿ から ℝᵐ への写像とみた。この章では、微分や積分、数列をずらす操作も含めて、和とスカラー倍を保つ写像をまとめて調べる。">
+<meta property="og:url" content="https://math.kittttttan.info/03-linear/05-maps.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">線形代数</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -696,6 +714,21 @@
 <p>
   基底を選べば、どんな有限次元の空間も $K^n$ に移せる。すると、線形写像は行列に移るはずである。だが、基底の選び方を変えれば、行列も変わる。次の章では、1 つの線形写像を表す行列たちがどう結びついているかを調べ、「見やすい行列になる基底を選ぶ」という、この科目の後半を貫く考え方に進む。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Erik Ivar Fredholm", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Fredholm/">mathshistory.st-andrews.ac.uk</a><span class="supports">フレドホルムの 1900 年の報告と 1903 年の論文、動機（ポテンシャル論、熱方程式）、ヒルベルトへの影響。</span></li>
+  <li>"Fredholm, (Erik) Ivar", Complete Dictionary of Scientific Biography (Charles Scribner's Sons, 2008), MacTutor 収録の写し. <a href="https://mathshistory.st-andrews.ac.uk/DSB/Fredholm.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">フレドホルムが行列の方程式との類比に気づき、択一定理まで証明したこと。</span></li>
+  <li>"Fredholm equation", Encyclopedia of Mathematics, EMS Press. <a href="https://encyclopediaofmath.org/wiki/Fredholm_equation">encyclopediaofmath.org</a><span class="supports">積分をリーマン和で置き換えて連立一次方程式にする考えと、フレドホルムの 1903 年の方法。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Matrices and determinants", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/">mathshistory.st-andrews.ac.uk</a><span class="supports">シルヴェスターが 1884 年に nullity を定義したこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Abstract linear spaces", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Abstract_linear_spaces/">mathshistory.st-andrews.ac.uk</a><span class="supports">ペアノが 1888 年に線形作用素を定義したこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Stefan Banach", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Banach/">mathshistory.st-andrews.ac.uk</a><span class="supports">バナッハの 1932 年の『線形作用素論』。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Emmy Amalie Noether", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Noether_Emmy/">mathshistory.st-andrews.ac.uk</a><span class="supports">ネーターの 1920 年代の抽象代数の仕事と『現代代数学』への影響。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -706,6 +739,13 @@
     <a href="06-representation.html">第 6 章 表現行列と基底の取り替え</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

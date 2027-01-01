@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第2章 数列の極限 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="高校では、極限の計算法則を当然のものとして使った。この章では、極限をきちんと定義し、計算法則をすべて証明する。さらに、極限の値が分からなくても収束を言い切れる「単調収束定理」を示し、それを使って数 e を定義する。">
+<link rel="canonical" href="https://math.kittttttan.info/02-analysis1/02-sequences.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第2章 数列の極限 | 数学ノート">
+<meta property="og:description" content="高校では、極限の計算法則を当然のものとして使った。この章では、極限をきちんと定義し、計算法則をすべて証明する。さらに、極限の値が分からなくても収束を言い切れる「単調収束定理」を示し、それを使って数 e を定義する。">
+<meta property="og:url" content="https://math.kittttttan.info/02-analysis1/02-sequences.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -53,6 +68,9 @@
   <span class="crumb">解析 I</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -131,7 +149,7 @@
     オイラーが『無限解析入門』で、問いの数を $e$ と書き、$1 + \frac{1}{1!} + \frac{1}{2!} + \frac{1}{3!} + \cdots$ に等しいことを使って、小数点以下 23 桁まで計算する。</li>
   <li>
     <time>1821 年</time>
-    コーシーが『解析教程』で、極限を微分積分の中心に置き、収束についての定理を体系的に証明する。</li>
+    コーシーが『解析教程』で、極限を解析の中心に置き、収束についての定理を体系的に証明する。</li>
   <li>
     <time>19 世紀後半</time>
     ワイエルシュトラスがベルリン大学の講義で、「近づく」という動きの言葉を使わず、不等式だけで極限を扱う方法を徹底する。現在の $\varepsilon$ を使う書き方が定着した。</li>
@@ -756,6 +774,22 @@
 <p>
   単調収束定理は便利だが、単調でない数列には使えない。増えたり減ったりする数列でも、値を知らずに収束を判定する方法はないだろうか。次章では、数列の一部だけを取り出す「部分列」と、項どうしの近さを見る「コーシー列」を使って、この問いに完全な答えを出す。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>L. Euler, Introductio in analysin infinitorum, vol. 1 (1748), ch. 7, §122. Translated and annotated by Ian Bruce (ラテン語原文つき). <a href="https://www.17centurymaths.com/contents/euler/introductiontoanalysisvolone/ch7vol1.pdf">17centurymaths.com</a><span class="supports">『無限解析入門』第 7 章 §122 の原文。e の 23 桁の値、級数、記号 e の導入。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "The number e", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/e/">mathshistory.st-andrews.ac.uk</a><span class="supports">ヤコブ・ベルヌーイの 1683 年の複利の問題と、e の歴史。</span></li>
+  <li>"The Analyst", Wikipedia. <a href="https://en.wikipedia.org/wiki/The_Analyst">en.wikipedia.org</a><span class="supports">バークリー『解析者』（1734 年）と「消え去った量の幽霊」の原文。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "A history of the calculus", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/The_rise_of_calculus/">mathshistory.st-andrews.ac.uk</a><span class="supports">アルキメデス、ニュートンとライプニッツ、バークリーの批判。</span></li>
+  <li>C. Gilain, "Cauchy et le cours d'analyse de l'École polytechnique", Bulletin de la Sabix 5 (1989), 3–31. <a href="https://journals.openedition.org/sabix/569">journals.openedition.org</a><span class="supports">コーシー『解析教程』（1821 年）の範囲と 1823 年の講義録。</span></li>
+  <li>"Cauchy's Calculus", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Extras/Cauchy_Calculus/">mathshistory.st-andrews.ac.uk</a><span class="supports">コーシーによる極限、連続、級数の収束の定義。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Karl Theodor Wilhelm Weierstrass", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Weierstrass/">mathshistory.st-andrews.ac.uk</a><span class="supports">ワイエルシュトラスのベルリンでの講義と厳密さ。</span></li>
+  <li>G. Sinkevich, "Rolle Theorem and Bolzano-Cauchy Theorem from the end of the 17th century to K. Weierstrass epoch", arXiv:1503.03118. <a href="https://arxiv.org/abs/1503.03118">arxiv.org</a><span class="supports">ワイエルシュトラスの 1861 年の微分法の講義とシュヴァルツのノート。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -766,6 +800,13 @@
     <a href="03-convergence.html">第 3 章 収束の判定</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>

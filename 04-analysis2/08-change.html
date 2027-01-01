@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第8章 変数変換 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="円板を縦横の升目で切ると、計算が苦しくなる。円には、円に合った升目がある。升目を曲げると、その面積は場所ごとに変わる。倍率を与えるのが、ヤコビ行列式である。この章では、変数変換の公式を段階に分けて証明する。">
+<link rel="canonical" href="https://math.kittttttan.info/04-analysis2/08-change.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第8章 変数変換 | 数学ノート">
+<meta property="og:description" content="円板を縦横の升目で切ると、計算が苦しくなる。円には、円に合った升目がある。升目を曲げると、その面積は場所ごとに変わる。倍率を与えるのが、ヤコビ行列式である。この章では、変数変換の公式を段階に分けて証明する。">
+<meta property="og:url" content="https://math.kittttttan.info/04-analysis2/08-change.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
 <script>
   try {
     var t = localStorage.getItem("math-note-theme");
@@ -52,6 +67,9 @@
   <span class="crumb">解析 II</span>
   <button id="theme-toggle" type="button">配色</button>
 </header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
 
 <div class="layout">
 <nav class="toc" id="toc" aria-label="この章の内容"></nav>
@@ -128,7 +146,7 @@
     ガウスが、天体の観測の誤差を論じ、$e^{-x^2}$ の形の分布を導く。</li>
   <li>
     <time>1841 年</time>
-    ヤコビが、偏微分を並べた行列式を詳しく調べ、$n$ 変数の変数変換の公式を示す。</li>
+    ヤコビが、偏微分を並べた行列式を詳しく調べ、その性質をまとめる。$n$ 変数の変数変換の公式は、1830 年代に、ヤコビとオストログラツキーがそれぞれ得ていた。</li>
 </ol>
 
 <div class="box hist">
@@ -693,6 +711,22 @@
 <p>
   ここまでは、図形の内部の全体で積分してきた。次の章では、曲線に沿って積分する。力に逆らって進むときの仕事のように、進む向きによって符号が変わる積分である。そして、境界の曲線に沿った積分が、内部の重積分に等しいという、微分積分学の基本定理の 2 次元版に出会う。</p>
 
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">12</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>V. J. Katz, "Change of Variables in Multiple Integrals: Euler to Cartan", Mathematics Magazine 55 (1), 1982, pp. 3–11. doi:10.2307/2689856.<span class="supports">オイラー（1769）、ラグランジュ（1773）からカルタンまでの変数変換の公式の歴史。</span></li>
+  <li>"Gamma function", Wikipedia (English), History の節(P. J. Davis, "Leonhard Euler's Integral: A Historical Profile of the Gamma Function", American Mathematical Monthly 66 (10), 1959, pp. 849–869 を引く). <a href="https://en.wikipedia.org/wiki/Gamma_function">en.wikipedia.org</a><span class="supports">オイラーのゴールドバッハあての手紙（1729 年 10 月 13 日、1730 年 1 月 8 日）。</span></li>
+  <li>"The Probability Integral"(University of York, Department of Mathematics の統計史資料。署名は P.M.L.). <a href="https://york.ac.uk/depts/maths/histstat/normal_history.htm">york.ac.uk</a><span class="supports">ラプラスの 1774 年の論文が、確率積分の最初の明示的な計算とされること。</span></li>
+  <li>F. Di Biase, "A correction of the historiographical record on the probability integral", arXiv:1910.08791, 2019. <a href="https://arxiv.org/abs/1910.08791">arxiv.org</a><span class="supports">ラプラスの 1774 年の証明の形、オイラーの先行、ガウス（1809）による言及。</span></li>
+  <li>S. M. Stigler, "Laplace's 1774 Memoir on Inverse Probability", Statistical Science 1 (3), 1986. <a href="https://projecteuclid.org/euclid.ss/1177013620">projecteuclid.org</a><span class="supports">ラプラスの 1774 年の論文の書誌と位置づけ。</span></li>
+  <li>C. G. J. Jacobi, "De determinantibus functionalibus", Journal für die reine und angewandte Mathematik 22 (1841), pp. 319–359(EuDML の書誌). <a href="https://eudml.org/doc/147138">eudml.org</a><span class="supports">ヤコビの 1841 年の論文の書誌。</span></li>
+  <li>J. Schwartz, "The Formula for Change in Variables in a Multiple Integral", American Mathematical Monthly 61 (1954), no. 2. <a href="https://portal.mardi4nfdi.de/wiki/Item:Q5825828">portal.mardi4nfdi.de</a><span class="supports">J. Schwartz の 1954 年の論文の書誌。</span></li>
+  <li>B. Gyenis, "Maxwell and the normal distribution: A colored story of probability, independence, and tendency toward equilibrium", arXiv:1702.01411, 2017. <a href="https://arxiv.org/pdf/1702.01411">arxiv.org</a><span class="supports">ハーシェル（1850）の導出とマクスウェル（1860）の関係。</span></li>
+</ul>
+
 <nav class="pager" aria-label="章の移動">
   <div>
     <small>前の章</small>
@@ -703,6 +737,13 @@
     <a href="09-green.html">第 9 章 線積分とグリーンの定理</a>
   </div>
 </nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
 
 </main>
 </div>
