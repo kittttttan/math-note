@@ -1,4 +1,4 @@
-/* 数学ノート 共通スクリプト: 数式の描画、章内目次、配色の切り替え。 */
+/* 数学ノート 共通スクリプト: 数式の描画、章内目次の現在地、配色の切り替え。 */
 (function () {
   "use strict";
 
@@ -46,35 +46,13 @@
     });
   }
 
-  /* ---- 章内目次 ---- */
+  /* ---- 章内目次: 中身は tools/site.py が HTML に書く。ここでは、今読んでいる節に印をつける ---- */
   function initToc() {
-    var toc = document.getElementById("toc");
-    if (!toc) return;
     var heads = document.querySelectorAll("main h2[id]");
-    if (!heads.length) return;
-
-    var title = document.createElement("p");
-    title.className = "toc-title";
-    title.textContent = toc.getAttribute("aria-label") || "この章の内容";
-    var list = document.createElement("ol");
     var links = {};
-
-    heads.forEach(function (h) {
-      var li = document.createElement("li");
-      var a = document.createElement("a");
-      a.href = "#" + h.id;
-      var no = h.querySelector(".sec-no");
-      var text = h.getAttribute("data-toc") || h.textContent;
-      if (no && !h.getAttribute("data-toc")) {
-        text = no.textContent + "\u2002" + h.textContent.slice(no.textContent.length);
-      }
-      a.textContent = text;
-      li.appendChild(a);
-      list.appendChild(li);
-      links[h.id] = a;
+    document.querySelectorAll("#toc a").forEach(function (a) {
+      links[a.getAttribute("href").slice(1)] = a;
     });
-    toc.appendChild(title);
-    toc.appendChild(list);
 
     if (!("IntersectionObserver" in window)) return;
     var observer = new IntersectionObserver(

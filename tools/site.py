@@ -3,6 +3,7 @@
 
   - 各ページの head: 説明文、canonical、OGP、アイコン
   - JavaScript が無効なときの案内
+  - ページ内の目次(id のある h2 から作る)
   - フッター(著者、誤りの報告先)
   - sitemap.xml
 
@@ -108,9 +109,35 @@ def head(src, path, url, prefix, index):
 
 
 NOSCRIPT = ('<noscript><p class="noscript">'
-            "このページは、数式と目次の表示に JavaScript を使う。"
+            "このページは、数式の表示に JavaScript を使う。"
             "無効になっていると、数式は TeX の記法のまま表示される。"
             "</p></noscript>")
+
+
+def toc(src, path):
+    """ページ内の目次。スクリプトで後から入れると本文が押し下げられるので、HTML に書いておく。
+
+    見出しの文字は data-toc があればそれを、なければ h2 の中身を使う。数式は $…$ のまま残し、
+    本文と一緒に main.js が描画する。
+    """
+    main = re.search(r"<main>[\s\S]*</main>", src)
+    items = []
+    for attrs, inner in re.findall(r"<h2\b([^>]*)>([\s\S]*?)</h2>", main.group(0) if main else ""):
+        anchor = re.search(r'\bid="([^"]+)"', attrs)
+        if not anchor:
+            continue
+        label = re.search(r'\bdata-toc="([^"]+)"', attrs)
+        if label:
+            text = label.group(1)
+        else:
+            text = re.sub(r'<span class="sec-no">(.*?)</span>', "\\1\u2002", inner)
+            text = re.sub(r"<[^>]+>", "", text).strip()
+        items.append('  <li><a href="#%s">%s</a></li>' % (anchor.group(1), text))
+    if not items:
+        sys.exit("%s: 目次に載せる h2(id つき)がない" % path)
+    title = "この章の内容" if "/" in path else "このページの内容"
+    return "\n".join(['<nav class="toc" id="toc" aria-label="%s">' % title,
+                      '<p class="toc-title">%s</p>' % title, "<ol>"] + items + ["</ol>", "</nav>"])
 
 
 def footer(prefix):
@@ -166,6 +193,8 @@ def main():
         new = put(src, "head", head(src, rel, url, prefix, index), r"<title>.*?</title>\n", False, rel)
         if not missing:
             new = put(new, "noscript", NOSCRIPT, r'<header class="site-header">[\s\S]*?</header>\n', False, rel)
+            new = re.sub(r'<nav class="toc"[^>]*></nav>\n', "", new)   # 手本から写した空の目次
+            new = put(new, "toc", toc(new, rel), r'<div class="layout">\n', False, rel)
         new = put(new, "footer", footer(prefix), r"\n</main>", True, rel)
         save(path, new)
         if url:

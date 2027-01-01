@@ -36,11 +36,23 @@
   <button id="theme-toggle" type="button">配色</button>
 </header>
 <!-- site:noscript (tools/site.py が生成。手で編集しない) -->
-<noscript><p class="noscript">このページは、数式と目次の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
 <!-- /site:noscript -->
 
 <div class="layout">
-<nav class="toc" id="toc" aria-label="このページの内容"></nav>
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="このページの内容">
+<p class="toc-title">このページの内容</p>
+<ol>
+  <li><a href="#ai">生成 AI を使っている</a></li>
+  <li><a href="#accuracy">どこまで確かめてあるか</a></li>
+  <li><a href="#report">誤りを見つけたら</a></li>
+  <li><a href="#books">あわせて読む本</a></li>
+  <li><a href="#license">ライセンス</a></li>
+  <li><a href="#software">使っているソフトウェア</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
 
 <main>
 
@@ -109,7 +121,7 @@
 <h2 id="software">使っているソフトウェア</h2>
 
 <p>
-  数式の表示には <a href="https://katex.org/">KaTeX</a> を使っている。KaTeX は MIT ライセンスで公開されている。それ以外に、外部のサービスやプログラムは読み込んでいない。閲覧の記録をとる仕組みも入れていない。配色の設定だけを、読者のブラウザの中に保存している。</p>
+  数式の表示には <a href="https://katex.org/">KaTeX</a> を使っている。KaTeX は MIT ライセンスで公開されている。閲覧の状況を知るために、Cloudflare の Web Analytics を使っている。そのためのプログラムを Cloudflare から読み込み、ページの表示回数や表示にかかった時間などを Cloudflare に送っている。それ以外に、外部のサービスやプログラムは読み込んでいない。配色の設定だけを、読者のブラウザの中に保存している。</p>
 <!-- site:footer (tools/site.py が生成。手で編集しない) -->
 <footer class="site-footer">
   <p>© 2027 kittttttan ・ <a href="about.html">この教材について</a></p>

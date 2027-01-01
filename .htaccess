@@ -48,7 +48,10 @@ RedirectMatch 404 "/\.(?!well-known/)"
   Header set Strict-Transport-Security "max-age=31536000"
 
   # 読み込めるものを、このサイト自身のファイルに限る。外部の CDN や解析を足すときは、ここに足す。
+  # static.cloudflareinsights.com は、Cloudflare が HTML に自動で差し込む Web Analytics のスクリプト。
+  # URL は beacon.min.js/(版) と続くので、ファイル名までは指定しない。記録の送り先は自サイトの
+  # /cdn-cgi/rum なので、connect-src は default-src の 'self' で足りる。
   # 'unsafe-inline' は、各章の <script>・<style> と style 属性のために要る。
   # frame-ancestors 'none' で、よそのページの枠内には表示させない(X-Frame-Options の代わり)
-  Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+  Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
 </IfModule>

@@ -44,7 +44,7 @@ about.html            この教材について
 404.html              ページが見つからないときの表示
 NN-科目/NN-章.html    各章。1 章が 1 ファイルで、章に固有の図とスクリプトも中に書く
 assets/style.css      共通のスタイル。配色は CSS 変数で管理する
-assets/main.js        数式の描画、章内目次、配色の切り替え
+assets/main.js        数式の描画、章内目次の現在地の表示、配色の切り替え
 assets/katex/         KaTeX（同梱）
 tools/                検査、整形、公開のためのスクリプト
 ```
