@@ -89,7 +89,7 @@ tools/deploy.sh --go     # 実際に転送する
 tools/check-live.sh      # 公開したサイトの応答を確かめる
 ```
 
-サーバーの設定は `.htaccess` にある。HTTP から HTTPS への転送は、`.htaccess` ではなく、さくらのコントロールパネルで設定している。
+サーバーの設定は `.htaccess` にある。サーバーの手前には Cloudflare のプロキシがいて、HTTP から HTTPS への転送は、`.htaccess` ではなく、Cloudflare の Always Use HTTPS で行っている。`.htaccess` の `Cache-Control` がそのままブラウザに届くように、Cloudflare の Browser Cache TTL は「Respect Existing Headers」にしてある。
 
 ## ライセンス
 

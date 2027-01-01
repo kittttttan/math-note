@@ -1,8 +1,10 @@
 # さくらのレンタルサーバ用の設定。
 #
 # - Options は書かない。さくらでは .htaccess に Options を書くと 500 エラーになる。
-# - HTTP から HTTPS への転送は、ここではなくコントロールパネルで設定する
-#   (ドメイン/SSL → 設定 → HTTPS転送設定)。
+# - 手前に Cloudflare のプロキシがいる。HTTP から HTTPS への転送は、ここではなく
+#   Cloudflare で設定する(SSL/TLS → Edge Certificates → Always Use HTTPS)。
+# - 下の Cache-Control がブラウザまで届くように、Cloudflare の Browser Cache TTL は
+#   「Respect Existing Headers」にしておく。
 # - 変更したら tools/check-live.sh で応答を確かめる。
 
 AddDefaultCharset UTF-8
