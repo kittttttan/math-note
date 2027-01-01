@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第8章 完備性 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="互いに近づき合う点列には、行き先があるとは限らない。有理数の世界では、行き先が穴になっていることがある。この章では、行き先が必ずある距離空間を完備と呼び、足りない行き先をすべて補う方法を示す。">
+<link rel="canonical" href="https://math.kittttttan.info/05-topology/08-complete.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第8章 完備性 | 数学ノート">
+<meta property="og:description" content="互いに近づき合う点列には、行き先があるとは限らない。有理数の世界では、行き先が穴になっていることがある。この章では、行き先が必ずある距離空間を完備と呼び、足りない行き先をすべて補う方法を示す。">
+<meta property="og:url" content="https://math.kittttttan.info/05-topology/08-complete.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #picard .row span,
+  #ramp .row span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    width: 100%;
+  }
+  #ramp input,
+  #picard input {
+    flex: 1 1 220px;
+    max-width: 400px;
+    accent-color: var(--accent);
+  }
+  #ramp-svg,
+  #picard-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">位相空間</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 近づき合う点列には、いつも行き先があるか</a></li>
+  <li><a href="#history">2 歴史: 穴を埋める技術が、存在証明の道具になる</a></li>
+  <li><a href="#complete">3 完備距離空間</a></li>
+  <li><a href="#completion">4 完備化: 足りない行き先を補う</a></li>
+  <li><a href="#contraction">5 縮小写像の原理と、微分方程式</a></li>
+  <li><a href="#baire">6 ベールの定理</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">位相空間 第 8 章</p>
+  <h1>完備性</h1>
+  <p class="subtitle">近づき合う点列に、行き先があること</p>
+  <p class="lead">
+    互いに近づき合う点列には、行き先があるとは限らない。有理数の世界では、行き先が穴になっていることがある。この章では、行き先が必ずある距離空間を完備と呼び、足りない行き先をすべて補う方法を示す。そして、完備であることだけから、方程式の解の存在と、「ふつうの連続関数は、どこでも微分できない」という驚くべき事実を導く。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>距離空間が完備かどうかを、コーシー列を使って判定できる</li>
+      <li>完備化とは何かを説明し、その存在と一意性を証明できる</li>
+      <li>縮小写像の原理を、数や関数の方程式に使って、解の存在と一意性を示せる</li>
+      <li>ベールの定理を証明し、「ほとんどのものが、ある性質をもつ」ことを示すのに使える</li>
+      <li>完備性が位相的性質でないことを、例を挙げて説明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 近づき合う点列には、いつも行き先があるか</h2>
+
+<p>
+  「解析 I」の第 3 章では、行き先を知らなくても、項どうしが近づき合うことだけから、数列の収束が分かった。この方法は、数列以外でも使えるだろうか。</p>
+<p>
+  連続関数の空間 $C[0, 1]$ で試そう。次の図の $f_n$ は、$\frac{1}{2}$ までは 0 で、そこから幅 $\frac{1}{n}$ で 1 まで上がる関数である。$f_n$ と $f_m$ の近さを、第 1 章の 2 つの距離で測る。最大のずれ $d_\infty$ と、グラフの間の面積 $d_1$ である。</p>
+
+<div class="widget" id="ramp">
+  <p class="widget-title"><span class="tag">図 8.1 操作できます</span>坂が、だんだん急になる関数の列</p>
+  <p class="note">青が $f_n$、茶色が $f_m$、塗った部分の面積が $d_1(f_n, f_m)$ である。$n$ と $m$ を両方とも大きくしたとき、2 つの距離はどうなるだろうか。</p>
+  <div class="row two">
+    <span><label for="ramp-n">n = <output id="ramp-n-out" for="ramp-n"></output></label><input type="range" id="ramp-n" min="2" max="40" step="1" value="3"></span>
+    <span><label for="ramp-m">m = <output id="ramp-m-out" for="ramp-m"></output></label><input type="range" id="ramp-m" min="2" max="40" step="1" value="8"></span>
+  </div>
+  <svg id="ramp-svg" viewBox="0 0 600 260" role="img" aria-label="坂の急さが違う 2 つの関数のグラフ"></svg>
+  <p class="verdict ok" id="ramp-verdict" role="status"></p>
+</div>
+
+<p>
+  面積で測ると、$n$ と $m$ が大きいとき、$f_n$ と $f_m$ はいくらでも近い。つまり、近づき合っている。しかし、坂は垂直な崖に近づいていくので、行き先は $\frac{1}{2}$ で 0 から 1 に跳ぶ関数のはずである。それは $C[0, 1]$ に属さない。<strong>面積の距離で見ると、連続関数の世界にも、有理数の世界のような穴がある。</strong></p>
+<p>一方、最大のずれで測ると、$m$ を大きくしたとき、$f_n$ と $f_m$ のずれは 1 に近づく。近づき合ってはいないので、行き先がなくても不思議はない。穴があるかどうかは、距離の選び方で変わる。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 穴を埋める技術が、存在証明の道具になる</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1872 年</time>
+    カントールが、有理数のコーシー列を使って実数を構成する。メレーも、同じ方法に達していた。</li>
+  <li>
+    <time>1890 年</time>
+    ピカールが、微分方程式の論文を発表する。今では彼の名で呼ばれる逐次近似法を、解を作るのに使った。</li>
+  <li>
+    <time>1897 年、1899 年</time>
+    オズグッドが数直線で、ベールが学位論文で $\mathbb{R}^n$ について、稠密な開集合の可算個の共通部分が稠密であることを、独立に証明する。</li>
+  <li>
+    <time>1906 年</time>
+    フレシェが、コーシーの条件を抽象的な空間に広げる。この条件から収束が出る空間と出ない空間を区別し、出ない例に有理数の全体を挙げた。</li>
+  <li>
+    <time>1914 年</time>
+    ハウスドルフが「完備」という言葉を導入する。どの距離空間も、カントールとメレーの方法で、完備な空間に埋め込めることを示した。ベールの定理も、完備距離空間に広げた。</li>
+  <li>
+    <time>1922 年</time>
+    バナッハの 1920 年の学位論文が出版される。縮小写像の原理を、完備なノルム空間について証明している。</li>
+  <li>
+    <time>1930 年</time>
+    カッチョッポリが、縮小写像の原理を一般の距離空間で述べ、微分方程式に応用する。</li>
+  <li>
+    <time>1931 年</time>
+    バナッハが、関数の空間の中の集合を、ベールの考えで調べた論文を発表する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>数を作る方法から、関数を見つける方法へ</p>
+  <p>
+    コーシー列に行き先を補う方法は、はじめは実数という 1 つの世界を作るためのものだった。ハウスドルフは、それが数と関係のない、距離だけの議論であることを明らかにした。</p>
+  <p>
+    点が関数である空間が完備なら、近づき合う関数の列を作るだけで、行き先の関数が手に入る。式で書けない解でも、存在すると言えるのである。バナッハの学位論文の題は「抽象的な集合における演算と、その積分方程式への応用」だった。積分方程式とは、未知の関数が積分の中に入っている方程式で、問 5 で扱う。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="complete"><span class="sec-no">3</span>完備距離空間</h2>
+
+<div class="box def" id="def-complete">
+  <p class="box-title"><span class="box-kind">定義 8.1</span>コーシー列、完備</p>
+  <p>
+    距離空間 $(X, d)$ の点列 $(x_n)$ が<span class="term">コーシー列</span>であるとは、どんな $\varepsilon \gt 0$ についても、ある番号 $N$ があって、$m, n \ge N$ なら $d(x_m, x_n) \lt \varepsilon$ となることをいう。$X$ のどのコーシー列も $X$ の点に収束するとき、$X$ は<span class="term">完備</span>であるという。</p>
+</div>
+
+<div class="box thm" id="thm-cauchy">
+  <p class="box-title"><span class="box-kind">定理 8.2</span>コーシー列の基本性質</p>
+  <ul>
+    <li>(1) 収束する点列は、コーシー列である。</li>
+    <li>(2) コーシー列が、点 $a$ に収束する部分列をもつなら、全体も $a$ に収束する。</li>
+    <li>(3) $f : X \to Y$ が距離空間の間の一様連続写像なら、$f$ はコーシー列をコーシー列に写す。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $x_n \to a$ なら、$d(x_m, x_n) \le d(x_m, a) + d(a, x_n)$ の右辺は、$m$ と $n$ が大きいとき、いくらでも小さい。</p>
+  <p>
+    (2) $\varepsilon \gt 0$ に対し、$m, n \ge N$ なら $d(x_m, x_n) \lt \frac{\varepsilon}{2}$ となる $N$ をとる。部分列の中に、$m \ge N$ で $d(x_m, a) \lt \frac{\varepsilon}{2}$ となる項 $x_m$ がある。$n \ge N$ なら、$d(x_n, a) \le d(x_n, x_m) + d(x_m, a) \lt \varepsilon$ である。</p>
+  <p>
+    (3) $\varepsilon \gt 0$ に対し、$d(x, x') \lt \delta$ なら $d(f(x), f(x')) \lt \varepsilon$ となる $\delta$ をとる。$(x_n)$ がコーシー列なら、ある番号から先で $d(x_m, x_n) \lt \delta$ なので、$d(f(x_m), f(x_n)) \lt \varepsilon$ である。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex" id="ex-complete">
+  <p class="box-title"><span class="box-kind">例 8.3</span>完備な空間と、そうでない空間</p>
+  <ul>
+    <li>$\mathbb{R}^n$ は完備である（「解析 II」の定理 2.3）。離散距離をもつ空間も完備である。コーシー列は、ある番号から先で動かなくなるからである。</li>
+    <li>$\mathbb{Q}$ は完備でない。$(0, 1]$ も完備でない。$\frac{1}{n}$ はコーシー列だが、行き先の 0 が欠けている。</li>
+    <li>
+      <strong>有界な関数の空間は、完備である。</strong>$X$ を空でない集合とし、$X$ 上の有界な実数値関数の全体を $B(X)$ と書く。距離は $d_\infty(f, g) = \sup_{x} |f(x) - g(x)|$ とする。$(f_n)$ がコーシー列なら、どの $x$ でも実数列 $(f_n(x))$ はコーシー列なので、ある数 $f(x)$ に収束する。$m, n \ge N$ で $|f_m(x) - f_n(x)| \lt \varepsilon$ なら、$m \to \infty$ として、$|f(x) - f_n(x)| \le \varepsilon$ となる。$N$ は $x$ によらないので、$f$ は有界で、$d_\infty(f, f_n) \le \varepsilon$ である。</li>
+    <li>
+      <strong>$C[a, b]$ は、$d_\infty$ について完備である。</strong>上と同じように、コーシー列は一様収束する。連続関数の一様収束の極限は連続なので（「解析 II」の定理 1.5）、極限は $C[a, b]$ に属する。</li>
+    <li>
+      <strong>$C[0, 1]$ は、$d_1$ について完備でない。</strong>図 8.1 の $(f_n)$ が、連続関数 $f$ に $d_1$ で収束したとする。$0$ から $\frac{1}{2}$ までの $|f|$ の積分は、$d_1(f_n, f)$ 以下なので 0 である。よって、そこでは $f = 0$ である。同じように、どんな $c \gt \frac{1}{2}$ についても、$c$ から 1 までで $f = 1$ である。$f$ は $\frac{1}{2}$ で跳ぶので、連続であることに反する。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-subspace">
+  <p class="box-title"><span class="box-kind">定理 8.4</span>部分空間の完備性</p>
+  <ul>
+    <li>(1) 完備距離空間の閉集合は、完備である。</li>
+    <li>(2) 距離空間 $X$ の部分集合 $A$ が完備なら、$A$ は $X$ の閉集合である。</li>
+    <li>(3) 距離空間がコンパクトであることは、完備で全有界であることと同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 閉集合 $A$ の中のコーシー列は、全体の空間の点に収束する。定理 1.15 により、その点は $A$ に属する。(2) $A$ の点列が $x \in X$ に収束するとする。この点列はコーシー列なので、$A$ の点に収束する。極限は 1 つなので、$x \in A$ である。よって、定理 1.15 により $A$ は閉集合である。(3) 定理 6.13 そのものである。<span class="qed">∎</span></p>
+</div>
+
+<h3>完備性は、位相的性質ではない</h3>
+
+<p>
+  $(-1, 1)$ と $\mathbb{R}$ は同相だが、$\mathbb{R}$ だけが完備である。同じことは、1 つの集合の上でも起きる。$\mathbb{R}$ に、$d'(x, y) = |\arctan x - \arctan y|$ という距離を入れよう。$\arctan$ は $\mathbb{R}$ から開区間 $\left(-\frac{\pi}{2}, \frac{\pi}{2}\right)$ への同相写像なので、$d'$ はふつうの距離と同じ位相を定める。ところが、点列 $1, 2, 3, \dots$ は、$d'$ についてコーシー列である。$\arctan n$ が $\frac{\pi}{2}$ に収束するからである。$\mathbb{R}$ の中に行き先はないので、$d'$ について $\mathbb{R}$ は完備でない。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 220" width="580" role="img" aria-label="等間隔の自然数と、逆正接で写した先の、右端に集まる点"><rect class="panel" x="10" y="10" width="560" height="200" stroke-width="1"/><line class="line" x1="40" y1="60" x2="540" y2="60" stroke-width="1.6"/><line class="line" x1="80" y1="170" x2="500" y2="170" stroke-width="1.6"/><line class="line-muted" x1="60" y1="60" x2="290" y2="170" stroke-width="1" stroke-dasharray="6 5"/><circle cx="60.0" cy="60.0" r="4.5" class="f1"/><text x="60" y="42" font-size="14" text-anchor="middle">0</text><line class="line-muted" x1="124" y1="60" x2="395" y2="170" stroke-width="1" stroke-dasharray="6 5"/><circle cx="124.0" cy="60.0" r="4.5" class="f1"/><text x="124" y="42" font-size="14" text-anchor="middle">1</text><line class="line-muted" x1="188" y1="60" x2="438.015" y2="170" stroke-width="1" stroke-dasharray="6 5"/><circle cx="188.0" cy="60.0" r="4.5" class="f1"/><text x="188" y="42" font-size="14" text-anchor="middle">2</text><line class="line-muted" x1="252" y1="60" x2="456.985" y2="170" stroke-width="1" stroke-dasharray="6 5"/><circle cx="252.0" cy="60.0" r="4.5" class="f1"/><text x="252" y="42" font-size="14" text-anchor="middle">3</text><line class="line-muted" x1="316" y1="60" x2="467.249" y2="170" stroke-width="1" stroke-dasharray="6 5"/><circle cx="316.0" cy="60.0" r="4.5" class="f1"/><text x="316" y="42" font-size="14" text-anchor="middle">4</text><line class="line-muted" x1="380" y1="60" x2="473.61" y2="170" stroke-width="1" stroke-dasharray="6 5"/><circle cx="380.0" cy="60.0" r="4.5" class="f1"/><text x="380" y="42" font-size="14" text-anchor="middle">5</text><line class="line-muted" x1="444" y1="60" x2="477.921" y2="170" stroke-width="1" stroke-dasharray="6 5"/><circle cx="444.0" cy="60.0" r="4.5" class="f1"/><line class="line-muted" x1="508" y1="60" x2="481.03" y2="170" stroke-width="1" stroke-dasharray="6 5"/><circle cx="508.0" cy="60.0" r="4.5" class="f1"/><circle cx="290.0" cy="170.0" r="3.4" class="f1"/><circle cx="395.0" cy="170.0" r="3.4" class="f1"/><circle cx="438.0" cy="170.0" r="3.4" class="f1"/><circle cx="457.0" cy="170.0" r="3.4" class="f1"/><circle cx="467.2" cy="170.0" r="3.4" class="f1"/><circle cx="473.6" cy="170.0" r="3.4" class="f1"/><circle cx="477.9" cy="170.0" r="3.4" class="f1"/><circle cx="481.0" cy="170.0" r="3.4" class="f1"/><circle cx="483.4" cy="170.0" r="2" class="f1"/><circle cx="485.2" cy="170.0" r="2" class="f1"/><circle cx="486.7" cy="170.0" r="2" class="f1"/><circle cx="487.9" cy="170.0" r="2" class="f1"/><circle cx="488.9" cy="170.0" r="2" class="f1"/><circle cx="489.7" cy="170.0" r="2" class="f1"/><circle cx="490.5" cy="170.0" r="2" class="f1"/><circle cx="491.1" cy="170.0" r="2" class="f1"/><circle cx="491.7" cy="170.0" r="2" class="f1"/><circle cx="492.1" cy="170.0" r="2" class="f1"/><circle cx="492.6" cy="170.0" r="2" class="f1"/><circle cx="493.0" cy="170.0" r="2" class="f1"/><circle cx="493.3" cy="170.0" r="2" class="f1"/><circle cx="493.6" cy="170.0" r="2" class="f1"/><circle cx="493.9" cy="170.0" r="2" class="f1"/><circle cx="494.2" cy="170.0" r="2" class="f1"/><circle cx="494.4" cy="170.0" r="2" class="f1"/><circle cx="494.7" cy="170.0" r="2" class="f1"/><circle cx="494.9" cy="170.0" r="2" class="f1"/><circle cx="495.1" cy="170.0" r="2" class="f1"/><circle cx="495.2" cy="170.0" r="2" class="f1"/><circle cx="495.4" cy="170.0" r="2" class="f1"/><circle cx="495.5" cy="170.0" r="2" class="f1"/><circle cx="495.7" cy="170.0" r="2" class="f1"/><circle cx="495.8" cy="170.0" r="2" class="f1"/><circle cx="496.0" cy="170.0" r="2" class="f1"/><circle cx="496.1" cy="170.0" r="2" class="f1"/><circle cx="496.2" cy="170.0" r="2" class="f1"/><circle cx="496.3" cy="170.0" r="2" class="f1"/><circle cx="496.4" cy="170.0" r="2" class="f1"/><circle cx="496.5" cy="170.0" r="2" class="f1"/><circle cx="496.6" cy="170.0" r="2" class="f1"/><circle cx="496.7" cy="170.0" r="2" class="f1"/><circle cx="496.7" cy="170.0" r="2" class="f1"/><circle cx="496.8" cy="170.0" r="2" class="f1"/><circle cx="496.9" cy="170.0" r="2" class="f1"/><circle cx="497.0" cy="170.0" r="2" class="f1"/><circle cx="497.0" cy="170.0" r="2" class="f1"/><circle cx="497.1" cy="170.0" r="2" class="f1"/><circle cx="497.2" cy="170.0" r="2" class="f1"/><circle cx="497.2" cy="170.0" r="2" class="f1"/><circle cx="497.3" cy="170.0" r="2" class="f1"/><circle cx="497.3" cy="170.0" r="2" class="f1"/><circle cx="497.4" cy="170.0" r="2" class="f1"/><circle cx="497.4" cy="170.0" r="2" class="f1"/><circle cx="497.5" cy="170.0" r="2" class="f1"/><circle cx="497.5" cy="170.0" r="2" class="f1"/><circle cx="497.6" cy="170.0" r="2" class="f1"/><circle cx="497.6" cy="170.0" r="2" class="f1"/><circle cx="497.7" cy="170.0" r="2" class="f1"/><circle cx="497.7" cy="170.0" r="2" class="f1"/><circle cx="497.7" cy="170.0" r="2" class="f1"/><circle class="c2" cx="80" cy="170" r="5.5" stroke-width="2" style="fill:var(--surface)"/><circle class="c2" cx="500" cy="170" r="5.5" stroke-width="2" style="fill:var(--surface)"/><text x="290" y="196" font-size="14" text-anchor="middle">0</text><text x="500" y="200" font-size="15" text-anchor="middle">π/2</text><text x="80" y="200" font-size="15" text-anchor="middle">−π/2</text></svg></div>
+  <figcaption>
+    <b>図 8.2</b>上は、ふつうの距離で見た自然数の列。下は、$\arctan$ で写した先である。同じ点列が、下では右端の欠けた点に向かって混み合う。</figcaption>
+</figure>
+
+<p>
+  収束するかどうかは位相だけで決まるが、コーシー列かどうかは距離で決まる。コンパクトなら、どの距離でも完備になる。完備性には、コンパクト性や連結性とは違う役割がある。</p>
+
+<div class="box thm" id="thm-nested">
+  <p class="box-title"><span class="box-kind">定理 8.5</span>縮んでいく閉集合</p>
+  <p>
+    $X$ を完備距離空間、$F_1 \supset F_2 \supset F_3 \supset \cdots$ を空でない閉集合の列とし、$F_n$ の直径が 0 に収束するとする。$\bigcap_n F_n$ は、ちょうど 1 点からなる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>各 $F_n$ から点 $x_n$ を 1 つずつ選ぶ。$m, n \ge N$ なら $x_m, x_n \in F_N$ なので、$d(x_m, x_n)$ は $F_N$ の直径以下である。よって $(x_n)$ はコーシー列で、ある点 $a$ に収束する。$n \ge N$ の項はすべて閉集合 $F_N$ に属するので、$a \in F_N$ である。$N$ は何でもよいので、$a$ は共通部分に属する。共通部分に 2 点があれば、その距離はどの $F_n$ の直径以下でもあるので、0 である。<span class="qed">∎</span></p>
+</div>
+
+<p>「解析 I」の区間縮小法を、距離空間に広げたものである。コンパクト性の代わりに、直径が 0 に近づくことを使っている。</p>
+
+<!-- ================================================================ -->
+<h2 id="completion"><span class="sec-no">4</span>完備化: 足りない行き先を補う</h2>
+
+<p>
+  完備でない空間には、行き先のないコーシー列がある。$\mathbb{Q}$ に無理数を補って $\mathbb{R}$ にしたように、どの距離空間にも、行き先を補えるだろうか。補い方は 1 通りだろうか。はじめに、2 つ目の問いに答えるための道具を用意する。</p>
+
+<div class="box thm" id="thm-extend">
+  <p class="box-title"><span class="box-kind">定理 8.6</span>一様連続写像の延長</p>
+  <p>
+    $X$ を距離空間、$A$ を $X$ の稠密な部分集合、$Y$ を完備距離空間とする。一様連続写像 $f : A \to Y$ は、連続写像 $F : X \to Y$ に、ただ 1 通りに延ばせる。$F$ も一様連続である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span><strong>作り方。</strong>$x \in X$ に対し、$x$ に収束する $A$ の点列 $(a_n)$ をとる。$(a_n)$ はコーシー列なので、定理 8.2 (3) により $(f(a_n))$ もコーシー列で、$Y$ の点に収束する。この極限を $F(x)$ とする。別の点列 $(a_n')$ をとっても、2 つを交互に並べた点列 $a_1, a_1', a_2, a_2', \dots$ も $x$ に収束するので、その像も収束し、2 つの極限は一致する。$x \in A$ なら、動かない点列を使って、$F(x) = f(x)$ となる。</p>
+  <p>
+    <strong>一様連続であること。</strong>$\varepsilon \gt 0$ に対し、$A$ の点で $d(a, a') \lt \delta$ なら $d(f(a), f(a')) \lt \varepsilon$ となる $\delta$ をとる。$d(x, x') \lt \delta$ とし、$A$ の点列で $a_n \to x$, $a_n' \to x'$ とする。$n$ が大きければ $d(a_n, a_n') \lt \delta$ なので、$d(f(a_n), f(a_n')) \lt \varepsilon$ である。極限をとると、$d(F(x), F(x')) \le \varepsilon$ となる。</p>
+  <p><strong>1 通りであること。</strong>連続写像は、点列の極限を極限に写すので、$x$ での値は $f(a_n)$ の極限に決まる。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  距離空間の間の写像 $i : X \to Y$ が、どの 2 点についても $d(i(x), i(x')) = d(x, x')$ を満たすとき、$i$ は<strong>距離を保つ</strong>という。距離を保つ写像は、単射である。</p>
+
+<div class="box thm" id="thm-completion">
+  <p class="box-title"><span class="box-kind">定理 8.7</span>完備化の存在と一意性</p>
+  <p>
+    $X$ を空でない距離空間とする。完備距離空間 $\widehat{X}$ と、距離を保つ写像 $i : X \to \widehat{X}$ で、$i(X)$ が $\widehat{X}$ で稠密になるものがある。$\widehat{X}$ を $X$ の<span class="term">完備化</span>という。2 つの完備化の間には、$X$ の点を動かさない、距離を保つ全単射がある。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 点 $x$ を、「$x$ からの距離」という関数で表す。有界な関数の空間は完備なので、その中で閉包をとればよい。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>存在。</strong>点 $p \in X$ を 1 つ決め、$x \in X$ に対して、$X$ 上の関数 $\varphi_x$ を次の式で定める。</p>
+  $$\varphi_x(t) = d(x, t) - d(p, t)$$
+  <p>
+    三角不等式により $|\varphi_x(t)| \le d(x, p)$ なので、$\varphi_x$ は有界で、$B(X)$ に属する。また、$|\varphi_x(t) - \varphi_y(t)| = |d(x, t) - d(y, t)| \le d(x, y)$ で、$t = y$ のとき等号が成り立つ。よって $d_\infty(\varphi_x, \varphi_y) = d(x, y)$ となり、$i(x) = \varphi_x$ は距離を保つ。$\widehat{X}$ を、$B(X)$ の中での $i(X)$ の閉包とする。$B(X)$ は完備なので（例 8.3）、定理 8.4 (1) により $\widehat{X}$ も完備である。</p>
+  <p>
+    <strong>一意性。</strong>$i : X \to Y$ と $j : X \to Z$ を、どちらも完備化とする。$i(x)$ を $j(x)$ に写す写像は、距離を保つので一様連続である。定理 8.6 により、$F : Y \to Z$ に延びる。逆向きに、$j(x)$ を $i(x)$ に写す写像も、$G : Z \to Y$ に延びる。$G \circ F$ は連続で、稠密な $i(X)$ の点を動かさないので、恒等写像である。$F \circ G$ も同じである。よって $F$ は全単射である。$F$ が距離を保つことは、$i(X)$ の点での等式の極限をとれば分かる。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  ハウスドルフの方法は、カントールと同じように、コーシー列そのものを材料にした。差が 0 に近づくコーシー列を同じとみなし、その同値類を新しい点とする。上の証明のほうが短いが、実数をすでに知っていることを使っている。$\mathbb{Q}$ から実数を作る目的には使えない。</p>
+
+<div class="box ex" id="ex-completion">
+  <p class="box-title"><span class="box-kind">例 8.8</span>完備化の例</p>
+  <ul>
+    <li>$\mathbb{Q}$ の完備化は $\mathbb{R}$ である。$(0, 1)$ の完備化は $[0, 1]$ である。一般に、完備距離空間の部分集合の完備化は、その閉包である。</li>
+    <li>$\mathbb{Z}$ に 2 進距離（第 1 章の問 9）を入れて完備化したものを、<strong>2 進整数</strong>の全体といい、$\mathbb{Z}_2$ と書く。差が 2 で何回も割り切れるほど近いので、ふつうの数直線とはまったく違う世界になる（図 8.3、問 8）。</li>
+    <li>$C[0, 1]$ に $d_1$ を入れて完備化すると、不連続な関数も含む空間になる。その点を「関数」として理解するには、新しい積分がいる。段階 3 の「測度とルベーグ積分」で扱う。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 272" width="580" role="img" aria-label="整数を 2、4、8 で割った余りで分けた木"><rect class="panel" x="10" y="10" width="560" height="252" stroke-width="1"/><line class="c1" x1="345" y1="36" x2="237" y2="66" stroke-width="2"/><line class="c2" x1="345" y1="36" x2="453" y2="66" stroke-width="2"/><line class="c1" x1="237" y1="92" x2="183" y2="126" stroke-width="2"/><line class="c2" x1="237" y1="92" x2="291" y2="126" stroke-width="2"/><line class="c1" x1="453" y1="92" x2="399" y2="126" stroke-width="2"/><line class="c2" x1="453" y1="92" x2="507" y2="126" stroke-width="2"/><line class="c1" x1="183" y1="152" x2="156" y2="186" stroke-width="2"/><line class="c2" x1="183" y1="152" x2="210" y2="186" stroke-width="2"/><line class="c1" x1="399" y1="152" x2="372" y2="186" stroke-width="2"/><line class="c2" x1="399" y1="152" x2="426" y2="186" stroke-width="2"/><line class="c1" x1="291" y1="152" x2="264" y2="186" stroke-width="2"/><line class="c2" x1="291" y1="152" x2="318" y2="186" stroke-width="2"/><line class="c1" x1="507" y1="152" x2="480" y2="186" stroke-width="2"/><line class="c2" x1="507" y1="152" x2="534" y2="186" stroke-width="2"/><text x="345" y="31" font-size="14" text-anchor="middle">整数の全体</text><text x="237" y="87" font-size="15" text-anchor="middle">偶数</text><text x="453" y="87" font-size="15" text-anchor="middle">奇数</text><text x="183" y="147" font-size="15" text-anchor="middle">0</text><text x="399" y="147" font-size="15" text-anchor="middle">1</text><text x="291" y="147" font-size="15" text-anchor="middle">2</text><text x="507" y="147" font-size="15" text-anchor="middle">3</text><text x="156" y="207" font-size="15" text-anchor="middle">0</text><text x="372" y="207" font-size="15" text-anchor="middle">1</text><text x="264" y="207" font-size="15" text-anchor="middle">2</text><text x="480" y="207" font-size="15" text-anchor="middle">3</text><text x="210" y="207" font-size="15" text-anchor="middle">4</text><text x="426" y="207" font-size="15" text-anchor="middle">5</text><text x="318" y="207" font-size="15" text-anchor="middle">6</text><text x="534" y="207" font-size="15" text-anchor="middle">7</text><text x="156" y="232" font-size="13" text-anchor="middle">0, 8</text><text x="156" y="252" font-size="13" text-anchor="middle">16, …</text><text x="210" y="232" font-size="13" text-anchor="middle">4, 12</text><text x="210" y="252" font-size="13" text-anchor="middle">20, …</text><text x="264" y="232" font-size="13" text-anchor="middle">2, 10</text><text x="264" y="252" font-size="13" text-anchor="middle">18, …</text><text x="318" y="232" font-size="13" text-anchor="middle">6, 14</text><text x="318" y="252" font-size="13" text-anchor="middle">22, …</text><text x="372" y="232" font-size="13" text-anchor="middle">1, 9</text><text x="372" y="252" font-size="13" text-anchor="middle">17, …</text><text x="426" y="232" font-size="13" text-anchor="middle">5, 13</text><text x="426" y="252" font-size="13" text-anchor="middle">21, …</text><text x="480" y="232" font-size="13" text-anchor="middle">3, 11</text><text x="480" y="252" font-size="13" text-anchor="middle">19, …</text><text x="534" y="232" font-size="13" text-anchor="middle">7, 15</text><text x="534" y="252" font-size="13" text-anchor="middle">23, …</text><text x="20" y="87" font-size="13" text-anchor="start">2 で割る</text><text x="20" y="147" font-size="13" text-anchor="start">4 で割った余り</text><text x="20" y="207" font-size="13" text-anchor="start">8 で割った余り</text><text x="20" y="241" font-size="13" text-anchor="start">属する整数</text></svg></div>
+  <figcaption>
+    <b>図 8.3</b>2 進距離で見た整数。上から順に、2, 4, 8 で割った余りで分けた。下で枝分かれする数どうしほど近い。整数でない 2 進整数は、どこまでも下へ続く道のうち、どの整数にも対応しないものである。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="contraction"><span class="sec-no">5</span>縮小写像の原理と、微分方程式</h2>
+
+<p>
+  「解析 II」の第 5 章で、$\mathbb{R}^n$ の閉集合の上の縮小写像には不動点があることを示した。証明で使ったのは、三角不等式と、コーシー列が収束することだけだった。だから、どの完備距離空間でも成り立つ。</p>
+
+<div class="box thm" id="thm-contraction">
+  <p class="box-title"><span class="box-kind">定理 8.9</span>縮小写像の原理</p>
+  <p>
+    $X$ を空でない完備距離空間とし、$T : X \to X$ とする。ある $0 \le q \lt 1$ があって、すべての $x, y \in X$ で $d(T(x), T(y)) \le q\,d(x, y)$ となるなら、$T(p) = p$ となる点 $p$ がただ 1 つある。どの $x_0$ から始めても、$x_{k+1} = T(x_k)$ で定まる点列は $p$ に収束し、次が成り立つ。</p>
+  $$d(x_k, p) \le \frac{q^k}{1 - q}\,d(x_1, x_0)$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>くり返し使うと、$d(x_{k+1}, x_k) \le q^k d(x_1, x_0)$ である。$l \gt k$ なら、三角不等式により、次が成り立つ。</p>
+  $$d(x_l, x_k) \le (q^k + \cdots + q^{l-1})\,d(x_1, x_0) \le \frac{q^k}{1 - q}\,d(x_1, x_0)$$
+  <p>
+    よって $(x_k)$ はコーシー列で、ある点 $p$ に収束する。$T$ は連続なので、$T(p) = \lim T(x_k) = \lim x_{k+1} = p$ である。上の式で $l \to \infty$ とすると、誤差の評価が得られる。$p'$ も不動点なら、$d(p, p') = d(T(p), T(p')) \le q\,d(p, p')$ で、$q \lt 1$ なので $d(p, p') = 0$ である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  今度は、$X$ の点が関数でもよい。微分方程式 $y' = f(x, y)$ を、初期条件 $y(0) = c$ のもとで解くことを考える。両辺を積分すると、次の式になる。</p>
+$$y(x) = c + \int_0^x f(t, y(t))\,dt$$
+<p>
+  逆に、連続関数 $y$ がこの式を満たせば、右辺は微分できて、$y$ は微分方程式の解になる。右辺を $T(y)$ と書けば、解とは $T$ の不動点のことである。</p>
+
+<div class="box thm" id="thm-picard">
+  <p class="box-title"><span class="box-kind">定理 8.10</span>微分方程式の解の存在と一意性</p>
+  <p>
+    $f$ は $[0, a] \times \mathbb{R}$ 上の連続関数で、ある $L \gt 0$ について、いつも $|f(x, y) - f(x, z)| \le L|y - z|$ を満たすとする。どんな $c$ についても、$y' = f(x, y)$, $y(0) = c$ を満たす $[0, a]$ 上の関数 $y$ が、ただ 1 つある。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $C[0, a]$ に、右へ行くほど軽く測る距離を入れると、$T$ が縮小写像になる。</p>
+  <p>
+    <span class="proof-head">証明</span>$y, z \in C[0, a]$ に対し、次のように定める。</p>
+  $$d(y, z) = \max_{0 \le x \le a} e^{-2Lx}|y(x) - z(x)|$$
+  <p>
+    $e^{-2La}d_\infty \le d \le d_\infty$ なので、$d$ でのコーシー列や収束は、$d_\infty$ でのものと同じである。よって、$C[0, a]$ は $d$ についても完備である。$|y(t) - z(t)| \le e^{2Lt}d(y, z)$ なので、次のように評価できる。</p>
+  $$\begin{aligned} |T(y)(x) - T(z)(x)| &\le \int_0^x L|y(t) - z(t)|\,dt \\ &\le L\,d(y, z)\int_0^x e^{2Lt}\,dt \\ &\le \tfrac{1}{2}e^{2Lx}d(y, z) \end{aligned}$$
+  <p>両辺に $e^{-2Lx}$ を掛けて最大値をとると、$d(T(y), T(z)) \le \frac{1}{2}d(y, z)$ となる。定理 8.9 により、$T$ の不動点がただ 1 つある。<span class="qed">∎</span></p>
+</div>
+
+<div class="widget" id="picard">
+  <p class="widget-title"><span class="tag">図 8.4 操作できます</span>関数を、関数に写していく</p>
+  <p class="note">青が $k$ 回目の関数 $y_k = T(y_{k-1})$、茶色の点線が本当の解 $y$ である。どちらの関数から始めても、解に近づく。差は、定理 8.10 の証明の距離 $d$（$L = 1$）で測る。</p>
+  <div class="row two">
+    <span><label for="picard-f">方程式 </label><select id="picard-f">
+      <option value="0">y′ = y</option>
+      <option value="1" selected>y′ = cos y</option>
+      <option value="2">y′ = x − y</option>
+    </select></span>
+    <span><label for="picard-s">始まり </label><select id="picard-s">
+      <option value="0">いつも 1 の関数</option>
+      <option value="1" selected>波打つ関数</option>
+    </select></span>
+    <span><label for="picard-k">k = <output id="picard-k-out" for="picard-k"></output></label><input type="range" id="picard-k" min="0" max="8" step="1" value="1"></span>
+  </div>
+  <svg id="picard-svg" viewBox="0 0 600 280" role="img" aria-label="逐次近似の関数と、微分方程式の解のグラフ"></svg>
+  <p class="verdict ok" id="picard-verdict" role="status"></p>
+</div>
+
+<div class="box ex" id="ex-lipschitz">
+  <p class="box-title"><span class="box-kind">例 8.11</span>仮定を外すと、何が起きるか</p>
+  <p>定理 8.10 の、$L$ についての仮定を、<strong>リプシッツ条件</strong>という。</p>
+  <ul>
+    <li>
+      <strong>解が 1 つとは限らない。</strong>$y' = 3\sqrt[3]{y^2}$, $y(0) = 0$ は、$y = 0$ と $y = x^3$ の 2 つの解をもつ。右辺は連続だが、$y = 0$ の近くで、傾きがいくらでも大きくなる。</li>
+    <li>
+      <strong>解が途中で終わることがある。</strong>$y' = y^2$, $y(0) = 1$ の解は $y = \frac{1}{1 - x}$ で、$x = 1$ の手前で無限に大きくなる。$y$ が大きいほど $y^2$ の傾きが大きく、全体に通用する $L$ がない。</li>
+  </ul>
+</div>
+
+<p>
+  1 つ目の例では、一意性は破れたが、解はある。右辺が連続なだけでも、0 の近くでは、解が少なくとも 1 つ存在する。このことは、第 9 章で、関数の空間のコンパクト性を使って証明する。</p>
+
+<!-- ================================================================ -->
+<h2 id="baire"><span class="sec-no">6</span>ベールの定理</h2>
+
+<p>
+  $\mathbb{R}$ から 1 点を除いても、残りは稠密である。可算個の点を除いても、やはり稠密である。では、可算個の「やせた」集合を除いたら、どうだろうか。</p>
+
+<div class="box def" id="def-meager">
+  <p class="box-title"><span class="box-kind">定義 8.12</span>疎、第一類</p>
+  <p>
+    位相空間 $X$ の部分集合 $A$ の閉包 $\overline{A}$ が、空でない開集合を含まないとき、$A$ は<span class="term">疎</span>であるという。可算個の疎な集合の和集合で表せる集合を、<span class="term">第一類</span>の集合という。</p>
+</div>
+
+<p>
+  $\mathbb{R}$ の中で、1 点の集合、$\mathbb{Z}$、カントール集合は疎である。$\mathbb{Q}$ は、疎ではないが、第一類である。$A$ が疎であることは、$X \setminus \overline{A}$ が稠密な開集合であることと同値である。</p>
+
+<div class="box thm" id="thm-baire">
+  <p class="box-title"><span class="box-kind">定理 8.13</span>ベールの定理</p>
+  <p>$X$ を空でない完備距離空間とする。</p>
+  <ul>
+    <li>(1) $U_1, U_2, \dots$ が $X$ の稠密な開集合なら、$\bigcap_n U_n$ は稠密である。</li>
+    <li>(2) 第一類の集合の補集合は、稠密である。とくに、$X$ 自身は第一類でない。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: どの開集合の中からも出発して、$U_1$ の中、$U_2$ の中、…と、閉じた球を次々に小さくとっていく。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $V$ を空でない開集合とし、$V$ が $\bigcap_n U_n$ と交わることを示す。$U_1$ は稠密なので、$V \cap U_1$ は空でない開集合である。そこで、点 $x_1$ と $0 \lt r_1 \le 1$ を、$d(x, x_1) \le r_1$ となる点の全体 $F_1$ が $V \cap U_1$ に含まれるようにとる。$U_2$ は稠密なので、$B(x_1, r_1) \cap U_2$ も空でない開集合である。点 $x_2$ と $0 \lt r_2 \le \frac{1}{2}$ を、$d(x, x_2) \le r_2$ となる点の全体 $F_2$ が $B(x_1, r_1) \cap U_2$ に含まれるようにとる。これをくり返す。</p>
+  <p>
+    $F_1 \supset F_2 \supset \cdots$ は空でない閉集合の列で、$F_n$ の直径は $\frac{2}{n}$ 以下である。定理 8.5 により、すべての $F_n$ に属する点 $a$ がある。$a \in F_1 \subset V$ で、どの $n$ についても $a \in F_n \subset U_n$ である。</p>
+  <p>
+    (2) 第一類の集合 $\bigcup_n A_n$（$A_n$ は疎）の補集合は、$\bigcap_n (X \setminus \overline{A_n})$ を含む。(1) により、これは稠密である。$X$ は空でないので、稠密な集合も空でない。よって、$X$ は第一類でない。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 570 320" width="570" role="img" aria-label="開集合 V の中で、線を避けながら小さくなる円板"><rect class="panel" x="10" y="10" width="550" height="300" stroke-width="1"/><circle class="line" cx="285" cy="160" r="140" stroke-width="1.8" stroke-dasharray="6 5" style="fill:none"/><circle class="c1" cx="241.2" cy="210.0" r="65.0" stroke-width="2" style="fill:var(--shade);fill-opacity:0.5"/><circle class="c2" cx="257.5" cy="187.5" r="22.5" stroke-width="2" style="fill:var(--shade-2);fill-opacity:0.5"/><circle class="c1" cx="267.5" cy="183.8" r="6.9" stroke-width="2" style="fill:var(--shade);fill-opacity:0.5"/><line class="line-muted" x1="97.5" y1="47.5" x2="497.5" y2="260.0" stroke-width="2.4"/><line class="line-muted" x1="135.0" y1="160.0" x2="425.0" y2="297.0" stroke-width="2.4"/><line class="line-muted" x1="216.2" y1="122.5" x2="303.8" y2="253.8" stroke-width="2.4"/><text x="400" y="42" font-size="17" text-anchor="middle" style="font-style:italic">V</text><text x="232" y="262" font-size="16" text-anchor="middle" style="font-style:italic">F<tspan dy="4" font-size="11">1</tspan></text><text x="220" y="180" font-size="16" text-anchor="middle" style="font-style:italic">F<tspan dy="4" font-size="11">2</tspan></text><text x="512" y="258" font-size="16" text-anchor="middle" style="font-style:italic">A<tspan dy="4" font-size="11">1</tspan></text><text x="440" y="294" font-size="16" text-anchor="middle" style="font-style:italic">A<tspan dy="4" font-size="11">2</tspan></text><text x="318" y="272" font-size="16" text-anchor="middle" style="font-style:italic">A<tspan dy="4" font-size="11">3</tspan></text></svg></div>
+  <figcaption>
+    <b>図 8.5</b>ベールの定理の証明。$V$ の中で、疎な集合（灰色の線）を 1 本ずつ避けながら、閉じた円板を小さくしていく。円板は、どの線とも交わらない 1 点に縮む。</figcaption>
+</figure>
+
+<p>
+  ベールの定理は、<strong>存在証明の道具</strong>である。欲しいものの条件を可算個に分け、どの条件も「稠密な開集合」で満たされることを示せば、すべてを満たすものが、たくさんあることになる。</p>
+
+<div class="box ex" id="ex-uncountable">
+  <p class="box-title"><span class="box-kind">例 8.14</span>孤立した点のない完備距離空間は、非可算である</p>
+  <p>
+    $\{x\}$ が開集合となる点 $x$ を、孤立した点という。$X$ を、孤立した点のない、空でない完備距離空間とする。1 点の集合は閉集合で、空でない開集合を含まないので、疎である。$X$ が可算なら、$X$ は第一類になり、定理 8.13 に反する。</p>
+  <ul>
+    <li>$\mathbb{R}$ は非可算である。カントールの定理の、別の証明になっている。</li>
+    <li>カントール集合（例 7.10）も、コンパクトなので完備であり、孤立した点をもたない。よって非可算である。区間の端として残る点は可算個しかないので、ほとんどの点は端の点ではない。</li>
+    <li>$\mathbb{Q}$ のふつうの位相は、<strong>どんな完備な距離でも表せない</strong>。$\mathbb{Q}$ は可算で、孤立した点がないからである。</li>
+  </ul>
+</div>
+
+<h3>ふつうの連続関数は、どこでも微分できない</h3>
+
+<p>
+  「解析 I」と「解析 II」で、至る所で微分できない連続関数の例を見た。手間をかけて作った、特別な関数に見えたかもしれない。実は、逆である。</p>
+
+<div class="box thm" id="thm-nowhere">
+  <p class="box-title"><span class="box-kind">定理 8.15</span>至る所で微分できない連続関数は、ふつうである</p>
+  <p>
+    $C[0, 1]$ に距離 $d_\infty$ を入れる。少なくとも 1 点で微分できる関数の全体は、第一類の集合である。したがって、至る所で微分できない連続関数の全体は、$C[0, 1]$ で稠密である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 1 点で微分できれば、その点から見た傾きは有界である。傾きが $n$ 以下の点をもつ関数の全体が、疎であることを示す。</p>
+  <p>
+    <span class="proof-head">証明</span>自然数 $n$ に対し、次の条件を満たす $f \in C[0, 1]$ の全体を $F_n$ とする。ある $x \in [0, 1]$ があって、すべての $y \in [0, 1]$ で $|f(y) - f(x)| \le n|y - x|$ となる。</p>
+  <p>
+    <strong>どこかで微分できる関数は、ある $F_n$ に属する。</strong>$f$ が $x$ で微分できるなら、傾き $\frac{f(y) - f(x)}{y - x}$ は、$x$ の近くでは有界である。$x$ から離れたところでは、分母が 0 に近づかず、分子は有界なので、やはり有界である。</p>
+  <p>
+    <strong>$F_n$ は閉集合である。</strong>$f_k \in F_n$ が $f$ に一様収束するとし、$f_k$ の条件を満たす点を $x_k$ とする。$[0, 1]$ はコンパクトなので、部分列に取り替えて、$x_k \to x$ としてよい。$f_k(x_k) \to f(x)$ である。$|f_k(x_k) - f(x)| \le d_\infty(f_k, f) + |f(x_k) - f(x)|$ だからである。$|f_k(y) - f_k(x_k)| \le n|y - x_k|$ の極限をとると、$|f(y) - f(x)| \le n|y - x|$ となるので、$f \in F_n$ である。</p>
+  <p>
+    <strong>$F_n$ は、空でない開集合を含まない。</strong>$f \in C[0, 1]$ と $\varepsilon \gt 0$ をとり、$f$ との差が $\varepsilon$ より小さく、$F_n$ に属さない関数を作る。$f$ は一様連続なので、$[0, 1]$ を細かく等分して $f$ のグラフの上の点を線分で結べば、$d_\infty(f, g) \lt \frac{\varepsilon}{2}$ となる折れ線の関数 $g$ ができる。$g$ の線分の傾きの絶対値の最大値を $M$ とする。次に、値が 0 と $\frac{\varepsilon}{3}$ の間を往復し、傾きがいつも $\pm s$（$s \gt M + n$）である折れ線の関数 $h$ をとる。$d_\infty(f, g + h) \lt \varepsilon$ である。</p>
+  <p>
+    $g + h$ も折れ線で、どの線分の傾きの絶対値も $s - M$ 以上で、$s - M \gt n$ である。どの $x$ についても、$x$ を含む線分の上の別の点 $y$ をとれば、$|(g + h)(y) - (g + h)(x)| \gt n|y - x|$ となる。よって、$g + h \notin F_n$ である。</p>
+  <p>以上により、$F_n$ は疎である。どこかで微分できる関数の全体は $\bigcup_n F_n$ に含まれるので、第一類である。$C[0, 1]$ は完備なので、定理 8.13 (2) が使える。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 256" width="580" role="img" aria-label="なめらかな関数と、そのすぐ近くの急な折れ線"><rect class="panel" x="10" y="10" width="560" height="236" stroke-width="1"/><line class="line" x1="40" y1="222" x2="548" y2="222" stroke-width="1.4"/><line class="line" x1="40" y1="222" x2="40" y2="20" stroke-width="1.4"/><path class="c1" stroke-width="1.8" stroke-linejoin="round" d="M40.0 130.0L48.3 105.0L56.7 120.1L65.0 95.1L73.3 110.1L81.7 85.1L90.0 100.2L98.3 76.4L106.7 92.7L115.0 68.9L123.3 85.2L131.7 61.5L140.0 77.7L148.3 56.1L156.7 74.5L165.0 52.9L173.3 71.2L181.7 49.6L190.0 68.0L198.3 48.9L206.7 69.7L215.0 50.6L223.3 71.4L231.7 52.3L240.0 73.1L248.3 56.1L256.7 79.1L265.0 62.1L273.3 85.1L281.7 68.1L290.0 91.1L298.3 75.4L306.7 99.7L315.0 84.0L323.3 108.2L331.7 92.5L340.0 116.8L348.3 101.1L356.7 125.5L365.0 109.8L373.3 134.1L381.7 118.4L390.0 142.8L398.3 125.9L406.7 149.1L415.0 132.2L423.3 155.4L431.7 138.5L440.0 161.7L448.3 142.7L456.7 163.8L465.0 144.8L473.3 165.9L481.7 146.9L490.0 168.0L498.3 146.6L506.7 165.1L515.0 143.7L523.3 162.3L531.7 140.9L540.0 159.5" style="fill:none"/><path class="c2" stroke-width="2.8" stroke-linejoin="round" d="M40.0 130.0L45.0 126.9L50.0 123.8L55.0 120.7L60.0 117.6L65.0 114.6L70.0 111.6L75.0 108.7L80.0 105.8L85.0 102.9L90.0 100.2L95.0 97.5L100.0 94.9L105.0 92.4L110.0 89.9L115.0 87.6L120.0 85.4L125.0 83.3L130.0 81.3L135.0 79.4L140.0 77.7L145.0 76.1L150.0 74.6L155.0 73.3L160.0 72.1L165.0 71.0L170.0 70.1L175.0 69.4L180.0 68.8L185.0 68.3L190.0 68.0L195.0 67.8L200.0 67.8L205.0 68.0L210.0 68.3L215.0 68.7L220.0 69.3L225.0 70.1L230.0 70.9L235.0 72.0L240.0 73.1L245.0 74.4L250.0 75.8L255.0 77.3L260.0 79.0L265.0 80.8L270.0 82.6L275.0 84.6L280.0 86.7L285.0 88.9L290.0 91.1L295.0 93.5L300.0 95.9L305.0 98.3L310.0 100.9L315.0 103.4L320.0 106.1L325.0 108.7L330.0 111.4L335.0 114.1L340.0 116.8L345.0 119.5L350.0 122.2L355.0 124.9L360.0 127.6L365.0 130.2L370.0 132.8L375.0 135.4L380.0 137.9L385.0 140.4L390.0 142.8L395.0 145.1L400.0 147.3L405.0 149.5L410.0 151.5L415.0 153.5L420.0 155.4L425.0 157.1L430.0 158.8L435.0 160.3L440.0 161.7L445.0 162.9L450.0 164.1L455.0 165.1L460.0 165.9L465.0 166.6L470.0 167.2L475.0 167.6L480.0 167.9L485.0 168.0L490.0 168.0L495.0 167.8L500.0 167.5L505.0 167.0L510.0 166.3L515.0 165.6L520.0 164.6L525.0 163.5L530.0 162.3L535.0 161.0L540.0 159.5" style="fill:none"/><text x="40" y="242" font-size="14" text-anchor="middle">0</text><text x="540" y="242" font-size="14" text-anchor="middle">1</text><text x="345" y="58" font-size="16" text-anchor="middle" style="font-style:italic">g + h</text><text x="226" y="112.935" font-size="17" text-anchor="middle" style="font-style:italic">f</text></svg></div>
+  <figcaption>
+    <b>図 8.6</b>なめらかな関数 $f$（茶色）のすぐ近くに、急な折れ線の関数 $g + h$（青）がある。高さの差は小さいのに、傾きはどこでも急である。</figcaption>
+</figure>
+
+<p>
+  この証明は、至る所で微分できない関数を 1 つも書き下していない。それでも、どんな連続関数のどんなに近くにも、そのような関数があると分かる。式で書ける関数ばかり見ていると、なめらかな関数がふつうに思えるが、連続関数の空間の中では、少しでも微分できる関数のほうが例外なのである。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>完備な空間では、有界な閉集合はコンパクトである</p>
+  <p>
+    正しくない。$\ell^2$ は完備だが（問 4）、$\sum x_n^2 \le 1$ を満たす点の全体はコンパクトでない（例 6.15）。コンパクトであるには、有界なだけでなく、全有界でなければならない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>縮小写像は、いつも不動点をもつ</p>
+  <p>
+    完備でなければ、正しくない。$X = (0, 1]$, $T(x) = \frac{x}{2}$ は $q = \frac{1}{2}$ の縮小写像だが、$X$ の中に不動点はない。行き先の 0 が欠けているからである。$T$ が $X$ を $X$ の中に写すことも、確かめる必要がある。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>完備な空間では、減っていく空でない閉集合の共通部分は、空でない</p>
+  <p>
+    直径が 0 に収束しなければ、正しくない。$\mathbb{R}$ の $F_n = [n, \infty)$ の共通部分は空である。有界であっても十分でない。無限集合 $\{x_1, x_2, \dots\}$ に離散距離を入れると、$F_n = \{x_n, x_{n+1}, \dots\}$ は直径 1 の閉集合だが、共通部分は空である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>第一類の集合は、どんな意味でも小さい</p>
+  <p>
+    正しくない。$\mathbb{R}$ は、第一類の集合と、「長さの合計がいくらでも小さい区間の列で覆える集合」の、2 つの和集合として表せる（問 10）。長さで見れば、第一類の集合のほうがほとんど全部を占めることがある。「ほとんどすべて」の意味は、位相で測るか、長さで測るかで変わる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の距離空間は、完備か。(a) と (b) の距離は、数直線のふつうの距離とする。</p>
+  <ol type="a">
+    <li>$\mathbb{Z}$</li>
+    <li>$\left\{1, \frac{1}{2}, \frac{1}{3}, \dots\right\}$</li>
+    <li>自然数の全体に、距離 $d(m, n) = \left|\frac{1}{m} - \frac{1}{n}\right|$ を入れた空間</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 完備である。$\mathbb{R}$ の閉集合だからである。コーシー列が、ある番号から先で動かなくなることからも分かる。</p>
+      <p>(b) 完備でない。$\frac{1}{n}$ はコーシー列だが、行き先の 0 が属さない。</p>
+      <p>(c) 完備でない。$n$ を $\frac{1}{n}$ に写す写像は、(b) の空間への距離を保つ全単射なので、2 つは同じ空間とみなせる。なお、(a) の一部である自然数の全体と、(c) は、どちらも離散位相をもつ。位相が同じでも、完備かどうかは違う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$X$ と $Y$ を完備距離空間とする。$X \times Y$ は、次の距離について完備であることを示せ。</p>
+  $$d((x, y), (x', y')) = \max\{d(x, x'), d(y, y')\}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$((x_n, y_n))$ をコーシー列とする。$d(x_m, x_n)$ も $d(y_m, y_n)$ も $d((x_m, y_m), (x_n, y_n))$ 以下なので、$(x_n)$ と $(y_n)$ はコーシー列である。それぞれ $x$, $y$ に収束する。$\max\{d(x_n, x), d(y_n, y)\} \to 0$ なので、$(x_n, y_n)$ は $(x, y)$ に収束する。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>方程式 $x = 1 + \frac{1}{2}\sin x$ を考える。</p>
+  <ol type="a">
+    <li>実数の解が、ただ 1 つあることを示せ。</li>
+    <li>$x_0 = 0$ から始めて、$x_{k+1} = 1 + \frac{1}{2}\sin x_k$ とする。誤差が $\frac{1}{1000}$ 以下であることが、定理 8.9 の評価で保証されるのは、何回目からか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $T(x) = 1 + \frac{1}{2}\sin x$ とする。$|T'(x)| = \frac{1}{2}|\cos x| \le \frac{1}{2}$ なので、平均値の定理により、$T$ は $q = \frac{1}{2}$ の縮小写像である。$\mathbb{R}$ は完備なので、定理 8.9 が使える。</p>
+      <p>(b) $x_1 = 1$ なので、$|x_k - p| \le \frac{1/2^k}{1 - 1/2} \cdot 1 = \frac{1}{2^{k-1}}$ である。$2^{10} = 1024$ なので、$k = 11$ からである。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$\ell^2$（第 1 章の問 8）は完備であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$\ell^2$ のコーシー列の $k$ 番目の点を $x^{(k)} = (x^{(k)}_1, x^{(k)}_2, \dots)$ と書く。どの $i$ についても $|x^{(k)}_i - x^{(l)}_i| \le d(x^{(k)}, x^{(l)})$ なので、$k$ を動かした実数列 $(x^{(k)}_i)$ はコーシー列で、ある数 $x_i$ に収束する。$x = (x_1, x_2, \dots)$ とおく。</p>
+      <p>$\varepsilon \gt 0$ に対し、$k, l \ge K$ なら $d(x^{(k)}, x^{(l)}) \lt \varepsilon$ とする。どの $N$ についても、次が成り立つ。</p>
+      $$\sum_{i=1}^{N} \left(x^{(k)}_i - x^{(l)}_i\right)^2 \lt \varepsilon^2$$
+      <p>
+        有限和なので、$l \to \infty$ として、$\sum_{i=1}^{N} (x^{(k)}_i - x_i)^2 \le \varepsilon^2$ となる。$N \to \infty$ とすると、$\sum_{i=1}^{\infty} (x^{(k)}_i - x_i)^2 \le \varepsilon^2$ である。よって、$x^{(k)} - x$ は $\ell^2$ に属し、$x$ も $\ell^2$ に属する。また、$k \ge K$ なら $d(x^{(k)}, x) \le \varepsilon$ なので、$x^{(k)} \to x$ である。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>（積分方程式）$g$ を $[0, 1]$ 上の連続関数、$k$ を $[0, 1] \times [0, 1]$ 上の連続関数とし、いつも $|k(x, t)| \le q \lt 1$ とする。</p>
+  <ol type="a">
+    <li>次の式を満たす連続関数 $f$ が、ただ 1 つあることを示せ。</li>
+  </ol>
+  $$f(x) = g(x) + \int_0^1 k(x, t)f(t)\,dt$$
+  <ol type="a" start="2">
+    <li>$g(x) = x$, $k(x, t) = \frac{1}{2}xt$ のとき、$f$ を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 右辺を $T(f)$ とする。$k$ は一様連続なので、$T(f)$ は連続関数である。どの $x$ でも、次が成り立つ。</p>
+      $$|T(f)(x) - T(h)(x)| \le \int_0^1 q|f(t) - h(t)|\,dt \le q\,d_\infty(f, h)$$
+      <p>よって $T$ は縮小写像である。$C[0, 1]$ は $d_\infty$ について完備なので、定理 8.9 により、不動点がただ 1 つある。<span class="qed">∎</span></p>
+      <p>
+        (b) $c = \int_0^1 tf(t)\,dt$ とおくと、$f(x) = x + \frac{c}{2}x = \left(1 + \frac{c}{2}\right)x$ である。これを $c$ の式に代入すると、$c = \frac{1}{3}\left(1 + \frac{c}{2}\right)$ なので、$c = \frac{2}{5}$ である。よって、$f(x) = \frac{6}{5}x$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$X$ を空でない完備距離空間、$T : X \to X$ を写像とする。$T$ を $m$ 回くり返した写像 $T^m$ が縮小写像なら、$T$ はただ 1 つの不動点をもつことを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$T^m$ の、ただ 1 つの不動点を $p$ とする。$T^m(T(p)) = T(T^m(p)) = T(p)$ なので、$T(p)$ も $T^m$ の不動点である。1 つしかないので、$T(p) = p$ である。$T$ の不動点は $T^m$ の不動点でもあるので、ほかにはない。<span class="qed">∎</span></p>
+      <p>
+        $T$ が縮小写像であることも、連続であることも仮定していない。定理 8.10 は、この形を使って、$d_\infty$ のままで証明することもできる。「解析 II」第 1 章の問 9 のように、$m$ 回くり返すと $\frac{(La)^m}{m!}$ 倍以下に縮むからである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$(X, d)$ を完備距離空間、$U$ を、$X$ と異なる空でない開集合とする。$x \in U$ に対し、$r(x) = d(x, X \setminus U)$ とおく（定理 5.4 の証明の記号）。$U$ の上の距離を、次の式で定める。</p>
+  $$d'(x, y) = d(x, y) + \left|\frac{1}{r(x)} - \frac{1}{r(y)}\right|$$
+  <ol type="a">
+    <li>$d'$ は、$U$ の相対位相を定めることを示せ。</li>
+    <li>$U$ は $d'$ について完備であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $d'$ が距離であることは、すぐに分かる。$X \setminus U$ は閉集合なので、$U$ の上で $r(x) \gt 0$ であり、$r$ は連続である。$d(x_n, x) \to 0$ なら $\frac{1}{r(x_n)} \to \frac{1}{r(x)}$ なので、$d'(x_n, x) \to 0$ である。逆は $d \le d'$ から分かる。収束する点列が同じなので、閉集合も同じであり（定理 1.15）、位相は同じである。</p>
+      <p>
+        (b) $(x_n)$ を $d'$ についてのコーシー列とする。$d \le d'$ なので、$d$ についてもコーシー列で、ある $x \in X$ に $d$ で収束する。また、$\frac{1}{r(x_n)}$ も実数のコーシー列なので、有界である。よって、ある $\eta \gt 0$ について、いつも $r(x_n) \ge \eta$ となる。$x \notin U$ なら $r(x_n) \le d(x_n, x) \to 0$ となって矛盾するので、$x \in U$ である。(a) により、$d'(x_n, x) \to 0$ である。<span class="qed">∎</span></p>
+      <p>完備でない $(0, 1)$ にも、同じ位相を定める完備な距離がある。したがって、ベールの定理は、完備距離空間の開集合でも成り立つ。一方、例 8.14 で見たように、$\mathbb{Q}$ では、どう工夫しても完備な距離は作れない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（2 進整数）$\mathbb{Z}$ に 2 進距離 $d$ を入れ、その完備化を $\mathbb{Z}_2$ とする。</p>
+  <ol type="a">
+    <li>$x_n = 1 + 4 + 4^2 + \cdots + 4^{n-1}$ とする。$(x_n)$ はコーシー列だが、$\mathbb{Z}$ の中では収束しないことを示せ。</li>
+    <li>$\mathbb{Z}_2$ はコンパクトであることを示せ。</li>
+    <li>$\mathbb{Z}_2$ は非可算であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $m \gt n$ なら、$x_m - x_n = 4^n + \cdots + 4^{m-1}$ は $4^n$ で割り切れるので、$d(x_m, x_n) \le 4^{-n}$ である。よって、コーシー列である。整数 $x$ に収束したとする。$3x_n = 4^n - 1$ なので、$d(3x_n, -1) = 4^{-n} \to 0$ である。一方、$d(3x_n, 3x) = d(x_n, x) \to 0$ である。極限は 1 つなので、$3x = -1$ となるが、このような整数はない。</p>
+      <p>
+        (b) $\mathbb{Z}_2$ は完備なので、全有界であることを示せばよい。$\varepsilon \gt 0$ に対し、$2^{-n} \lt \varepsilon$ となる $n$ をとる。どの整数も、0 から $2^n - 1$ までの整数のどれかとの差が $2^n$ で割り切れるので、その距離は $2^{-n}$ 以下である。$\mathbb{Z}_2$ の中で、0 から $2^n - 1$ までの整数を中心とする、半径 $2^{-n}$ の閉じた球の和集合を考える。これは $\mathbb{Z}$ を含む閉集合なので、$\mathbb{Z}_2$ 全体である。よって、$2^n$ 個の半径 $\varepsilon$ の開球で覆える。</p>
+      <p>
+        (c) 孤立した点がないことを示せば、例 8.14 により非可算である。$\mathbb{Z}$ は稠密なので、空でない開集合は整数 $x$ を含む。$x + 2^n$ は $x$ と違う整数で、$x$ に収束するので、その開集合は 2 点以上を含む。<span class="qed">∎</span></p>
+      <p>(a) の極限は、3 倍すると $-1$ になる。2 進整数の世界には、$-\frac{1}{3}$ があり、$1 + 4 + 16 + \cdots = -\frac{1}{3}$ である。等比級数の公式に 4 を代入した式が、そのまま正しい。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（連続な点の集合）関数 $f : \mathbb{R} \to \mathbb{R}$ が連続である点の全体を $C$ とする。</p>
+  <ol type="a">
+    <li>$C$ は、可算個の開集合の共通部分で表せることを示せ。</li>
+    <li>有理数では連続で、無理数では不連続である関数はないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 自然数 $n$ に対し、$x$ を含むある開区間 $V$ の中のすべての $y, z$ で $|f(y) - f(z)| \lt \frac{1}{n}$ となる点 $x$ の全体を $U_n$ とする。$x \in U_n$ なら、その $V$ の点もすべて $U_n$ に属するので、$U_n$ は開集合である。$f$ が $x$ で連続なら、$x$ はどの $U_n$ にも属する。逆に、$x$ がどの $U_n$ にも属せば、$z = x$ として、$f$ は $x$ で連続である。よって、$C = \bigcap_n U_n$ である。</p>
+      <p>
+        (b) $C = \mathbb{Q}$ とする。(a) の $U_n$ は $\mathbb{Q}$ を含むので、稠密な開集合である。有理数 $q$ ごとに、$\mathbb{R} \setminus \{q\}$ も稠密な開集合である。これらは全部で可算個なので、定理 8.13 により、共通部分は稠密である。ところが、共通部分は $\mathbb{Q} \cap (\mathbb{R} \setminus \mathbb{Q}) = \emptyset$ である。これは矛盾である。<span class="qed">∎</span></p>
+      <p>逆の、無理数では連続で、有理数では不連続である関数はある。既約分数 $\frac{p}{q}$（$q \gt 0$）で値 $\frac{1}{q}$、無理数で値 0 をとる関数である。分母が決まった数以下の分数は、どの有界な区間にも有限個しかないからである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（2 つの「小ささ」）有理数の全体に番号をつけて、$q_1, q_2, q_3, \dots$ とする。自然数 $k$ に対し、次のようにおく。</p>
+  $$U_k = \bigcup_{n=1}^{\infty} \left(q_n - \frac{1}{2^{n+k}},\ q_n + \frac{1}{2^{n+k}}\right), \qquad G = \bigcap_{k=1}^{\infty} U_k$$
+  <ol type="a">
+    <li>どんな $\varepsilon \gt 0$ についても、$G$ は、長さの合計が $\varepsilon$ 以下の開区間の列で覆えることを示せ。</li>
+    <li>$\mathbb{R} \setminus G$ は第一類であることを示せ。</li>
+    <li>$G$ は非可算であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $G \subset U_k$ である。$U_k$ を作る区間の長さの合計は $\sum_{n=1}^{\infty} \frac{2}{2^{n+k}} = \frac{2}{2^k}$ なので、$k$ を大きくとればよい。</p>
+      <p>(b) $U_k$ は $\mathbb{Q}$ を含むので、稠密な開集合である。その補集合は、疎な閉集合である。$\mathbb{R} \setminus G = \bigcup_k (\mathbb{R} \setminus U_k)$ なので、第一類である。</p>
+      <p>(c) $G$ が可算なら、$G$ は第一類である。(b) と合わせると、$\mathbb{R}$ 全体が第一類になり、定理 8.13 に反する。<span class="qed">∎</span></p>
+      <p>$G$ は、長さで測ると無視できるほど小さいが、位相で測ると「ほとんどすべて」である。残りの $\mathbb{R} \setminus G$ は、その逆である。「長さの合計がいくらでも小さい区間の列で覆える」という条件は、「測度とルベーグ積分」の出発点になる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>どのコーシー列も収束する距離空間を、完備という。$\mathbb{R}^n$ や、$d_\infty$ を入れた $C[a, b]$ は完備である。完備性は、位相ではなく距離の性質である。</li>
+    <li>どの距離空間も、完備な距離空間に稠密に埋め込める。その完備化は、実質的に 1 つしかない。</li>
+    <li>完備距離空間の縮小写像は、ただ 1 つの不動点をもつ。リプシッツ条件を満たす微分方程式の解の存在と一意性は、ここから出る。</li>
+    <li>完備距離空間では、可算個の稠密な開集合の共通部分は、稠密である（ベールの定理）。</li>
+    <li>至る所で微分できない連続関数は、$C[0, 1]$ の中で稠密である。どこかで微分できる関数のほうが例外である。</li>
+  </ul>
+</div>
+
+<p>
+  この章では、関数の空間 $C[a, b]$ が、距離空間として活躍した。完備であることは分かったが、コンパクトな部分集合はどのようなものだろうか。有界な閉集合というだけでは足りない。次の最後の章では、この問いに完全な答えを与え、リプシッツ条件のない微分方程式にも解があることを証明する。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。カントールの 1872 年の構成は、「解析 I」の第 3 章の出典で確かめた。</p>
+
+<ul class="refs">
+  <li>"Complete metric spaces", ModernMath. <a href="https://modernmath.com/general-topology/complete-metric-spaces/">modernmath.com</a><span class="supports">カントールとメレーの構成。フレシェの 1906 年の条件と、有理数の例。ハウスドルフの 1914 年の「完備」という言葉と、完備な空間への埋め込み。</span></li>
+  <li>"Completions of metric spaces", ModernMath. <a href="https://modernmath.com/general-topology/metric-completion/">modernmath.com</a><span class="supports">ハウスドルフが、カントールとメレーの方法を距離空間に使ったこと。</span></li>
+  <li>"Baire category", ModernMath. <a href="https://modernmath.com/general-topology/baire-category/">modernmath.com</a><span class="supports">オズグッドの 1897 年の論文とベールの 1899 年の学位論文。ハウスドルフが 1914 年に完備距離空間に広げたこと。</span></li>
+  <li>A. I. Bufetov, I. I. Zavolokin, "On the Picard-Lindelöf Argument and the Banach-Caccioppoli Contraction Mapping Principle". arXiv:2512.24283. <a href="https://arxiv.org/abs/2512.24283">arxiv.org</a><span class="supports">ピカールの 1890 年の論文と逐次近似法。バナッハの 1920 年の学位論文と 1922 年の出版、ノルム空間での定式化。カッチョッポリの 1930 年の一般化と応用。</span></li>
+  <li>"Banach fixed-point theorem", Wikipedia. <a href="https://en.wikipedia.org/wiki/Banach_fixed-point_theorem">en.wikipedia.org</a><span class="supports">バナッハの 1922 年の論文の題。</span></li>
+  <li>"Meagre set", Wikipedia. <a href="https://en.wikipedia.org/wiki/Meagre_set">en.wikipedia.org</a><span class="supports">バナッハの 1931 年の論文。1 点でも微分できる関数の全体が第一類であること。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="07-connected.html">第 7 章 連結性</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 9 章 関数の空間（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; }
+};
+
+/* ---- 図 8.1: 坂の関数の列 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var A = 60, W = 480, B = 210, H = 160;
+  function X(x) { return (A + W * x).toFixed(1); }
+  function pts(n) { return X(0) + "," + B + " " + X(0.5) + "," + B + " " + X(0.5 + 1 / n) + "," + (B - H) + " " + X(1) + "," + (B - H); }
+  function draw() {
+    var n = Number($("ramp-n").value), m = Number($("ramp-m").value), d1 = Math.abs(1 / n - 1 / m) / 2, sup = 1 - Math.min(n, m) / Math.max(n, m), s;
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="239" stroke-width="1"/>';
+    s += FX.line(A, B, A + W, B, "line-muted", 1.2) + FX.line(A, B, A, B - H - 15, "line-muted", 1.2);
+    s += '<polygon points="' + X(0.5) + "," + B + " " + X(0.5 + 1 / n) + "," + (B - H) + " " + X(0.5 + 1 / m) + "," + (B - H) + '" style="fill:var(--shade-2);stroke:none"/>';
+    s += '<polyline class="c2" points="' + pts(m) + '" stroke-width="5" style="fill:none"/><polyline class="c1" points="' + pts(n) + '" stroke-width="2.4" style="fill:none"/>';
+    s += FX.text(A, B + 22, "0", 15) + FX.text(X(0.5), B + 22, "1/2", 15) + FX.text(A + W, B + 22, "1", 15) + FX.text(A - 18, B - H + 5, "1", 15);
+    $("ramp-svg").innerHTML = s;
+    $("ramp-n-out").textContent = n;
+    $("ramp-m-out").textContent = m;
+    $("ramp-verdict").textContent = "面積の距離は " + d1.toFixed(4) + "、最大のずれは " + sup.toFixed(3) + " である。";
+  }
+  $("ramp-n").addEventListener("input", draw);
+  $("ramp-m").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 8.4: 微分方程式の逐次近似。[0, 2] を 400 等分して計算する ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var M = 400, h = 2 / M, A = 60, W = 250;
+  var EQ = [
+    { f: function (x, y) { return y; }, lo: 0, hi: 8 },
+    { f: function (x, y) { return Math.cos(y); }, lo: -1, hi: 3 },
+    { f: function (x, y) { return x - y; }, lo: -1, hi: 3 }
+  ];
+  function solve(f) {
+    var y = [1], i, x, a, b, c, d;
+    for (i = 0; i < M; i++) {
+      x = i * h;
+      a = f(x, y[i]); b = f(x + h / 2, y[i] + h * a / 2); c = f(x + h / 2, y[i] + h * b / 2); d = f(x + h, y[i] + h * c);
+      y.push(y[i] + h * (a + 2 * b + 2 * c + d) / 6);
+    }
+    return y;
+  }
+  function next(f, y) {
+    var z = [1], i;
+    for (i = 0; i < M; i++) z.push(z[i] + h * (f(i * h, y[i]) + f((i + 1) * h, y[i + 1])) / 2);
+    return z;
+  }
+  function dist(y, z) { return y.reduce(function (m, v, i) { return Math.max(m, Math.exp(-2 * i * h) * Math.abs(v - z[i])); }, 0); }
+  function draw() {
+    var e = EQ[$("picard-f").value], k = Number($("picard-k").value), wave = $("picard-s").value === "1", y = [], sol = solve(e.f), i, s, t;
+    function Y(v) { return 250 - 220 * (v - e.lo) / (e.hi - e.lo); }
+    function path(y, cls, more) { return '<path class="' + cls + '" d="' + y.map(function (v, i) { return (i ? "L" : "M") + (A + W * i * h).toFixed(1) + " " + Y(v).toFixed(2); }).join("") + '" ' + more + ' style="fill:none"/>'; }
+    for (i = 0; i <= M; i++) y.push(wave ? 1 + Math.sin(8 * i * h) : 1);
+    for (i = 0; i < k; i++) y = next(e.f, y);
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="259" stroke-width="1"/>';
+    s += FX.line(A, Y(0), A + 2 * W, Y(0), "line-muted", 1.2) + FX.line(A, 250, A, 30, "line-muted", 1.2);
+    for (t = e.lo; t <= e.hi; t += e.hi > 4 ? 2 : 1) s += FX.text(A - 20, Y(t) + 5, String(t).replace("-", "−"), 14);
+    s += FX.text(A + W, Y(0) + 19, "1", 14) + FX.text(A + 2 * W, Y(0) + 19, "2", 14);
+    s += path(y, "c1", 'stroke-width="2.6"') + path(sol, "c2", 'stroke-width="2.6" stroke-dasharray="7 5"');
+    $("picard-svg").innerHTML = s;
+    $("picard-k-out").textContent = k;
+    $("picard-verdict").textContent = (k ? k + " 回写したあとの差は、" : "始まりの関数と解との差は、") + dist(y, sol).toFixed(5) + " である。1 回写すごとに、差は半分以下になる。";
+  }
+  $("picard-f").addEventListener("change", draw);
+  $("picard-s").addEventListener("change", draw);
+  $("picard-k").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
