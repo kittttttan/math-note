@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第6章 コンパクト性 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="閉区間の上の連続関数は、最大値をもつ。開区間では、そうとは限らない。この違いを生むのは、無限個の開集合で覆われていても、そのうちの有限個で足りる、という性質である。この章では、この性質をコンパクト性と名付け、開集合だけの言葉で調べる。">
+<link rel="canonical" href="https://math.kittttttan.info/05-topology/06-compact.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第6章 コンパクト性 | 数学ノート">
+<meta property="og:description" content="閉区間の上の連続関数は、最大値をもつ。開区間では、そうとは限らない。この違いを生むのは、無限個の開集合で覆われていても、そのうちの有限個で足りる、という性質である。この章では、この性質をコンパクト性と名付け、開集合だけの言葉で調べる。">
+<meta property="og:url" content="https://math.kittttttan.info/05-topology/06-compact.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #window .row span,
+  #cover .row span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    width: 100%;
+  }
+  #cover input,
+  #window input {
+    flex: 1 1 220px;
+    max-width: 400px;
+    accent-color: var(--accent);
+  }
+  #cover-svg,
+  #window-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">位相空間</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 有限個で足りるのは、どんなときか</a></li>
+  <li><a href="#history">2 歴史: 名前が落ち着くまで</a></li>
+  <li><a href="#compact">3 コンパクト空間</a></li>
+  <li><a href="#consequences">4 コンパクト性から分かること</a></li>
+  <li><a href="#product">5 直積とコンパクト性</a></li>
+  <li><a href="#metric">6 距離空間のコンパクト性</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">位相空間 第 6 章</p>
+  <h1>コンパクト性</h1>
+  <p class="subtitle">無限を、有限で済ませる</p>
+  <p class="lead">
+    閉区間の上の連続関数は、最大値をもつ。開区間では、そうとは限らない。この違いを生むのは、無限個の開集合で覆われていても、そのうちの有限個で足りる、という性質である。この章では、この性質をコンパクト性と名付け、開集合だけの言葉で調べる。そして、コンパクトな空間は、いくつ掛け合わせてもコンパクトであることを示す。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>開被覆による定義を使って、コンパクトであること、ないことを示せる</li>
+      <li>「点ごとの情報」を、有限個を選んで「全体の情報」に変える証明が書ける</li>
+      <li>コンパクト空間からハウスドルフ空間への連続な全単射が、同相写像であることを使える</li>
+      <li>距離空間で、コンパクト、点列コンパクト、「完備で全有界」が同値であることを説明できる</li>
+      <li>有界閉集合がコンパクトでない空間の例を挙げられる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 有限個で足りるのは、どんなときか</h2>
+
+<p>
+  連続関数は、各点の近くでは有界である。点 $x$ のまわりに小さな開区間 $U_x$ をとれば、その上で $|f|$ はある数 $M_x$ より小さい。では、全体でも有界だろうか。$M_x$ の最大値をとればよさそうだが、点は無限個あるので、最大値があるとは限らない。もし、<strong>有限個の $U_x$ だけで全体を覆えるなら</strong>、有限個の $M_x$ の最大値をとればよい。</p>
+<p>次の図では、$(0, 1]$ を、開区間 $U_n = \left(\frac{1}{2^n}, \frac{4}{2^n}\right)$（$n = 1, 2, 3, \dots$）で覆う。無限個を全部使えば、覆うことができる。有限個では、どうだろうか。</p>
+
+<div class="widget" id="cover">
+  <p class="widget-title"><span class="tag">図 6.1 操作できます</span>有限個の区間で覆う</p>
+  <p class="note">青い帯が $U_1, \dots, U_N$ の、$[0, 1]$ に入る部分である。0 のまわりの区間 $[0, \varepsilon)$（茶色）を加えると、線分は 0 を含む $[0, 1]$ になる。$N$ を増やして、覆えるかどうかを調べよう。</p>
+  <div class="row two">
+    <span><label for="cover-s">覆うもの </label><select id="cover-s">
+      <option value="open" selected>&#40;0, 1] を、U だけで</option>
+      <option value="closed">[0, 1] を、U と [0, ε&#41; で</option>
+    </select></span>
+    <span><label for="cover-n">N = <output id="cover-n-out" for="cover-n"></output></label><input type="range" id="cover-n" min="1" max="8" step="1" value="3"></span>
+    <span><label for="cover-e">ε = <output id="cover-e-out" for="cover-e"></output></label><input type="range" id="cover-e" min="0.01" max="0.2" step="0.01" value="0.05"></span>
+  </div>
+  <svg id="cover-svg" viewBox="0 0 600 270" role="img" aria-label="線分を覆う区間の列"></svg>
+  <p class="verdict" id="cover-verdict" role="status"></p>
+</div>
+
+<p>
+  $(0, 1]$ は、どれだけ $N$ を大きくしても覆えない。0 の近くが必ず残る。ところが、端の 0 を加えた $[0, 1]$ では、0 を覆う区間が 1 つ必要になり、それがどんなに短くても、残りは有限個で済む。点を 1 つ増やしたほうが、覆いやすくなるのである。この違いが、この章の主題である。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 名前が落ち着くまで</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1852 年</time>
+    ディリクレが、講義の中で、閉区間の上の連続関数が一様連続であることを証明する。区間を覆い、有限個を選ぶ考えを使っていた。講義録の出版は 1904 年になる。</li>
+  <li>
+    <time>1872 年</time>
+    ハイネが、同じ定理の証明を発表する。</li>
+  <li>
+    <time>1894 年</time>
+    ボレルが、学位論文で、区間を覆う無限個の区間の中から、有限個を選んで覆えることを、補題として証明する。</li>
+  <li>
+    <time>1895 年</time>
+    クザンが、平面の図形について、もっと一般の覆い方でも有限個で足りることを示す。長いあいだ、見過ごされていた。</li>
+  <li>
+    <time>1906 年</time>
+    フレシェが、学位論文で、「コンパクト」という言葉を、点列の言葉で定義する。最大値の定理を、抽象的な空間に広げるためだった。</li>
+  <li>
+    <time>1920 年代</time>
+    アレクサンドロフとウリゾーンらが、開集合による覆いを使って、今のコンパクト性を定式化する。「双コンパクト」と呼んだ。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>証明しなかった人の名前が付いた定理</p>
+  <p>
+    $\mathbb{R}$ の有界閉集合がコンパクトであるという定理は、「ハイネ・ボレルの定理」と呼ばれる。しかし、ハイネはこの定理を述べても証明してもいない。ハイネが一様連続性を示した方法が、ボレルの補題と似ていることにシェーンフリースが気づき、2 人の名前が並んだのである。一様連続性を先に証明していたのはディリクレだが、講義録が半世紀も出版されなかった。</p>
+  <p>
+    「コンパクト」という言葉の意味も、長く揺れた。フレシェは点列で、アレクサンドロフらは開集合の覆いで定義した。1930 年代に始まるブルバキの流儀では、覆いの条件だけのものを「準コンパクト」、ハウスドルフでもあるものを「コンパクト」と呼ぶ。ほかの本を読むときは、どの意味かを確かめるとよい。この教材では、ハウスドルフ性を仮定しない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="compact"><span class="sec-no">3</span>コンパクト空間</h2>
+
+<div class="box def" id="def-compact">
+  <p class="box-title"><span class="box-kind">定義 6.1</span>開被覆、コンパクト</p>
+  <p>
+    位相空間 $X$ の開集合の族 $(U_\lambda)_{\lambda \in \Lambda}$ が $X = \bigcup_\lambda U_\lambda$ を満たすとき、$X$ の<span class="term">開被覆</span>という。$X$ のどの開被覆からも、有限個の $U_{\lambda_1}, \dots, U_{\lambda_m}$ を選んで $X = U_{\lambda_1} \cup \cdots \cup U_{\lambda_m}$ とできるとき、$X$ は<span class="term">コンパクト</span>であるという。</p>
+  <p>部分集合 $K \subset X$ がコンパクトであるとは、部分空間としてコンパクトであることをいう。</p>
+</div>
+
+<p>
+  部分空間 $K$ の開集合は $U \cap K$ の形をしているので、$K$ がコンパクトであることは、次のように言い換えられる。<strong>$K \subset \bigcup_\lambda U_\lambda$ となる $X$ の開集合の族があれば、いつも、そのうちの有限個で $K$ を覆える</strong>。以下では、この形で使う。コンパクトかどうかは $K$ の位相だけで決まり、どの空間の中に置かれているかには関係しない。</p>
+
+<div class="box ex" id="ex-compact">
+  <p class="box-title"><span class="box-kind">例 6.2</span>コンパクトな空間と、そうでない空間</p>
+  <ul>
+    <li>有限個の点からなる空間は、コンパクトである。点ごとに、それを含む開集合を 1 つ選べばよい。</li>
+    <li>離散位相をもつ無限集合は、コンパクトでない。1 点の集合の全体が開被覆で、1 つも省けないからである。</li>
+    <li>$\mathbb{R}$ はコンパクトでない。$(-n, n)$（$n = 1, 2, \dots$）の有限個では覆えない。$(0, 1]$ も、図 6.1 のとおり、コンパクトでない。</li>
+    <li>補有限位相をもつ空間は、いつもコンパクトである。開被覆から空でない $U$ を 1 つ選ぶと、残りの点は有限個しかないので、あと有限個を加えれば覆える。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-interval">
+  <p class="box-title"><span class="box-kind">定理 6.3</span>閉区間はコンパクトである</p>
+  <p>有界閉区間 $[a, b]$ は、コンパクトである。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 左端から、有限個で覆えるところまで進む。行き止まりがあるとすると、そこを覆う開集合を 1 つ足して、さらに進めてしまう。</p>
+  <p>
+    <span class="proof-head">証明</span>$(U_\lambda)$ を、$[a, b]$ を覆う $\mathbb{R}$ の開集合の族とする。$S$ を、$[a, x]$ が有限個の $U_\lambda$ で覆えるような $x \in [a, b]$ の全体とする。$a \in S$ であり、$S$ は上に有界なので、上限 $s$ がある。$a \le s \le b$ である。</p>
+  <p>
+    $s$ を含む $U_\mu$ をとると、$(s - \varepsilon, s + \varepsilon) \subset U_\mu$ となる $\varepsilon \gt 0$ がある。$s$ は上限なので、$s - \varepsilon \lt x \le s$ となる $x \in S$ がある。$[a, x]$ を覆う有限個に $U_\mu$ を加えれば、$[a, x] \cup (s - \varepsilon, s + \varepsilon)$ が覆える。よって、$s \in S$ である。もし $s \lt b$ なら、$s$ より少し大きい数も $S$ に属することになり、$s$ が上限であることに反する。したがって $s = b$ で、$[a, b]$ は有限個で覆える。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 580 180" width="580" role="img" aria-label="左端から有限個の開集合で覆い、s を含む開集合を足す"><rect class="panel" x="10" y="10" width="560" height="160" stroke-width="1"/><line class="line" x1="60" y1="130" x2="520" y2="130" stroke-width="2"/><rect class="c1" x="36" y="92" width="110" height="16" stroke-width="2" stroke-dasharray="5 4" style="fill:var(--shade)"/><rect class="c1" x="120" y="66" width="110" height="16" stroke-width="2" stroke-dasharray="5 4" style="fill:var(--shade)"/><rect class="c1" x="205" y="92" width="100" height="16" stroke-width="2" stroke-dasharray="5 4" style="fill:var(--shade)"/><rect class="c2" x="275" y="66" width="120" height="16" stroke-width="2" stroke-dasharray="5 4" style="fill:var(--shade-2)"/><line class="c1" x1="60" y1="130" x2="300" y2="130" stroke-width="5"/><circle cx="60" cy="130" r="4.5" style="fill:var(--text)"/><text x="60" y="156" font-size="16" text-anchor="middle" style="font-style:italic">a</text><circle cx="300" cy="130" r="4.5" style="fill:var(--text)"/><text x="300" y="156" font-size="16" text-anchor="middle" style="font-style:italic">x</text><circle cx="335" cy="130" r="4.5" class="f2"/><text x="335" y="156" font-size="16" text-anchor="middle" style="font-style:italic">s</text><circle cx="520" cy="130" r="4.5" style="fill:var(--text)"/><text x="520" y="156" font-size="16" text-anchor="middle" style="font-style:italic">b</text></svg></div>
+  <figcaption>
+    <b>図 6.2</b>定理 6.3 の証明。有限個の開集合（青）で $x$ まで覆えたら、$s$ を含む 1 つの開集合（茶色）を足して、$s$ の先まで覆える。</figcaption>
+</figure>
+
+<p>実数の連続性、つまり上限の存在を、ここで使った。有理数だけの世界では、この定理は成り立たない（問 1）。</p>
+
+<div class="box thm" id="thm-basic">
+  <p class="box-title"><span class="box-kind">定理 6.4</span>コンパクト性の基本性質</p>
+  <ul>
+    <li>(1) コンパクト空間の閉集合は、コンパクトである。</li>
+    <li>(2) $f : X \to Y$ が連続で、$X$ がコンパクトなら、像 $f(X)$ はコンパクトである。</li>
+    <li>(3) $X$ をハウスドルフ空間、$K \subset X$ をコンパクトとし、$x \notin K$ とする。$x$ と $K$ は開集合で分けられる。したがって、$K$ は $X$ の閉集合である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: どれも、開被覆を作って有限個を選ぶ。(3) では、有限個の開集合の共通部分が開集合であることが効く。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $F$ を $X$ の閉集合とし、$X$ の開集合の族 $(U_\lambda)$ が $F$ を覆うとする。これに開集合 $X \setminus F$ を加えると、$X$ の開被覆になる。有限個を選び、その中から $X \setminus F$ を除けば、有限個の $U_\lambda$ が $F$ を覆う。</p>
+  <p>
+    (2) $Y$ の開集合の族 $(V_\lambda)$ が $f(X)$ を覆うとする。$(f^{-1}(V_\lambda))$ は $X$ の開被覆なので、有限個の $f^{-1}(V_{\lambda_j})$ が $X$ を覆う。このとき、$V_{\lambda_j}$ の有限個が $f(X)$ を覆う。</p>
+  <p>
+    (3) 各 $y \in K$ について、$x \in U_y$, $y \in V_y$, $U_y \cap V_y = \emptyset$ となる開集合をとる。$(V_y)_{y \in K}$ は $K$ を覆うので、有限個 $V_{y_1}, \dots, V_{y_m}$ で覆える。次のようにおく。</p>
+  $$U = U_{y_1} \cap \cdots \cap U_{y_m}, \qquad V = V_{y_1} \cup \cdots \cup V_{y_m}$$
+  <p>$U$ は有限個の共通部分なので開集合であり、$x \in U$, $K \subset V$, $U \cap V = \emptyset$ である。とくに、$U \subset X \setminus K$ なので、$X \setminus K$ は開集合である。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 520 256" width="520" role="img" aria-label="点 x とコンパクト集合 K を開集合で分ける"><rect class="panel" x="10" y="10" width="500" height="236" stroke-width="1"/><ellipse class="line-muted" cx="385" cy="128" rx="66" ry="84" stroke-width="2" style="fill:var(--surface)"/><ellipse class="c2" cx="372" cy="70" rx="66" ry="46" stroke-width="2" stroke-dasharray="6 5" style="fill:var(--shade-2);fill-opacity:.45"/><ellipse class="c2" cx="395" cy="128" rx="80" ry="42" stroke-width="2" stroke-dasharray="6 5" style="fill:var(--shade-2);fill-opacity:.45"/><ellipse class="c2" cx="376" cy="186" rx="68" ry="46" stroke-width="2" stroke-dasharray="6 5" style="fill:var(--shade-2);fill-opacity:.45"/><ellipse class="line-muted" cx="385" cy="128" rx="66" ry="84" stroke-width="3" style="fill:none"/><ellipse class="c1" cx="140" cy="120" rx="84" ry="48" stroke-width="2" stroke-dasharray="6 5" style="fill:var(--shade);fill-opacity:.4"/><ellipse class="c1" cx="128" cy="128" rx="62" ry="76" stroke-width="2" stroke-dasharray="6 5" style="fill:var(--shade);fill-opacity:.4"/><ellipse class="c1" cx="150" cy="136" rx="76" ry="60" stroke-width="2" stroke-dasharray="6 5" style="fill:var(--shade);fill-opacity:.4"/><circle cx="138" cy="128" r="4.5" style="fill:var(--text)"/><text x="153" y="133" font-size="17" text-anchor="middle" style="font-style:italic">x</text><text x="385" y="134" font-size="17" text-anchor="middle" style="font-style:italic">K</text><text x="228" y="60" font-size="17" text-anchor="middle" style="font-style:italic">U</text><text x="470" y="52" font-size="17" text-anchor="middle" style="font-style:italic">V</text></svg></div>
+  <figcaption>
+    <b>図 6.3</b>定理 6.4 (3) の証明。$K$（灰色）を有限個の $V$（茶色）で覆う。対応する有限個の $U$（青）の共通部分は、$x$ を含む開集合で、どの $V$ とも交わらない。</figcaption>
+</figure>
+
+<p>
+  (3) の証明は、この章の議論の典型である。点 $y$ ごとに得られる $U_y$ は、$y$ によって変わる。無限個の共通部分は開集合とは限らないが、コンパクト性が有限個にしてくれる。<strong>有限個の点とほとんど同じように扱える無限集合</strong>、それがコンパクト集合である。</p>
+<p>閉集合を使った、次の言い換えも便利である。</p>
+
+<div class="box thm" id="thm-fip">
+  <p class="box-title"><span class="box-kind">定理 6.5</span>有限交叉性</p>
+  <p>
+    $X$ がコンパクトであることは、次の条件と同値である。$X$ の閉集合の族 $(F_\lambda)$ について、どの有限個の共通部分も空でないなら、すべての共通部分 $\bigcap_\lambda F_\lambda$ も空でない。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$U_\lambda = X \setminus F_\lambda$ とおく。$\bigcap_\lambda F_\lambda = \emptyset$ であることは、$(U_\lambda)$ が $X$ を覆うことと同値である。有限個についても同じである。よって、コンパクト性の定義の対偶「どの有限個も $X$ を覆わないなら、全体も $X$ を覆わない」は、上の条件を言い換えたものである。<span class="qed">∎</span></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="consequences"><span class="sec-no">4</span>コンパクト性から分かること</h2>
+
+<div class="box thm" id="thm-conseq">
+  <p class="box-title"><span class="box-kind">定理 6.6</span>コンパクト空間の上の写像</p>
+  <p>$X$ を空でないコンパクト空間とする。</p>
+  <ul>
+    <li>(1) 連続関数 $f : X \to \mathbb{R}$ は、最大値と最小値をもつ。</li>
+    <li>(2) $Y$ がハウスドルフ空間なら、連続写像 $f : X \to Y$ は閉集合を閉集合に写す。とくに、$f$ が全単射なら、同相写像である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $f(X)$ は $\mathbb{R}$ のコンパクト集合である。$(-n, n)$ の有限個で覆えるので有界で、定理 6.4 (3) により閉集合である。空でない有界閉集合は、その上限と下限を含む。</p>
+  <p>
+    (2) $F$ を $X$ の閉集合とする。定理 6.4 の (1) により $F$ はコンパクトで、(2) により $f(F)$ もコンパクトで、(3) により $f(F)$ は $Y$ の閉集合である。$f$ が全単射なら、これは逆写像が連続であることを意味する（定理 3.2 (2)）。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) は、第 4 章の定理 4.13 (2) の正体である。$X$ がコンパクト、$Y$ がハウスドルフで、$f : X \to Y$ が連続な全射なら、$f$ の値が等しい点どうしを貼り合わせた商空間は、$Y$ と同相になる。第 3 章の、$[0, 1)$ を円周に巻きつける写像が同相写像でなかったのは、$[0, 1)$ がコンパクトでないからだった。</p>
+
+<div class="box thm" id="thm-normal">
+  <p class="box-title"><span class="box-kind">定理 6.7</span>コンパクトなハウスドルフ空間は正規である</p>
+  <p>コンパクトなハウスドルフ空間 $X$ は、正規空間である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$A$, $B$ を交わらない閉集合とする。どちらもコンパクトである。各 $a \in A$ について、定理 6.4 (3) により、$a \in U_a$, $B \subset V_a$, $U_a \cap V_a = \emptyset$ となる開集合がある。$A$ は有限個の $U_{a_1}, \dots, U_{a_m}$ で覆える。その和集合と、$V_{a_1} \cap \cdots \cap V_{a_m}$ が、$A$ と $B$ を分ける。<span class="qed">∎</span></p>
+</div>
+
+<p>したがって、コンパクトなハウスドルフ空間では、ウリゾーンの補題とティーツェの延長定理が使える。第二可算でもあれば、距離化可能である（定理 5.14）。</p>
+
+<!-- ================================================================ -->
+<h2 id="product"><span class="sec-no">5</span>直積とコンパクト性</h2>
+
+<div class="box thm" id="thm-product">
+  <p class="box-title"><span class="box-kind">定理 6.8</span>2 つのコンパクト空間の直積</p>
+  <p>$X$ と $Y$ がコンパクトなら、$X \times Y$ もコンパクトである。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 縦の線 $\{x\} \times Y$ を有限個で覆い、それを少し太らせた筒も同じ有限個で覆えることを見る。次に、有限個の筒で全体を覆う。</p>
+  <p>
+    <span class="proof-head">証明</span>$(W_\lambda)$ を $X \times Y$ の開被覆とし、$x \in X$ を 1 つ決める。各 $y \in Y$ について、$(x, y)$ を含む $W_\lambda$ と、$(x, y) \in U_y \times V_y \subset W_\lambda$ となる開集合 $U_y$, $V_y$ をとる。$Y$ はコンパクトなので、有限個の $V_{y_1}, \dots, V_{y_m}$ で覆える。$N_x = U_{y_1} \cap \cdots \cap U_{y_m}$ とおくと、$N_x$ は $x$ を含む開集合で、筒 $N_x \times Y$ は、有限個の $U_{y_j} \times V_{y_j}$ で覆われる。したがって、有限個の $W_\lambda$ で覆える。</p>
+  <p>$(N_x)_{x \in X}$ は $X$ の開被覆なので、有限個の $N_{x_1}, \dots, N_{x_k}$ で $X$ を覆える。$X \times Y$ は $k$ 本の筒の和集合であり、それぞれが有限個の $W_\lambda$ で覆えるので、全体も有限個で覆える。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 560 280" width="560" role="img" aria-label="縦の線を覆う長方形と、共通の幅の筒"><rect class="panel" x="10" y="10" width="540" height="260" stroke-width="1"/><line class="line" x1="70" y1="236" x2="500" y2="236" stroke-width="1.6"/><line class="line" x1="70" y1="236" x2="70" y2="24" stroke-width="1.6"/><text x="516" y="241" font-size="17" text-anchor="middle" style="font-style:italic">X</text><text x="48" y="40" font-size="17" text-anchor="middle" style="font-style:italic">Y</text><rect class="c2" x="222" y="40" width="66" height="196" stroke-width="1.4" style="fill:var(--shade-2)"/><rect class="c1" x="150" y="150" width="170" height="86" stroke-width="2" stroke-dasharray="5 4" style="fill:var(--shade);fill-opacity:.45"/><rect class="c1" x="222" y="88" width="150" height="84" stroke-width="2" stroke-dasharray="5 4" style="fill:var(--shade);fill-opacity:.45"/><rect class="c1" x="176" y="36" width="112" height="76" stroke-width="2" stroke-dasharray="5 4" style="fill:var(--shade);fill-opacity:.45"/><line class="c2" x1="250" y1="40" x2="250" y2="236" stroke-width="3"/><circle cx="250" cy="236" r="4.5" class="f2"/><line class="c2" x1="222" y1="236" x2="288" y2="236" stroke-width="6"/><text x="263" y="222" font-size="16" text-anchor="middle" style="font-style:italic">x</text><text x="255" y="264" font-size="16" text-anchor="middle" style="font-style:italic">N<tspan dy="4" font-size="11">x</tspan></text><text x="440" y="134" font-size="14" text-anchor="middle">有限個の長方形</text></svg></div>
+  <figcaption>
+    <b>図 6.4</b>縦の線 $\{x\} \times Y$ を覆う有限個の長方形。それらの横幅の共通部分 $N_x$ をとると、筒 $N_x \times Y$ も同じ長方形で覆われる。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-hb">
+  <p class="box-title"><span class="box-kind">定理 6.9</span>ハイネ・ボレルの定理</p>
+  <p>$\mathbb{R}^n$ の部分集合 $K$ がコンパクトであることは、有界な閉集合であることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$K$ が有界な閉集合とする。ある $M$ について、$K \subset [-M, M]^n$ である。右辺は、定理 6.3 と定理 6.8 により（後者を $n - 1$ 回使う）、コンパクトである。$K$ はその閉集合なので、コンパクトである。</p>
+  <p>逆に、$K$ がコンパクトとする。$\mathbb{R}^n$ はハウスドルフ空間なので、$K$ は閉集合である。原点を中心とする半径 $1, 2, 3, \dots$ の開球は $K$ を覆うので、その有限個、つまりいちばん大きい 1 つが $K$ を含む。よって $K$ は有界である。<span class="qed">∎</span></p>
+</div>
+
+<p>「解析 II」では、$\mathbb{R}^n$ の有界閉集合をコンパクト集合と呼んだ。定理 6.9 により、この章の定義と一致する。では、無限個のコンパクト空間を掛け合わせたら、どうなるだろうか。</p>
+
+<div class="box thm" id="thm-tychonoff">
+  <p class="box-title"><span class="box-kind">定理 6.10</span>チホノフの定理</p>
+  <p>$(X_\lambda)_{\lambda \in \Lambda}$ をコンパクト空間の族とする。$\Lambda$ がどんな集合でも、直積空間 $\prod_\lambda X_\lambda$ はコンパクトである。</p>
+</div>
+
+<p>
+  証明には選択公理がいる。ツォルンの補題を使う証明を、問 10 で順に組み立てる。この定理は、直積位相で「有限個の成分だけを制限する」としたことの、いちばん大きな成果である。箱位相では成り立たない。2 点の離散空間 $\{0, 1\}$ を無限個掛け合わせると、箱位相では離散位相の無限集合になり、コンパクトでないからである。</p>
+
+<!-- ================================================================ -->
+<h2 id="metric"><span class="sec-no">6</span>距離空間のコンパクト性</h2>
+
+<p>「解析 I」や「解析 II」では、有界な点列から収束する部分列を選ぶ方法で、最大値の定理などを証明した。この方法と、開被覆の方法は、距離空間では同じ力をもつ。</p>
+
+<div class="box def" id="def-seq">
+  <p class="box-title"><span class="box-kind">定義 6.11</span>点列コンパクト、全有界</p>
+  <ul>
+    <li>位相空間 $X$ のどの点列も、$X$ の点に収束する部分列をもつとき、$X$ は<span class="term">点列コンパクト</span>であるという。</li>
+    <li>距離空間 $X$ が<span class="term">全有界</span>であるとは、どんな $\varepsilon \gt 0$ についても、$X$ を有限個の半径 $\varepsilon$ の開球で覆えることである。</li>
+  </ul>
+</div>
+
+<p>初めに、開被覆の「目の粗さ」を測る定理を用意する。集合 $A$ の直径とは、$A$ の 2 点の距離の上限のことである。</p>
+
+<div class="box thm" id="thm-lebesgue">
+  <p class="box-title"><span class="box-kind">定理 6.12</span>ルベーグ数</p>
+  <p>$X$ を点列コンパクトな距離空間とし、$(U_\lambda)$ を開被覆とする。ある $\delta \gt 0$ があって、直径が $\delta$ より小さい、空でないどの集合も、1 つの $U_\lambda$ に含まれる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>そのような $\delta$ がないとすると、各自然数 $n$ について、直径が $\frac{1}{n}$ より小さいのに、どの $U_\lambda$ にも含まれない集合 $A_n$ がある。$x_n \in A_n$ をとる。点列コンパクトなので、ある部分列 $x_{n_k}$ が点 $a$ に収束する。$a \in U_\lambda$ とし、$B(a, r) \subset U_\lambda$ となる $r \gt 0$ をとる。$k$ を大きくとって、$d(x_{n_k}, a) \lt \frac{r}{2}$, $\frac{1}{n_k} \lt \frac{r}{2}$ とすれば、三角不等式により $A_{n_k} \subset B(a, r) \subset U_\lambda$ となり、矛盾する。<span class="qed">∎</span></p>
+</div>
+
+<div class="widget" id="window">
+  <p class="widget-title"><span class="tag">図 6.5 操作できます</span>被覆のルベーグ数</p>
+  <p class="note">$[0, 1]$ を 3 つの開集合 $[0, 0.4)$, $(0.3, 0.75)$, $(0.65, 1]$ で覆った。茶色は長さ $\delta$ の閉区間で、左端が $p$ である。どれか 1 つの開集合に、まるごと収まるだろうか。下の線の太い部分は、収まらなくなる $p$ の範囲を表す。</p>
+  <div class="row two">
+    <span><label for="window-d">δ = <output id="window-d-out" for="window-d"></output></label><input type="range" id="window-d" min="0.02" max="0.3" step="0.01" value="0.18"></span>
+    <span><label for="window-p">p = <output id="window-p-out" for="window-p"></output></label><input type="range" id="window-p" min="0" max="0.7" step="0.01" value="0.26"></span>
+  </div>
+  <svg id="window-svg" viewBox="0 0 600 240" role="img" aria-label="3 つの区間による被覆と、動かせる短い区間"></svg>
+  <p class="verdict" id="window-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-metric">
+  <p class="box-title"><span class="box-kind">定理 6.13</span>距離空間では、3 つの条件が同値である</p>
+  <p>距離空間 $X$ について、次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) $X$ はコンパクトである。</li>
+    <li>(2) $X$ は点列コンパクトである。</li>
+    <li>(3) $X$ は全有界で、$X$ のどのコーシー列も $X$ の点に収束する。</li>
+  </ul>
+</div>
+
+<p>
+  ここで、点列 $(x_n)$ がコーシー列であるとは、$\mathbb{R}$ のときと同じように、どんな $\varepsilon \gt 0$ についても、ある番号から先のすべての $m, n$ で $d(x_m, x_n) \lt \varepsilon$ となることをいう。コーシー列がいつも収束することを完備という。完備性は、第 8 章で詳しく調べる。</p>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) ⇒ (2) ⇒ (3) ⇒ (2) ⇒ (1) の順に示す。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>(1) ⇒ (2)。</strong>点列 $(x_n)$ が、どの点にも収束する部分列をもたないとする。どの点 $a$ についても、$x_n \in B(a, r)$ となる $n$ が有限個しかないような $r \gt 0$ がある。そうでなければ、$r = 1, \frac{1}{2}, \frac{1}{3}, \dots$ について順に番号を選び、$a$ に収束する部分列を作れるからである。このような開球の全体は $X$ を覆うので、有限個で覆える。すると、番号 $n$ が全部で有限個しかないことになり、矛盾する。</p>
+  <p>
+    <strong>(2) ⇒ (3)。</strong>コーシー列が $a$ に収束する部分列をもてば、全体も $a$ に収束する。全有界でないとすると、ある $\varepsilon \gt 0$ について、有限個の半径 $\varepsilon$ の開球では $X$ を覆えない。そこで、$x_1$ から始めて、$x_{n+1}$ を、$B(x_1, \varepsilon), \dots, B(x_n, \varepsilon)$ のどれにも属さないように選べる。どの 2 項の距離も $\varepsilon$ 以上なので、収束する部分列はない。</p>
+  <p>
+    <strong>(3) ⇒ (2)。</strong>$(x_n)$ を点列とする。$X$ は有限個の半径 1 の開球で覆えるので、そのうちの 1 つは、無限個の番号 $n$ について $x_n$ を含む。その番号の集合を $N_1$ とする。同じように、半径 $\frac{1}{2}$ の開球の 1 つが、$N_1$ の中の無限個の番号について $x_n$ を含む。その番号の集合を $N_2 \subset N_1$ とし、これを続ける。$n_k \in N_k$ を $n_1 \lt n_2 \lt \cdots$ となるように選ぶと、$j, k \ge m$ なら、$x_{n_j}$ と $x_{n_k}$ は同じ半径 $\frac{1}{m}$ の開球に属し、距離は $\frac{2}{m}$ より小さい。よって、部分列 $(x_{n_k})$ はコーシー列で、収束する。</p>
+  <p>
+    <strong>(2) ⇒ (1)。</strong>$(U_\lambda)$ を開被覆とし、定理 6.12 の $\delta$ をとる。すでに示した (2) ⇒ (3) により $X$ は全有界なので、有限個の半径 $\frac{\delta}{3}$ の開球で覆える。それぞれの直径は $\frac{2\delta}{3}$ 以下なので、1 つの $U_\lambda$ に含まれる。その有限個の $U_\lambda$ が $X$ を覆う。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 610 280" width="610" role="img" aria-label="図形を、大きい円板と小さい円板で覆う"><rect class="panel" x="10" y="10" width="590" height="260" stroke-width="1"/><path class="" stroke-width="0" stroke-linejoin="round" d="M276.5 140.0L276.2 144.2L275.2 148.4L273.7 152.5L271.6 156.4L269.0 160.2L265.9 163.8L262.4 167.2L258.5 170.4L254.4 173.3L250.1 176.0L245.6 178.5L241.0 180.8L236.4 182.8L231.8 184.8L227.3 186.6L222.8 188.3L218.5 190.0L214.2 191.6L209.9 193.2L205.8 194.9L201.6 196.5L197.5 198.3L193.3 200.0L189.0 201.8L184.6 203.6L180.1 205.5L175.4 207.2L170.5 209.0L165.3 210.6L160.0 212.0L154.5 213.3L148.7 214.3L142.8 215.0L136.9 215.4L130.8 215.4L124.7 215.1L118.7 214.4L112.9 213.3L107.2 211.8L101.8 209.8L96.6 207.5L91.9 204.9L87.6 201.9L83.7 198.7L80.2 195.2L77.3 191.6L74.8 187.8L72.7 183.9L71.1 180.0L69.9 176.0L69.1 172.1L68.5 168.2L68.2 164.4L68.1 160.7L68.1 157.1L68.1 153.5L68.3 150.1L68.4 146.7L68.5 143.3L68.5 140.0L68.5 136.7L68.4 133.3L68.3 129.9L68.1 126.5L68.1 122.9L68.1 119.3L68.2 115.6L68.5 111.8L69.1 107.9L69.9 104.0L71.1 100.0L72.7 96.1L74.8 92.2L77.3 88.4L80.2 84.8L83.7 81.3L87.6 78.1L91.9 75.1L96.6 72.5L101.8 70.2L107.2 68.2L112.9 66.7L118.7 65.6L124.7 64.9L130.8 64.6L136.9 64.6L142.8 65.0L148.7 65.7L154.5 66.7L160.0 68.0L165.3 69.4L170.5 71.0L175.4 72.8L180.1 74.5L184.6 76.4L189.0 78.2L193.3 80.0L197.5 81.7L201.6 83.5L205.8 85.1L209.9 86.8L214.2 88.4L218.5 90.0L222.8 91.7L227.3 93.4L231.8 95.2L236.4 97.2L241.0 99.2L245.6 101.5L250.1 104.0L254.4 106.7L258.5 109.6L262.4 112.8L265.9 116.2L269.0 119.8L271.6 123.6L273.7 127.5L275.2 131.6L276.2 135.8Z" style="fill:var(--shade-2);stroke:none"/><g stroke-width="1.4" style="fill:none"><circle class="c1" cx="56.1" cy="80.0" r="40.8"/><circle class="c1" cx="125.4" cy="80.0" r="40.8"/><circle class="c1" cx="194.6" cy="80.0" r="40.8"/><circle class="c1" cx="263.9" cy="80.0" r="40.8"/><circle class="c1" cx="90.7" cy="140.0" r="40.8"/><circle class="c1" cx="160.0" cy="140.0" r="40.8"/><circle class="c1" cx="229.3" cy="140.0" r="40.8"/><circle class="c1" cx="298.6" cy="140.0" r="40.8"/><circle class="c1" cx="56.1" cy="200.0" r="40.8"/><circle class="c1" cx="125.4" cy="200.0" r="40.8"/><circle class="c1" cx="194.6" cy="200.0" r="40.8"/><circle class="c1" cx="263.9" cy="200.0" r="40.8"/></g><path class="c2" stroke-width="2.6" stroke-linejoin="round" d="M276.5 140.0L276.2 144.2L275.2 148.4L273.7 152.5L271.6 156.4L269.0 160.2L265.9 163.8L262.4 167.2L258.5 170.4L254.4 173.3L250.1 176.0L245.6 178.5L241.0 180.8L236.4 182.8L231.8 184.8L227.3 186.6L222.8 188.3L218.5 190.0L214.2 191.6L209.9 193.2L205.8 194.9L201.6 196.5L197.5 198.3L193.3 200.0L189.0 201.8L184.6 203.6L180.1 205.5L175.4 207.2L170.5 209.0L165.3 210.6L160.0 212.0L154.5 213.3L148.7 214.3L142.8 215.0L136.9 215.4L130.8 215.4L124.7 215.1L118.7 214.4L112.9 213.3L107.2 211.8L101.8 209.8L96.6 207.5L91.9 204.9L87.6 201.9L83.7 198.7L80.2 195.2L77.3 191.6L74.8 187.8L72.7 183.9L71.1 180.0L69.9 176.0L69.1 172.1L68.5 168.2L68.2 164.4L68.1 160.7L68.1 157.1L68.1 153.5L68.3 150.1L68.4 146.7L68.5 143.3L68.5 140.0L68.5 136.7L68.4 133.3L68.3 129.9L68.1 126.5L68.1 122.9L68.1 119.3L68.2 115.6L68.5 111.8L69.1 107.9L69.9 104.0L71.1 100.0L72.7 96.1L74.8 92.2L77.3 88.4L80.2 84.8L83.7 81.3L87.6 78.1L91.9 75.1L96.6 72.5L101.8 70.2L107.2 68.2L112.9 66.7L118.7 65.6L124.7 64.9L130.8 64.6L136.9 64.6L142.8 65.0L148.7 65.7L154.5 66.7L160.0 68.0L165.3 69.4L170.5 71.0L175.4 72.8L180.1 74.5L184.6 76.4L189.0 78.2L193.3 80.0L197.5 81.7L201.6 83.5L205.8 85.1L209.9 86.8L214.2 88.4L218.5 90.0L222.8 91.7L227.3 93.4L231.8 95.2L236.4 97.2L241.0 99.2L245.6 101.5L250.1 104.0L254.4 106.7L258.5 109.6L262.4 112.8L265.9 116.2L269.0 119.8L271.6 123.6L273.7 127.5L275.2 131.6L276.2 135.8Z" style="fill:none"/><path class="" stroke-width="0" stroke-linejoin="round" d="M566.5 140.0L566.2 144.2L565.2 148.4L563.7 152.5L561.6 156.4L559.0 160.2L555.9 163.8L552.4 167.2L548.5 170.4L544.4 173.3L540.1 176.0L535.6 178.5L531.0 180.8L526.4 182.8L521.8 184.8L517.3 186.6L512.8 188.3L508.5 190.0L504.2 191.6L499.9 193.2L495.8 194.9L491.6 196.5L487.5 198.3L483.3 200.0L479.0 201.8L474.6 203.6L470.1 205.5L465.4 207.2L460.5 209.0L455.3 210.6L450.0 212.0L444.5 213.3L438.7 214.3L432.8 215.0L426.9 215.4L420.8 215.4L414.7 215.1L408.7 214.4L402.9 213.3L397.2 211.8L391.8 209.8L386.6 207.5L381.9 204.9L377.6 201.9L373.7 198.7L370.2 195.2L367.3 191.6L364.8 187.8L362.7 183.9L361.1 180.0L359.9 176.0L359.1 172.1L358.5 168.2L358.2 164.4L358.1 160.7L358.1 157.1L358.1 153.5L358.3 150.1L358.4 146.7L358.5 143.3L358.5 140.0L358.5 136.7L358.4 133.3L358.3 129.9L358.1 126.5L358.1 122.9L358.1 119.3L358.2 115.6L358.5 111.8L359.1 107.9L359.9 104.0L361.1 100.0L362.7 96.1L364.8 92.2L367.3 88.4L370.2 84.8L373.7 81.3L377.6 78.1L381.9 75.1L386.6 72.5L391.8 70.2L397.2 68.2L402.9 66.7L408.7 65.6L414.7 64.9L420.8 64.6L426.9 64.6L432.8 65.0L438.7 65.7L444.5 66.7L450.0 68.0L455.3 69.4L460.5 71.0L465.4 72.8L470.1 74.5L474.6 76.4L479.0 78.2L483.3 80.0L487.5 81.7L491.6 83.5L495.8 85.1L499.9 86.8L504.2 88.4L508.5 90.0L512.8 91.7L517.3 93.4L521.8 95.2L526.4 97.2L531.0 99.2L535.6 101.5L540.1 104.0L544.4 106.7L548.5 109.6L552.4 112.8L555.9 116.2L559.0 119.8L561.6 123.6L563.7 127.5L565.2 131.6L566.2 135.8Z" style="fill:var(--shade-2);stroke:none"/><g stroke-width="1.4" style="fill:none"><circle class="c1" cx="398.0" cy="50.0" r="20.4"/><circle class="c1" cx="432.7" cy="50.0" r="20.4"/><circle class="c1" cx="380.7" cy="80.0" r="20.4"/><circle class="c1" cx="415.4" cy="80.0" r="20.4"/><circle class="c1" cx="450.0" cy="80.0" r="20.4"/><circle class="c1" cx="484.6" cy="80.0" r="20.4"/><circle class="c1" cx="519.3" cy="80.0" r="20.4"/><circle class="c1" cx="363.4" cy="110.0" r="20.4"/><circle class="c1" cx="398.0" cy="110.0" r="20.4"/><circle class="c1" cx="432.7" cy="110.0" r="20.4"/><circle class="c1" cx="467.3" cy="110.0" r="20.4"/><circle class="c1" cx="502.0" cy="110.0" r="20.4"/><circle class="c1" cx="536.6" cy="110.0" r="20.4"/><circle class="c1" cx="571.2" cy="110.0" r="20.4"/><circle class="c1" cx="346.1" cy="140.0" r="20.4"/><circle class="c1" cx="380.7" cy="140.0" r="20.4"/><circle class="c1" cx="415.4" cy="140.0" r="20.4"/><circle class="c1" cx="450.0" cy="140.0" r="20.4"/><circle class="c1" cx="484.6" cy="140.0" r="20.4"/><circle class="c1" cx="519.3" cy="140.0" r="20.4"/><circle class="c1" cx="553.9" cy="140.0" r="20.4"/><circle class="c1" cx="363.4" cy="170.0" r="20.4"/><circle class="c1" cx="398.0" cy="170.0" r="20.4"/><circle class="c1" cx="432.7" cy="170.0" r="20.4"/><circle class="c1" cx="467.3" cy="170.0" r="20.4"/><circle class="c1" cx="502.0" cy="170.0" r="20.4"/><circle class="c1" cx="536.6" cy="170.0" r="20.4"/><circle class="c1" cx="571.2" cy="170.0" r="20.4"/><circle class="c1" cx="380.7" cy="200.0" r="20.4"/><circle class="c1" cx="415.4" cy="200.0" r="20.4"/><circle class="c1" cx="450.0" cy="200.0" r="20.4"/><circle class="c1" cx="484.6" cy="200.0" r="20.4"/><circle class="c1" cx="519.3" cy="200.0" r="20.4"/><circle class="c1" cx="398.0" cy="230.0" r="20.4"/><circle class="c1" cx="432.7" cy="230.0" r="20.4"/></g><path class="c2" stroke-width="2.6" stroke-linejoin="round" d="M566.5 140.0L566.2 144.2L565.2 148.4L563.7 152.5L561.6 156.4L559.0 160.2L555.9 163.8L552.4 167.2L548.5 170.4L544.4 173.3L540.1 176.0L535.6 178.5L531.0 180.8L526.4 182.8L521.8 184.8L517.3 186.6L512.8 188.3L508.5 190.0L504.2 191.6L499.9 193.2L495.8 194.9L491.6 196.5L487.5 198.3L483.3 200.0L479.0 201.8L474.6 203.6L470.1 205.5L465.4 207.2L460.5 209.0L455.3 210.6L450.0 212.0L444.5 213.3L438.7 214.3L432.8 215.0L426.9 215.4L420.8 215.4L414.7 215.1L408.7 214.4L402.9 213.3L397.2 211.8L391.8 209.8L386.6 207.5L381.9 204.9L377.6 201.9L373.7 198.7L370.2 195.2L367.3 191.6L364.8 187.8L362.7 183.9L361.1 180.0L359.9 176.0L359.1 172.1L358.5 168.2L358.2 164.4L358.1 160.7L358.1 157.1L358.1 153.5L358.3 150.1L358.4 146.7L358.5 143.3L358.5 140.0L358.5 136.7L358.4 133.3L358.3 129.9L358.1 126.5L358.1 122.9L358.1 119.3L358.2 115.6L358.5 111.8L359.1 107.9L359.9 104.0L361.1 100.0L362.7 96.1L364.8 92.2L367.3 88.4L370.2 84.8L373.7 81.3L377.6 78.1L381.9 75.1L386.6 72.5L391.8 70.2L397.2 68.2L402.9 66.7L408.7 65.6L414.7 64.9L420.8 64.6L426.9 64.6L432.8 65.0L438.7 65.7L444.5 66.7L450.0 68.0L455.3 69.4L460.5 71.0L465.4 72.8L470.1 74.5L474.6 76.4L479.0 78.2L483.3 80.0L487.5 81.7L491.6 83.5L495.8 85.1L499.9 86.8L504.2 88.4L508.5 90.0L512.8 91.7L517.3 93.4L521.8 95.2L526.4 97.2L531.0 99.2L535.6 101.5L540.1 104.0L544.4 106.7L548.5 109.6L552.4 112.8L555.9 116.2L559.0 119.8L561.6 123.6L563.7 127.5L565.2 131.6L566.2 135.8Z" style="fill:none"/></svg></div>
+  <figcaption>
+    <b>図 6.6</b>平面の有界な図形は、どんなに小さい半径の円板でも、有限個で覆える。$\varepsilon$ を小さくすると個数は増えるが、有限個であることは変わらない。</figcaption>
+</figure>
+
+<p>定理 6.12 から、一様連続性の定理も、すぐに一般化できる。</p>
+
+<div class="box thm" id="thm-uniform">
+  <p class="box-title"><span class="box-kind">定理 6.14</span>一様連続性</p>
+  <p>$X$ をコンパクトな距離空間、$Y$ を距離空間とする。連続写像 $f : X \to Y$ は一様連続である。つまり、どんな $\varepsilon \gt 0$ についても、ある $\delta \gt 0$ があって、$d(x, x') \lt \delta$ なら $d'(f(x), f(x')) \lt \varepsilon$ となる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$Y$ の半径 $\frac{\varepsilon}{2}$ の開球の逆像の全体は、$X$ の開被覆である。その $\delta$ を定理 6.12 によってとる。$d(x, x') \lt \delta$ なら、$\{x, x'\}$ の直径は $\delta$ より小さいので、$f(x)$ と $f(x')$ は同じ半径 $\frac{\varepsilon}{2}$ の開球に属し、距離は $\varepsilon$ より小さい。<span class="qed">∎</span></p>
+</div>
+
+<h3>座標が無限個あるとき</h3>
+
+<p>第 1 章の問 8 で、有界閉集合の上でも、収束する部分列をもたない点列があることを見た。何を仮定すればよいかを、第 6 章で考えると約束していた。答えは、定理 6.13 の「全有界」である。</p>
+
+<div class="box ex" id="ex-l2">
+  <p class="box-title"><span class="box-kind">例 6.15</span>$\ell^2$ の球と、立方体</p>
+  <p>$\ell^2$ を、$\sum x_n^2$ が収束する実数列の全体に、距離 $d(x, y) = \sqrt{\sum (x_n - y_n)^2}$ を入れた空間とする。</p>
+  <ul>
+    <li>
+      <strong>球 $B = \left\{x \mid \sum x_n^2 \le 1\right\}$ は、有界な閉集合だが、コンパクトでない。</strong>第 $n$ 項だけが 1 の点 $e_n$ を考えると、違う 2 つの距離は $\sqrt{2}$ である。半径 $\frac{1}{2}$ の開球は、$e_n$ を 1 つより多く含まないので、$B$ は有限個では覆えない。全有界でないのである。</li>
+    <li>
+      <strong>立方体 $H = \left\{x \mid |x_n| \le \frac{1}{n}\ (n = 1, 2, \dots)\right\}$ は、コンパクトである。</strong>$P = \prod_n \left[-\frac{1}{n}, \frac{1}{n}\right]$ に直積位相を入れると、チホノフの定理によりコンパクトである。$\sum \frac{1}{n^2}$ は収束するので、$P$ の点は $\ell^2$ に属し、集合としては $P = H$ である。恒等写像 $P \to H$ が連続であることを示せば、$H$ はコンパクトになる。</li>
+  </ul>
+  <p>
+    $P$ は第一可算なので（第 4 章の問 10）、点列で確かめればよい。$x^{(k)}$ が成分ごとに $x$ に収束するとする。$\varepsilon \gt 0$ に対し、$\sum_{n \gt N} \frac{4}{n^2} \lt \frac{\varepsilon^2}{2}$ となる $N$ をとると、次の式が成り立つ。</p>
+  $$d(x^{(k)}, x)^2 \le \sum_{n=1}^{N} \bigl(x^{(k)}_n - x_n\bigr)^2 + \sum_{n \gt N} \frac{4}{n^2}$$
+  <p>右辺の第 1 項は有限和なので、$k$ が大きければ $\frac{\varepsilon^2}{2}$ より小さい。よって、$d(x^{(k)}, x) \lt \varepsilon$ である。</p>
+</div>
+
+<p>
+  $H$ では、番号の大きい座標ほど、動ける幅が狭い。だから、どんな精度 $\varepsilon$ でも、実質的に動く座標は有限個しかない。無限次元の空間でコンパクトな集合を見つけるには、いつも、このような「尾の小ささ」が必要になる。関数の空間での形を、第 9 章で調べる。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>有限個の開集合で覆えれば、コンパクトである</p>
+  <p>
+    正しくない。どの空間も、全体 $X$ という 1 つの開集合で覆える。コンパクト性は、<strong>どんな開被覆が与えられても</strong>、その中から有限個を選べることである。コンパクトであることを示すときは、開被覆は相手が選ぶ。コンパクトでないことを示すときは、うまくいかない開被覆を 1 つ見つければよい。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>距離空間では、有界な閉集合はコンパクトである</p>
+  <p>
+    $\mathbb{R}^n$ では正しいが、一般には正しくない。$\ell^2$ の球（例 6.15）が反例である。もっと簡単な例もある。$\mathbb{R}$ に距離 $\min\{|x - y|, 1\}$ を入れると、位相はふつうのままで、全体が有界になる。$\mathbb{R}$ は有界で、$\mathbb{R}$ 自身の閉集合だが、コンパクトでない。有界という性質は距離の選び方で変わり、位相の性質ではない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>コンパクト集合は、閉集合である</p>
+  <p>
+    ハウスドルフ空間では正しいが、一般には正しくない。$\mathbb{R}$ の補有限位相では、どの部分集合もコンパクトである（例 6.2 と同じ理由による）。しかし、閉集合は、有限集合と全体だけである。たとえば、$[0, 1]$ はこの空間ではコンパクトだが、閉集合でない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>コンパクトと点列コンパクトは、いつも同じである</p>
+  <p>
+    距離空間では正しいが、一般には、どちらからもどちらも出ない。コンパクトだが点列コンパクトでない空間を、問 9 で作る。点列コンパクトだがコンパクトでない空間もあることが知られている。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$\mathbb{R}$ または $\mathbb{R}^2$ の次の部分集合は、コンパクトか。</p>
+  <ol type="a">
+    <li>$\{0\} \cup \left\{1, \frac{1}{2}, \frac{1}{3}, \dots\right\}$</li>
+    <li>$[0, 1]$ に属する有理数の全体</li>
+    <li>$\{(x, y) \mid x^2 + xy + y^2 = 1\}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) コンパクトである。有界な閉集合だからである。定義からも分かる。開被覆のうち、0 を含むものを 1 つ選ぶと、それは有限個を除くすべての $\frac{1}{n}$ を含む。残りの有限個の点に、1 つずつ選べばよい。</p>
+      <p>(b) コンパクトでない。無理数に収束する点列を含むので、閉集合でない。</p>
+      <p>(c) コンパクトである。連続関数の値が 1 になる点の集合なので、閉集合である。$x^2 + xy + y^2 = \frac{1}{2}(x^2 + y^2) + \frac{1}{2}(x + y)^2$ なので、$x^2 + y^2 \le 2$ となり、有界である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$X$ を位相空間とする。</p>
+  <ol type="a">
+    <li>$K$ と $L$ が $X$ のコンパクト集合なら、$K \cup L$ もコンパクトであることを示せ。</li>
+    <li>無限個のコンパクト集合の和集合は、コンパクトとは限らないことを、例で示せ。</li>
+    <li>$X$ がハウスドルフ空間なら、コンパクト集合の空でない族の共通部分は、コンパクトであることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p><span class="proof-head">証明</span>(a) $K \cup L$ を覆う開集合の族から、$K$ を覆う有限個と、$L$ を覆う有限個を選ぶ。合わせた有限個が $K \cup L$ を覆う。</p>
+      <p>(b) $\mathbb{R} = \bigcup_n [-n, n]$ である。</p>
+      <p>(c) ハウスドルフ空間のコンパクト集合は閉集合なので、共通部分 $F$ も閉集合である。$F$ は、族の 1 つ $K$ に含まれる。$F$ はコンパクト空間 $K$ の閉集合なので、コンパクトである。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$X$ をコンパクト空間とし、連続関数 $f : X \to \mathbb{R}$ が、どの点でも $f(x) \gt 0$ を満たすとする。ある $c \gt 0$ があって、どの点でも $f(x) \ge c$ となることを、次の 2 通りの方法で示せ。</p>
+  <ol type="a">
+    <li>定理 6.6 を使う。</li>
+    <li>開被覆 $U_n = \left\{x \mid f(x) \gt \frac{1}{n}\right\}$（$n = 1, 2, \dots$）を使う。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p><span class="proof-head">証明</span>$X$ が空なら明らかなので、空でないとする。(a) $f$ は最小値 $f(x_0)$ をもつ。$c = f(x_0) \gt 0$ とすればよい。</p>
+      <p>(b) $f(x) \gt 0$ なら、$\frac{1}{n} \lt f(x)$ となる $n$ があるので、$U_n$ の全体は $X$ を覆う。有限個で覆え、$U_1 \subset U_2 \subset \cdots$ なので、ある 1 つの $U_N$ が $X$ に等しい。$c = \frac{1}{N}$ とすればよい。<span class="qed">∎</span></p>
+      <p>$(0, 1]$ の上の $f(x) = x$ では、そのような $c$ はない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$X$ をハウスドルフ空間とし、$K_1 \supset K_2 \supset K_3 \supset \cdots$ を、空でないコンパクト集合の列とする。</p>
+  <ol type="a">
+    <li>$K = \bigcap_n K_n$ は空でないことを示せ。</li>
+    <li>$U$ を、$K$ を含む開集合とする。ある $n$ について、$K_n \subset U$ となることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p><span class="proof-head">証明</span>(a) 各 $K_n$ は $X$ の閉集合なので、コンパクト空間 $K_1$ の閉集合である。有限個の共通部分は、その中でいちばん小さい $K_n$ なので、空でない。定理 6.5 により、$K$ は空でない。</p>
+      <p>(b) $K_n \setminus U$ も、$K_1$ の閉集合の減る列である。その共通部分は $K \setminus U = \emptyset$ なので、(a) の議論により、ある $K_n \setminus U$ が空である。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$X$ を距離空間、$K$ を空でないコンパクト集合、$F$ を空でない閉集合とし、$K \cap F = \emptyset$ とする。ある $c \gt 0$ があって、$K$ のどの点と $F$ のどの点の距離も $c$ 以上であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>定理 5.4 の証明で見たように、$d(x, F)$ は $x$ の連続関数で、$x \notin F$ なら正である。$K$ の上でいつも正なので、問 3 により、$d(x, F) \ge c \gt 0$ となる $c$ がある。<span class="qed">∎</span></p>
+      <p>$x$ 軸と $y = \frac{1}{x}$ のグラフのように、どちらもコンパクトでない閉集合では、このような $c$ がないことがある（第 5 章の誤解 2）。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$Y$ をコンパクト空間とする。どんな位相空間 $X$ についても、射影 $p : X \times Y \to X$ は、閉集合を閉集合に写すことを示せ。（ヒント: 図 6.4 の筒を使う。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$F$ を $X \times Y$ の閉集合とし、$x \notin p(F)$ とする。縦の線 $\{x\} \times Y$ は、開集合 $W = (X \times Y) \setminus F$ に含まれる。各 $y \in Y$ について、$(x, y) \in U_y \times V_y \subset W$ となる開集合をとる。$Y$ を有限個の $V_{y_j}$ で覆い、$N = \bigcap_j U_{y_j}$ とおくと、$N \times Y \subset W$ である。よって、$N$ は $x$ を含む開集合で、$p(F)$ と交わらない。したがって、$p(F)$ の補集合は開集合である。<span class="qed">∎</span></p>
+      <p>第 4 章の問 5 では、双曲線 $xy = 1$ の射影が閉集合にならなかった。$Y = \mathbb{R}$ がコンパクトでないからである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$Y$ をコンパクト空間とし、写像 $f : X \to Y$ のグラフ $G = \{(x, f(x)) \mid x \in X\}$ が $X \times Y$ の閉集合であるとする。$f$ は連続であることを示せ。（ヒント: 問 6 を使う。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$F$ を $Y$ の閉集合とする。$G \cap (X \times F)$ は $X \times Y$ の閉集合で、その射影は $\{x \mid f(x) \in F\} = f^{-1}(F)$ である。問 6 により、$f^{-1}(F)$ は閉集合である。よって $f$ は連続である。<span class="qed">∎</span></p>
+      <p>第 5 章の問 5 (b) では、グラフが閉集合でも連続でない関数があった。値が無限遠へ逃げる余地が、$\mathbb{R}$ にはあったからである。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（一点コンパクト化）$X$ を、コンパクトでないハウスドルフ空間とし、どの点 $x$ にも、$x \in U \subset K$ となる開集合 $U$ とコンパクト集合 $K$ があるとする。$X$ に新しい点 $\infty$ を加えた集合を $X^*$ とし、次の 2 種類の集合を $X^*$ の開集合とする。</p>
+  <ul>
+    <li>$X$ の開集合</li>
+    <li>$X$ のコンパクト集合 $K$ によって、$X^* \setminus K$ と表せる集合</li>
+  </ul>
+  <ol type="a">
+    <li>これは $X^*$ の位相であることを示せ。</li>
+    <li>$X^*$ はコンパクトなハウスドルフ空間であることを示せ。</li>
+    <li>$X = \mathbb{R}^n$ のとき、$X^*$ は球面 $S^n$ と同相であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\emptyset$ は 1 種類目、$X^* = X^* \setminus \emptyset$ は 2 種類目である。$X$ はハウスドルフ空間なので、コンパクト集合 $K$ は閉集合である。共通部分について、$U \cap (X^* \setminus K) = U \setminus K$ は $X$ の開集合で、$(X^* \setminus K) \cap (X^* \setminus L) = X^* \setminus (K \cup L)$ は 2 種類目である（問 2 (a)）。和集合について、2 種類目どうしの和集合は $X^* \setminus \bigcap_\lambda K_\lambda$ で、問 2 (c) により 2 種類目である。$U \cup (X^* \setminus K) = X^* \setminus (K \setminus U)$ で、$K \setminus U$ は $K$ の閉集合なのでコンパクトである。</p>
+      <p>
+        (b) 開被覆をとる。$\infty$ を含む要素は $X^* \setminus K$ の形である。残りの $K$ はコンパクトなので、有限個で覆える。よって $X^*$ はコンパクトである。$X$ の 2 点は、$X$ の開集合で分けられる。$x \in X$ と $\infty$ は、仮定の $U$, $K$ を使えば、$U$ と $X^* \setminus K$ で分けられる。</p>
+      <p>
+        (c) $N$ を $S^n$ の北極、$f : S^n \setminus \{N\} \to \mathbb{R}^n$ を立体射影とし（例 3.10）、$f(N) = \infty$ として、$f : S^n \to X^*$ に延ばす。$f$ は全単射である。$\mathbb{R}^n$ の開集合の逆像は、$S^n \setminus \{N\}$ の開集合なので、$S^n$ の開集合である。$X^* \setminus K$ の逆像は $S^n \setminus f^{-1}(K)$ で、$f^{-1}(K)$ はコンパクトなので $S^n$ の閉集合であり、この逆像は開集合である。よって $f$ は連続である。$S^n$ はコンパクト、$X^*$ はハウスドルフなので、定理 6.6 (2) により、$f$ は同相写像である。<span class="qed">∎</span>
+      </p>
+      <p>平面に無限遠点を 1 つ加えると、球面になる。複素解析で使うリーマン球面は、この形で作られる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（コンパクトだが、点列コンパクトでない空間）$I = [0, 1)$ とし、$\{0, 1\}$ に離散位相を入れる。$X$ を、$I$ から $\{0, 1\}$ への写像の全体に、直積位相（各点収束の位相）を入れた空間とする。$f_n \in X$ を、「$t \in I$ を 2 進小数で表したときの、小数第 $n$ 位の数字を $f_n(t)$ とする」で定める。ただし、ある位から先がすべて 1 になる表し方は使わない。</p>
+  <ol type="a">
+    <li>$X$ はコンパクトであることを示せ。</li>
+    <li>点列 $(f_n)$ は、収束する部分列をもたないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p><span class="proof-head">証明</span>(a) $\{0, 1\}$ は有限個の点からなるのでコンパクトである。$X$ はその直積なので、チホノフの定理によりコンパクトである。</p>
+      <p>
+        (b) $n_1 \lt n_2 \lt n_3 \lt \cdots$ とし、部分列 $(f_{n_k})$ を考える。$t$ を、$k$ が偶数なら小数第 $n_k$ 位が 1、それ以外の位がすべて 0 の数とする。$n_1, n_3, \dots$ の位は 0 なので、これは許された表し方である。$f_{n_k}(t)$ は、$k$ が奇数なら 0、偶数なら 1 なので、収束しない。よって、$(f_{n_k})$ は各点収束しない。<span class="qed">∎</span>
+      </p>
+      <p>部分列をどう選んでも、それを裏切る $t$ がある。点が非可算個あるので、可算個の番号では対処しきれない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（チホノフの定理の証明）$X = \prod_\lambda X_\lambda$ を、空でないコンパクト空間の直積とする。$X$ の部分集合の族 $\mathcal{A}$ が<strong>有限交叉性</strong>をもつとは、$\mathcal{A}$ の有限個の要素の共通部分が、いつも空でないことをいう。</p>
+  <ol type="a">
+    <li>有限交叉性をもつどの族 $\mathcal{A}$ も、有限交叉性をもつ族のうちで極大な族 $\mathcal{M}$ に含まれることを、ツォルンの補題を使って示せ。</li>
+    <li>極大な $\mathcal{M}$ について、次の 2 つを示せ。$\mathcal{M}$ の有限個の要素の共通部分は、$\mathcal{M}$ に属する。$\mathcal{M}$ のすべての要素と交わる集合は、$\mathcal{M}$ に属する。</li>
+    <li>ある点 $x \in X$ が、$\mathcal{M}$ のすべての要素 $M$ の閉包 $\overline{M}$ に属することを示せ。</li>
+    <li>$X$ はコンパクトであることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\mathcal{A}$ を含み、有限交叉性をもつ族の全体に、包含関係で順序を入れる。空でない鎖があるとき、その要素である族すべての和集合を $\mathcal{C}$ とする。$\mathcal{C}$ から有限個の集合を選ぶと、それぞれは鎖のどれかの族に属し、鎖なので、その中でいちばん大きい族にすべて属する。よって、共通部分は空でなく、$\mathcal{C}$ も有限交叉性をもち、鎖の上界になる（空の鎖の上界は $\mathcal{A}$ である）。ツォルンの補題により、極大な族 $\mathcal{M}$ がある。</p>
+      <p>
+        (b) $M_1, \dots, M_k \in \mathcal{M}$ の共通部分 $L$ を $\mathcal{M}$ に加えても、有限交叉性は保たれる。$\mathcal{M}$ は極大なので、$L \in \mathcal{M}$ である。次に、$S$ が $\mathcal{M}$ のすべての要素と交わるとする。$\mathcal{M}$ の有限個の要素の共通部分は $\mathcal{M}$ に属するので、$S$ と交わる。よって、$S$ を加えても有限交叉性は保たれ、$S \in \mathcal{M}$ である。</p>
+      <p>
+        (c) $\lambda$ を 1 つ決める。$p_\lambda(M)$（$M \in \mathcal{M}$）の全体は、$X_\lambda$ の中で有限交叉性をもつ。$X_\lambda$ はコンパクトなので、定理 6.5 により、すべての $\overline{p_\lambda(M)}$ に属する点 $x_\lambda$ がある。$\lambda$ ごとに選び（選択公理を使う）、$x = (x_\lambda)$ とする。</p>
+      <p>
+        $U$ を、$x_\lambda$ を含む $X_\lambda$ の開集合とする。$U$ は、どの $M \in \mathcal{M}$ についても $p_\lambda(M)$ と交わるので、$p_\lambda^{-1}(U)$ は $M$ と交わる。(b) により、$p_\lambda^{-1}(U) \in \mathcal{M}$ である。$x$ を含む、直積位相の開基に属する集合は、このような集合の<strong>有限個の</strong>共通部分なので、再び (b) により $\mathcal{M}$ に属する。有限交叉性により、それはどの $M \in \mathcal{M}$ とも交わる。よって、$x \in \overline{M}$ である。</p>
+      <p>
+        (d) $\mathcal{A}$ を、有限交叉性をもつ閉集合の族とする。(a) の $\mathcal{M}$ と (c) の $x$ をとると、どの $F \in \mathcal{A}$ についても $F \in \mathcal{M}$ なので、$x \in \overline{F} = F$ である。よって、$\mathcal{A}$ の全体の共通部分は空でない。定理 6.5 により、$X$ はコンパクトである。<span class="qed">∎</span>
+      </p>
+      <p>直積位相の「有限個の成分だけを制限する」という約束は、(c) の最後で使った。箱位相では、無限個の共通部分が現れ、ここで証明が止まる。$X_\lambda$ の中に空集合があるときは、直積も空集合なので、コンパクトである。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>どの開被覆からも有限個を選んで覆える空間を、コンパクトという。$\mathbb{R}^n$ では、有界な閉集合であることと同値である。</li>
+    <li>コンパクト空間の閉集合と、連続写像による像は、コンパクトである。ハウスドルフ空間のコンパクト集合は、閉集合である。</li>
+    <li>コンパクト空間の上の連続関数は、最大値と最小値をもつ。コンパクト空間からハウスドルフ空間への連続な全単射は、同相写像である。</li>
+    <li>コンパクト空間の直積は、無限個でもコンパクトである（チホノフの定理）。</li>
+    <li>距離空間では、コンパクト、点列コンパクト、「完備で全有界」の 3 つが同値である。無限次元の空間では、有界閉集合でも全有界とは限らない。</li>
+  </ul>
+</div>
+
+<p>
+  コンパクト性は、最大値の定理を支えていた。閉区間の上の連続関数には、もう 1 つの大定理、中間値の定理があった。こちらを支えているのは、有限個で覆えることではなく、区間が途切れずに「つながっている」ことである。次の章では、つながっているとはどういうことかを、開集合だけの言葉で定める。第 3 章で「1 点を除くと 3 つに分かれる」と言ったときの「分かれる」も、正確に定義する。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>M. Raman-Sundström, "A pedagogical history of compactness", American Mathematical Monthly 122 (2015), 619–635. arXiv:1006.4131. <a href="https://arxiv.org/abs/1006.4131">arxiv.org</a><span class="supports">ディリクレの 1852 年の講義とハイネの 1872 年の論文、ボレルの 1894 年の補題、クザンの 1895 年の結果、ハイネの名前が付いた経緯、フレシェの 1906 年の定義と動機、「双コンパクト」「準コンパクト」という用語。</span></li>
+  <li>"Compact space", Wikipedia. <a href="https://en.wikipedia.org/wiki/Compact_space">en.wikipedia.org</a><span class="supports">アレクサンドロフとウリゾーンが、開被覆による定義を位相空間で定式化したこと。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="05-separation.html">第 5 章 分離公理と可算公理</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 7 章 連結性（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; }
+};
+
+/* ---- 図 6.1: 有限個の区間で覆う ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var A = 50, W = 500, Y = 226;
+  function X(t) { return A + W * t; }
+  function bar(a, b, y, cls, fill) { return '<rect class="' + cls + ' bar" x="' + X(a).toFixed(2) + '" y="' + y + '" width="' + (W * (b - a)).toFixed(2) + '" height="11" stroke-width="1.6" style="fill:var(' + fill + ')"/>'; }
+  function draw() {
+    var closed = $("cover-s").value === "closed", N = Number($("cover-n").value), e = Number($("cover-e").value), n, lo = Math.pow(2, -N), s, done = closed && lo < e, v = $("cover-verdict");
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="249" stroke-width="1"/>';
+    for (n = 1; n <= N; n++) s += bar(Math.pow(2, -n), Math.min(1, 4 * Math.pow(2, -n)), 10 + 20 * n, "c1", "--shade");
+    if (closed) s += bar(0, e, 190, "c2", "--shade-2");
+    s += FX.line(A, Y, A + W, Y, "line-muted", 2) + FX.line(X(lo).toFixed(2), Y, A + W, Y, "c1", 6);
+    if (closed) s += FX.line(A, Y, X(e).toFixed(2), Y, "c2", 6);
+    s += '<circle cx="' + A + '" cy="' + Y + '" r="5" stroke-width="2" ' + (closed ? 'class="f2"' : 'class="line-muted" style="fill:var(--surface)"') + '/><circle class="f1" cx="' + (A + W) + '" cy="' + Y + '" r="5"/>';
+    s += FX.text(A, Y + 24, "0", 15) + FX.text(A + W, Y + 24, "1", 15);
+    $("cover-svg").innerHTML = s;
+    $("cover-n-out").textContent = N;
+    $("cover-e-out").textContent = e.toFixed(2);
+    $("cover-e").disabled = !closed;
+    v.className = "verdict " + (done ? "ok" : "ng");
+    v.textContent = done ? "覆えた。U を " + N + " 個と [0, ε) を合わせた " + (N + 1) + " 個で足りる。"
+      : closed ? "まだ覆えない。" + e.toFixed(2) + " 以上 1/" + Math.pow(2, N) + " 以下の点が残る。N を増やせば覆える。"
+      : "覆えない。0 より大きく 1/" + Math.pow(2, N) + " 以下の点が残る。N をどれだけ増やしても、残る点がある。";
+  }
+  $("cover-s").addEventListener("change", draw);
+  $("cover-n").addEventListener("input", draw);
+  $("cover-e").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 6.5: ルベーグ数。長さは 1/100 を単位とする整数で計算する ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var A = 50, W = 5;
+  var U = [[0, 40, "[0, 0.4)"], [30, 75, "(0.3, 0.75)"], [65, 100, "(0.65, 1]"]];
+  function X(t) { return A + W * t; }
+  function draw() {
+    var d = Math.round(100 * $("window-d").value), p = Math.round(100 * $("window-p").value), s, v = $("window-verdict");
+    var fit = [p + d < 40, p > 30 && p + d < 75, p > 65], k = fit.indexOf(true), bad = d >= 10;
+    s = '<rect class="panel" x="10.5" y="10.5" width="579" height="219" stroke-width="1"/>';
+    s += '<rect x="' + X(p) + '" y="24" width="' + W * d + '" height="128" style="fill:var(--shade-2);stroke:none"/>';
+    U.forEach(function (u, i) { s += '<rect class="c1" x="' + X(u[0]) + '" y="' + (32 + 36 * i) + '" width="' + W * (u[1] - u[0]) + '" height="18" stroke-width="' + (i === k ? 3.4 : 1.6) + '" style="fill:' + (i === k ? "var(--shade)" : "none") + '"/>'; });
+    s += FX.line(A, 152, A + 500, 152, "line", 1.6) + FX.line(X(p), 152, X(p + d), 152, "c2", 6) + FX.text(A, 174, "0", 14) + FX.text(A + 500, 174, "1", 14);
+    s += FX.line(A, 204, X(100 - d), 204, "line-muted", 2);
+    if (bad) s += '<line class="c2 fail" x1="' + X(40 - d) + '" y1="204" x2="' + X(30) + '" y2="204" stroke-width="8"/><line class="c2 fail" x1="' + X(75 - d) + '" y1="204" x2="' + X(65) + '" y2="204" stroke-width="8"/>';
+    s += '<circle cx="' + X(p) + '" cy="204" r="5" style="fill:var(--text)"/>' + FX.text(X(p), 192, "p", 15);
+    $("window-svg").innerHTML = s;
+    $("window-d-out").textContent = (d / 100).toFixed(2);
+    $("window-p-out").textContent = (p / 100).toFixed(2);
+    v.className = "verdict " + (k >= 0 ? "ok" : "ng");
+    v.textContent = (k >= 0 ? "この区間は、" + U[k][2] + " に収まる。" : "この区間は、どの開集合にも収まらない。") + (bad ? "δ がこの長さだと、収まらない位置がある。" : "δ が 0.1 より小さいので、どこへ動かしても、どれかに収まる。");
+  }
+  $("window-d").addEventListener("input", draw);
+  $("window-p").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
