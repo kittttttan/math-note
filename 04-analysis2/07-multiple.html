@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第7章 重積分 | 数学ノート</title>
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #grid .two,
+  #slice .two { gap: 0.4rem 1.6rem; }
+  #grid .two span,
+  #slice .two span {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #grid input[type="range"],
+  #slice input[type="range"] {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #grid output,
+  #slice output {
+    display: inline-block;
+    min-width: 2.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #grid-svg,
+  #slice-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">解析 II</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="この章の内容"></nav>
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">解析 II 第 7 章</p>
+  <h1>重積分</h1>
+  <p class="subtitle">図形の面積を定め、体積を輪切りで求める</p>
+  <p class="lead">
+    1 変数の積分では、区間を細かく分けた。2 変数の積分では、平面の図形を細かく分ける。ところが、区間と違って、図形にはさまざまな形がある。この章では、まず、どんな図形なら面積があるといえるのかを決める。次に、その上の積分を定め、1 変数の積分を 2 回行う計算に直す。「輪切りにして足す」という、古くからの知恵が、定理になる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>面積をもつ図形の定義を述べ、面積をもたない図形の例を挙げられる</li>
+      <li>連続関数が重積分できる理由を説明できる</li>
+      <li>重積分を、1 変数の積分を 2 回行って計算できる</li>
+      <li>積分の順序を交換して、そのままでは計算できない積分を求められる</li>
+      <li>立体の体積を、切り口の面積から求められる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 図形の面積とは、何だろうか</h2>
+
+<p>
+  長方形の面積は、縦と横の積である。三角形は、長方形に直せる。では、円や、もっと複雑な図形の面積とは、そもそも何のことだろうか。</p>
+<p>
+  方眼紙を当ててみよう。図形の中にすっかり入る升目の面積を足すと、本当の面積より小さい。図形に少しでも触れる升目を足すと、本当の面積より大きい。升目を細かくすれば、2 つの値は近づくはずである。</p>
+
+<div class="widget" id="grid">
+  <p class="widget-title"><span class="tag">図 7.1 操作できます</span>方眼紙で、面積をはさむ</p>
+  <p class="note">濃い青は、図形の中に入る升目、薄い茶色は、図形に触れるが、中には入りきらない升目である。右の図は、分割の数ごとの「内側の面積」（青）と「外側の面積」（茶色）を表す。</p>
+  <div class="row">
+    <label for="grid-f">図形</label>
+    <select id="grid-f">
+      <option value="A">A: 半径 1 の円板</option>
+      <option value="B">B: 放物線と直線で囲まれた図形</option>
+      <option value="C">C: 正方形の中の、座標がどちらも有理数の点</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="grid-k">分割 <output id="grid-k-out" for="grid-k"></output></label><input type="range" id="grid-k" min="1" max="6" step="1" value="3"></span>
+  </div>
+  <svg id="grid-svg" viewBox="0 0 600 280" role="img" aria-label="左に方眼紙と図形、右に内側と外側の面積"></svg>
+  <p class="verdict" id="grid-verdict" role="status"></p>
+</div>
+
+<p>
+  A と B では、2 つの値の差が縮まっていく。C では、いくら細かくしても、差は縮まらない。どの升目にも、有理数の点と、そうでない点の両方が入っているからである。</p>
+<p>
+  <strong>「内側」と「外側」の差を、いくらでも小さくできるか。</strong>これを、面積があるかどうかの基準にすればよい。差を作っているのは、図形の境界に触れる升目である。だから、鍵は境界にある。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 輪切りの知恵から、面積の定義へ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>紀元前 3 世紀</time>
+    アルキメデスが、円や球、2 本の円柱が直交してできる立体などの面積や体積を求める。</li>
+  <li>
+    <time>1635 年</time>
+    カヴァリエリが、同じ高さでの切り口の面積がつねに等しい 2 つの立体は、体積も等しいという原理を使う。</li>
+  <li>
+    <time>1769 年</time>
+    オイラーが、重積分の計算と、積分の変数を取り替える規則を論じる。</li>
+  <li>
+    <time>1814 年</time>
+    コーシーが、積分の順序を入れ替えると値が変わる例に気づく。</li>
+  <li>
+    <time>1887〜92 年</time>
+    ペアノとジョルダンが、内側と外側からの近似によって、面積をもつ集合を定める。ペアノは 1890 年に、正方形を埋めつくす連続な曲線も発見する。</li>
+  <li>
+    <time>1902 年</time>
+    ルベーグが、より多くの集合と関数を扱える積分を発表する。1907 年には、フビニが、その積分で順序を交換できる条件を示す。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>面積には、長いあいだ定義がなかった</p>
+  <p>
+    アルキメデスから 2000 年以上、面積は「求めるもの」であって、「定めるもの」ではなかった。どんな図形にも面積があることは、疑われなかった。</p>
+  <p>
+    19 世紀に、不連続な点の多い関数が研究されるようになると、事情が変わる。図形にも、有理数の点の集まりのような、思いもよらないものが現れたからである。そこで、<strong>面積を定め、その定義に合う図形だけを扱う</strong>という立場が生まれた。この章の面積の定義は、ペアノとジョルダンによる。有理数の点の集まりにも大きさを定めたいなら、ルベーグの理論が必要になる（「測度とルベーグ積分」で学ぶ）。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="rectangle"><span class="sec-no">3</span>長方形の上の積分</h2>
+
+<p>
+  まず、長方形の上の関数から始める。この章では、辺が座標軸に平行な長方形だけを考える。図は 2 変数で描くが、$n$ 変数でも、長方形を $n$ 個の区間の直積に置き換えるだけで、同じ議論が成り立つ。</p>
+
+<div class="box def" id="def-integral">
+  <p class="box-title"><span class="box-kind">定義 7.1</span>長方形の上の重積分</p>
+  <p>
+    $R = [a, b] \times [c, d]$ とし、$f : R \to \mathbb{R}$ を有界な関数とする。$[a, b]$ と $[c, d]$ をそれぞれ分割すると、$R$ は小さな長方形（升目）に分かれる。升目 $Q$ の面積を $|Q|$、$Q$ での $f$ の値の下限を $m_Q$、上限を $M_Q$ とし、分割 $\Delta$ についての不足和と過剰和を、次のように定める。</p>
+  $$s(f, \Delta) = \sum_Q m_Q|Q|, \quad S(f, \Delta) = \sum_Q M_Q|Q|$$
+  <p>
+    不足和の上限と、過剰和の下限が等しいとき、$f$ は $R$ 上で<span class="term">積分可能</span>であるという。その値を $\displaystyle\iint_R f(x, y)\,dx\,dy$ または $\displaystyle\int_R f$ と書き、<span class="term">重積分</span>という。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 420 305" width="420" role="img" aria-label="曲面の下に並んだ角柱"><path d="M239.3 125.0L210.0 140.0L210.0 55.0L239.3 40.0Z" style="fill:var(--surface)"/><path d="M239.3 125.0L210.0 140.0L210.0 55.0L239.3 40.0Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 125.0L210.0 140.0L210.0 55.0L180.7 40.0Z" style="fill:var(--surface)"/><path d="M180.7 125.0L210.0 140.0L210.0 55.0L180.7 40.0Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 25.0L239.3 40.0L210.0 55.0L180.7 40.0Z" style="fill:var(--surface)"/><path d="M210.0 25.0L239.3 40.0L210.0 55.0L180.7 40.0Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 140.0L180.7 155.0L180.7 73.7L210.0 58.7Z" style="fill:var(--surface)"/><path d="M210.0 140.0L180.7 155.0L180.7 73.7L210.0 58.7Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 140.0L180.7 155.0L180.7 73.7L151.3 58.7Z" style="fill:var(--surface)"/><path d="M151.3 140.0L180.7 155.0L180.7 73.7L151.3 58.7Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 43.7L210.0 58.7L180.7 73.7L151.3 58.7Z" style="fill:var(--surface)"/><path d="M180.7 43.7L210.0 58.7L180.7 73.7L151.3 58.7Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 140.0L239.3 155.0L239.3 73.7L268.7 58.7Z" style="fill:var(--surface)"/><path d="M268.7 140.0L239.3 155.0L239.3 73.7L268.7 58.7Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 140.0L239.3 155.0L239.3 73.7L210.0 58.7Z" style="fill:var(--surface)"/><path d="M210.0 140.0L239.3 155.0L239.3 73.7L210.0 58.7Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 43.7L268.7 58.7L239.3 73.7L210.0 58.7Z" style="fill:var(--surface)"/><path d="M239.3 43.7L268.7 58.7L239.3 73.7L210.0 58.7Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 155.0L151.3 170.0L151.3 94.9L180.7 79.9Z" style="fill:var(--surface)"/><path d="M180.7 155.0L151.3 170.0L151.3 94.9L180.7 79.9Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M122.0 155.0L151.3 170.0L151.3 94.9L122.0 79.9Z" style="fill:var(--surface)"/><path d="M122.0 155.0L151.3 170.0L151.3 94.9L122.0 79.9Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 64.9L180.7 79.9L151.3 94.9L122.0 79.9Z" style="fill:var(--surface)"/><path d="M151.3 64.9L180.7 79.9L151.3 94.9L122.0 79.9Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 155.0L210.0 170.0L210.0 92.5L239.3 77.5Z" style="fill:var(--surface)"/><path d="M239.3 155.0L210.0 170.0L210.0 92.5L239.3 77.5Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 155.0L210.0 170.0L210.0 92.5L180.7 77.5Z" style="fill:var(--surface)"/><path d="M180.7 155.0L210.0 170.0L210.0 92.5L180.7 77.5Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 62.5L239.3 77.5L210.0 92.5L180.7 77.5Z" style="fill:var(--surface)"/><path d="M210.0 62.5L239.3 77.5L210.0 92.5L180.7 77.5Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M298.0 155.0L268.7 170.0L268.7 94.9L298.0 79.9Z" style="fill:var(--surface)"/><path d="M298.0 155.0L268.7 170.0L268.7 94.9L298.0 79.9Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 155.0L268.7 170.0L268.7 94.9L239.3 79.9Z" style="fill:var(--surface)"/><path d="M239.3 155.0L268.7 170.0L268.7 94.9L239.3 79.9Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 64.9L298.0 79.9L268.7 94.9L239.3 79.9Z" style="fill:var(--surface)"/><path d="M268.7 64.9L298.0 79.9L268.7 94.9L239.3 79.9Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 170.0L122.0 185.0L122.0 118.7L151.3 103.7Z" style="fill:var(--surface)"/><path d="M151.3 170.0L122.0 185.0L122.0 118.7L151.3 103.7Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M92.7 170.0L122.0 185.0L122.0 118.7L92.7 103.7Z" style="fill:var(--surface)"/><path d="M92.7 170.0L122.0 185.0L122.0 118.7L92.7 103.7Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M122.0 88.7L151.3 103.7L122.0 118.7L92.7 103.7Z" style="fill:var(--surface)"/><path d="M122.0 88.7L151.3 103.7L122.0 118.7L92.7 103.7Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 170.0L180.7 185.0L180.7 113.7L210.0 98.7Z" style="fill:var(--surface)"/><path d="M210.0 170.0L180.7 185.0L180.7 113.7L210.0 98.7Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 170.0L180.7 185.0L180.7 113.7L151.3 98.7Z" style="fill:var(--surface)"/><path d="M151.3 170.0L180.7 185.0L180.7 113.7L151.3 98.7Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 83.7L210.0 98.7L180.7 113.7L151.3 98.7Z" style="fill:var(--surface)"/><path d="M180.7 83.7L210.0 98.7L180.7 113.7L151.3 98.7Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 170.0L239.3 185.0L239.3 113.7L268.7 98.7Z" style="fill:var(--surface)"/><path d="M268.7 170.0L239.3 185.0L239.3 113.7L268.7 98.7Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 170.0L239.3 185.0L239.3 113.7L210.0 98.7Z" style="fill:var(--surface)"/><path d="M210.0 170.0L239.3 185.0L239.3 113.7L210.0 98.7Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 83.7L268.7 98.7L239.3 113.7L210.0 98.7Z" style="fill:var(--surface)"/><path d="M239.3 83.7L268.7 98.7L239.3 113.7L210.0 98.7Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M327.3 170.0L298.0 185.0L298.0 118.7L327.3 103.7Z" style="fill:var(--surface)"/><path d="M327.3 170.0L298.0 185.0L298.0 118.7L327.3 103.7Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 170.0L298.0 185.0L298.0 118.7L268.7 103.7Z" style="fill:var(--surface)"/><path d="M268.7 170.0L298.0 185.0L298.0 118.7L268.7 103.7Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M298.0 88.7L327.3 103.7L298.0 118.7L268.7 103.7Z" style="fill:var(--surface)"/><path d="M298.0 88.7L327.3 103.7L298.0 118.7L268.7 103.7Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M122.0 185.0L92.7 200.0L92.7 144.9L122.0 129.9Z" style="fill:var(--surface)"/><path d="M122.0 185.0L92.7 200.0L92.7 144.9L122.0 129.9Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M63.3 185.0L92.7 200.0L92.7 144.9L63.3 129.9Z" style="fill:var(--surface)"/><path d="M63.3 185.0L92.7 200.0L92.7 144.9L63.3 129.9Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M92.7 114.9L122.0 129.9L92.7 144.9L63.3 129.9Z" style="fill:var(--surface)"/><path d="M92.7 114.9L122.0 129.9L92.7 144.9L63.3 129.9Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 185.0L151.3 200.0L151.3 137.4L180.7 122.4Z" style="fill:var(--surface)"/><path d="M180.7 185.0L151.3 200.0L151.3 137.4L180.7 122.4Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M122.0 185.0L151.3 200.0L151.3 137.4L122.0 122.4Z" style="fill:var(--surface)"/><path d="M122.0 185.0L151.3 200.0L151.3 137.4L122.0 122.4Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 107.4L180.7 122.4L151.3 137.4L122.0 122.4Z" style="fill:var(--surface)"/><path d="M151.3 107.4L180.7 122.4L151.3 137.4L122.0 122.4Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 185.0L210.0 200.0L210.0 134.9L239.3 119.9Z" style="fill:var(--surface)"/><path d="M239.3 185.0L210.0 200.0L210.0 134.9L239.3 119.9Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 185.0L210.0 200.0L210.0 134.9L180.7 119.9Z" style="fill:var(--surface)"/><path d="M180.7 185.0L210.0 200.0L210.0 134.9L180.7 119.9Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 104.9L239.3 119.9L210.0 134.9L180.7 119.9Z" style="fill:var(--surface)"/><path d="M210.0 104.9L239.3 119.9L210.0 134.9L180.7 119.9Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M298.0 185.0L268.7 200.0L268.7 137.4L298.0 122.4Z" style="fill:var(--surface)"/><path d="M298.0 185.0L268.7 200.0L268.7 137.4L298.0 122.4Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 185.0L268.7 200.0L268.7 137.4L239.3 122.4Z" style="fill:var(--surface)"/><path d="M239.3 185.0L268.7 200.0L268.7 137.4L239.3 122.4Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 107.4L298.0 122.4L268.7 137.4L239.3 122.4Z" style="fill:var(--surface)"/><path d="M268.7 107.4L298.0 122.4L268.7 137.4L239.3 122.4Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M356.7 185.0L327.3 200.0L327.3 144.9L356.7 129.9Z" style="fill:var(--surface)"/><path d="M356.7 185.0L327.3 200.0L327.3 144.9L356.7 129.9Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M298.0 185.0L327.3 200.0L327.3 144.9L298.0 129.9Z" style="fill:var(--surface)"/><path d="M298.0 185.0L327.3 200.0L327.3 144.9L298.0 129.9Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M327.3 114.9L356.7 129.9L327.3 144.9L298.0 129.9Z" style="fill:var(--surface)"/><path d="M327.3 114.9L356.7 129.9L327.3 144.9L298.0 129.9Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M92.7 200.0L63.3 215.0L63.3 173.5L92.7 158.5Z" style="fill:var(--surface)"/><path d="M92.7 200.0L63.3 215.0L63.3 173.5L92.7 158.5Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M34.0 200.0L63.3 215.0L63.3 173.5L34.0 158.5Z" style="fill:var(--surface)"/><path d="M34.0 200.0L63.3 215.0L63.3 173.5L34.0 158.5Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M63.3 143.5L92.7 158.5L63.3 173.5L34.0 158.5Z" style="fill:var(--surface)"/><path d="M63.3 143.5L92.7 158.5L63.3 173.5L34.0 158.5Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 200.0L122.0 215.0L122.0 163.6L151.3 148.6Z" style="fill:var(--surface)"/><path d="M151.3 200.0L122.0 215.0L122.0 163.6L151.3 148.6Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M92.7 200.0L122.0 215.0L122.0 163.6L92.7 148.6Z" style="fill:var(--surface)"/><path d="M92.7 200.0L122.0 215.0L122.0 163.6L92.7 148.6Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M122.0 133.6L151.3 148.6L122.0 163.6L92.7 148.6Z" style="fill:var(--surface)"/><path d="M122.0 133.6L151.3 148.6L122.0 163.6L92.7 148.6Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 200.0L180.7 215.0L180.7 158.6L210.0 143.6Z" style="fill:var(--surface)"/><path d="M210.0 200.0L180.7 215.0L180.7 158.6L210.0 143.6Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 200.0L180.7 215.0L180.7 158.6L151.3 143.6Z" style="fill:var(--surface)"/><path d="M151.3 200.0L180.7 215.0L180.7 158.6L151.3 143.6Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 128.6L210.0 143.6L180.7 158.6L151.3 143.6Z" style="fill:var(--surface)"/><path d="M180.7 128.6L210.0 143.6L180.7 158.6L151.3 143.6Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 200.0L239.3 215.0L239.3 158.6L268.7 143.6Z" style="fill:var(--surface)"/><path d="M268.7 200.0L239.3 215.0L239.3 158.6L268.7 143.6Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 200.0L239.3 215.0L239.3 158.6L210.0 143.6Z" style="fill:var(--surface)"/><path d="M210.0 200.0L239.3 215.0L239.3 158.6L210.0 143.6Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 128.6L268.7 143.6L239.3 158.6L210.0 143.6Z" style="fill:var(--surface)"/><path d="M239.3 128.6L268.7 143.6L239.3 158.6L210.0 143.6Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M327.3 200.0L298.0 215.0L298.0 163.6L327.3 148.6Z" style="fill:var(--surface)"/><path d="M327.3 200.0L298.0 215.0L298.0 163.6L327.3 148.6Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 200.0L298.0 215.0L298.0 163.6L268.7 148.6Z" style="fill:var(--surface)"/><path d="M268.7 200.0L298.0 215.0L298.0 163.6L268.7 148.6Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M298.0 133.6L327.3 148.6L298.0 163.6L268.7 148.6Z" style="fill:var(--surface)"/><path d="M298.0 133.6L327.3 148.6L298.0 163.6L268.7 148.6Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M386.0 200.0L356.7 215.0L356.7 173.5L386.0 158.5Z" style="fill:var(--surface)"/><path d="M386.0 200.0L356.7 215.0L356.7 173.5L386.0 158.5Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M327.3 200.0L356.7 215.0L356.7 173.5L327.3 158.5Z" style="fill:var(--surface)"/><path d="M327.3 200.0L356.7 215.0L356.7 173.5L327.3 158.5Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M356.7 143.5L386.0 158.5L356.7 173.5L327.3 158.5Z" style="fill:var(--surface)"/><path d="M356.7 143.5L386.0 158.5L356.7 173.5L327.3 158.5Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M122.0 215.0L92.7 230.0L92.7 192.3L122.0 177.3Z" style="fill:var(--surface)"/><path d="M122.0 215.0L92.7 230.0L92.7 192.3L122.0 177.3Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M63.3 215.0L92.7 230.0L92.7 192.3L63.3 177.3Z" style="fill:var(--surface)"/><path d="M63.3 215.0L92.7 230.0L92.7 192.3L63.3 177.3Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M92.7 162.3L122.0 177.3L92.7 192.3L63.3 177.3Z" style="fill:var(--surface)"/><path d="M92.7 162.3L122.0 177.3L92.7 192.3L63.3 177.3Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 215.0L151.3 230.0L151.3 184.8L180.7 169.8Z" style="fill:var(--surface)"/><path d="M180.7 215.0L151.3 230.0L151.3 184.8L180.7 169.8Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M122.0 215.0L151.3 230.0L151.3 184.8L122.0 169.8Z" style="fill:var(--surface)"/><path d="M122.0 215.0L151.3 230.0L151.3 184.8L122.0 169.8Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 154.8L180.7 169.8L151.3 184.8L122.0 169.8Z" style="fill:var(--surface)"/><path d="M151.3 154.8L180.7 169.8L151.3 184.8L122.0 169.8Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 215.0L210.0 230.0L210.0 182.3L239.3 167.3Z" style="fill:var(--surface)"/><path d="M239.3 215.0L210.0 230.0L210.0 182.3L239.3 167.3Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 215.0L210.0 230.0L210.0 182.3L180.7 167.3Z" style="fill:var(--surface)"/><path d="M180.7 215.0L210.0 230.0L210.0 182.3L180.7 167.3Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 152.3L239.3 167.3L210.0 182.3L180.7 167.3Z" style="fill:var(--surface)"/><path d="M210.0 152.3L239.3 167.3L210.0 182.3L180.7 167.3Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M298.0 215.0L268.7 230.0L268.7 184.8L298.0 169.8Z" style="fill:var(--surface)"/><path d="M298.0 215.0L268.7 230.0L268.7 184.8L298.0 169.8Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 215.0L268.7 230.0L268.7 184.8L239.3 169.8Z" style="fill:var(--surface)"/><path d="M239.3 215.0L268.7 230.0L268.7 184.8L239.3 169.8Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 154.8L298.0 169.8L268.7 184.8L239.3 169.8Z" style="fill:var(--surface)"/><path d="M268.7 154.8L298.0 169.8L268.7 184.8L239.3 169.8Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M356.7 215.0L327.3 230.0L327.3 192.3L356.7 177.3Z" style="fill:var(--surface)"/><path d="M356.7 215.0L327.3 230.0L327.3 192.3L356.7 177.3Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M298.0 215.0L327.3 230.0L327.3 192.3L298.0 177.3Z" style="fill:var(--surface)"/><path d="M298.0 215.0L327.3 230.0L327.3 192.3L298.0 177.3Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M327.3 162.3L356.7 177.3L327.3 192.3L298.0 177.3Z" style="fill:var(--surface)"/><path d="M327.3 162.3L356.7 177.3L327.3 192.3L298.0 177.3Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 230.0L122.0 245.0L122.0 213.5L151.3 198.5Z" style="fill:var(--surface)"/><path d="M151.3 230.0L122.0 245.0L122.0 213.5L151.3 198.5Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M92.7 230.0L122.0 245.0L122.0 213.5L92.7 198.5Z" style="fill:var(--surface)"/><path d="M92.7 230.0L122.0 245.0L122.0 213.5L92.7 198.5Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M122.0 183.5L151.3 198.5L122.0 213.5L92.7 198.5Z" style="fill:var(--surface)"/><path d="M122.0 183.5L151.3 198.5L122.0 213.5L92.7 198.5Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 230.0L180.7 245.0L180.7 208.5L210.0 193.5Z" style="fill:var(--surface)"/><path d="M210.0 230.0L180.7 245.0L180.7 208.5L210.0 193.5Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 230.0L180.7 245.0L180.7 208.5L151.3 193.5Z" style="fill:var(--surface)"/><path d="M151.3 230.0L180.7 245.0L180.7 208.5L151.3 193.5Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 178.5L210.0 193.5L180.7 208.5L151.3 193.5Z" style="fill:var(--surface)"/><path d="M180.7 178.5L210.0 193.5L180.7 208.5L151.3 193.5Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 230.0L239.3 245.0L239.3 208.5L268.7 193.5Z" style="fill:var(--surface)"/><path d="M268.7 230.0L239.3 245.0L239.3 208.5L268.7 193.5Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 230.0L239.3 245.0L239.3 208.5L210.0 193.5Z" style="fill:var(--surface)"/><path d="M210.0 230.0L239.3 245.0L239.3 208.5L210.0 193.5Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 178.5L268.7 193.5L239.3 208.5L210.0 193.5Z" style="fill:var(--surface)"/><path d="M239.3 178.5L268.7 193.5L239.3 208.5L210.0 193.5Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M327.3 230.0L298.0 245.0L298.0 213.5L327.3 198.5Z" style="fill:var(--surface)"/><path d="M327.3 230.0L298.0 245.0L298.0 213.5L327.3 198.5Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 230.0L298.0 245.0L298.0 213.5L268.7 198.5Z" style="fill:var(--surface)"/><path d="M268.7 230.0L298.0 245.0L298.0 213.5L268.7 198.5Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M298.0 183.5L327.3 198.5L298.0 213.5L268.7 198.5Z" style="fill:var(--surface)"/><path d="M298.0 183.5L327.3 198.5L298.0 213.5L268.7 198.5Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 245.0L151.3 260.0L151.3 237.2L180.7 222.2Z" style="fill:var(--surface)"/><path d="M180.7 245.0L151.3 260.0L151.3 237.2L180.7 222.2Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M122.0 245.0L151.3 260.0L151.3 237.2L122.0 222.2Z" style="fill:var(--surface)"/><path d="M122.0 245.0L151.3 260.0L151.3 237.2L122.0 222.2Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 207.2L180.7 222.2L151.3 237.2L122.0 222.2Z" style="fill:var(--surface)"/><path d="M151.3 207.2L180.7 222.2L151.3 237.2L122.0 222.2Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 245.0L210.0 260.0L210.0 234.7L239.3 219.7Z" style="fill:var(--surface)"/><path d="M239.3 245.0L210.0 260.0L210.0 234.7L239.3 219.7Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 245.0L210.0 260.0L210.0 234.7L180.7 219.7Z" style="fill:var(--surface)"/><path d="M180.7 245.0L210.0 260.0L210.0 234.7L180.7 219.7Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 204.7L239.3 219.7L210.0 234.7L180.7 219.7Z" style="fill:var(--surface)"/><path d="M210.0 204.7L239.3 219.7L210.0 234.7L180.7 219.7Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M298.0 245.0L268.7 260.0L268.7 237.2L298.0 222.2Z" style="fill:var(--surface)"/><path d="M298.0 245.0L268.7 260.0L268.7 237.2L298.0 222.2Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 245.0L268.7 260.0L268.7 237.2L239.3 222.2Z" style="fill:var(--surface)"/><path d="M239.3 245.0L268.7 260.0L268.7 237.2L239.3 222.2Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 207.2L298.0 222.2L268.7 237.2L239.3 222.2Z" style="fill:var(--surface)"/><path d="M268.7 207.2L298.0 222.2L268.7 237.2L239.3 222.2Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 260.0L180.7 275.0L180.7 263.4L210.0 248.4Z" style="fill:var(--surface)"/><path d="M210.0 260.0L180.7 275.0L180.7 263.4L210.0 248.4Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M151.3 260.0L180.7 275.0L180.7 263.4L151.3 248.4Z" style="fill:var(--surface)"/><path d="M151.3 260.0L180.7 275.0L180.7 263.4L151.3 248.4Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 233.4L210.0 248.4L180.7 263.4L151.3 248.4Z" style="fill:var(--surface)"/><path d="M180.7 233.4L210.0 248.4L180.7 263.4L151.3 248.4Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M268.7 260.0L239.3 275.0L239.3 263.4L268.7 248.4Z" style="fill:var(--surface)"/><path d="M268.7 260.0L239.3 275.0L239.3 263.4L268.7 248.4Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 260.0L239.3 275.0L239.3 263.4L210.0 248.4Z" style="fill:var(--surface)"/><path d="M210.0 260.0L239.3 275.0L239.3 263.4L210.0 248.4Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 233.4L268.7 248.4L239.3 263.4L210.0 248.4Z" style="fill:var(--surface)"/><path d="M239.3 233.4L268.7 248.4L239.3 263.4L210.0 248.4Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path d="M239.3 275.0L210.0 290.0L210.0 292.1L239.3 277.1Z" style="fill:var(--surface)"/><path d="M239.3 275.0L210.0 290.0L210.0 292.1L239.3 277.1Z" style="fill:var(--accent);fill-opacity:0.5;stroke:var(--accent)" stroke-width="0.8"/><path d="M180.7 275.0L210.0 290.0L210.0 292.1L180.7 277.1Z" style="fill:var(--surface)"/><path d="M180.7 275.0L210.0 290.0L210.0 292.1L180.7 277.1Z" style="fill:var(--accent);fill-opacity:0.32;stroke:var(--accent)" stroke-width="0.8"/><path d="M210.0 262.1L239.3 277.1L210.0 292.1L180.7 277.1Z" style="fill:var(--surface)"/><path d="M210.0 262.1L239.3 277.1L210.0 292.1L180.7 277.1Z" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)" stroke-width="0.8"/><path class="c2" fill="none" stroke-width="1" d="M210.0 22.5L202.7 26.3L195.3 30.3L188.0 34.5L180.7 38.7L173.3 43.2L166.0 47.8L158.7 52.6L151.3 57.5L144.0 62.6L136.7 67.8L129.3 73.2L122.0 78.7L114.7 84.4L107.3 90.2L100.0 96.2L92.7 102.4L85.3 108.7L78.0 115.2L70.7 121.8L63.3 128.6L56.0 135.6L48.7 142.6L41.3 149.9L34.0 157.3"/><path class="c2" fill="none" stroke-width="1" d="M210.0 22.5L217.3 26.3L224.7 30.3L232.0 34.5L239.3 38.7L246.7 43.2L254.0 47.8L261.3 52.6L268.7 57.5L276.0 62.6L283.3 67.8L290.7 73.2L298.0 78.7L305.3 84.4L312.7 90.2L320.0 96.2L327.3 102.4L334.7 108.7L342.0 115.2L349.3 121.8L356.7 128.6L364.0 135.6L371.3 142.6L378.7 149.9L386.0 157.3"/><path class="c2" fill="none" stroke-width="1" d="M239.3 38.7L232.0 42.6L224.7 46.6L217.3 50.7L210.0 55.0L202.7 59.4L195.3 64.0L188.0 68.8L180.7 73.7L173.3 78.8L166.0 84.0L158.7 89.4L151.3 94.9L144.0 100.6L136.7 106.5L129.3 112.5L122.0 118.7L114.7 125.0L107.3 131.4L100.0 138.1L92.7 144.9L85.3 151.8L78.0 158.9L70.7 166.1L63.3 173.5"/><path class="c2" fill="none" stroke-width="1" d="M180.7 38.7L188.0 42.6L195.3 46.6L202.7 50.7L210.0 55.0L217.3 59.4L224.7 64.0L232.0 68.8L239.3 73.7L246.7 78.8L254.0 84.0L261.3 89.4L268.7 94.9L276.0 100.6L283.3 106.5L290.7 112.5L298.0 118.7L305.3 125.0L312.7 131.4L320.0 138.1L327.3 144.9L334.7 151.8L342.0 158.9L349.3 166.1L356.7 173.5"/><path class="c2" fill="none" stroke-width="1" d="M268.7 57.5L261.3 61.3L254.0 65.3L246.7 69.4L239.3 73.7L232.0 78.2L224.7 82.8L217.3 87.5L210.0 92.5L202.7 97.5L195.3 102.8L188.0 108.1L180.7 113.7L173.3 119.4L166.0 125.2L158.7 131.2L151.3 137.4L144.0 143.7L136.7 150.2L129.3 156.8L122.0 163.6L114.7 170.5L107.3 177.6L100.0 184.9L92.7 192.3"/><path class="c2" fill="none" stroke-width="1" d="M151.3 57.5L158.7 61.3L166.0 65.3L173.3 69.4L180.7 73.7L188.0 78.2L195.3 82.8L202.7 87.5L210.0 92.5L217.3 97.5L224.7 102.8L232.0 108.1L239.3 113.7L246.7 119.4L254.0 125.2L261.3 131.2L268.7 137.4L276.0 143.7L283.3 150.2L290.7 156.8L298.0 163.6L305.3 170.5L312.7 177.6L320.0 184.9L327.3 192.3"/><path class="c2" fill="none" stroke-width="1" d="M298.0 78.7L290.7 82.5L283.3 86.5L276.0 90.6L268.7 94.9L261.3 99.4L254.0 104.0L246.7 108.8L239.3 113.7L232.0 118.8L224.7 124.0L217.3 129.4L210.0 134.9L202.7 140.6L195.3 146.4L188.0 152.4L180.7 158.6L173.3 164.9L166.0 171.4L158.7 178.0L151.3 184.8L144.0 191.8L136.7 198.8L129.3 206.1L122.0 213.5"/><path class="c2" fill="none" stroke-width="1" d="M122.0 78.7L129.3 82.5L136.7 86.5L144.0 90.6L151.3 94.9L158.7 99.4L166.0 104.0L173.3 108.8L180.7 113.7L188.0 118.8L195.3 124.0L202.7 129.4L210.0 134.9L217.3 140.6L224.7 146.4L232.0 152.4L239.3 158.6L246.7 164.9L254.0 171.4L261.3 178.0L268.7 184.8L276.0 191.8L283.3 198.8L290.7 206.1L298.0 213.5"/><path class="c2" fill="none" stroke-width="1" d="M327.3 102.4L320.0 106.2L312.7 110.2L305.3 114.4L298.0 118.7L290.7 123.1L283.3 127.7L276.0 132.5L268.7 137.4L261.3 142.5L254.0 147.7L246.7 153.1L239.3 158.6L232.0 164.3L224.7 170.2L217.3 176.2L210.0 182.3L202.7 188.6L195.3 195.1L188.0 201.7L180.7 208.5L173.3 215.5L166.0 222.6L158.7 229.8L151.3 237.2"/><path class="c2" fill="none" stroke-width="1" d="M92.7 102.4L100.0 106.2L107.3 110.2L114.7 114.4L122.0 118.7L129.3 123.1L136.7 127.7L144.0 132.5L151.3 137.4L158.7 142.5L166.0 147.7L173.3 153.1L180.7 158.6L188.0 164.3L195.3 170.2L202.7 176.2L210.0 182.3L217.3 188.6L224.7 195.1L232.0 201.7L239.3 208.5L246.7 215.5L254.0 222.6L261.3 229.8L268.7 237.2"/><path class="c2" fill="none" stroke-width="1" d="M356.7 128.6L349.3 132.4L342.0 136.4L334.7 140.6L327.3 144.9L320.0 149.3L312.7 153.9L305.3 158.7L298.0 163.6L290.7 168.7L283.3 173.9L276.0 179.3L268.7 184.8L261.3 190.5L254.0 196.4L246.7 202.4L239.3 208.5L232.0 214.8L224.7 221.3L217.3 227.9L210.0 234.7L202.7 241.7L195.3 248.8L188.0 256.0L180.7 263.4"/><path class="c2" fill="none" stroke-width="1" d="M63.3 128.6L70.7 132.4L78.0 136.4L85.3 140.6L92.7 144.9L100.0 149.3L107.3 153.9L114.7 158.7L122.0 163.6L129.3 168.7L136.7 173.9L144.0 179.3L151.3 184.8L158.7 190.5L166.0 196.4L173.3 202.4L180.7 208.5L188.0 214.8L195.3 221.3L202.7 227.9L210.0 234.7L217.3 241.7L224.7 248.8L232.0 256.0L239.3 263.4"/><path class="c2" fill="none" stroke-width="1" d="M386.0 157.3L378.7 161.1L371.3 165.1L364.0 169.2L356.7 173.5L349.3 178.0L342.0 182.6L334.7 187.4L327.3 192.3L320.0 197.3L312.7 202.6L305.3 208.0L298.0 213.5L290.7 219.2L283.3 225.0L276.0 231.1L268.7 237.2L261.3 243.5L254.0 250.0L246.7 256.6L239.3 263.4L232.0 270.4L224.7 277.4L217.3 284.7L210.0 292.1"/><path class="c2" fill="none" stroke-width="1" d="M34.0 157.3L41.3 161.1L48.7 165.1L56.0 169.2L63.3 173.5L70.7 178.0L78.0 182.6L85.3 187.4L92.7 192.3L100.0 197.3L107.3 202.6L114.7 208.0L122.0 213.5L129.3 219.2L136.7 225.0L144.0 231.1L151.3 237.2L158.7 243.5L166.0 250.0L173.3 256.6L180.7 263.4L188.0 270.4L195.3 277.4L202.7 284.7L210.0 292.1"/><text x="400" y="208" font-size="16" text-anchor="middle" style="font-style:italic">x</text><text x="20" y="208" font-size="16" text-anchor="middle" style="font-style:italic">y</text></svg></div>
+  <figcaption>
+    <b>図 7.2</b>不足和は、曲面の下に入る角柱の体積の和である。分割を細かくすると、曲面の下の体積に近づく。</figcaption>
+</figure>
+
+<p>
+  1 変数のときと同じように、分割を細かくすると、不足和は増え（減らず）、過剰和は減る（増えない）。どんな不足和も、どんな過剰和以下である。また、積分可能であることは、<strong>どんな $\varepsilon \gt 0$ に対しても、$S(f, \Delta) - s(f, \Delta) \lt \varepsilon$ となる分割があること</strong>と同じである。証明は、「解析 I」の定理 8.2 と定理 8.4 で、小区間を升目に置き換えればよい。</p>
+
+<div class="box thm" id="thm-cont">
+  <p class="box-title"><span class="box-kind">定理 7.2</span>連続関数は積分できる</p>
+  <p>$f$ が長方形 $R$ 上で連続なら、$f$ は $R$ 上で積分可能である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$R$ は有界閉集合なので、$f$ は一様連続である（第 2 章の定理 2.14）。$\varepsilon \gt 0$ に対し、$\delta \gt 0$ を、距離が $\delta$ より小さい 2 点では $f$ の値の差が $\varepsilon$ より小さくなるようにとる。升目の対角線がすべて $\delta$ より短い分割では、$M_Q - m_Q \le \varepsilon$ なので、$S - s \le \varepsilon|R|$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="area"><span class="sec-no">4</span>面積をもつ集合</h2>
+
+<p>
+  図形 $D$ の面積を、積分を使って定めよう。$D$ の上で 1、外で 0 となる関数を $\chi_D$ と書き、$D$ の<span class="term">特性関数</span>という。$\chi_D$ の不足和は、$D$ に入りきる升目の面積の和で、過剰和は、$D$ に触れる升目の面積の和である。図 7.1 の 2 つの値に、ほかならない。</p>
+
+<div class="box def" id="def-area">
+  <p class="box-title"><span class="box-kind">定義 7.3</span>面積をもつ集合、面積 0 の集合</p>
+  <p>$D$ を平面の有界な集合とする。</p>
+  <ul>
+    <li>(1) $D$ を含む長方形 $R$ をとる。$\chi_D$ が $R$ 上で積分可能なとき、$D$ は<span class="term">面積をもつ</span>といい、$\mu(D) = \displaystyle\int_R \chi_D$ をその面積という。</li>
+    <li>(2) どんな $\varepsilon \gt 0$ に対しても、面積の和が $\varepsilon$ より小さい有限個の長方形で $D$ を覆えるとき、$D$ は<span class="term">面積 0</span> であるという。</li>
+  </ul>
+  <p>3 次元以上でも同じように定め、体積という。</p>
+</div>
+
+<p>(1) は、$R$ の選び方によらない。$D$ の外では $\chi_D = 0$ なので、$R$ を広げても、積分は変わらないからである。面積 0 の集合は、面積をもち、その値は 0 である。</p>
+
+<div class="box thm" id="thm-boundary">
+  <p class="box-title"><span class="box-kind">定理 7.4</span>面積をもつかどうかは、境界で決まる</p>
+  <p>有界な集合 $D$ が面積をもつための必要十分条件は、境界 $\partial D$ が面積 0 であることである。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $\chi_D$ の過剰和と不足和の差は、$D$ の点と、$D$ に属さない点の両方を含む升目の面積の和である。そのような升目は、必ず境界に触れる。</p>
+  <p>
+    <span class="proof-head">証明</span>$D$ の点と、$D$ に属さない点の両方を含む升目を、ここでは「混ざった升目」と呼ぶ。$S(\chi_D, \Delta) - s(\chi_D, \Delta)$ は、混ざった升目の面積の和である。</p>
+  <p>
+    <strong>混ざった升目は、境界の点を含む。</strong>升目の点 $\boldsymbol{p} \in D$ と $\boldsymbol{q} \notin D$ を線分で結び、$\boldsymbol{p} + t(\boldsymbol{q} - \boldsymbol{p}) \in D$ となる $0 \le t \le 1$ の上限を $t_0$ とする。$t = t_0$ の点のどんな近くにも、$D$ の点と、$D$ に属さない点がある。つまり、この点は境界の点で、升目に含まれる。</p>
+  <p>
+    <strong>$\partial D$ が面積 0 の場合。</strong>$\varepsilon \gt 0$ とする。$\partial D$ を、面積の和が $\varepsilon$ より小さい有限個の長方形で覆う。それぞれを少し広げて、面積の和が $2\varepsilon$ より小さく、$\partial D$ が、広げた長方形 $P_1, \dots, P_N$ の<strong>内部</strong>の和集合に含まれるようにする。$P_i$ の辺をすべて延長した直線で、$R$ を分割する。混ざった升目 $Q$ は、境界の点を含むので、ある $P_i$ の内部と交わる。$P_i$ は升目を合わせたものなので、$Q \subset P_i$ である。よって、混ざった升目の面積の和は $2\varepsilon$ より小さい。$\varepsilon$ は任意なので、$D$ は面積をもつ。</p>
+  <p>
+    <strong>$D$ が面積をもつ場合。</strong>$\varepsilon \gt 0$ に対し、混ざった升目の面積の和が $\varepsilon$ より小さくなる分割をとる。境界の点が、ある升目の内部にあれば、その升目は混ざっている。残りの境界の点は、分割に使った有限本の線分の上にある。線分は、いくらでも細い長方形で覆えるので、面積 0 である。よって、$\partial D$ は、面積の和が $2\varepsilon$ より小さい有限個の長方形で覆える。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>ふつうの図形の境界は、曲線である。次の定理があれば、安心して面積を語れる。</p>
+
+<div class="box thm" id="thm-curve">
+  <p class="box-title"><span class="box-kind">定理 7.5</span>面積が 0 の曲線</p>
+  <ul>
+    <li>(1) 連続関数 $\varphi : [a, b] \to \mathbb{R}$ のグラフは、面積 0 である。</li>
+    <li>(2) $C^1$ 級の曲線 $\boldsymbol{c} : [a, b] \to \mathbb{R}^2$ の像は、面積 0 である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $\varphi$ は積分可能なので、$\varepsilon \gt 0$ に対し、過剰和と不足和の差が $\varepsilon$ より小さい分割がある。各小区間の上で、高さが $m_k$ から $M_k$ までの長方形をとると、グラフを覆い、面積の和は $\varepsilon$ より小さい（$m_k = M_k$ のときは、細い長方形をとる）。</p>
+  <p>
+    (2) $\|\boldsymbol{c}'(t)\| \le L$ とする。$[a, b]$ を $N$ 等分すると、平均値の不等式により、各小区間の像は、左端の像から距離 $\frac{L(b - a)}{N}$ 以内にあり、1 辺 $\frac{2L(b - a)}{N}$ の正方形に含まれる。$N$ 個の正方形の面積の和は $\frac{4L^2(b - a)^2}{N}$ で、$N \to \infty$ のとき 0 に近づく。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  よって、円板や多角形のように、境界が有限個の $C^1$ 級の曲線やグラフでできている図形は、面積をもつ。図 7.1 の C の集合では、境界は正方形全体である。面積 0 ではないので、この集合は面積をもたない。</p>
+
+<!-- ================================================================ -->
+<h2 id="domain"><span class="sec-no">5</span>図形の上の積分</h2>
+
+<div class="box def" id="def-domain">
+  <p class="box-title"><span class="box-kind">定義 7.6</span>図形の上の重積分</p>
+  <p>
+    $D$ を面積をもつ集合、$f : D \to \mathbb{R}$ を有界な関数とする。$D$ の外では 0 と定めて、$f$ を平面全体に広げた関数を $\tilde{f}$ とする。$D$ を含む長方形 $R$ の上で $\tilde{f}$ が積分可能なとき、$f$ は $D$ 上で積分可能であるといい、次のように定める。</p>
+  $$\iint_D f(x, y)\,dx\,dy = \iint_R \tilde{f}(x, y)\,dx\,dy$$
+</div>
+
+<p>$f$ が連続でも、$\tilde{f}$ は、$D$ の境界で不連続になりうる。それでも積分できることを示すには、次の定理を使う。</p>
+
+<div class="box thm" id="thm-disc">
+  <p class="box-title"><span class="box-kind">定理 7.7</span>不連続な点が面積 0 なら、積分できる</p>
+  <p>
+    $f$ は長方形 $R$ 上の有界な関数で、不連続な点の全体が面積 0 の集合に含まれるとする。このとき、$f$ は $R$ 上で積分可能である。とくに、面積をもつ集合 $D$ の上で有界で連続な関数は、$D$ 上で積分可能である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 不連続な点を、面積の小さい長方形で囲い込む。そこでの差は、面積が小さいので無視できる。残りの部分では、一様連続性を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>$|f| \le M$ とし、$\varepsilon \gt 0$ とする。定理 7.4 の証明と同じように、面積の和が $\varepsilon$ より小さい有限個の長方形 $P_1, \dots, P_N$ をとり、不連続な点がすべて、それらの内部に入るようにする。$P_i$ の辺を延長して $R$ を分割する。升目のうち、どれかの $P_i$ に含まれるものを「悪い升目」、残りを「良い升目」と呼ぶ。</p>
+  <p>
+    良い升目は、どの $P_i$ の内部とも交わらないので、不連続な点を含まない。よって、良い升目の和集合 $K$ は有界閉集合で、$f$ はその上で連続、したがって一様連続である。そこで、分割をさらに細かくして、良い升目では $M_Q - m_Q \le \varepsilon$ となるようにできる。悪い升目では $M_Q - m_Q \le 2M$ で、面積の和は $\varepsilon$ より小さい。したがって、</p>
+  $$S(f, \Delta) - s(f, \Delta) \le \varepsilon|R| + 2M\varepsilon$$
+  <p>
+    となり、右辺はいくらでも小さくできる。後半は、$\tilde{f}$ の不連続な点が $\partial D$ に含まれることと、定理 7.4 から分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-prop">
+  <p class="box-title"><span class="box-kind">定理 7.8</span>重積分の性質</p>
+  <p>$D$, $D_1$, $D_2$ は面積をもつ集合で、関数はどれも積分可能とする。</p>
+  <ul>
+    <li>(1) $\int_D (\alpha f + \beta g) = \alpha\int_D f + \beta\int_D g$（$\alpha$, $\beta$ は定数）</li>
+    <li>(2) $D$ 上で $f \le g$ なら、$\int_D f \le \int_D g$ である。とくに、$|f| \le M$ なら $\left|\int_D f\right| \le M\mu(D)$ である。</li>
+    <li>(3) $D_1 \cap D_2$ が面積 0 なら、$\int_{D_1 \cup D_2} f = \int_{D_1} f + \int_{D_2} f$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) と (2) は、「解析 I」の定理 8.9 と同じ方法で示せる。(3) を示す。$D_1 \cup D_2$ の外で 0 とした関数を $\tilde{f}$ とすると、$\tilde{f} = \tilde{f}\chi_{D_1} + \tilde{f}\chi_{D_2} - \tilde{f}\chi_{D_1 \cap D_2}$ である。最後の項は、面積 0 の集合の外では 0 なので、(2) により積分は 0 である。あとは (1) による。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>(3) により、図形を切り分けて積分し、あとで足してよい。切り口の線分は面積 0 なので、どちらに入れても結果は変わらない。</p>
+
+<!-- ================================================================ -->
+<h2 id="iterated"><span class="sec-no">6</span>累次積分: 1 変数の積分を 2 回行う</h2>
+
+<p>
+  定義のとおりに重積分を計算するのは、難しい。そこで、輪切りの考えを使う。曲面の下の立体を、$x$ 軸に垂直な平面で切る。切り口の面積を $F(x)$ とし、それを $x$ について積分すれば、体積になるはずである。まず、もっと簡単な、図形の面積で試してみよう。</p>
+
+<div class="widget" id="slice">
+  <p class="widget-title"><span class="tag">図 7.3 操作できます</span>図形を切り、切り口の長さを足す</p>
+  <p class="note">左は、放物線 $y = x^2$ と直線 $y = 2x$ で囲まれた図形である。太い線が切り口、濃い部分が、そこまでに通り過ぎた部分を表す。右は、切り口の長さのグラフである。</p>
+  <div class="row">
+    <label for="slice-m">切り方</label>
+    <select id="slice-m">
+      <option value="x">縦に切る &#40;x を固定する&#41;</option>
+      <option value="y">横に切る &#40;y を固定する&#41;</option>
+    </select>
+  </div>
+  <div class="row two">
+    <span><label for="slice-t">位置 <output id="slice-t-out" for="slice-t"></output></label><input type="range" id="slice-t" min="0" max="20" step="1" value="10"></span>
+  </div>
+  <svg id="slice-svg" viewBox="0 0 600 280" role="img" aria-label="左に図形と切り口、右に切り口の長さのグラフ"></svg>
+  <p class="verdict" id="slice-verdict" role="status"></p>
+</div>
+
+<p>縦に切っても、横に切っても、最後には同じ $\frac{4}{3}$ になる。これが、いつでも成り立つことを証明する。</p>
+
+<div class="box thm" id="thm-fubini">
+  <p class="box-title"><span class="box-kind">定理 7.9</span>累次積分</p>
+  <p>
+    $f$ は $R = [a, b] \times [c, d]$ 上で積分可能で、各 $x$ について、$y \mapsto f(x, y)$ は $[c, d]$ 上で積分可能とする。$F(x) = \displaystyle\int_c^d f(x, y)\,dy$ とおくと、$F$ は $[a, b]$ 上で積分可能で、次が成り立つ。</p>
+  $$\iint_R f(x, y)\,dx\,dy = \int_a^b \left(\int_c^d f(x, y)\,dy\right)dx$$
+  <p>$x$ と $y$ の役割を入れ替えても、同じことが成り立つ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $F$ の不足和と過剰和を、$f$ の不足和と過剰和ではさむ。</p>
+  <p>
+    <span class="proof-head">証明</span>$R$ の分割 $\Delta$ は、$[a, b]$ の分割 $\Delta_1$（小区間 $I_i$）と、$[c, d]$ の分割 $\Delta_2$（小区間 $J_j$）からできている。升目 $I_i \times J_j$ での $f$ の下限を $m_{ij}$ とする。$x \in I_i$ なら、$J_j$ の上で $f(x, y) \ge m_{ij}$ なので、</p>
+  $$F(x) = \sum_j \int_{J_j} f(x, y)\,dy \ge \sum_j m_{ij}|J_j|$$
+  <p>
+    である。右辺は $x \in I_i$ によらないので、$I_i$ での $F$ の下限も、右辺以上である。$|I_i|$ を掛けて足すと、$s(F, \Delta_1) \ge s(f, \Delta)$ となる。過剰和についても同じように考えると、次の不等式が得られる。</p>
+  $$s(f, \Delta) \le s(F, \Delta_1) \le S(F, \Delta_1) \le S(f, \Delta)$$
+  <p>
+    $f$ は積分可能なので、両端の差はいくらでも小さくできる。よって、$F$ は積分可能で、積分の値は $\iint_R f$ に等しい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>右辺のように、1 変数の積分を繰り返したものを、<span class="term">累次積分</span>という。図形の上の積分では、次の形でよく使う。</p>
+
+<div class="box thm" id="thm-vertical">
+  <p class="box-title"><span class="box-kind">定理 7.10</span>2 つのグラフにはさまれた図形</p>
+  <p>
+    $\varphi_1 \le \varphi_2$ は $[a, b]$ 上の連続関数とし、$D = \{(x, y) \mid a \le x \le b, \ \varphi_1(x) \le y \le \varphi_2(x)\}$ とする。$f$ が $D$ 上で連続なら、次が成り立つ。</p>
+  $$\iint_D f(x, y)\,dx\,dy = \int_a^b \left(\int_{\varphi_1(x)}^{\varphi_2(x)} f(x, y)\,dy\right)dx$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$D$ は有界閉集合なので、$f$ は有界である。$D$ の境界は、2 つのグラフと 2 本の線分に含まれるので、面積 0 である。よって、定理 7.7 により、$f$ を $D$ の外で 0 とした $\tilde{f}$ は、$D$ を含む長方形の上で積分可能である。各 $x$ について、$y \mapsto \tilde{f}(x, y)$ は、高々 2 点を除いて連続なので積分可能で、その積分は、$\varphi_1(x)$ から $\varphi_2(x)$ までの $f$ の積分である。定理 7.9 を使えばよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="compute"><span class="sec-no">7</span>計算する。順序を入れ替える</h2>
+
+<div class="box ex" id="ex-compute">
+  <p class="box-title"><span class="box-kind">例 7.11</span>同じ積分を、2 通りに計算する</p>
+  <p>$D$ を、$y = x^2$ と $y = x$ で囲まれた図形とし、$\iint_D xy\,dx\,dy$ を求める。</p>
+  <p><strong>縦に切る。</strong>$0 \le x \le 1$, $x^2 \le y \le x$ なので、次のようになる。</p>
+  $$\begin{aligned} \int_0^1 \left(\int_{x^2}^{x} xy\,dy\right)dx &= \int_0^1 \frac{x^3 - x^5}{2}\,dx \\ &= \frac{1}{2}\left(\frac{1}{4} - \frac{1}{6}\right) = \frac{1}{24} \end{aligned}$$
+  <p><strong>横に切る。</strong>$0 \le y \le 1$, $y \le x \le \sqrt{y}$ なので、次のようになる。</p>
+  $$\begin{aligned} \int_0^1 \left(\int_{y}^{\sqrt{y}} xy\,dx\right)dy &= \int_0^1 \frac{y^2 - y^3}{2}\,dy \\ &= \frac{1}{2}\left(\frac{1}{3} - \frac{1}{4}\right) = \frac{1}{24} \end{aligned}$$
+</div>
+
+<p>どちらの順序でもよいのなら、計算しやすいほうを選べばよい。一方の順序では、まったく手が出ないこともある。</p>
+
+<div class="box ex" id="ex-swap">
+  <p class="box-title"><span class="box-kind">例 7.12</span>順序を入れ替えると、解ける</p>
+  <p>次の積分を求める。</p>
+  $$\int_0^1 \left(\int_x^1 e^{-y^2}dy\right)dx$$
+  <p>
+    $e^{-y^2}$ の原始関数は、よく知っている関数では書けない。このままでは、内側の積分で止まってしまう。そこで、積分する範囲を図に描く。$0 \le x \le 1$, $x \le y \le 1$ は、三角形である。横に切ると、$0 \le y \le 1$, $0 \le x \le y$ となる。</p>
+  $$\begin{aligned} \int_0^1 \left(\int_0^y e^{-y^2}dx\right)dy &= \int_0^1 ye^{-y^2}dy \\ &= \left[-\frac{1}{2}e^{-y^2}\right]_0^1 = \frac{1}{2}\left(1 - \frac{1}{e}\right) \end{aligned}$$
+  <p>内側の積分で $y$ が掛かり、原始関数が見つかるようになった。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 500 240" width="500" role="img" aria-label="同じ三角形を、縦と横に切った図"><path d="M45 212L45 42L215 42Z" class="f1" style="fill-opacity:.2"/><path class="line" fill="none" stroke-width="1.8" d="M45 212L45 42L215 42Z"/><line class="line" x1="45" y1="212" x2="229" y2="212" stroke-width="1.2"/><line class="line" x1="45" y1="42" x2="45" y2="28" stroke-width="1.2"/><text x="237" y="217" font-size="15" text-anchor="middle" style="font-style:italic">x</text><text x="45" y="22" font-size="15" text-anchor="middle" style="font-style:italic">y</text><text x="215" y="232" font-size="13" text-anchor="middle">1</text><text x="35" y="47" font-size="13" text-anchor="middle">1</text><line class="line" x1="215" y1="208" x2="215" y2="216" stroke-width="1.2"/><rect class="f2" x="106" y="42" width="14" height="102" style="fill-opacity:.55"/><line class="line" x1="113" y1="144" x2="113" y2="212" stroke-width="1" stroke-dasharray="3 3"/><text x="113" y="232" font-size="14" text-anchor="middle" style="font-style:italic">x</text><text x="127" y="158" font-size="13" text-anchor="start">y = x</text><path d="M290 212L290 42L460 42Z" class="f1" style="fill-opacity:.2"/><path class="line" fill="none" stroke-width="1.8" d="M290 212L290 42L460 42Z"/><line class="line" x1="290" y1="212" x2="474" y2="212" stroke-width="1.2"/><line class="line" x1="290" y1="42" x2="290" y2="28" stroke-width="1.2"/><text x="482" y="217" font-size="15" text-anchor="middle" style="font-style:italic">x</text><text x="290" y="22" font-size="15" text-anchor="middle" style="font-style:italic">y</text><text x="460" y="232" font-size="13" text-anchor="middle">1</text><text x="280" y="47" font-size="13" text-anchor="middle">1</text><line class="line" x1="460" y1="208" x2="460" y2="216" stroke-width="1.2"/><rect class="f2" x="290" y="94.5" width="110.5" height="14" style="fill-opacity:.55"/><text x="280" y="106.5" font-size="14" text-anchor="middle" style="font-style:italic">y</text><text x="412.5" y="113.5" font-size="13" text-anchor="start">x = y</text></svg></div>
+  <figcaption>
+    <b>図 7.4</b>同じ三角形を、縦に切る（左）か、横に切る（右）か。順序を入れ替えるときは、式の上だけで考えず、必ず範囲を図に描く。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="volume"><span class="sec-no">8</span>体積: 切り口の面積を足す</h2>
+
+<p>
+  累次積分の定理は、3 変数でも同じように成り立つ。$E$ を体積をもつ立体とし、高さ $z$ での切り口を $E_z$ とする。どの切り口も面積をもてば、$\chi_E$ に定理 7.9 と同じ議論を使って、次の式が得られる。</p>
+$$\mu(E) = \int_p^q \mu(E_z)\,dz$$
+<p>
+  $E$ は、高さ $p$ と $q$ の間にあるとする。右辺は、切り口の面積だけで決まる。だから、<strong>どの高さでも切り口の面積が等しい 2 つの立体は、体積が等しい</strong>。これが、カヴァリエリの原理である。</p>
+
+<div class="box ex" id="ex-stein">
+  <p class="box-title"><span class="box-kind">例 7.13</span>直交する 2 本の円柱の共通部分</p>
+  <p>
+    $x^2 + z^2 \le 1$ と $y^2 + z^2 \le 1$ の共通部分 $E$ の体積を求める。立体の形を思い浮かべるのは難しいが、切り口は簡単である。高さ $z$ では、$|x| \le \sqrt{1 - z^2}$, $|y| \le \sqrt{1 - z^2}$ なので、1 辺 $2\sqrt{1 - z^2}$ の正方形になる。</p>
+  $$\mu(E) = \int_{-1}^1 4(1 - z^2)\,dz = \frac{16}{3}$$
+  <p>
+    円柱から作ったのに、$\pi$ が現れない。アルキメデスは、この値を知っていた。中国では、3 世紀の劉徽がこの立体を考え、5 世紀の祖沖之と祖暅が体積を求めて、球の体積を導いた。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 380 290" width="380" role="img" aria-label="2 本の円柱の共通部分を、水平な平面で切った図"><path d="M190.0 250.0L190.0 250.0L192.2 255.9L203.0 248.6Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M190.0 250.0L190.0 250.0L192.2 255.9L203.0 248.6Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M190.0 250.0L190.0 250.0L192.2 255.9L177.0 250.7Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M190.0 250.0L190.0 250.0L192.2 255.9L177.0 250.7Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M203.0 248.6L192.2 255.9L194.3 261.0L215.9 246.4Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M203.0 248.6L192.2 255.9L194.3 261.0L215.9 246.4Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M177.0 250.7L192.2 255.9L194.3 261.0L164.1 250.6Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M177.0 250.7L192.2 255.9L194.3 261.0L164.1 250.6Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M215.9 246.4L194.3 261.0L196.5 265.2L228.6 243.5Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M215.9 246.4L194.3 261.0L196.5 265.2L228.6 243.5Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M164.1 250.6L194.3 261.0L196.5 265.2L151.4 249.7Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M164.1 250.6L194.3 261.0L196.5 265.2L151.4 249.7Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M228.6 243.5L196.5 265.2L198.6 268.6L241.0 239.9Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M228.6 243.5L196.5 265.2L198.6 268.6L241.0 239.9Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M151.4 249.7L196.5 265.2L198.6 268.6L139.0 248.1Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M151.4 249.7L196.5 265.2L198.6 268.6L139.0 248.1Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M241.0 239.9L198.6 268.6L200.6 271.1L253.0 235.6Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M241.0 239.9L198.6 268.6L200.6 271.1L253.0 235.6Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M139.0 248.1L198.6 268.6L200.6 271.1L127.0 245.7Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M139.0 248.1L198.6 268.6L200.6 271.1L127.0 245.7Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M253.0 235.6L200.6 271.1L202.5 272.6L264.5 230.6Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M253.0 235.6L200.6 271.1L202.5 272.6L264.5 230.6Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M127.0 245.7L200.6 271.1L202.5 272.6L115.5 242.6Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M127.0 245.7L200.6 271.1L202.5 272.6L115.5 242.6Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M264.5 230.6L202.5 272.6L204.3 273.2L275.5 225.0Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M264.5 230.6L202.5 272.6L204.3 273.2L275.5 225.0Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M115.5 242.6L202.5 272.6L204.3 273.2L104.5 238.8Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M115.5 242.6L202.5 272.6L204.3 273.2L104.5 238.8Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M275.5 225.0L204.3 273.2L206.1 272.9L285.8 218.9Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M275.5 225.0L204.3 273.2L206.1 272.9L285.8 218.9Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M104.5 238.8L204.3 273.2L206.1 272.9L94.2 234.3Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M104.5 238.8L204.3 273.2L206.1 272.9L94.2 234.3Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M285.8 218.9L206.1 272.9L207.7 271.6L295.4 212.2Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M285.8 218.9L206.1 272.9L207.7 271.6L295.4 212.2Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M94.2 234.3L206.1 272.9L207.7 271.6L84.6 229.2Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M94.2 234.3L206.1 272.9L207.7 271.6L84.6 229.2Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M295.4 212.2L207.7 271.6L209.2 269.4L304.1 205.1Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M295.4 212.2L207.7 271.6L209.2 269.4L304.1 205.1Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M84.6 229.2L207.7 271.6L209.2 269.4L75.9 223.5Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M84.6 229.2L207.7 271.6L209.2 269.4L75.9 223.5Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M304.1 205.1L209.2 269.4L210.5 266.3L312.1 197.5Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M304.1 205.1L209.2 269.4L210.5 266.3L312.1 197.5Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M75.9 223.5L209.2 269.4L210.5 266.3L67.9 217.2Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M75.9 223.5L209.2 269.4L210.5 266.3L67.9 217.2Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M312.1 197.5L210.5 266.3L211.7 262.4L319.0 189.6Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M312.1 197.5L210.5 266.3L211.7 262.4L319.0 189.6Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M67.9 217.2L210.5 266.3L211.7 262.4L61.0 210.4Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M67.9 217.2L210.5 266.3L211.7 262.4L61.0 210.4Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M319.0 189.6L211.7 262.4L212.7 257.5L325.0 181.4Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M319.0 189.6L211.7 262.4L212.7 257.5L325.0 181.4Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M61.0 210.4L211.7 262.4L212.7 257.5L55.0 203.1Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M61.0 210.4L211.7 262.4L212.7 257.5L55.0 203.1Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M325.0 181.4L212.7 257.5L213.5 251.9L330.0 172.9Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M325.0 181.4L212.7 257.5L213.5 251.9L330.0 172.9Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M55.0 203.1L212.7 257.5L213.5 251.9L50.0 195.5Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M55.0 203.1L212.7 257.5L213.5 251.9L50.0 195.5Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M330.0 172.9L213.5 251.9L214.1 245.4L333.9 164.3Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M330.0 172.9L213.5 251.9L214.1 245.4L333.9 164.3Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M50.0 195.5L213.5 251.9L214.1 245.4L46.1 187.5Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M50.0 195.5L213.5 251.9L214.1 245.4L46.1 187.5Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M333.9 164.3L214.1 245.4L214.6 238.3L336.7 155.5Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M333.9 164.3L214.1 245.4L214.6 238.3L336.7 155.5Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M46.1 187.5L214.1 245.4L214.6 238.3L43.3 179.2Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M46.1 187.5L214.1 245.4L214.6 238.3L43.3 179.2Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M336.7 155.5L214.6 238.3L214.9 230.4L338.4 146.8Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M336.7 155.5L214.6 238.3L214.9 230.4L338.4 146.8Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M43.3 179.2L214.6 238.3L214.9 230.4L41.6 170.7Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M43.3 179.2L214.6 238.3L214.9 230.4L41.6 170.7Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M338.4 146.8L214.9 230.4L215.0 222.0L339.0 138.0Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M338.4 146.8L214.9 230.4L215.0 222.0L339.0 138.0Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M41.6 170.7L214.9 230.4L215.0 222.0L41.0 162.0Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M41.6 170.7L214.9 230.4L215.0 222.0L41.0 162.0Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M339.0 138.0L215.0 222.0L214.9 213.0L338.4 129.3Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M339.0 138.0L215.0 222.0L214.9 213.0L338.4 129.3Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M41.0 162.0L215.0 222.0L214.9 213.0L41.6 153.2Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M41.0 162.0L215.0 222.0L214.9 213.0L41.6 153.2Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M338.4 129.3L214.9 213.0L214.6 203.5L336.7 120.8Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M338.4 129.3L214.9 213.0L214.6 203.5L336.7 120.8Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M41.6 153.2L214.9 213.0L214.6 203.5L43.3 144.5Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M41.6 153.2L214.9 213.0L214.6 203.5L43.3 144.5Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M336.7 120.8L214.6 203.5L214.1 193.7L333.9 112.5Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M336.7 120.8L214.6 203.5L214.1 193.7L333.9 112.5Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M43.3 144.5L214.6 203.5L214.1 193.7L46.1 135.7Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M43.3 144.5L214.6 203.5L214.1 193.7L46.1 135.7Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M333.9 112.5L214.1 193.7L213.5 183.5L330.0 104.5Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M333.9 112.5L214.1 193.7L213.5 183.5L330.0 104.5Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M46.1 135.7L214.1 193.7L213.5 183.5L50.0 127.1Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M46.1 135.7L214.1 193.7L213.5 183.5L50.0 127.1Z" style="fill:var(--accent);fill-opacity:0.3"/><path d="M330.0 104.5L213.5 183.5L213.4 182.4L329.6 103.8Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M330.0 104.5L213.5 183.5L213.4 182.4L329.6 103.8Z" style="fill:var(--accent);fill-opacity:0.5"/><path d="M50.0 127.1L213.5 183.5L213.4 182.4L50.4 126.2Z" style="fill:var(--surface);stroke:var(--surface)" stroke-width="1"/><path d="M50.0 127.1L213.5 183.5L213.4 182.4L50.4 126.2Z" style="fill:var(--accent);fill-opacity:0.3"/><path class="c1" fill="none" stroke-width="1.8" d="M190.0 250.0L196.8 249.3L203.6 248.5L210.3 247.4L217.1 246.2L223.7 244.7L230.3 243.0L236.8 241.2L243.3 239.1L249.6 236.9L255.8 234.4L261.9 231.8L267.8 229.0L273.6 226.1L279.2 222.9L284.6 219.6L289.9 216.2L294.9 212.6L299.7 208.8L304.3 204.9L308.7 200.9L312.8 196.7L316.7 192.5L320.2 188.1L323.5 183.6L326.6 179.0L329.3 174.3L331.7 169.6L333.8 164.7L335.5 159.8L336.9 154.8L338.0 149.8L338.7 144.7L339.0 139.6L338.9 134.5L338.4 129.4L337.6 124.2L336.2 119.1L334.5 114.0L332.3 108.8L329.6 103.8"/><path class="c1" fill="none" stroke-width="1.8" d="M190.0 250.0L191.1 253.2L192.3 256.1L193.4 258.9L194.5 261.4L195.7 263.7L196.8 265.8L197.9 267.6L198.9 269.1L200.0 270.4L201.0 271.5L202.1 272.3L203.1 272.9L204.0 273.2L205.0 273.2L205.9 273.0L206.8 272.5L207.6 271.7L208.4 270.7L209.2 269.4L209.9 267.8L210.6 266.0L211.3 263.9L211.9 261.5L212.4 258.9L212.9 256.0L213.4 252.8L213.8 249.4L214.1 245.8L214.4 241.8L214.7 237.7L214.8 233.2L214.9 228.6L215.0 223.6L215.0 218.5L214.9 213.1L214.8 207.4L214.5 201.5L214.2 195.4L213.9 189.1L213.4 182.4"/><path class="c1" fill="none" stroke-width="1.8" d="M190.0 250.0L183.2 250.4L176.4 250.7L169.7 250.7L162.9 250.5L156.3 250.1L149.7 249.5L143.2 248.7L136.7 247.7L130.4 246.5L124.2 245.0L118.1 243.4L112.2 241.6L106.4 239.5L100.8 237.3L95.4 234.9L90.1 232.3L85.1 229.5L80.3 226.5L75.7 223.3L71.3 220.0L67.2 216.5L63.3 212.9L59.8 209.1L56.5 205.1L53.4 201.0L50.7 196.8L48.3 192.4L46.2 187.9L44.5 183.2L43.1 178.5L42.0 173.6L41.3 168.7L41.0 163.6L41.1 158.5L41.6 153.3L42.4 148.0L43.8 142.6L45.5 137.2L47.7 131.8L50.4 126.2"/><path d="M166.6 47.6L329.6 103.8L213.4 182.4L50.4 126.2Z" style="fill:var(--bg)"/><path d="M166.6 47.6L329.6 103.8L213.4 182.4L50.4 126.2Z" style="fill:var(--accent-2);fill-opacity:.55;stroke:var(--accent-2)" stroke-width="2"/><path class="c1" fill="none" stroke-width="1.6" d="M190.0 50.0L194.7 49.7L199.4 49.4L204.1 49.3L208.8 49.3L213.5 49.4L218.1 49.5L222.7 49.8L227.3 50.2L231.8 50.7L236.3 51.2L240.7 51.9L245.1 52.6L249.4 53.5L253.6 54.5L257.8 55.5L261.9 56.6L265.9 57.8L269.9 59.1L273.7 60.5L277.5 62.0L281.1 63.5L284.7 65.2L288.1 66.9L291.5 68.6L294.8 70.5L297.9 72.3L300.9 74.3L303.9 76.3L306.7 78.4L309.3 80.5L311.9 82.7L314.4 84.9L316.7 87.2L318.9 89.4L321.0 91.8L322.9 94.1L324.8 96.5L326.5 98.9L328.1 101.3L329.6 103.8" stroke-dasharray="5 4"/><path class="c1" fill="none" stroke-width="1.6" d="M190.0 50.0L190.8 52.3L191.6 54.8L192.4 57.3L193.2 59.9L193.9 62.6L194.7 65.4L195.5 68.2L196.3 71.2L197.0 74.2L197.8 77.3L198.5 80.5L199.2 83.7L200.0 87.0L200.7 90.3L201.4 93.7L202.1 97.2L202.7 100.6L203.4 104.2L204.0 107.7L204.7 111.3L205.3 114.9L205.9 118.5L206.5 122.2L207.0 125.8L207.6 129.5L208.1 133.2L208.6 136.8L209.1 140.5L209.6 144.2L210.0 147.8L210.5 151.4L210.9 155.0L211.3 158.6L211.6 162.1L212.0 165.6L212.3 169.1L212.6 172.5L212.9 175.9L213.2 179.2L213.4 182.4" stroke-dasharray="5 4"/><path class="c1" fill="none" stroke-width="1.6" d="M190.0 50.0L185.3 50.4L180.6 51.0L175.9 51.6L171.2 52.3L166.5 53.1L161.9 54.1L157.3 55.1L152.7 56.2L148.2 57.4L143.7 58.7L139.3 60.1L134.9 61.5L130.6 63.1L126.4 64.7L122.2 66.4L118.1 68.2L114.1 70.1L110.1 72.0L106.3 74.0L102.5 76.1L98.9 78.2L95.3 80.4L91.9 82.7L88.5 85.0L85.2 87.3L82.1 89.7L79.1 92.2L76.1 94.7L73.3 97.2L70.7 99.7L68.1 102.3L65.6 104.9L63.3 107.6L61.1 110.2L59.0 112.9L57.1 115.5L55.2 118.2L53.5 120.9L51.9 123.6L50.4 126.2" stroke-dasharray="5 4"/><path class="c1" fill="none" stroke-width="1.6" d="M190.0 50.0L189.2 47.8L188.4 45.6L187.6 43.6L186.8 41.7L186.1 39.9L185.3 38.2L184.5 36.6L183.7 35.2L183.0 33.8L182.2 32.6L181.5 31.5L180.8 30.5L180.0 29.6L179.3 28.8L178.6 28.2L177.9 27.7L177.3 27.3L176.6 27.0L176.0 26.8L175.3 26.8L174.7 26.8L174.1 27.0L173.5 27.3L173.0 27.7L172.4 28.3L171.9 28.9L171.4 29.6L170.9 30.5L170.4 31.4L170.0 32.5L169.5 33.6L169.1 34.8L168.7 36.1L168.4 37.5L168.0 39.0L167.7 40.6L167.4 42.2L167.1 43.9L166.8 45.7L166.6 47.6" stroke-dasharray="5 4"/></svg></div>
+  <figcaption>
+    <b>図 7.5</b>2 本の円柱の共通部分。水平な切り口（茶色）は、どの高さでも正方形である。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-ball">
+  <p class="box-title"><span class="box-kind">例 7.14</span>球の体積と、4 次元の球</p>
+  <p>
+    半径 1 の球を高さ $z$ で切ると、半径 $\sqrt{1 - z^2}$ の円板になる。体積は $\int_{-1}^1 \pi(1 - z^2)\,dz = \frac{4\pi}{3}$ である。例 7.13 の立体の切り口は、この円板に外接する正方形で、面積の比は、つねに $\pi : 4$ である。だから、体積の比も $\pi : 4$ になる。</p>
+  <p>
+    同じ計算は、目に見えない次元でもできる。4 次元の球 $x^2 + y^2 + z^2 + w^2 \le 1$ を $w$ を固定して切ると、半径 $\sqrt{1 - w^2}$ の 3 次元の球になる。その体積は $\frac{4\pi}{3}(1 - w^2)^{3/2}$ なので、$w = \sin t$ と置換すると、次のようになる。</p>
+  $$\begin{aligned} \int_{-1}^1 \frac{4\pi}{3}(1 - w^2)^{3/2}dw &= \frac{4\pi}{3}\int_{-\pi/2}^{\pi/2} \cos^4 t\,dt \\ &= \frac{4\pi}{3} \cdot \frac{3\pi}{8} = \frac{\pi^2}{2} \end{aligned}$$
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">9</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>有界な図形には、必ず面積がある</p>
+  <p>
+    この章の定義では、正しくない。正方形 $[0, 1] \times [0, 1]$ の、座標がどちらも有理数の点の集合では、不足和はつねに 0、過剰和はつねに 1 である。ルベーグの理論では、この集合の大きさは 0 と定められる。それでも、すべての集合に、体積のような大きさを矛盾なく定めることはできない（「集合と写像」第 5 章）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>積分の順序は、いつでも交換できる</p>
+  <p>
+    正しくない。$f(x, y) = \frac{x^2 - y^2}{(x^2 + y^2)^2}$ とする。$\frac{\partial}{\partial y}\left(\frac{y}{x^2 + y^2}\right) = f(x, y)$ なので、$x \gt 0$ なら $\int_0^1 f(x, y)\,dy = \frac{1}{1 + x^2}$ である。よって、</p>
+  $$\int_0^1\left(\int_0^1 f\,dy\right)dx = \frac{\pi}{4}, \quad \int_0^1\left(\int_0^1 f\,dx\right)dy = -\frac{\pi}{4}$$
+  <p>
+    となる。後者は、$x$ と $y$ を入れ替えると $f$ の符号が変わることから分かる。$f$ は原点の近くで有界でないので、定理 7.9 は使えない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>曲線には太さがないので、面積は 0 である</p>
+  <p>
+    連続というだけでは、正しくない。ペアノが発見したように、正方形のすべての点を通る連続な曲線がある。その像の面積は 1 である。定理 7.5 で、グラフであることや、$C^1$ 級であることを仮定したのは、このためである。「解析 II」第 2 章の定理 2.18 で見たように、次元についての直感は、証明なしには信用できない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$f(x)g(y)$ の形なら、積分は 2 つの積分の積になる</p>
+  <p>
+    長方形の上でなら正しい。$\iint_R f(x)g(y)\,dx\,dy = \int_a^b f(x)\,dx \int_c^d g(y)\,dy$ である。しかし、三角形 $0 \le y \le x \le 1$ の上では、$\iint xy\,dx\,dy = \int_0^1 x \cdot \frac{x^2}{2}\,dx = \frac{1}{8}$ で、$\frac{1}{2} \cdot \frac{1}{2} = \frac{1}{4}$ ではない。$y$ の範囲が $x$ によって変わるからである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">10</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の重積分を求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\iint_R (x + y^2)\,dx\,dy$, $R = [0, 1] \times [0, 2]$</li>
+    <li>$\displaystyle\iint_D x\,dx\,dy$, $D$ は 3 点 $(0, 0)$, $(1, 0)$, $(0, 1)$ を頂点とする三角形</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $\displaystyle\int_0^1 \left(\int_0^2 (x + y^2)\,dy\right)dx = \int_0^1 \left(2x + \frac{8}{3}\right)dx = \frac{11}{3}$</p>
+      <p>(b) $\displaystyle\int_0^1 \left(\int_0^{1 - x} x\,dy\right)dx = \int_0^1 x(1 - x)\,dx = \frac{1}{6}$</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>積分の順序を交換せよ。(b) では、値も求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\int_0^1 \left(\int_{x^2}^{1} f(x, y)\,dy\right)dx$（$f$ は連続とする）</li>
+    <li>$\displaystyle\int_0^1 \left(\int_y^1 \sin(x^2)\,dx\right)dy$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 範囲は $0 \le x \le 1$, $x^2 \le y \le 1$ である。横に切ると、$0 \le y \le 1$, $0 \le x \le \sqrt{y}$ となる。</p>
+      $$\int_0^1 \left(\int_0^{\sqrt{y}} f(x, y)\,dx\right)dy$$
+      <p>(b) 範囲は $0 \le y \le x \le 1$ なので、次のようになる。</p>
+      $$\int_0^1 \left(\int_0^x \sin(x^2)\,dy\right)dx = \int_0^1 x\sin(x^2)\,dx = \frac{1 - \cos 1}{2}$$
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>図形 $D$ の重心の $y$ 座標を、$\bar{y} = \dfrac{1}{\mu(D)}\displaystyle\iint_D y\,dx\,dy$ で定める。半円板 $x^2 + y^2 \le 1$, $y \ge 0$ について、$\bar{y}$ を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      $$\begin{aligned} \iint_D y\,dx\,dy &= \int_{-1}^1 \left(\int_0^{\sqrt{1 - x^2}} y\,dy\right)dx \\ &= \int_{-1}^1 \frac{1 - x^2}{2}\,dx = \frac{2}{3} \end{aligned}$$
+      <p>面積は $\frac{\pi}{2}$ なので、$\bar{y} = \frac{4}{3\pi} \approx 0.42$ である。半円板は下のほうが広いので、重心は、高さの半分より下にある。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$x_1, \dots, x_n \ge 0$, $x_1 + \dots + x_n \le r$ で決まる $\mathbb{R}^n$ の図形の体積は、$\dfrac{r^n}{n!}$ であることを示せ（$r \gt 0$。体積をもつことは認めてよい）。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$n$ についての数学的帰納法による。$n = 1$ のとき、区間 $[0, r]$ の長さは $r$ である。$n - 1$ のとき正しいとする。$x_n = t$ を固定すると、切り口は $x_1 + \dots + x_{n-1} \le r - t$ で、体積は $\frac{(r - t)^{n-1}}{(n - 1)!}$ である。よって、求める体積は次のとおりである。</p>
+      $$\int_0^r \frac{(r - t)^{n-1}}{(n - 1)!}\,dt = \frac{r^n}{n!}$$
+      <p>$n = 2$ では三角形の $\frac{1}{2}$、$n = 3$ では四面体の $\frac{1}{6}$ が現れる。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$f$ は $[a, b]$ 上の連続関数とする。$\displaystyle\iint_{[a, b] \times [a, b]} (f(x) - f(y))^2\,dx\,dy \ge 0$ を使って、次の不等式を示せ。また、等号が成り立つのはいつか。</p>
+  $$\left(\int_a^b f(x)\,dx\right)^2 \le (b - a)\int_a^b f(x)^2\,dx$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>被積分関数を展開すると、$f(x)^2 - 2f(x)f(y) + f(y)^2$ である。長方形の上の積分なので、累次積分により、次のようになる。</p>
+      $$2(b - a)\int_a^b f(x)^2\,dx - 2\left(\int_a^b f(x)\,dx\right)^2 \ge 0$$
+      <p>
+        等号が成り立つのは、連続で 0 以上の関数 $(f(x) - f(y))^2$ の積分が 0 のとき、つまり、つねに $f(x) = f(y)$ のときである。よって、$f$ が定数のときに限る。<span class="qed">∎</span>
+      </p>
+      <p>平均の 2 乗は、2 乗の平均以下である。差は、統計でいう分散にあたる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$f$ は平面の開集合 $U$ 上の $C^2$ 級の関数とする。</p>
+  <ol type="a">
+    <li>$U$ に含まれる長方形 $R = [a, b] \times [c, d]$ について、$\displaystyle\iint_R f_{xy}\,dx\,dy$ と $\displaystyle\iint_R f_{yx}\,dx\,dy$ を、どちらも $R$ の頂点での $f$ の値で表せ。</li>
+    <li>(a) を使って、$f_{xy} = f_{yx}$ を示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f_{xy}$ は、$f_x$ を $y$ で微分したものである。先に $y$ で、次に $x$ で積分すると、</p>
+      $$\begin{aligned} &\int_a^b (f_x(x, d) - f_x(x, c))\,dx \\ &\quad = f(b, d) - f(a, d) - f(b, c) + f(a, c) \end{aligned}$$
+      <p>となる。$f_{yx}$ は、先に $x$ で、次に $y$ で積分すれば、同じ値になる。</p>
+      <p>
+        (b) $g = f_{xy} - f_{yx}$ は連続で、$U$ に含まれるどんな長方形の上でも積分が 0 である。ある点で $g \gt 0$ なら、その点を含む小さな長方形の上で $g \ge c \gt 0$ となり、積分は正になる。これは矛盾である。$g \lt 0$ の場合も同じである。よって、$g = 0$ である。<span class="qed">∎</span>
+      </p>
+      <p>第 4 章の定理 4.2 の別証明である。図 4.2 の、符号をつけた 4 つの頂点の値の和が、ここにも現れる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（パップス・ギュルダンの定理）$0 \le \varphi_1 \le \varphi_2$ を $[a, b]$ 上の連続関数とし、その間の図形 $D$ を、$x$ 軸のまわりに 1 回転させた立体の体積を $V$ とする。$\bar{y}$ を問 3 の重心の $y$ 座標とする。</p>
+  <ol type="a">
+    <li>$V = 2\pi\bar{y} \cdot \mu(D)$ を示せ。</li>
+    <li>半径 $r$ の円板を、中心から距離 $d$（$d \gt r$）の直線のまわりに回転させた、ドーナツ形の立体の体積を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p><span class="proof-head">証明</span>(a) $x$ を固定した切り口は、半径 $\varphi_2(x)$ の円板から、半径 $\varphi_1(x)$ の円板を除いたものである。よって、次のようになる。</p>
+      $$\begin{aligned} V &= \int_a^b \pi(\varphi_2(x)^2 - \varphi_1(x)^2)\,dx \\ &= 2\pi\int_a^b \left(\int_{\varphi_1(x)}^{\varphi_2(x)} y\,dy\right)dx \\ &= 2\pi\iint_D y\,dx\,dy \end{aligned}$$
+      <p>右辺は $2\pi\bar{y} \cdot \mu(D)$ である。<span class="qed">∎</span></p>
+      <p>(b) 対称性により、円板の重心は中心なので、$\bar{y} = d$ である。体積は $2\pi d \cdot \pi r^2 = 2\pi^2r^2d$ である。</p>
+      <p>$2\pi\bar{y}$ は、重心が回転で描く円の長さである。体積は、面積と、重心が動いた道のりの積になる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$r \gt 1$ とし、$m^2 + n^2 \le r^2$ を満たす整数の組 $(m, n)$ の個数を $N(r)$ とする。次を示せ。とくに、$\dfrac{N(r)}{r^2} \to \pi$ である。</p>
+  $$\pi\left(r - \frac{1}{\sqrt{2}}\right)^2 \le N(r) \le \pi\left(r + \frac{1}{\sqrt{2}}\right)^2$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>条件を満たす各 $(m, n)$ について、それを中心とする 1 辺 1 の正方形をとり、全部の和集合を $E$ とする。正方形どうしの共通部分は、辺か頂点なので、面積 0 である。よって、$\mu(E) = N(r)$ である。</p>
+      <p>
+        正方形の点と中心との距離は、$\frac{1}{\sqrt{2}}$ 以下である。よって、$E$ は半径 $r + \frac{1}{\sqrt{2}}$ の円板に含まれ、右の不等式が成り立つ。また、半径 $r - \frac{1}{\sqrt{2}}$ の円板の点 $\boldsymbol{p}$ は、ある整数の点を中心とする正方形に属し、その中心は、原点から $r$ 以内にある。よって、$\boldsymbol{p} \in E$ で、左の不等式が成り立つ。<span class="qed">∎</span>
+      </p>
+      <p>差 $|N(r) - \pi r^2|$ は、$r$ の定数倍以下だと分かる。本当はもっと小さいと予想されているが、正確な大きさは、いまも解決していない（ガウスの円の問題）。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>$\mathbb{R}^n$ の半径 1 の球の体積を $V_n$ とする（$V_1 = 2$, $V_2 = \pi$）。半径 $r$ の球の体積が $r^nV_n$ であることは、認めてよい。</p>
+  <ol type="a">
+    <li>$n \ge 3$ のとき、$V_n = \dfrac{2\pi}{n}V_{n-2}$ を示せ。</li>
+    <li>$V_5$ と $V_6$ を求めよ。また、$n \to \infty$ のとき $V_n \to 0$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 1 つの座標を $t$ に固定すると、切り口は半径 $\sqrt{1 - t^2}$ の $n - 1$ 次元の球である。$t = \sin\theta$ と置換し、$W_n = \int_0^{\pi/2} \cos^n\theta\,d\theta$ とおくと、</p>
+      $$V_n = V_{n-1}\int_{-1}^1 (1 - t^2)^{\frac{n-1}{2}}dt = 2W_nV_{n-1}$$
+      <p>
+        となる。よって、$V_n = 4W_nW_{n-1}V_{n-2}$ である。部分積分により $nW_n = (n - 1)W_{n-2}$ なので、$nW_nW_{n-1} = (n - 1)W_{n-1}W_{n-2}$ となり、この値は $n$ によらない。$n = 1$ のときの値は $W_1W_0 = \frac{\pi}{2}$ である。したがって、$4W_nW_{n-1} = \frac{2\pi}{n}$ である。</p>
+      <p>
+        (b) $V_3 = \frac{4\pi}{3}$, $V_4 = \frac{\pi^2}{2}$ なので、$V_5 = \frac{2\pi}{5}V_3 = \frac{8\pi^2}{15}$, $V_6 = \frac{\pi}{3}V_4 = \frac{\pi^3}{6}$ である。$n \ge 13$ なら $\frac{2\pi}{n} \lt \frac{1}{2}$ なので、次元が 2 つ上がるごとに、体積は半分より小さくなる。よって、$V_n \to 0$ である。<span class="qed">∎</span>
+      </p>
+      <p>値は、$n = 5$ の約 5.26 が最大で、その後は減っていく。次元が高いほど、立方体 $[-1, 1]^n$ の中で、球の占める割合は急速に小さくなる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>$p$ を素数、$a, b$ を $1 \le a, b \le p - 1$ の整数として、$\left(\dfrac{a}{p}, \dfrac{b}{p}\right)$ と表される点の全体を $A$ とする。$A \subset [0, 1] \times [0, 1]$ である。次を示せ。</p>
+  <ol type="a">
+    <li>$\chi_A$ の累次積分は、どちらの順序でも存在し、値は 0 である。</li>
+    <li>$A$ は面積をもたない。つまり、$\chi_A$ は重積分できない。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $x$ を固定する。$x = \frac{a}{p}$ の形でなければ、$(x, y) \in A$ となる $y$ はない。$x = \frac{a}{p}$ なら、これは既約分数なので、$p$ は $x$ から決まり、$(x, y) \in A$ となる $y$ は $p - 1$ 個しかない。どちらの場合も、$\chi_A(x, y)$ は、有限個の $y$ を除いて 0 なので、$y$ についての積分は 0 である。よって、累次積分は 0 である。$x$ と $y$ を入れ替えても同じである。</p>
+      <p>
+        (b) 正方形の中のどんな升目をとっても、その辺より $\frac{1}{p}$ が十分小さくなる素数 $p$ がある（素数は無限にある）ので、升目は $A$ の点を含む。また、座標が無理数の点も含むので、$A$ に属さない点もある。よって、不足和はつねに 0、過剰和はつねに 1 である。<span class="qed">∎</span>
+      </p>
+      <p>累次積分がどちらも存在して等しくても、重積分できるとは限らない。定理 7.9 で、$f$ が重積分できることを仮定したのは、形式的なことではない。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">11</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>重積分は、長方形を升目に分け、不足和と過剰和ではさんで定める。</li>
+    <li>図形が面積をもつのは、境界が面積 0 のときである。グラフや $C^1$ 級の曲線は、面積 0 である。</li>
+    <li>有界で、不連続な点が面積 0 の集合に収まる関数は、積分可能である。</li>
+    <li>重積分は、1 変数の積分を 2 回行う累次積分で計算できる。順序は、計算しやすいほうを選んでよい。</li>
+    <li>立体の体積は、切り口の面積の積分である。</li>
+  </ul>
+</div>
+
+<p>
+  累次積分は、縦と横に切る方法である。しかし、円板のような図形を縦横に切ると、$\sqrt{1 - x^2}$ が現れて、計算が苦しくなる。円には、円に合った切り方があるはずである。次の章では、図形を曲がった升目で切り分ける。そのとき、升目の面積の倍率として、ヤコビ行列式が現れる。</p>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="06-constraint.html">第 6 章 曲線・曲面と条件つき極値</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 8 章 変数変換（準備中）</span>
+  </div>
+</nav>
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return String(Math.round(v * 100) / 100 || 0).replace("-", "−"); },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; },
+  arrow: function (x0, y0, x1, y1, n) {
+    var d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    if (d < 4) return "";
+    var u = (x1 - x0) / d, v = (y1 - y0) / d, s = Math.min(12, d), bx = x1 - s * u, by = y1 - s * v, w = s / 2.2;
+    return '<line class="c' + n + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke-width="3.2"/><path class="f' + n + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) +
+      "L" + (bx - w * v).toFixed(1) + " " + (by + w * u).toFixed(1) + "L" + (bx + w * v).toFixed(1) + " " + (by - w * u).toFixed(1) + 'Z"/>';
+  }
+};
+
+/* ---- 図 7.1: 方眼紙で、面積をはさむ ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, H = 1.3, U = 120 / H;
+  function lo(a, b) { return a <= 0 && b >= 0 ? 0 : Math.min(a * a, b * b); }
+  function hi(a, b) { return Math.max(a * a, b * b); }
+  /* c: 升目 [x, X] × [y, Y] が、中に入る(2)、触れる(1)、触れない(0)。a: 面積 */
+  var F = {
+    A: { c: function (x, X, y, Y) { return hi(x, X) + hi(y, Y) <= 1 ? 2 : lo(x, X) + lo(y, Y) <= 1 ? 1 : 0; }, a: Math.PI, t: "どちらも π = 3.14… に近づく。" },
+    B: { c: function (x, X, y, Y) { return y >= -0.6 && Y <= 0.9 - 1.5 * hi(x, X) ? 2 : Y >= -0.6 && y <= 0.9 - 1.5 * lo(x, X) ? 1 : 0; }, a: 2, t: "どちらも 2 に近づく。" },
+    C: { c: function (x, X, y, Y) { return X >= -1 && x <= 1 && Y >= -1 && y <= 1 ? 1 : 0; }, a: null, t: "内側の面積は、いつも 0 である。差は縮まらない。" }
+  };
+  function count(q, n) {
+    var h = 2 * H / n, i, j, c, r = [0, 0, []], s, p;
+    for (j = 0; j < n; j++) for (p = 0, s = 0, i = 0; i <= n; i++) {
+      c = i < n ? q.c(-H + i * h, -H + (i + 1) * h, -H + j * h, -H + (j + 1) * h) : 0;
+      if (c !== p) { if (p) r[2].push([p, s, i, j]); p = c; s = i; }
+      if (c === 2) r[0]++; if (c) r[1]++;
+    }
+    r[0] *= h * h; r[1] *= h * h;
+    return r;
+  }
+  function draw() {
+    var q = F[$("grid-f").value], k = Number($("grid-k").value), n = Math.pow(2, k), w = 240 / n, r = count(q, n), g, i, s = "", x, e, Z = function (a) { return 235 - a * 29; };
+    g = '<rect class="panel" x="20" y="20" width="240" height="240" stroke-width="1"/>';
+    r[2].forEach(function (b) { g += '<rect class="' + (b[0] === 2 ? "f1" : "f2") + '" data-n="' + (b[2] - b[1]) + '" x="' + (20 + b[1] * w) + '" y="' + (260 - (b[3] + 1) * w) + '" width="' + (b[2] - b[1]) * w + '" height="' + w + '" style="fill-opacity:' + (b[0] === 2 ? 0.55 : 0.3) + '"/>'; });
+    if (n < 64) for (i = 1; i < n; i++) g += FX.line(20 + i * w, 20, 20 + i * w, 260, "line-muted", 0.6) + FX.line(20, 20 + i * w, 260, 20 + i * w, "line-muted", 0.6);
+    if (q === F.A) g += '<circle class="line" cx="140" cy="140" r="' + U.toFixed(2) + '" fill="none" stroke-width="2.4"/>';
+    else if (q === F.B) { for (i = -40; i <= 40; i++) { x = i / 40; s += (i > -40 ? "L" : "M") + (140 + U * x).toFixed(1) + " " + (140 - U * (0.9 - 1.5 * x * x)).toFixed(1); } g += '<path class="line" fill="none" stroke-width="2.4" d="' + s + 'Z"/>'; }
+    else { for (i = 0; i < 400; i++) g += '<circle cx="' + (140 + U * ((i * 0.61803) % 1 * 1.96 - 0.98)).toFixed(1) + '" cy="' + (140 + U * ((i + 0.5) / 400 * 1.96 - 0.98)).toFixed(1) + '" r="1.1" style="fill:var(--text)"/>'; g += '<rect class="line" x="' + (140 - U).toFixed(2) + '" y="' + (140 - U).toFixed(2) + '" width="' + (2 * U).toFixed(2) + '" height="' + (2 * U).toFixed(2) + '" fill="none" stroke-width="1.2" stroke-dasharray="4 4"/>'; }
+    g += '<rect class="panel" x="340" y="35" width="240" height="200" stroke-width="1"/>';
+    if (q.a) g += '<line class="line" x1="340" x2="580" y1="' + Z(q.a).toFixed(1) + '" y2="' + Z(q.a).toFixed(1) + '" stroke-width="1.4" stroke-dasharray="6 5"/>';
+    for (i = 1; i <= 6; i++) {
+      e = count(q, Math.pow(2, i)); x = 320 + 40 * i;
+      g += FX.line(x, Z(e[0]).toFixed(1), x, Z(e[1]).toFixed(1), "line-muted", i === k ? 4 : 1.6) + '<circle class="f1" cx="' + x + '" cy="' + Z(e[0]).toFixed(1) + '" r="' + (i === k ? 7 : 4) + '"/><circle class="f2" cx="' + x + '" cy="' + Z(e[1]).toFixed(1) + '" r="' + (i === k ? 7 : 4) + '"/>' + FX.text(x, 254, String(Math.pow(2, i)), 13);
+    }
+    for (i = 0; i <= 6; i += 2) g += FX.text(333, Z(i) + 5, String(i), 13, "end");
+    g += FX.text(460, 274, "分割の数", 14) + FX.text(460, 26, "面積", 14);
+    $("grid-svg").innerHTML = g;
+    $("grid-k-out").textContent = n + " × " + n;
+    $("grid-verdict").textContent = "内側の面積は " + r[0].toFixed(3) + "、外側の面積は " + r[1].toFixed(3) + "、差は " + (r[1] - r[0]).toFixed(3) + " である。" + q.t;
+  }
+  $("grid-f").addEventListener("change", draw);
+  $("grid-k").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 7.3: 図形を切り、切り口の長さを足す ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var X = function (x) { return 60 + 95 * x; }, Y = function (y) { return 238 - 52 * y; };
+  /* len: 切り口の長さ、sum: そこまでの面積 */
+  var M = {
+    x: { top: 2, len: function (x) { return 2 * x - x * x; }, sum: function (x) { return x * x - x * x * x / 3; }, seg: function (x) { return [[x, x * x], [x, 2 * x]]; }, max: 1 },
+    y: { top: 4, len: function (y) { return Math.sqrt(y) - y / 2; }, sum: function (y) { return 2 / 3 * y * Math.sqrt(y) - y * y / 4; }, seg: function (y) { return [[y / 2, y], [Math.sqrt(y), y]]; }, max: 0.5 }
+  };
+  function path(P) { return P.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(2) + " " + p[1].toFixed(2); }).join("") + "Z"; }
+  function region(m, t) { var a = [], b = [], i, s; for (i = 0; i <= 80; i++) { s = m.seg(t * i * i / 6400); a.push([X(s[0][0]), Y(s[0][1])]); b.unshift([X(s[1][0]), Y(s[1][1])]); } return path(a.concat(b)); }
+  function draw() {
+    var k = $("slice-m").value, m = M[k], t = Number($("slice-t").value) * m.top / 20, s = m.seg(t), g, i, a, P = function (v) { return 360 + 215 * v / m.top; }, Q = function (l) { return 238 - 165 * l / m.max; };
+    g = '<rect class="panel" x="50" y="20" width="210" height="222" stroke-width="1"/>';
+    g += '<path class="f1" style="fill-opacity:0.15" d="' + region(M.x, 2) + '"/>';
+    if (t) g += '<path class="f1" id="slice-swept" style="fill-opacity:0.45" d="' + region(m, t) + '"/>';
+    a = []; for (i = 0; i <= 40; i++) a.push([X(i / 20), Y(i * i / 400)]);
+    g += '<path class="line" fill="none" stroke-width="2" d="' + path(a) + '"/>';
+    g += '<line class="c2" id="slice-cut" x1="' + X(s[0][0]).toFixed(2) + '" y1="' + Y(s[0][1]).toFixed(2) + '" x2="' + X(s[1][0]).toFixed(2) + '" y2="' + Y(s[1][1]).toFixed(2) + '" stroke-width="5"/>';
+    for (i = 1; i <= 2; i++) g += FX.text(X(i), 259, String(i), 13);
+    for (i = 1; i <= 4; i++) g += FX.text(43, Y(i) + 5, String(i), 13, "end");
+    g += FX.text(150, 275, "x", 15) + FX.text(20, 140, "y", 15);
+    g += '<rect class="panel" x="360" y="45" width="215" height="193" stroke-width="1"/>';
+    a = [[P(0), Q(0)]]; for (i = 0; i <= 100; i++) a.push([P(t * i / 100), Q(m.len(t * i / 100))]); a.push([P(t), Q(0)]);
+    g += '<path class="f1" style="fill-opacity:0.45" d="' + path(a) + '"/>';
+    a = ""; for (i = 0; i <= 200; i++) a += (i ? "L" : "M") + P(m.top * i / 200).toFixed(1) + " " + Q(m.len(m.top * i / 200)).toFixed(1);
+    g += '<path class="line" fill="none" stroke-width="2.2" d="' + a + '"/>' + FX.line(P(t).toFixed(1), Q(0), P(t).toFixed(1), Q(m.len(t)).toFixed(1), "c2", 5);
+    for (i = 0; i <= m.top; i++) g += FX.text(P(i), 259, String(i), 13);
+    g += FX.text(353, Q(m.max) + 5, String(m.max), 13, "end") + FX.text(467, 275, k, 15) + FX.text(467, 35, "切り口の長さ", 14);
+    $("slice-svg").innerHTML = g;
+    $("slice-t-out").textContent = k + " = " + FX.num(t);
+    $("slice-verdict").textContent = "切り口の長さは " + m.len(t).toFixed(3) + "、ここまでの面積は " + m.sum(t).toFixed(3) + " である。" + (t === m.top ? "最後まで進むと、4/3 = 1.333… になる。切り方によらない。" : "切り口の長さを積分すると、面積になる。");
+  }
+  $("slice-m").addEventListener("change", draw);
+  $("slice-t").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
