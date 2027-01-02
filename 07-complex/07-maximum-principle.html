@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第7章 零点と最大値の原理 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="正則関数は、1 点に収束する点の列の上での値だけで、全体が決まる。また、絶対値は、領域の内側では決して最大にならない。どちらも、べき級数で表せることと、平均値の性質からすぐに出る。">
+<link rel="canonical" href="https://math.kittttttan.info/07-complex/07-maximum-principle.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第7章 零点と最大値の原理 | 数学ノート">
+<meta property="og:description" content="正則関数は、1 点に収束する点の列の上での値だけで、全体が決まる。また、絶対値は、領域の内側では決して最大にならない。どちらも、べき級数で表せることと、平均値の性質からすぐに出る。">
+<meta property="og:url" content="https://math.kittttttan.info/07-complex/07-maximum-principle.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #peak-svg,
+  #shrink-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #peak label,
+  #shrink label {
+    min-width: 6rem;
+  }
+  #peak input,
+  #shrink input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #peak output,
+  #shrink output {
+    min-width: 3.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">複素解析</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: どれだけ分かれば、全体が決まるか</a></li>
+  <li><a href="#history">2 歴史: 補題に名前がつくまで</a></li>
+  <li><a href="#zeros">3 零点の位数</a></li>
+  <li><a href="#identity">4 一致の定理</a></li>
+  <li><a href="#maximum">5 最大値の原理</a></li>
+  <li><a href="#schwarz">6 シュワルツの補題</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">複素解析 第 7 章</p>
+  <h1>零点と最大値の原理</h1>
+  <p class="subtitle">わずかな値が、全体を縛る</p>
+  <p class="lead">
+    正則関数は、1 点に収束する点の列の上での値だけで、全体が決まる。また、絶対値は、領域の内側では決して最大にならない。どちらも、べき級数で表せることと、平均値の性質からすぐに出る。この章では、零点の位数から始めて、一致の定理、最大値の原理、シュワルツの補題を証明する。正則関数がどれほど窮屈な関数で、その窮屈さがどれほど役に立つかを見る。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>零点の位数を求め、零点のまわりでの関数の様子を説明できる</li>
+      <li>一致の定理を使って、実数で成り立つ等式を複素数に広げられる</li>
+      <li>最大値の原理を証明し、絶対値の最大値と最小値を求められる</li>
+      <li>シュワルツの補題を使って、円板の中の正則関数を評価できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: どれだけ分かれば、全体が決まるか</h2>
+
+<p>次の 2 つの問いを考える。</p>
+<ul>
+  <li><strong>等式は広がるか。</strong>実数 $x$ では、$\sin 2x = 2\sin x\cos x$ である。複素数 $z$ でも、$\sin 2z = 2\sin z\cos z$ は成り立つだろうか。定義に戻って計算すれば分かるが、実数で成り立つ等式のすべてを、いちいち確かめ直さなければならないのだろうか。</li>
+  <li><strong>いちばん大きいのは、どこか。</strong>正則関数の絶対値 $|f|$ を、ある円板の上で調べる。最大になるのは、円板の中だろうか、縁だろうか。</li>
+</ul>
+<p>
+  なめらかな実数の関数なら、どちらにも決まった答えはない。狭い範囲で一致する 2 つの関数が、離れた所で別れてもよいし、グラフの山は、どこにあってもよい。正則関数では、どちらにもはっきりした答えがある。</p>
+
+<div class="widget" id="peak">
+  <p class="widget-title"><span class="tag">図 7.1 操作できます</span>絶対値の山を探す</p>
+  <p class="note">小さい丸が大きいほど、そこでの $|f|$ が大きい。円板を動かすと、その中で $|f|$ が最大の点（茶色の点）と、最小の点（茶色の輪）が示される。</p>
+  <div class="row">
+    <label for="peak-f">関数</label>
+    <select id="peak-f">
+      <option value="A">A:（z の 2 乗 + 1）÷ 2</option>
+      <option value="B">B: z の指数関数 ÷ 3</option>
+      <option value="C">C: z の正弦</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="peak-x">中心の実部</label><input type="range" id="peak-x" min="-15" max="15" step="1" value="4"><output id="peak-x-out" for="peak-x"></output>
+  </div>
+  <div class="row">
+    <label for="peak-y">中心の虚部</label><input type="range" id="peak-y" min="-8" max="8" step="1" value="5"><output id="peak-y-out" for="peak-y"></output>
+  </div>
+  <div class="row">
+    <label for="peak-r">半径</label><input type="range" id="peak-r" min="3" max="12" step="1" value="7"><output id="peak-r-out" for="peak-r"></output>
+  </div>
+  <svg id="peak-svg" viewBox="0 0 600 340" role="img" aria-label="|f| の大きさを丸の大きさで示した平面と、動かせる円板"></svg>
+  <p class="verdict" id="peak-verdict" role="status"></p>
+</div>
+
+<p>最大の点は、円板をどこに置いても縁にある。最小の点は、たいてい縁にあるが、$f$ が 0 になる点が円板に入ると、そこに移る。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 補題に名前がつくまで</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1869 年</time>
+    シュワルツが、1870 年にかけての講義で、円板から円板への 1 対 1 の正則関数についての評価を扱う。講義録が印刷されたのは、1890 年の全集である。</li>
+  <li>
+    <time>1884 年</time>
+    ポアンカレが、特別な場合を、いまに近い方法で証明し、論文の基本となる補題とする。</li>
+  <li>
+    <time>1905 年</time>
+    カラテオドリが、同じ不等式を独自に見つける。エルハルト・シュミットが、すでにシュワルツにあることと、ごく短い証明を教える。</li>
+  <li>
+    <time>1912 年</time>
+    カラテオドリが、論文でこの結果を「シュワルツの補題」と名づけ、一般の形で使う。</li>
+  <li>
+    <time>1916 年</time>
+    ピックが、円板の中のどの 2 点についても成り立つ形に書き直す。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>「ほとんど改良の余地がない」</p>
+  <p>
+    1905 年、カラテオドリは、学位をとった翌年の若い研究者だった。専門は変分法である。ゲッティンゲンを訪れたブートルーと散歩をしながら、ピカールの定理の証明について話したことをきっかけに、円板の中の正則関数についての不等式を見つけ、積分を使って証明した。それを友人のシュミットに伝えると、シュミットは、同じ主張がシュワルツの仕事にあると教え、もっと初等的な証明を示した。$f(z)$ を $z$ で割って、最大値の原理を使うだけの証明である。</p>
+  <p>
+    カラテオドリはのちに、この証明は「ほとんど改良の余地がない」と書いている。実際、100 年以上たったいまも、どの教科書もシュミットの証明を載せている。この章の証明も、それである。名前はシュワルツ、証明はシュミット、名づけて広めたのはカラテオドリ、ということになる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="zeros"><span class="sec-no">3</span>零点の位数</h2>
+
+<p>$f(a) = 0$ となる点 $a$ を、$f$ の<span class="term">零点</span>という。多項式の重根と同じように、零点にも重なりの度合いがある。</p>
+
+<div class="box thm" id="thm-order">
+  <p class="box-title"><span class="box-kind">定理 7.1</span>零点の位数</p>
+  <p>$f$ を開集合 $D$ の上の正則関数とし、$a \in D$, $f(a) = 0$ とする。次のどちらか一方だけが成り立つ。</p>
+  <ul>
+    <li>(1) $a$ を中心とするある円板の上で、$f$ はつねに 0 である。</li>
+    <li>(2) 正の整数 $m$ と、$D$ の上の正則関数 $g$ がただ 1 組あって、$f(z) = (z - a)^mg(z)$, $g(a) \ne 0$ となる。</li>
+  </ul>
+  <p>(2) のとき、$m$ を零点 $a$ の<span class="term">位数</span>という。$m$ は、$f^{(m)}(a) \ne 0$ となる最小の $m$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$a$ を中心とし、$D$ に含まれる円板 $B$ の上で、$f(z) = \sum_{n=0}^{\infty} c_n(z - a)^n$ と展開する（定理 6.4）。すべての $c_n$ が 0 なら (1) である。そうでないとき、$c_m \ne 0$ となる最小の $m$ をとる。$c_0 = f(a) = 0$ なので、$m \ge 1$ である。$B$ の上で $g(z) = \sum_{n=m}^{\infty} c_n(z - a)^{n-m}$ とおく。この級数は $B$ で収束するので、$g$ は正則で、$f = (z - a)^mg$, $g(a) = c_m \ne 0$ となる。$D \setminus \{a\}$ の上では $g(z) = \frac{f(z)}{(z - a)^m}$ とする。これは正則で、$B \setminus \{a\}$ の上では、さきの $g$ と一致する。よって、$D$ の上の正則関数 $g$ が得られる。</p>
+  <p>
+    $c_n = \frac{f^{(n)}(a)}{n!}$ なので、$m$ は $f^{(m)}(a) \ne 0$ となる最小の数で、ただ 1 通りに決まる。$g$ は $a$ 以外で $\frac{f(z)}{(z - a)^m}$ に等しく、連続なので、$a$ での値も決まる。(2) のとき、$g$ は連続で $g(a) \ne 0$ なので、$a$ の近くで 0 にならない。よって、(1) と (2) は両立しない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  最後の議論から、(2) のとき、<strong>$a$ の近くにほかの零点はない</strong>ことも分かる。このことを、零点は<span class="term">孤立</span>しているという。</p>
+
+<div class="box ex" id="ex-order">
+  <p class="box-title"><span class="box-kind">例 7.2</span>位数を求める</p>
+  <ul>
+    <li>$\sin z$ の零点は $n\pi$（$n$ は整数）で、微分係数は $\cos n\pi = \pm 1 \ne 0$ なので、位数はすべて 1 である。</li>
+    <li>$1 - \cos z = \frac{z^2}{2} - \frac{z^4}{24} + \cdots$ の、0 での位数は 2 である。</li>
+    <li>$z - \sin z = \frac{z^3}{6} - \cdots$ の、0 での位数は 3 である。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 290" width="600" role="img" aria-label="左は 0 を 1 周する円、右は 0 を 2 周する像の曲線"><rect class="panel" x="20" y="15" width="260" height="240" stroke-width="1"/><line class="line-muted" x1="20" y1="135" x2="280" y2="135" stroke-width="1"/><line class="line-muted" x1="150" y1="15" x2="150" y2="255" stroke-width="1"/><rect class="panel" x="320" y="15" width="260" height="240" stroke-width="1"/><line class="line-muted" x1="320" y1="135" x2="580" y2="135" stroke-width="1"/><line class="line-muted" x1="450" y1="15" x2="450" y2="255" stroke-width="1"/><path class="c1" fill="none" stroke-width="2.4" d="M230 135L230 132.9L229.9 130.8L229.8 128.7L229.6 126.6L229.3 124.6L229 122.5L228.7 120.4L228.3 118.4L227.8 116.3L227.3 114.3L226.7 112.3L226.1 110.3L225.4 108.3L224.7 106.3L223.9 104.4L223.1 102.5L222.2 100.6L221.3 98.7L220.3 96.8L219.3 95L218.2 93.2L217.1 91.4L215.9 89.7L214.7 88L213.5 86.3L212.2 84.7L210.8 83L209.5 81.5L208 79.9L206.6 78.4L205.1 77L203.5 75.5L202 74.2L200.3 72.8L198.7 71.5L197 70.3L195.3 69.1L193.6 67.9L191.8 66.8L190 65.7L188.2 64.7L186.3 63.7L184.4 62.8L182.5 61.9L180.6 61.1L178.7 60.3L176.7 59.6L174.7 58.9L172.7 58.3L170.7 57.7L168.7 57.2L166.6 56.7L164.6 56.3L162.5 56L160.4 55.7L158.4 55.4L156.3 55.2L154.2 55.1L152.1 55L150 55L147.9 55L145.8 55.1L143.7 55.2L141.6 55.4L139.6 55.7L137.5 56L135.4 56.3L133.4 56.7L131.3 57.2L129.3 57.7L127.3 58.3L125.3 58.9L123.3 59.6L121.3 60.3L119.4 61.1L117.5 61.9L115.6 62.8L113.7 63.7L111.8 64.7L110 65.7L108.2 66.8L106.4 67.9L104.7 69.1L103 70.3L101.3 71.5L99.7 72.8L98 74.2L96.5 75.5L94.9 77L93.4 78.4L92 79.9L90.5 81.5L89.2 83L87.8 84.7L86.5 86.3L85.3 88L84.1 89.7L82.9 91.4L81.8 93.2L80.7 95L79.7 96.8L78.7 98.7L77.8 100.6L76.9 102.5L76.1 104.4L75.3 106.3L74.6 108.3L73.9 110.3L73.3 112.3L72.7 114.3L72.2 116.3L71.7 118.4L71.3 120.4L71 122.5L70.7 124.6L70.4 126.6L70.2 128.7L70.1 130.8L70 132.9L70 135L70 137.1L70.1 139.2L70.2 141.3L70.4 143.4L70.7 145.4L71 147.5L71.3 149.6L71.7 151.6L72.2 153.7L72.7 155.7L73.3 157.7L73.9 159.7L74.6 161.7L75.3 163.7L76.1 165.6L76.9 167.5L77.8 169.4L78.7 171.3L79.7 173.2L80.7 175L81.8 176.8L82.9 178.6L84.1 180.3L85.3 182L86.5 183.7L87.8 185.3L89.2 187L90.5 188.5L92 190.1L93.4 191.6L94.9 193L96.5 194.5L98 195.8L99.7 197.2L101.3 198.5L103 199.7L104.7 200.9L106.4 202.1L108.2 203.2L110 204.3L111.8 205.3L113.7 206.3L115.6 207.2L117.5 208.1L119.4 208.9L121.3 209.7L123.3 210.4L125.3 211.1L127.3 211.7L129.3 212.3L131.3 212.8L133.4 213.3L135.4 213.7L137.5 214L139.6 214.3L141.6 214.6L143.7 214.8L145.8 214.9L147.9 215L150 215L152.1 215L154.2 214.9L156.3 214.8L158.4 214.6L160.4 214.3L162.5 214L164.6 213.7L166.6 213.3L168.7 212.8L170.7 212.3L172.7 211.7L174.7 211.1L176.7 210.4L178.7 209.7L180.6 208.9L182.5 208.1L184.4 207.2L186.3 206.3L188.2 205.3L190 204.3L191.8 203.2L193.6 202.1L195.3 200.9L197 199.7L198.7 198.5L200.3 197.2L202 195.8L203.5 194.5L205.1 193L206.6 191.6L208 190.1L209.5 188.5L210.8 187L212.2 185.3L213.5 183.7L214.7 182L215.9 180.3L217.1 178.6L218.2 176.8L219.3 175L220.3 173.2L221.3 171.3L222.2 169.4L223.1 167.5L223.9 165.6L224.7 163.7L225.4 161.7L226.1 159.7L226.7 157.7L227.3 155.7L227.8 153.7L228.3 151.6L228.7 149.6L229 147.5L229.3 145.4L229.6 143.4L229.8 141.3L229.9 139.2L230 137.1L230 135"/><path class="c2" fill="none" stroke-width="2.4" d="M540 135L539.8 129.5L539.3 124.1L538.4 118.7L537.2 113.3L535.7 108.1L533.8 103L531.6 98L529.2 93.1L526.4 88.4L523.3 84L519.9 79.7L516.3 75.7L512.5 71.9L508.4 68.3L504.2 65L499.7 62.1L495.1 59.4L490.3 57L485.4 54.9L480.4 53.2L475.3 51.7L470.2 50.6L465 49.9L459.8 49.4L454.6 49.3L449.4 49.5L444.3 50.1L439.2 50.9L434.2 52.1L429.4 53.6L424.6 55.3L420 57.4L415.6 59.7L411.4 62.3L407.3 65.1L403.5 68.2L399.8 71.4L396.4 74.9L393.3 78.5L390.4 82.3L387.8 86.3L385.4 90.4L383.4 94.6L381.6 98.8L380 103.2L378.8 107.6L377.9 112L377.2 116.4L376.8 120.8L376.7 125.2L376.9 129.6L377.3 133.9L378 138.1L378.9 142.2L380.1 146.2L381.5 150.1L383.1 153.9L385 157.5L387 160.9L389.2 164.2L391.6 167.3L394.1 170.2L396.8 172.9L399.5 175.4L402.4 177.7L405.4 179.8L408.5 181.7L411.6 183.3L414.8 184.8L418 186L421.2 187.1L424.4 187.9L427.6 188.5L430.8 188.9L434 189.2L437.1 189.2L440.1 189.1L443.1 188.8L446 188.3L448.8 187.7L451.5 186.9L454.1 186L456.6 184.9L459 183.8L461.2 182.6L463.4 181.2L465.4 179.8L467.3 178.3L469 176.8L470.6 175.2L472.1 173.5L473.5 171.9L474.8 170.2L475.9 168.5L476.9 166.8L477.8 165.1L478.6 163.4L479.3 161.7L479.9 160.1L480.4 158.5L480.8 156.9L481.2 155.4L481.4 153.9L481.7 152.4L481.8 151L481.9 149.7L482 148.4L482 147.1L482 145.9L482 144.8L482 143.6L481.9 142.6L481.9 141.5L481.8 140.5L481.8 139.6L481.7 138.6L481.7 137.7L481.6 136.8L481.6 135.9L481.6 135L481.6 134.1L481.6 133.2L481.7 132.3L481.7 131.4L481.8 130.4L481.8 129.5L481.9 128.5L481.9 127.4L482 126.4L482 125.2L482 124.1L482 122.9L482 121.6L481.9 120.3L481.8 119L481.7 117.6L481.4 116.1L481.2 114.6L480.8 113.1L480.4 111.5L479.9 109.9L479.3 108.3L478.6 106.6L477.8 104.9L476.9 103.2L475.9 101.5L474.8 99.8L473.5 98.1L472.1 96.5L470.6 94.8L469 93.2L467.3 91.7L465.4 90.2L463.4 88.8L461.2 87.4L459 86.2L456.6 85.1L454.1 84L451.5 83.1L448.8 82.3L446 81.7L443.1 81.2L440.1 80.9L437.1 80.8L434 80.8L430.8 81.1L427.6 81.5L424.4 82.1L421.2 82.9L418 84L414.8 85.2L411.6 86.7L408.5 88.3L405.4 90.2L402.4 92.3L399.5 94.6L396.8 97.1L394.1 99.8L391.6 102.7L389.2 105.8L387 109.1L385 112.5L383.1 116.1L381.5 119.9L380.1 123.8L378.9 127.8L378 131.9L377.3 136.1L376.9 140.4L376.7 144.8L376.8 149.2L377.2 153.6L377.9 158L378.8 162.4L380 166.8L381.6 171.2L383.4 175.4L385.4 179.6L387.8 183.7L390.4 187.7L393.3 191.5L396.4 195.1L399.8 198.6L403.5 201.8L407.3 204.9L411.4 207.7L415.6 210.3L420 212.6L424.6 214.7L429.4 216.4L434.2 217.9L439.2 219.1L444.3 219.9L449.4 220.5L454.6 220.7L459.8 220.6L465 220.1L470.2 219.4L475.3 218.3L480.4 216.8L485.4 215.1L490.3 213L495.1 210.6L499.7 207.9L504.2 205L508.4 201.7L512.5 198.1L516.3 194.3L519.9 190.3L523.3 186L526.4 181.6L529.2 176.9L531.6 172L533.8 167L535.7 161.9L537.2 156.7L538.4 151.3L539.3 145.9L539.8 140.5L540 135"/><polygon class="f1" points="214.7,87.3 227,96.2 216.7,102.4"/><polygon class="f2" points="471.7,50.7 486.8,48.7 483.6,60.3"/><polygon class="f1" points="102.3,70.3 111.2,58 117.4,68.3"/><polygon class="f2" points="457.4,185.2 445.6,194.8 442.3,183.3"/><polygon class="f1" points="85.3,182.7 73,173.8 83.3,167.6"/><polygon class="f2" points="477.7,102.9 487.6,114.5 476.2,118.1"/><polygon class="f1" points="197.7,199.7 188.8,212 182.6,201.7"/><polygon class="f2" points="395.9,194.8 382.6,187.3 392.2,180"/><circle class="f1" cx="230" cy="135" r="5"/><circle class="f2" cx="540" cy="135" r="5"/><circle class="line" cx="150" cy="135" r="3" style="fill:var(--bg)"/><circle class="line" cx="450" cy="135" r="3" style="fill:var(--bg)"/><text x="140" y="152" font-size="13" text-anchor="middle">0</text><text x="440" y="152" font-size="13" text-anchor="middle">0</text><text x="150" y="278" font-size="16" text-anchor="middle">z</text><text x="450" y="278" font-size="16" text-anchor="middle">f(z)</text></svg></div>
+  <figcaption>
+    <b>図 7.2</b>$f(z) = z^2(1 + 0.6z)$ の、0 のまわりの様子。$z$ が 0 のまわりを 1 周すると、$f(z)$ は 0 のまわりを 2 周する。位数は、零点のまわりで値が回る回数である。</figcaption>
+</figure>
+
+<p>
+  零点の近くでは、$f(z) \approx g(a)(z - a)^m$ である。だから、$z$ が $a$ のまわりを小さく 1 周すると、$f(z)$ は 0 のまわりを $m$ 周する。位数を積分で数えるこの見方は、第 10 章で中心になる。</p>
+
+<!-- ================================================================ -->
+<h2 id="identity"><span class="sec-no">4</span>一致の定理</h2>
+
+<div class="box thm" id="thm-identity">
+  <p class="box-title"><span class="box-kind">定理 7.3</span>一致の定理</p>
+  <p>$f$ と $g$ を、領域 $D$ の上の正則関数とする。互いに異なる点の列 $(z_n)$ が $D$ の点 $a$ に収束し、すべての $n$ で $f(z_n) = g(z_n)$ なら、$D$ の全体で $f = g$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $h = f - g$ の零点 $a$ は孤立していないので、$a$ の近くで $h = 0$ である。「まわりで $h = 0$ となる点」の集合が、開集合でも閉集合でもあることを示して、全体に広げる。</p>
+  <p>
+    <span class="proof-head">証明</span>$h = f - g$ とおく。連続性により $h(a) = \lim h(z_n) = 0$ である。$a$ のいくらでも近くに、$a$ と異なる零点があるので、定理 7.1 の (2) は成り立たない。よって、$a$ を中心とするある円板の上で、$h = 0$ である。</p>
+  <p>
+    $A$ を、「その点を中心とするある円板の上で $h = 0$ となる」ような $D$ の点の全体とする。いま示したように $a \in A$ である。定義から、$A$ は開集合である。$A$ が $D$ の閉集合であることを示す。$A$ の点の列 $(w_n)$ が $w \in D$ に収束するとする。$w$ が $w_n$ のどれかに等しければ、$w \in A$ である。そうでなければ、$h(w) = 0$ で、$w$ のいくらでも近くに $w$ と異なる零点 $w_n$ があるので、上と同じ議論で $w \in A$ となる。</p>
+  <p>$D$ は連結なので、「位相空間」の定理 7.2 により $A = D$ である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  とくに、$D$ の中の小さな円板や、短い線分の上で一致すれば、全体で一致する。多項式でいえば、$n$ 次の多項式は $n + 1$ 個の点で決まる。正則関数は「次数が無限大の多項式」のようなものだが、1 点に集まる無限個の点があれば、やはり決まるのである。</p>
+
+<div class="box ex" id="ex-permanence">
+  <p class="box-title"><span class="box-kind">例 7.4</span>等式は、そのまま広がる</p>
+  <ul>
+    <li>$\sin 2z$ と $2\sin z\cos z$ は、どちらも整関数で、実軸の上で一致する。よって、$\mathbb{C}$ 全体で一致する。問いの 1 つめに、計算なしで答えが出た。</li>
+    <li>実数の関数 $e^x$ を、$\mathbb{C}$ の上の正則関数に広げる方法は、1 通りしかない。第 1 章では $e^z$ を級数で定義したが、ほかの定義を選んでも、正則でありさえすれば同じものになる。$\sin z$ と $\cos z$ も同じである。</li>
+    <li>変数が 2 つあるときは、1 つずつ広げる。$e^{x+y} = e^xe^y$ から、まず $y$ を実数に固定して $e^{z+y} = e^ze^y$ を得る。次に $z$ を固定して、$y$ を複素数に広げればよい。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-product">
+  <p class="box-title"><span class="box-kind">定理 7.5</span>積が 0 なら、どちらかが 0</p>
+  <p>$f$ と $g$ を領域 $D$ の上の正則関数とし、$fg = 0$ とする。$f = 0$ または $g = 0$ である。つまり、$D$ の上の正則関数の全体は、整域をなす。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f \ne 0$ とする。$f(a) \ne 0$ となる $a \in D$ をとると、$a$ を中心とするある円板の上で $f$ は 0 にならない。その円板の上で $g = 0$ なので、一致の定理により、$D$ の全体で $g = 0$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  実数の連続関数や、何回でも微分できる関数では、これは成り立たない。左半分だけで 0 でない関数と、右半分だけで 0 でない関数を掛ければ 0 になる。正則関数には、「一部だけで 0」ということができない。</p>
+
+<!-- ================================================================ -->
+<h2 id="maximum"><span class="sec-no">5</span>最大値の原理</h2>
+
+<div class="box thm" id="thm-max">
+  <p class="box-title"><span class="box-kind">定理 7.6</span>最大値の原理</p>
+  <p>$f$ を領域 $D$ の上の正則関数とする。ある点 $a \in D$ を中心とする円板の上で $|f(z)| \le |f(a)|$ なら、$f$ は $D$ の上で定数である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $f(a)$ は、まわりの円の上の値の平均である。どの値も $|f(a)|$ を超えないのに、平均の絶対値が $|f(a)|$ になるには、すべての値の絶対値が $|f(a)|$ でなければならない。</p>
+  <p>
+    <span class="proof-head">証明</span>$M = |f(a)|$ とし、仮定の円板に含まれる円 $|z - a| = r$ をとる。平均値の性質（定理 6.3）により、</p>
+  $$M = |f(a)| \le \frac{1}{2\pi}\int_0^{2\pi} |f(a + re^{it})|\,dt \le M$$
+  <p>
+    である。よって、等号が成り立ち、$\int_0^{2\pi} \bigl(M - |f(a + re^{it})|\bigr)\,dt = 0$ となる。中身は 0 以上の連続関数なので、つねに 0 である。$r$ は任意なので、$a$ を中心とするある円板の上で $|f| = M$ である。定理 2.10 (3) により、$f$ はその円板の上で定数である。一致の定理により、$D$ の全体で定数である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 620 290" width="620" role="img" aria-label="円板の中に散らばった点とその平均、縁の 1 点に重なった場合"><circle class="line-muted" cx="150" cy="140" r="110" stroke-width="1.5" style="fill:var(--shade);fill-opacity:.5"/><circle class="line" cx="150" cy="140" r="2.5" style="fill:var(--bg)"/><text x="161" y="155" font-size="13" text-anchor="middle">0</text><circle class="line-muted" cx="450" cy="140" r="110" stroke-width="1.5" style="fill:var(--shade);fill-opacity:.5"/><circle class="line" cx="450" cy="140" r="2.5" style="fill:var(--bg)"/><text x="461" y="155" font-size="13" text-anchor="middle">0</text><circle class="f1" cx="258" cy="118" r="4"/><circle class="f1" cx="240.7" cy="83.6" r="4"/><circle class="f1" cx="200" cy="66" r="4"/><circle class="f1" cx="160" cy="70" r="4"/><circle class="f1" cx="138" cy="86.8" r="4"/><circle class="f1" cx="133.3" cy="104.4" r="4"/><circle class="f1" cx="134" cy="118" r="4"/><circle class="f1" cx="133.3" cy="131.6" r="4"/><circle class="f1" cx="138" cy="149.2" r="4"/><circle class="f1" cx="160" cy="166" r="4"/><circle class="f1" cx="200" cy="170" r="4"/><circle class="f1" cx="240.7" cy="152.4" r="4"/><circle class="f2" cx="178" cy="118" r="6"/><text x="192" y="108" font-size="15" text-anchor="middle">f(a)</text><circle class="f2" cx="540.8" cy="77.9" r="6.5"/><text x="554.8" y="71.9" font-size="15" text-anchor="start">f(a)</text><text x="150" y="275" font-size="14" text-anchor="middle">散らばった値の平均</text><text x="450" y="275" font-size="14" text-anchor="middle">平均が縁にある場合</text><text x="48" y="42" font-size="14" text-anchor="middle">|w| = M</text><text x="348" y="42" font-size="14" text-anchor="middle">|w| = M</text></svg></div>
+  <figcaption>
+    <b>図 7.3</b>最大値の原理の証明。円の上の値は、どれも円板 $|w| \le M$ の中にある。左: 値が散らばっていれば、平均 $f(a)$ は円板の内側に入る。右: 平均が縁にあるのは、すべての値がその 1 点に重なっているときだけである。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-boundary">
+  <p class="box-title"><span class="box-kind">定理 7.7</span>最大値は境界でとる</p>
+  <p>$D$ を有界な領域とし、$f$ は、$D$ の閉包 $\overline{D}$ で連続、$D$ で正則とする。</p>
+  <ul>
+    <li>(1) $|f|$ の $\overline{D}$ での最大値は、境界 $\partial D$ の上でとられる。$D$ の点でも最大値をとるなら、$f$ は定数である。</li>
+    <li>(2) $f$ が $D$ で 0 にならないなら、$|f|$ の最小値も、$\partial D$ の上でとられる。</li>
+    <li>(3) 2 つの関数 $f$, $g$ がこの条件を満たし、$\partial D$ の上で一致するなら、$\overline{D}$ の全体で一致する。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $\overline{D}$ はコンパクトなので、$|f|$ は最大値をとる。$D$ の点で最大値をとるなら、定理 7.6 により、$f$ は $D$ で定数で、連続性により $\overline{D}$ でも定数である。そのときは、境界の上でも最大値をとっている。(2) 境界の上に $f = 0$ の点があれば、そこで最小である。なければ、$\frac{1}{f}$ に (1) を使う。(3) $f - g$ に (1) を使うと、$|f - g|$ の最大値は 0 である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-max">
+  <p class="box-title"><span class="box-kind">例 7.8</span>最大値を求める</p>
+  <p>
+    閉円板 $|z| \le 1$ での $|z^2 + 2z - 1|$ の最大値を求める。縁だけを調べればよい。$z = e^{it}$ とすると、$|z^2 + 2z - 1| = |z|\left|z + 2 - \frac{1}{z}\right| = |2 + 2i\sin t| = 2\sqrt{1 + \sin^2 t}$ である。よって、最大値は $z = \pm i$ での $2\sqrt{2}$ である。2 変数の問題が、1 変数の問題になった。</p>
+</div>
+
+<p>「解析 II」第 4 章の問 8 では、調和関数について同じ原理を、2 階の偏微分を使って示した。正則関数と調和関数の関係は、第 11 章で調べる。</p>
+
+<!-- ================================================================ -->
+<h2 id="schwarz"><span class="sec-no">6</span>シュワルツの補題</h2>
+
+<p>$\mathbb{D} = \{z \mid |z| \lt 1\}$ と書き、単位円板とよぶ。$\mathbb{D}$ を $\mathbb{D}$ の中に写す正則関数で、中心を動かさないものを考える。</p>
+
+<div class="box thm" id="thm-schwarz">
+  <p class="box-title"><span class="box-kind">定理 7.9</span>シュワルツの補題</p>
+  <p>$f : \mathbb{D} \to \mathbb{D}$ を正則関数とし、$f(0) = 0$ とする。このとき、すべての $z \in \mathbb{D}$ で $|f(z)| \le |z|$ であり、また $|f'(0)| \le 1$ である。0 でないある点で $|f(z)| = |z|$ となるか、$|f'(0)| = 1$ なら、$f$ は回転である。つまり、$|c| = 1$ となる定数 $c$ があって、$f(z) = cz$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $\frac{f(z)}{z}$ は正則である。縁に近い円の上では絶対値がほぼ 1 以下なので、最大値の原理により、中でも 1 以下である。</p>
+  <p>
+    <span class="proof-head">証明</span>$f = 0$ なら明らかなので、$f \ne 0$ とする。定理 7.1 により、$f(z) = zg(z)$ となる $\mathbb{D}$ の上の正則関数 $g$ がある（位数が 2 以上のときは、$z$ のべきの残りを $g$ に含める）。$g(0) = f'(0)$ である。$z \in \mathbb{D}$ とし、$|z| \lt r \lt 1$ となる $r$ をとる。円 $|\zeta| = r$ の上では、$|g(\zeta)| = \frac{|f(\zeta)|}{r} \le \frac{1}{r}$ なので、定理 7.7 により $|g(z)| \le \frac{1}{r}$ である。$r \to 1$ とすると、$|g(z)| \le 1$ となる。これが、2 つの不等式である。</p>
+  <p>
+    等号が成り立つときは、$|g|$ が $\mathbb{D}$ の点で最大値 1 をとるので、最大値の原理により、$g$ は絶対値 1 の定数である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="widget" id="shrink">
+  <p class="widget-title"><span class="tag">図 7.4 操作できます</span>中心を動かさずに、円板を円板に写す</p>
+  <p class="note">左の半径 $r$ の円の像が、右の青い曲線である。点線は、右の平面の半径 $r$ の円を表す。点線の外に出る関数はあるだろうか。</p>
+  <div class="row">
+    <label for="shrink-f">関数</label>
+    <select id="shrink-f">
+      <option value="A">A: z の 2 乗</option>
+      <option value="B">B: 回転</option>
+      <option value="C">C: z（z + 0.6）÷（1 + 0.6z）</option>
+      <option value="D">D: z（1 + z）÷ 2</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="shrink-r">半径 $r$</label><input type="range" id="shrink-r" min="5" max="99" step="1" value="70"><output id="shrink-r-out" for="shrink-r"></output>
+  </div>
+  <svg id="shrink-svg" viewBox="0 0 600 300" role="img" aria-label="左に半径 r の円、右にその像と半径 r の点線の円"></svg>
+  <p class="verdict" id="shrink-verdict" role="status"></p>
+</div>
+
+<p>
+  伸びられるのは回転のときの「ちょうど 1 倍」までで、ほかの関数は必ず縮める。<strong>円板に収まるという大ざっぱな条件が、各点での精密な不等式に変わった。</strong></p>
+<p>
+  中心が動く場合にも、中心に戻してから使えばよい。そのために、$a \in \mathbb{D}$ に対して次の関数を考える。</p>
+$$\varphi_a(z) = \frac{z - a}{1 - \bar{a}z}$$
+
+<div class="box thm" id="thm-pick">
+  <p class="box-title"><span class="box-kind">定理 7.10</span>シュワルツ・ピックの補題</p>
+  <ul>
+    <li>(1) $\varphi_a$ は、$\mathbb{D}$ から $\mathbb{D}$ への全単射で、$a$ を 0 に写す。逆写像は $\varphi_{-a}$ である。</li>
+    <li>(2) $f : \mathbb{D} \to \mathbb{D}$ を正則関数とすると、すべての $z, w \in \mathbb{D}$ で次が成り立つ。</li>
+  </ul>
+  $$\left|\frac{f(z) - f(w)}{1 - \overline{f(w)}f(z)}\right| \le \left|\frac{z - w}{1 - \bar{w}z}\right|, \qquad |f'(w)| \le \frac{1 - |f(w)|^2}{1 - |w|^2}$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $|z| \lt 1$ なら $1 - \bar{a}z \ne 0$ である。展開して整理すると、</p>
+  $$|1 - \bar{a}z|^2 - |z - a|^2 = (1 - |a|^2)(1 - |z|^2)$$
+  <p>
+    となる。$z \in \mathbb{D}$ なら右辺は正なので、$|\varphi_a(z)| \lt 1$ である。また、計算により $\varphi_{-a}(\varphi_a(z)) = z$ で、$a$ を $-a$ に変えた式も成り立つので、全単射である。</p>
+  <p>
+    (2) $b = f(w)$ とし、$F = \varphi_b \circ f \circ \varphi_{-w}$ とおく。$F$ は $\mathbb{D}$ から $\mathbb{D}$ への正則関数で、$0 \mapsto w \mapsto b \mapsto 0$ なので、シュワルツの補題により $|F(\zeta)| \le |\zeta|$ である。$\zeta = \varphi_w(z)$ とすると、$|\varphi_b(f(z))| \le |\varphi_w(z)|$ となり、これが 1 つめの不等式である。両辺を $|z - w|$ で割って $z \to w$ とすると、2 つめが得られる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $\left|\frac{z - w}{1 - \bar{w}z}\right|$ を、$z$ と $w$ の「離れぐあい」とみると、(2) は、<strong>正則関数は円板の中の離れぐあいを決して大きくしない</strong>、と読める。この離れぐあいから、非ユークリッド幾何の距離が作られる。$\varphi_a$ のような関数は、第 12 章でくわしく調べる。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>無限個の点で一致すれば、2 つの関数は等しい</p>
+  <p>
+    正しくない。$\sin\pi z$ と 0 は、すべての整数で一致するが、等しくない。整数の列は、どこにも集まらないからである。集まる先が領域に入っていることも必要である。$\sin\frac{1}{z}$ は $\mathbb{C} \setminus \{0\}$ で正則で、$z = \frac{1}{n\pi}$ で 0 になる。この点の列は 0 に収束するが、0 は領域に含まれない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$|f|$ の最小値も、いつも境界でとる</p>
+  <p>
+    正しくない。$|z| \le 1$ での $|z|$ の最小値は、中心でとる。内側で最小になれるのは、零点だけである。つまり、<strong>境界の値より小さい値が内側にあれば、内側に零点がある</strong>。この読み方は、代数学の基本定理の、もう 1 つの証明になる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>有界でない領域でも、境界の上で $|f| \le 1$ なら、中でも $|f| \le 1$ である</p>
+  <p>
+    正しくない。上半平面で $f(z) = e^{-iz}$ とする。$|f(x + yi)| = e^y$ なので、境界の実軸の上では $|f| = 1$ だが、中では限りなく大きくなる。定理 7.7 では、$\overline{D}$ がコンパクトであることを使っている。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>何回でも微分できる実数の関数でも、一致の定理が成り立つ</p>
+  <p>
+    正しくない。「解析 I」第 7 章の問 10 の $\varphi$ は、$x \gt 0$ で $e^{-\frac{1}{x}}$、$x \le 0$ で 0 である。何回でも微分でき、半直線の上で 0 に一致するが、0 ではない。一致の定理は、なめらかさではなく、べき級数で表せることから出ている。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の関数の、指定された零点の位数を求めよ。</p>
+  <ol type="a">
+    <li>$z\sin z$（$z = 0$）</li>
+    <li>$(z^2 + 1)^3$（$z = i$）</li>
+    <li>$e^z - 1 - z$（$z = 0$）</li>
+    <li>$1 + \cos z$（$z = \pi$）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $\sin z = z(1 - \cdots)$ なので、2。(b) $(z - i)^3(z + i)^3$ なので、3。(c) $\frac{z^2}{2} + \cdots$ なので、2。(d) $f(\pi) = 0$, $f'(\pi) = -\sin\pi = 0$, $f''(\pi) = -\cos\pi = 1 \ne 0$ なので、2。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の条件を満たす整関数 $f$ はあるか。あれば、すべて求めよ。条件は、すべての正の整数 $n$ についてのものとする。</p>
+  <ol type="a">
+    <li>$f\left(\dfrac{1}{n}\right) = \dfrac{1}{n^2}$</li>
+    <li>$f\left(\dfrac{1}{n}\right) = \dfrac{n}{n + 1}$</li>
+    <li>$f\left(\dfrac{1}{n}\right) = \dfrac{(-1)^n}{n}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$\frac{1}{n}$ は 0 に収束するので、一致の定理が使える。</p>
+      <p>(a) $z^2$ が条件を満たすので、$f(z) = z^2$ だけである。</p>
+      <p>(b) $\frac{n}{n + 1} = \frac{1}{1 + \frac{1}{n}}$ である。$\mathbb{C} \setminus \{-1\}$ の上で、$f(z)$ と $\frac{1}{1 + z}$ が一致することになる。しかし、$\frac{1}{1 + z}$ は $-1$ の近くで有界でなく、整関数 $f$ は有界なので、矛盾する。よって、ない。</p>
+      <p>(c) 偶数の $n$ だけを見ると $f(z) = z$、奇数の $n$ だけを見ると $f(z) = -z$ となり、両立しない。よって、ない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>閉円板 $|z| \le 1$ での、次の値の最大値と最小値を求めよ。</p>
+  <ol type="a">
+    <li>$|e^{z^2}|$</li>
+    <li>$|z^2 + 2|$</li>
+    <li>$|z^2 - z|$ の最大値と最小値</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 0 にならないので、どちらも縁でとる。$z = e^{it}$ とすると $|e^{z^2}| = e^{\cos 2t}$ なので、最大値は $z = \pm 1$ での $e$、最小値は $z = \pm i$ での $\frac{1}{e}$ である。</p>
+      <p>(b) 零点 $\pm\sqrt{2}\,i$ は円板の外にあるので、どちらも縁でとる。$z^2$ は単位円の上をすべて動くので、最大値は $z = \pm 1$ での 3、最小値は $z = \pm i$ での 1 である。</p>
+      <p>(c) 縁では $|z^2 - z| = |z - 1|$ なので、最大値は $z = -1$ での 2 である。0 と 1 が零点なので、最小値は 0 である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$f : \mathbb{D} \to \mathbb{D}$ を正則関数とし、$f(0) = 0$ とする。</p>
+  <ol type="a">
+    <li>$f\left(\frac{1}{2}\right) = \frac{1}{2}$ なら、$f$ は何か。</li>
+    <li>$f\left(\frac{1}{2}\right) = \frac{3}{4}$ となることはあるか。</li>
+    <li>$f'(0) = 0$ なら、$|f(z)| \le |z|^2$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 等号が成り立つので、$f(z) = cz$ で、$c = 1$ となる。$f(z) = z$ である。(b) $\left|f\left(\frac{1}{2}\right)\right| \le \frac{1}{2}$ に反するので、ない。</p>
+      <p>
+        <span class="proof-head">証明</span>(c) $f = 0$ なら明らかである。そうでなければ、0 は位数 2 以上の零点なので、$f(z) = z^2g(z)$ となる正則関数 $g$ がある。$|z| \lt r \lt 1$ とすると、円 $|\zeta| = r$ の上で $|g(\zeta)| \le \frac{1}{r^2}$ なので、$|g(z)| \le \frac{1}{r^2}$ である。$r \to 1$ とすればよい。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$D$ を、実軸について対称な領域とし、実軸と交わるとする。$f$ を $D$ の上の正則関数とし、$D$ の中の実数ではつねに実数の値をとるとする。$f(\bar{z}) = \overline{f(z)}$ であることを示せ。また、$f$ が $D$ の中の実数 $a$ で、$z = a$ を中心に $\sum c_n(z - a)^n$ と展開されるとき、$c_n$ はすべて実数であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>第 2 章の問 6 (b) により、$g(z) = \overline{f(\bar{z})}$ は $D$ で正則である。$D$ の中の実数 $x$ では、$g(x) = \overline{f(x)} = f(x)$ である。$D$ は開集合なので、ある実数のまわりの開区間を含み、そこで $f = g$ である。一致の定理により $f = g$ となる。$z$ を $\bar{z}$ に変えればよい。</p>
+      <p>後半。$g$ の展開は $\sum \overline{c_n}(z - a)^n$ である。$f = g$ で、係数は 1 通りに決まるので、$c_n = \overline{c_n}$ である。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$a_1, \dots, a_n$ を単位円の上の点とする。単位円の上の点 $z$ で、$n$ 個の点からの距離の積 $|z - a_1||z - a_2|\cdots|z - a_n|$ が 1 より大きくなるものがあることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$p(z) = (z - a_1)\cdots(z - a_n)$ とすると、$|p(0)| = 1$ である。$p$ は定数でないので、最大値の原理により、$|z| \le 1$ での $|p|$ の最大値は 1 より大きく、縁の上の点でとられる。<span class="qed">∎</span>
+      </p>
+      <p>積は、$n$ 個の点では 0 になる。それでも、平均の役割をする中心の値が 1 なので、どこかでは 1 を超えなければならない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$f$ と $g$ を領域 $D$ の上の正則関数とする。$|f| + |g|$ が $D$ の点 $a$ で最大になるなら、$f$ も $g$ も定数であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>絶対値 1 の定数 $\alpha$, $\beta$ を、$\alpha f(a) = |f(a)|$, $\beta g(a) = |g(a)|$ となるように選び、$h = \alpha f + \beta g$ とおく。$D$ の上で $|h(z)| \le |f(z)| + |g(z)| \le |f(a)| + |g(a)| = h(a)$ なので、最大値の原理により、$h$ は定数 $h(a)$ である。すると、上の不等式はすべて等号になるので、</p>
+      $$\operatorname{Re}(\alpha f) + \operatorname{Re}(\beta g) = \operatorname{Re} h = |f| + |g|$$
+      <p>となる。$\operatorname{Re}(\alpha f) \le |f|$, $\operatorname{Re}(\beta g) \le |g|$ なので、どちらも等号である。よって、$\alpha f = |f|$ はつねに実数で、虚部が 0 なので、定理 2.10 (2) により $f$ は定数である。$g$ も同じである。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$f$ は $|z| \lt R$ で正則で、$|f| \le M$ とする。</p>
+  <ol type="a">
+    <li>$|f(z) - f(0)| \le \dfrac{2M}{R}|z|$ を示せ。</li>
+    <li>(a) から、リウヴィルの定理を導け。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $M' \gt M$ とし、$F(\zeta) = \frac{f(R\zeta) - f(0)}{2M'}$ とおくと、$F$ は $\mathbb{D}$ で正則で、$F(0) = 0$, $|F| \le \frac{2M}{2M'} \lt 1$ である。シュワルツの補題により、$|F(\zeta)| \le |\zeta|$ となる。$\zeta = \frac{z}{R}$ とすると $|f(z) - f(0)| \le \frac{2M'}{R}|z|$ で、$M' \to M$ とすればよい。</p>
+      <p>(b) $f$ が整関数で $|f| \le M$ なら、(a) がすべての $R$ で成り立つ。$z$ を固定して $R \to \infty$ とすると、$f(z) = f(0)$ である。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（アダマールの三円定理）$0 \lt r_1 \lt r_2$ とし、$f$ は、円環 $r_1 \le |z| \le r_2$ を含む開集合で正則で、円環の上で恒等的に 0 ではないとする。$M(r)$ を、円 $|z| = r$ の上での $|f|$ の最大値とする。</p>
+  <ol type="a">
+    <li>整数 $p$ と正の整数 $q$ について、$r_1 \le r \le r_2$ のとき、$r^pM(r)^q$ は、$r_1^pM(r_1)^q$ と $r_2^pM(r_2)^q$ の大きいほう以下であることを示せ。</li>
+    <li>$r = r_1^{1-t}r_2^t$（$0 \le t \le 1$）のとき、$M(r) \le M(r_1)^{1-t}M(r_2)^t$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $z^pf(z)^q$ は、円環で正則である。円 $|z| = r$ の上での絶対値の最大値は $r^pM(r)^q$ なので、定理 7.7 (1) による。</p>
+      <p>
+        (b) 一致の定理により、$f$ は円の上で恒等的に 0 にはならないので、$M(r) \gt 0$ である。(a) の $q$ 乗根をとると、有理数 $\alpha = \frac{p}{q}$ について、$r^\alpha M(r) \le \max\{r_1^\alpha M(r_1),\ r_2^\alpha M(r_2)\}$ である。両辺は $\alpha$ について連続なので、すべての実数 $\alpha$ で成り立つ。$r_1^\alpha M(r_1) = r_2^\alpha M(r_2)$ となる実数 $\alpha$ をとり、この値を $K$ とする。$K = K^{1-t}K^t = (r_1^{1-t}r_2^t)^\alpha M(r_1)^{1-t}M(r_2)^t = r^\alpha M(r_1)^{1-t}M(r_2)^t$ なので、$r^\alpha M(r) \le K$ から結論が得られる。<span class="qed">∎</span>
+      </p>
+      <p>両辺の対数をとると、$\log M(r)$ が $\log r$ の下に凸な関数だということになる。最大値の原理は「中の値は端の値を超えない」ことを、この定理は「中の値は、端の値を結ぶ線分を超えない」ことを述べている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（縁で絶対値が 1 の関数）$f$ は、閉円板 $|z| \le 1$ で連続、$\mathbb{D}$ で正則とし、$|z| = 1$ の上でつねに $|f(z)| = 1$ とする。</p>
+  <ol type="a">
+    <li>$f$ が $\mathbb{D}$ に零点をもたないなら、$f$ は定数であることを示せ。</li>
+    <li>$f$ の $\mathbb{D}$ の中の零点は、有限個であることを示せ。</li>
+    <li>絶対値 1 の定数 $c$ と、$a_1, \dots, a_n \in \mathbb{D}$ があって、$f = c\,\varphi_{a_1}\varphi_{a_2}\cdots\varphi_{a_n}$ となることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 定理 7.7 の (1) と (2) により、$|f|$ の最大値も最小値も 1 である。よって $|f|$ は定数で、定理 2.10 (3) により $f$ は定数である。</p>
+      <p>
+        (b) 無限個あるとすると、閉円板はコンパクトなので、互いに異なる零点の列で、閉円板の点 $a$ に収束するものがある。連続性により $f(a) = 0$ である。縁では $|f| = 1$ なので、$a \in \mathbb{D}$ となり、一致の定理により $\mathbb{D}$ の上で $f = 0$ となる。連続性により縁でも 0 になり、矛盾する。</p>
+      <p>
+        (c) 零点を、位数の回数だけ並べて $a_1, \dots, a_n$ とする。$\varphi_{a_k}$ は、$|z| \le 1$ では $a_k$ だけに位数 1 の零点をもち、定理 7.10 の証明の等式により、$|z| = 1$ の上で $|\varphi_{a_k}(z)| = 1$ である。定理 7.1 をくり返し使うと、$g = \frac{f}{\varphi_{a_1}\cdots\varphi_{a_n}}$ は、$\mathbb{D}$ の上の、零点をもたない正則関数とみなせる。縁まで連続で、縁の上で $|g| = 1$ なので、(a) により、$g$ は定数 $c$ で、$|c| = 1$ である。<span class="qed">∎</span>
+      </p>
+      <p>このような積を、有限ブラシュケ積という。多項式が 1 次式の積に分かれるのと、よく似ている。円板の縁で絶対値が 1 の関数は、零点の位置だけで、回転を除いて決まってしまう。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>恒等的に 0 でない正則関数の零点は孤立していて、$f(z) = (z - a)^mg(z)$, $g(a) \ne 0$ となる位数 $m$ をもつ。</li>
+    <li>領域の上の 2 つの正則関数が、領域の点に収束する点の列の上で一致すれば、全体で一致する。</li>
+    <li>定数でない正則関数の絶対値は、領域の内側で最大にならない。有界な領域では、最大値は境界でとる。</li>
+    <li>$f : \mathbb{D} \to \mathbb{D}$ が正則で $f(0) = 0$ なら、$|f(z)| \le |z|$ である。等号は、回転のときだけである。</li>
+  </ul>
+</div>
+
+<p>
+  この章では、関数が 0 になる点を調べた。次は、$\frac{1}{z}$ や $e^{\frac{1}{z}}$ のように、関数が定義されない孤立した点を調べる。その点のまわりで、関数は有界なままかもしれないし、無限大になるかもしれない。どちらでもない、荒々しいふるまいをすることもある。次の章では、負のべきも許した級数を使って、これを 3 つに分類する。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>Harold P. Boas, "Julius and Julia: Mastering the Art of the Schwarz Lemma", arXiv:1001.0559, 2010. <a href="https://arxiv.org/abs/1001.0559">arxiv.org</a><span class="supports">シュワルツの 1869 年から 1870 年の講義と全集、ポアンカレの 1884 年の論文、カラテオドリの 1905 年の回想（英訳）とシュミットの証明、ピックの 1916 年の論文。</span></li>
+  <li>"Schwarz lemma", Encyclopedia of Mathematics. <a href="https://encyclopediaofmath.org/wiki/Schwarz_lemma">encyclopediaofmath.org</a><span class="supports">シュワルツが扱ったのは 1 対 1 の関数だけであること、カラテオドリの 1912 年の論文での命名と一般の形。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="06-integral-formula.html">第 6 章 コーシーの積分公式</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 8 章 孤立特異点（準備中）</span>
+  </div>
+</nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return (Math.round(v * 100) / 100 || 0).toFixed(2).replace("-", "−"); },
+  cpx: function (p) { var t = Math.round(p[1] * 100) / 100 || 0; return FX.num(p[0]) + (t < 0 ? " − " : " + ") + Math.abs(t).toFixed(2) + "i"; },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"/>'; },
+  dot: function (p, cls, r, extra) { return '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '"' + (extra || "") + "/>"; },
+  path: function (P) { return P.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(""); },
+  axes: function (x, y, w, h, cx, cy) { return '<rect class="panel" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" stroke-width="1"/>' + FX.line(x, cy, x + w, cy, "line-muted", 0.9) + FX.line(cx, y, cx, y + h, "line-muted", 0.9); }
+};
+
+/* ---- 図 7.1: |f| の最大と最小 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, U = 88;
+  /* それぞれ |f(x + yi)| */
+  var F = {
+    A: function (x, y) { return Math.hypot(x * x - y * y + 1, 2 * x * y) / 2; },
+    B: function (x, y) { return Math.exp(x) / 3; },
+    C: function (x, y) { var s = Math.sin(x), h = Math.sinh(y); return Math.sqrt(s * s + h * h); }
+  };
+  var X = function (x, y) { return [300 + U * x, 170 - U * y]; };
+  function draw() {
+    var k = $("peak-f").value, f = F[k], a = $("peak-x").value / 10, b = $("peak-y").value / 10, r = $("peak-r").value / 10, g, i, j, x, y, v, c, M = [-1], m = [1e9], t, inner, R = [];
+    g = FX.axes(5, 5, 590, 330, 300, 170) + '<svg x="5" y="5" width="590" height="330" viewBox="5 5 590 330">';
+    c = X(a, b);
+    g += '<circle class="c2" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + (U * r).toFixed(1) + '" stroke-width="2" style="fill:var(--shade);fill-opacity:.6"/>';
+    for (i = -16; i <= 16; i++) for (j = -9; j <= 9; j++) { x = i * 0.2; y = j * 0.2; g += FX.dot(X(x, y), "f1", (8.4 * f(x, y) / (f(x, y) + 1.1)).toFixed(2)); }
+    for (i = 0; i <= 60; i++) for (j = 0; j < (i ? 360 : 1); j++) {
+      t = j * Math.PI / 180; x = a + r * i / 60 * Math.cos(t); y = b + r * i / 60 * Math.sin(t); v = f(x, y);
+      if (v > M[0] + 1e-12) M = [v, x, y, i]; if (v < m[0] - 1e-12) m = [v, x, y, i];
+    }
+    /* 円板の中にある零点は、そのまま最小の点にする */
+    (k === "A" ? [[0, 1], [0, -1]] : k === "C" ? [[0, 0]] : []).forEach(function (z) { if (Math.hypot(z[0] - a, z[1] - b) <= r + 1e-9) R.push(z); });
+    if (!R.length) R = [[m[1], m[2]]]; else m[0] = 0;
+    inner = Math.hypot(R[0][0] - a, R[0][1] - b) < r - 1e-6;
+    R.forEach(function (z) { g += FX.dot(X(z[0], z[1]), "c2", 8, ' fill="none" stroke-width="2.4"'); });
+    g += FX.dot(X(M[1], M[2]), "f2", 7) + "</svg>";
+    $("peak-svg").innerHTML = g;
+    $("peak-x-out").textContent = a.toFixed(1).replace("-", "−"); $("peak-y-out").textContent = b.toFixed(1).replace("-", "−"); $("peak-r-out").textContent = r.toFixed(1);
+    $("peak-verdict").textContent = "最大値は " + FX.num(M[0]) + " で、円板の縁にある。最小値は " + FX.num(m[0]) + " で、" + (inner ? "円板の中の零点にある。" : "円板の縁にある。");
+  }
+  $("peak-f").addEventListener("change", draw);
+  ["peak-x", "peak-y", "peak-r"].forEach(function (i) { $(i).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 7.4: シュワルツの補題 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, PI = Math.PI;
+  function mul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+  function div(a, b) { var m = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / m, (a[1] * b[0] - a[0] * b[1]) / m]; }
+  var F = {
+    A: function (z) { return mul(z, z); },
+    B: function (z) { return mul(z, [Math.cos(0.9), Math.sin(0.9)]); },
+    C: function (z) { return mul(z, div([z[0] + 0.6, z[1]], [1 + 0.6 * z[0], 0.6 * z[1]])); },
+    D: function (z) { return mul(z, [(1 + z[0]) / 2, z[1] / 2]); }
+  };
+  function draw() {
+    var k = $("shrink-f").value, r = $("shrink-r").value / 100, f = F[k], P = [], Q = [], i, t, w, M = 0, g, W = 110;
+    var X = function (p) { return [150 + W * p[0], 150 - W * p[1]]; }, Y = function (p) { return [450 + W * p[0], 150 - W * p[1]]; };
+    for (i = 0; i <= 360; i++) { t = 2 * PI * i / 360; w = [r * Math.cos(t), r * Math.sin(t)]; P.push(X(w)); w = f(w); M = Math.max(M, Math.hypot(w[0], w[1])); Q.push(Y(w)); }
+    g = FX.axes(20, 20, 260, 260, 150, 150) + FX.axes(320, 20, 260, 260, 450, 150);
+    g += '<circle class="line-muted" cx="150" cy="150" r="110" stroke-width="1.2" fill="none"/><circle class="line-muted" cx="450" cy="150" r="110" stroke-width="1.2" fill="none"/>';
+    g += '<path class="c1" fill="none" stroke-width="2.4" d="' + FX.path(P) + 'Z"/><path class="c1" stroke-width="2.4" style="fill:var(--shade);fill-opacity:.5" d="' + FX.path(Q) + 'Z"/>';
+    g += '<circle class="c2" cx="450" cy="150" r="' + (W * r).toFixed(1) + '" stroke-width="1.8" stroke-dasharray="6 5" fill="none"/>' + FX.dot(P[0], "f1", 5) + FX.dot(Q[0], "f1", 5);
+    g += FX.text(150, 297, "z", 15) + FX.text(450, 297, "f(z)", 15);
+    $("shrink-svg").innerHTML = g;
+    $("shrink-r-out").textContent = r.toFixed(2);
+    $("shrink-verdict").textContent = "|z| = " + r.toFixed(2) + " の上で、|f(z)| の最大値は " + M.toFixed(3) + "。" + (k === "B" ? "回転なので、ちょうど等しい。" : "点線の円の中に収まっている。");
+  }
+  $("shrink-f").addEventListener("change", draw);
+  $("shrink-r").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
