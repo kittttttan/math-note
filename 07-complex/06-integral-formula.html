@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第6章 コーシーの積分公式 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="正則関数は、円の上での値が分かれば、円の中のどの点での値も、積分 1 つで求められる。これがコーシーの積分公式である。この公式から、1 回微分できるだけの関数が、実は何回でも微分でき、べき級数で表せることが出る。">
+<link rel="canonical" href="https://math.kittttttan.info/07-complex/06-integral-formula.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第6章 コーシーの積分公式 | 数学ノート">
+<meta property="og:description" content="正則関数は、円の上での値が分かれば、円の中のどの点での値も、積分 1 つで求められる。これがコーシーの積分公式である。この公式から、1 回微分できるだけの関数が、実は何回でも微分でき、べき級数で表せることが出る。">
+<meta property="og:url" content="https://math.kittttttan.info/07-complex/06-integral-formula.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #avg-svg,
+  #disk-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #avg label,
+  #disk label {
+    min-width: 6rem;
+  }
+  #avg input,
+  #disk input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #avg output,
+  #disk output {
+    min-width: 3.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">複素解析</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 1 回微分できることは、どれほど強いか</a></li>
+  <li><a href="#history">2 歴史: トリノの石版刷り</a></li>
+  <li><a href="#formula">3 コーシーの積分公式</a></li>
+  <li><a href="#taylor">4 正則関数は、べき級数で表せる</a></li>
+  <li><a href="#morera">5 積分から、正則であることを知る</a></li>
+  <li><a href="#liouville">6 リウヴィルの定理と、代数学の基本定理</a></li>
+  <li><a href="#limits">7 正則関数の列の極限</a></li>
+  <li><a href="#pitfalls">8 よくある誤解と反例</a></li>
+  <li><a href="#exercises">9 演習</a></li>
+  <li><a href="#summary">10 まとめ</a></li>
+  <li><a href="#refs">11 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">複素解析 第 6 章</p>
+  <h1>コーシーの積分公式</h1>
+  <p class="subtitle">円の上の値が、中のすべてを決める</p>
+  <p class="lead">
+    正則関数は、円の上での値が分かれば、円の中のどの点での値も、積分 1 つで求められる。これがコーシーの積分公式である。この公式から、1 回微分できるだけの関数が、実は何回でも微分でき、べき級数で表せることが出る。さらに、有界な整関数は定数しかないこと、多項式が必ず根をもつこと、正則関数の極限がまた正則であることも導く。実数の微分とは、まったく違う世界が見えてくる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>コーシーの積分公式を証明し、積分の計算に使える</li>
+      <li>正則関数がべき級数で表せることを証明し、収束半径を計算せずに言い当てられる</li>
+      <li>積分の条件から、関数が正則であることを示せる</li>
+      <li>リウヴィルの定理から、代数学の基本定理を導ける</li>
+      <li>正則関数の列や級数の極限が、正則であることを示せる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 1 回微分できることは、どれほど強いか</h2>
+
+<p>実数の関数では、微分できるという性質は、それほど強くない。</p>
+<ul>
+  <li>微分できても、導関数が連続とは限らない。</li>
+  <li>導関数が連続でも、もう 1 回微分できるとは限らない。$x|x|$ がその例である。</li>
+  <li>何回でも微分できても、テイラー級数がもとの関数に一致するとは限らない。「解析 I」第 7 章の $e^{-\frac{1}{x^2}}$ がその例である。</li>
+</ul>
+<p>
+  ところが複素数の関数では、<strong>領域の各点で 1 回微分できれば、この 3 つの段差がすべて消える</strong>。第 2 章と第 3 章で予告したこの事実を、ついに証明する。鍵は、前の章の終わりに見えていた。円の中の 1 点 $a$ での値 $f(a)$ が、円の上の値だけで決まる、という現象である。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: トリノの石版刷り</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1831 年</time>
+    コーシーが、滞在先のトリノで、天体力学についての長い論文を石版刷りで出す。積分公式を導き、関数をべき級数に展開できることを示す。</li>
+  <li>
+    <time>1841 年ごろ</time>
+    ワイエルシュトラスが、関数を、収束するべき級数で表されるものとしてとらえ直す。この時期の仕事は、長く公表されなかった。</li>
+  <li>
+    <time>1844 年</time>
+    コーシーが、平面全体で正則な有界関数は定数であることを発表する。</li>
+  <li>
+    <time>1847 年</time>
+    リウヴィルが、講義でこの定理を扱う。のちに、定理はリウヴィルの名で呼ばれるようになる。</li>
+  <li>
+    <time>1886 年</time>
+    モレラが、コーシーの積分定理の逆にあたる定理を発表する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>名前と発見者</p>
+  <p>
+    1830 年の政変のあと、コーシーは新しい政権への宣誓を拒んで職を失い、パリを離れて、1831 年にトリノへ移った。積分公式が現れるのは、そこで書いた天体力学の論文である。惑星の運動を表す級数がどこまで収束するかを知ることが、目的だった。関数のべき級数は、<strong>正則でなくなる最も近い点までの円</strong>の中で収束する。この事実が、そのとき得られた。</p>
+  <p>
+    リウヴィルの定理には、ややこしい事情がある。リウヴィルが見つけたのは、2 つの方向に周期をもつ関数についての場合だった。有界なら定数だという一般の形は、それを受けてコーシーが 1844 年に発表した。コーシーは、自分の積分公式からすぐに出るはずのこの結果に、それまで気づいていなかった。リウヴィルが考えた場合は、演習の問 9 で扱う。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="formula"><span class="sec-no">3</span>コーシーの積分公式</h2>
+
+<div class="box thm" id="thm-formula">
+  <p class="box-title"><span class="box-kind">定理 6.1</span>コーシーの積分公式</p>
+  <p>$f$ を開集合 $D$ の上の正則関数とし、閉円板 $|z - a| \le r$ が $D$ に含まれるとする。$|z - a| \lt r$ となるすべての $z$ について、次が成り立つ。</p>
+  $$f(z) = \frac{1}{2\pi i}\oint_{|\zeta-a|=r} \frac{f(\zeta)}{\zeta - z}\,d\zeta$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $\frac{f(\zeta) - f(z)}{\zeta - z}$ は、$\zeta = z$ でも連続になるように値を決められる。1 点の例外を許す積分定理により、積分は 0 である。</p>
+  <p>
+    <span class="proof-head">証明</span>閉円板はコンパクトなので、少し大きい同心の開円板 $B$ も $D$ に含まれる。$z$ を固定し、$\zeta \in B$ に対して</p>
+  $$g(\zeta) = \frac{f(\zeta) - f(z)}{\zeta - z} \quad (\zeta \ne z), \qquad g(z) = f'(z)$$
+  <p>
+    とおく。$g$ は $z$ を除いて正則で、微分の定義により $z$ でも連続である。$B$ は星形なので、定理 5.5 により、$\oint_{|\zeta-a|=r} g(\zeta)\,d\zeta = 0$ である。円の上では $\zeta \ne z$ なので、$g$ の式を代入して、</p>
+  $$\oint_{|\zeta-a|=r} \frac{f(\zeta)}{\zeta - z}\,d\zeta = f(z)\oint_{|\zeta-a|=r} \frac{d\zeta}{\zeta - z} = 2\pi i f(z)$$
+  <p>となる。最後の等号は、例 5.11 による。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  円の外側の点 $z$（$z \in B$ とする）では、$\frac{f(\zeta)}{\zeta - z}$ が円の内側とその近くで正則なので、同じ積分は 0 になる。右辺の積分は、内と外をはっきり見分けている。</p>
+
+<div class="widget" id="avg">
+  <p class="widget-title"><span class="tag">図 6.1 操作できます</span>円の上の値から、中の値を求める</p>
+  <p class="note">$f(z) = e^z$ とする。単位円の上の等間隔の $N$ 点で $f$ を測り、積分公式の積分を $N$ 個の和で近似する。右の図で、茶色の点がその和、茶色の輪が本当の $f(z)$ である。点 $z$ を動かし、円の外にも出してみる。</p>
+  <div class="row">
+    <label for="avg-x">$z$ の実部</label><input type="range" id="avg-x" min="-15" max="15" step="1" value="4"><output id="avg-x-out" for="avg-x"></output>
+  </div>
+  <div class="row">
+    <label for="avg-y">$z$ の虚部</label><input type="range" id="avg-y" min="-12" max="12" step="1" value="3"><output id="avg-y-out" for="avg-y"></output>
+  </div>
+  <div class="row">
+    <label for="avg-n">測る点の数 $N$</label><input type="range" id="avg-n" min="3" max="40" step="1" value="8"><output id="avg-n-out" for="avg-n"></output>
+  </div>
+  <svg id="avg-svg" viewBox="0 0 600 300" role="img" aria-label="左に単位円の上の測定点と z、右に f の値と積分公式による近似値"></svg>
+  <p class="verdict" id="avg-verdict" role="status"></p>
+</div>
+
+<div class="box ex" id="ex-compute">
+  <p class="box-title"><span class="box-kind">例 6.2</span>積分の計算に使う</p>
+  <ul>
+    <li>$\displaystyle\oint_{|z|=2} \frac{\cos z}{z - 1}\,dz = 2\pi i\cos 1$ である。積分公式で $f = \cos$ とした。</li>
+    <li>$\displaystyle\oint_{|z|=1} \frac{e^z}{z(z - 2)}\,dz$ では、内側で 0 になるのは分母の $z$ だけなので、$f(z) = \frac{e^z}{z - 2}$ とみる。値は $2\pi if(0) = -\pi i$ である。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-mean">
+  <p class="box-title"><span class="box-kind">定理 6.3</span>平均値の性質</p>
+  <p>定理 6.1 の仮定のもとで、中心での値は、円の上の値の平均に等しい。</p>
+  $$f(a) = \frac{1}{2\pi}\int_0^{2\pi} f(a + re^{it})\,dt$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定理 6.1 で $z = a$, $\zeta = a + re^{it}$ とすると、$\frac{d\zeta}{\zeta - a} = i\,dt$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  実数の微分では、ある点の値は、離れた点の値と無関係に変えられる。正則関数では、それができない。1 か所だけをこっそり変えることは、許されないのである。</p>
+
+<!-- ================================================================ -->
+<h2 id="taylor"><span class="sec-no">4</span>正則関数は、べき級数で表せる</h2>
+
+<p>
+  積分公式では、$z$ は $\frac{1}{\zeta - z}$ という簡単な所にだけ現れる。これは等比級数で展開できる。だから、$f$ も展開できる。</p>
+
+<div class="box thm" id="thm-taylor">
+  <p class="box-title"><span class="box-kind">定理 6.4</span>テイラー展開</p>
+  <p>$f$ が円板 $|z - a| \lt R$（$0 \lt R \le \infty$）で正則なら、この円板の全体で、$f$ は収束するべき級数に等しい。</p>
+  $$f(z) = \sum_{n=0}^{\infty} c_n(z - a)^n, \qquad c_n = \frac{1}{2\pi i}\oint_{|\zeta-a|=r} \frac{f(\zeta)}{(\zeta - a)^{n+1}}\,d\zeta$$
+  <p>$r$ は、$0 \lt r \lt R$ のどれでもよい。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定理 5.10 により、$c_n$ は $r$ の選び方によらない。$|z - a| \lt R$ とし、$|z - a| \lt r \lt R$ となる $r$ をとる。円 $|\zeta - a| = r$ の上では、$q = \frac{|z - a|}{r}$ とすると $\left|\frac{z - a}{\zeta - a}\right| = q \lt 1$ なので、等比級数により、</p>
+  $$\frac{1}{\zeta - z} = \frac{1}{(\zeta - a) - (z - a)} = \sum_{n=0}^{\infty} \frac{(z - a)^n}{(\zeta - a)^{n+1}}$$
+  <p>
+    である。円の上で $|f| \le M$ とすると、$f(\zeta)$ を掛けた級数の第 $n$ 項の絶対値は $\frac{M}{r}q^n$ 以下なので、級数は $\zeta$ について一様収束する。項ごとに積分してよいので（定理 4.8）、定理 6.1 により、</p>
+  $$f(z) = \frac{1}{2\pi i}\oint_{|\zeta-a|=r} \frac{f(\zeta)}{\zeta - z}\,d\zeta = \sum_{n=0}^{\infty} (z - a)^n \cdot \frac{1}{2\pi i}\oint_{|\zeta-a|=r} \frac{f(\zeta)}{(\zeta - a)^{n+1}}\,d\zeta$$
+  <p>となる。<span class="qed">∎</span></p>
+</div>
+
+<div class="box thm" id="thm-derivatives">
+  <p class="box-title"><span class="box-kind">定理 6.5</span>何回でも微分できる</p>
+  <p>$f$ を開集合 $D$ の上の正則関数とする。</p>
+  <ul>
+    <li>(1) $f$ は何回でも複素微分可能である。とくに、$f'$ は正則で、連続である。</li>
+    <li>(2) 閉円板 $|z - a| \le r$ が $D$ に含まれ、$|z - a| \lt r$ なら、$n = 0, 1, 2, \dots$ について次が成り立つ。</li>
+  </ul>
+  $$f^{(n)}(z) = \frac{n!}{2\pi i}\oint_{|\zeta-a|=r} \frac{f(\zeta)}{(\zeta - z)^{n+1}}\,d\zeta$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $D$ の各点のまわりで、$f$ はべき級数の和なので、定理 3.5 による。(2) $z$ を中心とする、円の内側の小さな円 $|\zeta - z| = \rho$ をとる。$z$ を中心とするテイラー展開の係数は、定理 3.5 (2) により $\frac{f^{(n)}(z)}{n!}$ で、定理 6.4 により $\frac{1}{2\pi i}\oint_{|\zeta-z|=\rho} \frac{f(\zeta)}{(\zeta - z)^{n+1}}\,d\zeta$ である。中身は、2 つの円とその間で正則なので、定理 5.10 により、円 $|\zeta - a| = r$ の上の積分に取りかえられる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) は、積分公式の両辺を、積分記号の中で $z$ について $n$ 回微分した形をしている。<strong>微分の計算が、積分の計算に変わった。</strong></p>
+<p>
+  これで、これまでの定理から余分な仮定を消せる。逆関数についての定理 2.13 と、対数と $n$ 乗根の存在についての定理 5.15 では、$f'$ は連続だと仮定していた。この仮定は、いつも満たされている。また、正則関数の実部と虚部は、何回でも偏微分できる。</p>
+
+<div class="box ex" id="ex-radius">
+  <p class="box-title"><span class="box-kind">例 6.6</span>収束半径を、計算せずに言い当てる</p>
+  <p>
+    定理 6.4 により、テイラー級数の収束半径は、$f$ が正則な最大の円板の半径 $R$ 以上である。一方、円 $|z - a| = R$ の上の点に近づくとき $|f|$ が限りなく大きくなるなら、収束半径は $R$ より大きくない。大きければ、級数の和はその点で連続で、近くで有界のはずだからである。</p>
+  <ul>
+    <li>$\frac{1}{1 + z^2}$ の、$a$ を中心とする展開の収束半径は、$a$ から $\pm i$ までの距離の小さいほうである。実数の $a$ なら $\sqrt{1 + a^2}$ になる。「解析 I」第 9 章で残った疑問、「$\frac{1}{1 + x^2}$ は実数のどこでもなめらかなのに、なぜ $|x| \lt 1$ でしか収束しないのか」に、これで証明つきの答えが出た。</li>
+    <li>$\frac{z}{e^z - 1}$ を考える。$\frac{e^z - 1}{z} = 1 + \frac{z}{2} + \frac{z^2}{6} + \cdots$ は、0 で値 1 をとる整関数とみなせるので、その逆数は 0 の近くで正則である。分母が 0 になる最も近い点は $\pm 2\pi i$ なので、0 を中心とする展開の収束半径は $2\pi$ である。係数を 1 つも計算していない。</li>
+  </ul>
+</div>
+
+<div class="widget" id="disk">
+  <p class="widget-title"><span class="tag">図 6.2 操作できます</span>収束する範囲を決めるもの</p>
+  <p class="note">上は複素平面で、円は $\frac{1}{1 + z^2}$ の、$a$ を中心とする展開の収束円。下は実数の範囲のグラフで、青が $\frac{1}{1 + x^2}$、茶色が $n$ 次までの和である。</p>
+  <div class="row">
+    <label for="disk-a">中心 $a$</label><input type="range" id="disk-a" min="-20" max="20" step="1" value="5"><output id="disk-a-out" for="disk-a"></output>
+  </div>
+  <div class="row">
+    <label for="disk-n">次数 $n$</label><input type="range" id="disk-n" min="0" max="40" step="1" value="12"><output id="disk-n-out" for="disk-n"></output>
+  </div>
+  <svg id="disk-svg" viewBox="0 0 600 420" role="img" aria-label="上に収束円と点 i、−i、下に関数とテイラー多項式のグラフ"></svg>
+  <p class="verdict" id="disk-verdict" role="status"></p>
+</div>
+
+<p>
+  グラフには何の異常もないのに、茶色の曲線は、決まった幅の外で急に離れていく。幅を決めているのは、グラフには現れない 2 点 $\pm i$ である。</p>
+
+<!-- ================================================================ -->
+<h2 id="morera"><span class="sec-no">5</span>積分から、正則であることを知る</h2>
+
+<div class="box thm" id="thm-morera">
+  <p class="box-title"><span class="box-kind">定理 6.7</span>モレラの定理</p>
+  <p>$f$ を開集合 $D$ の上の連続関数とする。$D$ に含まれるどの三角形 $\Delta$ についても $\displaystyle\oint_{\partial\Delta} f(z)\,dz = 0$ なら、$f$ は $D$ で正則である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$D$ の各点を中心とする、$D$ に含まれる円板の上で示せばよい。円板は星形なので、定理 5.5 の証明がそのまま使え、$f$ の原始関数 $F$ がある。$F$ は正則で、$F' = f$ である。定理 6.5 により、正則関数の導関数は正則なので、$f$ は正則である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  微分の言葉をまったく使わずに、正則かどうかを判定できる。極限を調べるときに、これが役に立つ。微分は極限と相性が悪いが、積分は相性がよいからである。ここまでの結果をまとめると、次の図になる。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 255" width="600" role="img" aria-label="正則、三角形の積分が 0、原始関数をもつ、べき級数で表せる、の 4 つが矢印で一巡する図"><rect class="line-muted" x="20" y="18" width="210" height="64" rx="8" stroke-width="1.5" style="fill:var(--surface)"/><text x="125" y="45" font-size="15" text-anchor="middle">各点で複素微分できる</text><text x="125" y="67" font-size="14" text-anchor="middle">（正則）</text><rect class="line-muted" x="370" y="18" width="210" height="64" rx="8" stroke-width="1.5" style="fill:var(--surface)"/><text x="475" y="45" font-size="15" text-anchor="middle">三角形の縁に沿う</text><text x="475" y="67" font-size="14" text-anchor="middle">積分が、いつも 0</text><rect class="line-muted" x="370" y="178" width="210" height="64" rx="8" stroke-width="1.5" style="fill:var(--surface)"/><text x="475" y="205" font-size="15" text-anchor="middle">各点の近くで</text><text x="475" y="227" font-size="14" text-anchor="middle">原始関数をもつ</text><rect class="line-muted" x="20" y="178" width="210" height="64" rx="8" stroke-width="1.5" style="fill:var(--surface)"/><text x="125" y="205" font-size="15" text-anchor="middle">各点の近くで</text><text x="125" y="227" font-size="14" text-anchor="middle">べき級数で表せる</text><line class="c2" x1="234" y1="50" x2="357" y2="50" stroke-width="2.2"/><polygon class="f2" points="366,50 355,55 355,45"/><text x="300" y="38" font-size="13" text-anchor="middle">グルサの定理</text><line class="c2" x1="475" y1="86" x2="475" y2="165" stroke-width="2.2"/><polygon class="f2" points="475,174 470,163 480,163"/><text x="487" y="134" font-size="13" text-anchor="start">星形の定理</text><line class="c2" x1="366" y1="210" x2="243" y2="210" stroke-width="2.2"/><polygon class="f2" points="234,210 245,205 245,215"/><text x="300" y="198" font-size="13" text-anchor="middle">積分公式</text><line class="c2" x1="125" y1="174" x2="125" y2="95" stroke-width="2.2"/><polygon class="f2" points="125,86 130,97 120,97"/><text x="113" y="134" font-size="13" text-anchor="end">項別微分</text></svg></div>
+  <figcaption>
+    <b>図 6.3</b>開集合の上の連続関数 $f$ についての、4 つの言いかえ。矢印を 1 周すると、もとに戻る。微分、積分、級数という 3 つの見方が、同じ関数を指している。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="liouville"><span class="sec-no">6</span>リウヴィルの定理と、代数学の基本定理</h2>
+
+<div class="box thm" id="thm-estimate">
+  <p class="box-title"><span class="box-kind">定理 6.8</span>コーシーの評価式</p>
+  <p>$f$ は閉円板 $|z - a| \le r$ を含む開集合で正則で、円 $|z - a| = r$ の上で $|f| \le M$ とする。$n = 0, 1, 2, \dots$ について、次が成り立つ。</p>
+  $$|f^{(n)}(a)| \le \frac{n!\,M}{r^n}$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定理 6.5 (2) で $z = a$ とし、長さによる評価を使うと、左辺は $\frac{n!}{2\pi} \cdot \frac{M}{r^{n+1}} \cdot 2\pi r$ 以下である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>関数の大きさだけから、導関数の大きさが押さえられる。実数ではありえない。$\sin kx$ は絶対値が 1 以下だが、導関数は $k$ まで大きくなる。</p>
+
+<div class="box thm" id="thm-liouville">
+  <p class="box-title"><span class="box-kind">定理 6.9</span>リウヴィルの定理</p>
+  <p>有界な整関数は、定数である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\mathbb{C}$ の上で $|f| \le M$ とする。どの $a \in \mathbb{C}$ とどの $r \gt 0$ についても、定理 6.8 により $|f'(a)| \le \frac{M}{r}$ である。$r \to \infty$ とすると $f'(a) = 0$ となる。よって、定理 2.10 により $f$ は定数である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-fta">
+  <p class="box-title"><span class="box-kind">定理 6.10</span>代数学の基本定理</p>
+  <p>複素数を係数とする 1 次以上の多項式 $p$ は、$\mathbb{C}$ の中に根をもつ。したがって、$n$ 次の多項式は、重複をこめて $n$ 個の 1 次式の積に分かれる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$p(z) = c_nz^n + \cdots + c_0$（$n \ge 1$, $c_n \ne 0$）が根をもたないとすると、$\frac{1}{p}$ は整関数である。$|z| \to \infty$ のとき、$|p(z)| = |z|^n\left|c_n + \frac{c_{n-1}}{z} + \cdots + \frac{c_0}{z^n}\right| \to \infty$ なので、ある $R$ があって、$|z| \gt R$ で $\left|\frac{1}{p(z)}\right| \le 1$ である。閉円板 $|z| \le R$ はコンパクトなので、そこでも $\frac{1}{p}$ は有界である。リウヴィルの定理により $\frac{1}{p}$ は定数となり、$p$ も定数になる。これは $n \ge 1$ に反する。</p>
+  <p>後半は、根 $\alpha$ による因数 $z - \alpha$ で割ることをくり返せばよい。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  同じ定理を、「解析 II」では最小値を使って第 2 章で、曲線の変形を使って第 9 章で証明した。「群・環・体」第 12 章の問 10 では、ガロア理論を使った。この証明は、そのどれよりも短い。短くできるのは、難しい部分をコーシーの積分公式が引き受けているからである。</p>
+
+<!-- ================================================================ -->
+<h2 id="limits"><span class="sec-no">7</span>正則関数の列の極限</h2>
+
+<p>
+  実数では、微分できる関数の列が一様収束しても、極限が微分できるとは限らない。たとえば $\sqrt{x^2 + \frac{1}{n}}$ は $|x|$ に一様収束する。正則関数では、そうならない。</p>
+
+<div class="box thm" id="thm-weierstrass">
+  <p class="box-title"><span class="box-kind">定理 6.11</span>ワイエルシュトラスの定理</p>
+  <p>$(f_n)$ を開集合 $D$ の上の正則関数の列とし、$D$ に含まれるどのコンパクト集合の上でも、$f$ に一様収束するとする（これを、$D$ の上の<span class="term">広義一様収束</span>という）。このとき、次が成り立つ。</p>
+  <ul>
+    <li>(1) $f$ は $D$ で正則である。</li>
+    <li>(2) $f_n'$ は $f'$ に広義一様収束する。したがって、何階の導関数でも、同じことがいえる。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は、三角形の縁の積分の極限をとって、モレラの定理を使う。(2) は、$f_n - f$ に、導関数の積分公式を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $D$ の各点のまわりの閉円板の上で一様収束するので、$f$ は連続である。$\Delta \subset D$ を三角形とすると、縁はコンパクトなので、定理 4.8 と定理 5.2 により、$\oint_{\partial\Delta} f\,dz = \lim \oint_{\partial\Delta} f_n\,dz = 0$ である。モレラの定理により、$f$ は正則である。</p>
+  <p>
+    (2) $a \in D$ とし、閉円板 $B : |\zeta - a| \le \rho$ が $D$ に含まれるとする。$B$ の上での $|f_n - f|$ の最大値を $M_n$ とする。$|z - a| \le \frac{\rho}{2}$ なら、円 $|\zeta - a| = \rho$ の上で $|\zeta - z| \ge \frac{\rho}{2}$ なので、定理 6.5 (2) により、</p>
+  $$|f_n'(z) - f'(z)| = \left|\frac{1}{2\pi i}\oint_{|\zeta-a|=\rho} \frac{f_n(\zeta) - f(\zeta)}{(\zeta - z)^2}\,d\zeta\right| \le \frac{1}{2\pi} \cdot \frac{4M_n}{\rho^2} \cdot 2\pi\rho = \frac{4M_n}{\rho}$$
+  <p>
+    となる。右辺は $z$ によらず、0 に収束する。$D$ のコンパクト集合 $K$ は、このような半径 $\frac{\rho}{2}$ の円板の有限個で覆えるので、$f_n'$ は $K$ の上で $f'$ に一様収束する。くり返せば、高階の導関数でも成り立つ。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-zeta">
+  <p class="box-title"><span class="box-kind">例 6.12</span>ゼータ関数</p>
+  <p>
+    $n^{-s} = e^{-s\log n}$ は、$s$ の整関数である。$|n^{-s}| = n^{-\operatorname{Re} s}$ なので、$\delta \gt 0$ とすると、$\operatorname{Re} s \ge 1 + \delta$ では $|n^{-s}| \le \frac{1}{n^{1+\delta}}$ となる。ワイエルシュトラスの判定法により、級数</p>
+  $$\zeta(s) = \sum_{n=1}^{\infty} \frac{1}{n^s}$$
+  <p>
+    は、$\operatorname{Re} s \ge 1 + \delta$ で一様収束する。$\operatorname{Re} s \gt 1$ に含まれるコンパクト集合は、ある $\delta$ についてこの範囲に収まるので、$\zeta$ は半平面 $\operatorname{Re} s \gt 1$ で正則である。また、項ごとに微分して、$\zeta'(s) = -\displaystyle\sum_{n=2}^{\infty} \frac{\log n}{n^s}$ となる。べき級数ではない級数からも、正則関数が作れる。この関数には、第 14 章でもう一度出会う。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>$\sin$ は有界だから、リウヴィルの定理に反する</p>
+  <p>
+    反しない。$|\sin x| \le 1$ は、実軸の上だけの話である。虚軸の上では $|\sin iy| = |\sinh y|$ が限りなく大きくなる。リウヴィルの定理によれば、定数でない整関数は、必ずどこかの方向で有界でなくなる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>円の上の値を自由に決めれば、中で正則な関数が作れる</p>
+  <p>
+    円の上の連続関数 $\varphi$ から $F(z) = \frac{1}{2\pi i}\oint \frac{\varphi(\zeta)}{\zeta - z}\,d\zeta$ を作ると、$F$ は円の中で正則になる。しかし、円の上の値が $\varphi$ に一致するとは限らない。単位円の上で $\varphi(\zeta) = \bar{\zeta} = \frac{1}{\zeta}$ とすると、$F(z) = 0$ になってしまう。正則関数の境界での値になれるのは、特別な関数だけである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>収束半径は、定義域の境界までの距離である</p>
+  <p>
+    正しいとは限らない。切り込みを入れた $D_0$ の上の $\operatorname{Log} z$ を、$a = -1 + i$ を中心に展開する。$a$ から切り込みまでの距離は 1 だが、収束半径は、0 までの距離 $\sqrt{2}$ である（問 2）。切り込みは人が入れたもので、級数はそれを知らない。級数の和は、切り込みの向こう側で、$\operatorname{Log}$ とは別の枝になる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>各点で収束するだけでも、極限は正則である</p>
+  <p>
+    定理 6.11 は、広義一様収束を仮定している。正則関数の列が各点で収束しても、極限が正則とは限らない。具体的な例を作るには、正則関数を多項式で近似する定理（ルンゲの定理）がいるので、ここでは事実だけを述べておく。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の積分を求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\oint_{|z|=2} \frac{e^z}{z - 1}\,dz$</li>
+    <li>$\displaystyle\oint_{|z|=1} \frac{\sin z}{z^4}\,dz$</li>
+    <li>$\displaystyle\oint_{|z-i|=1} \frac{e^z}{z^2 + 1}\,dz$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $2\pi ie$。(b) 定理 6.5 (2) で $f = \sin$, $n = 3$, $z = 0$ とする。$\sin''' 0 = -\cos 0 = -1$ なので、$\frac{2\pi i}{3!} \cdot (-1) = -\frac{\pi i}{3}$。</p>
+      <p>(c) $-i$ は円の外側にあるので、$f(z) = \frac{e^z}{z + i}$ とみると、$2\pi if(i) = 2\pi i \cdot \frac{e^i}{2i} = \pi e^i$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の関数の、指定された点を中心とするテイラー展開の収束半径を求めよ。</p>
+  <ol type="a">
+    <li>$\dfrac{1}{z^2 - 2z + 5}$（中心 0）</li>
+    <li>$\tan z$（中心 0）</li>
+    <li>$\operatorname{Log} z$（中心 $-1 + i$）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 分母が 0 になるのは $1 \pm 2i$ なので、$\sqrt{5}$。(b) $\cos z = 0$ となる最も近い点は $\pm\frac{\pi}{2}$ なので、$\frac{\pi}{2}$。どちらも、その点に近づくと絶対値が限りなく大きくなるので、例 6.6 の議論が使える。</p>
+      <p>
+        (c) $a = -1 + i$ とする。$(\operatorname{Log} z)' = \frac{1}{z}$ なので、$n \ge 1$ での係数は $\frac{(-1)^{n-1}}{na^n}$ である。定理 3.3 (2) により、収束半径は $|a| = \sqrt{2}$ となる。$\operatorname{Log}$ が正則な、$a$ を中心とする最大の円板の半径は 1 なので、収束半径のほうが大きい。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>平均値の性質を使って、次を求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\int_0^{2\pi} \frac{dt}{2 + e^{it}}$</li>
+    <li>$\displaystyle\int_0^{2\pi} \frac{2 + \cos t}{5 + 4\cos t}\,dt$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $f(z) = \frac{1}{2 + z}$ は $|z| \lt 2$ で正則なので、$2\pi f(0) = \pi$ である。</p>
+      <p>(b) $\frac{1}{2 + e^{it}} = \frac{2 + e^{-it}}{|2 + e^{it}|^2} = \frac{2 + \cos t - i\sin t}{5 + 4\cos t}$ の実部なので、$\pi$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$f$ を整関数とする。</p>
+  <ol type="a">
+    <li>$\operatorname{Re} f$ が上に有界なら、$f$ は定数であることを示せ。（ヒント: $e^f$）</li>
+    <li>ある円板 $|w - b| \lt r$ の値を $f$ がまったくとらないなら、$f$ は定数であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\operatorname{Re} f \le M$ なら、$|e^{f(z)}| = e^{\operatorname{Re} f(z)} \le e^M$ なので、整関数 $e^f$ は定数である。微分すると $f'e^f = 0$ なので、$f' = 0$ となり、$f$ は定数である。</p>
+      <p>(b) $|f(z) - b| \ge r$ なので、$\frac{1}{f(z) - b}$ は整関数で、絶対値は $\frac{1}{r}$ 以下である。よって定数で、$f$ も定数である。<span class="qed">∎</span></p>
+      <p>(b) によれば、定数でない整関数の値は、平面のどこにでもいくらでも近づく。実は、とらない値は高々 1 つしかないことが知られている（ピカールの定理）。$e^z$ がとらない値は、0 だけである。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$f$ を整関数とし、正の数 $A$, $B$ と 0 以上の整数 $n$ があって、すべての $z$ で $|f(z)| \le A|z|^n + B$ とする。$f$ は $n$ 次以下の多項式であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$f(z) = \sum c_kz^k$ と展開する。$\mathbb{C}$ 全体で成り立つ。円 $|z| = r$ の上で $|f| \le Ar^n + B$ なので、定理 6.8 により、$|c_k| = \frac{|f^{(k)}(0)|}{k!} \le \frac{Ar^n + B}{r^k}$ である。$k \gt n$ なら、$r \to \infty$ で右辺は 0 に収束するので、$c_k = 0$ である。<span class="qed">∎</span>
+      </p>
+      <p>$n = 0$ の場合が、リウヴィルの定理である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>（助変数をもつ積分）$D$ を開集合とし、$\varphi(z, t)$ を $D \times [\alpha, \beta]$ の上の連続関数で、どの $t$ についても $z$ の正則関数だとする。$F(z) = \displaystyle\int_\alpha^\beta \varphi(z, t)\,dt$ は $D$ で正則であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$K \subset D$ をコンパクト集合とすると、$\varphi$ は $K \times [\alpha, \beta]$ の上で一様連続である。よって、$z, w \in K$ が近ければ、$|F(z) - F(w)| \le \int_\alpha^\beta |\varphi(z, t) - \varphi(w, t)|\,dt$ はいくらでも小さくなる。各点のまわりの閉円板を $K$ にとれば、$F$ は連続だと分かる。</p>
+      <p>
+        三角形 $\Delta \subset D$ の縁に沿って $F$ を積分する。各辺を $C^1$ 級の曲線で表すと、連続関数の、長方形の上のくり返し積分になるので、積分の順序を交換できる（実部と虚部に分けて、「解析 II」第 7 章の結果を使う）。よって、</p>
+      $$\oint_{\partial\Delta} F(z)\,dz = \int_\alpha^\beta \left(\oint_{\partial\Delta} \varphi(z, t)\,dz\right)dt = 0$$
+      <p>となる。モレラの定理により、$F$ は正則である。<span class="qed">∎</span></p>
+      <p>たとえば、$\int_0^1 e^{zt^2}\,dt$ は整関数である。第 14 章で、ガンマ関数が正則であることを示すのにも使う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$|z| \lt 1$ で正則な関数 $f$ が、そこで $|f(z)| \le 1$ を満たすとする。</p>
+  <ol type="a">
+    <li>$|f'(z)| \le \dfrac{1}{1 - |z|}$ を示せ。</li>
+    <li>$|f(z)| \le 1$ のかわりに $|f(z)| \le \dfrac{1}{1 - |z|}$ だけを仮定する。$n \ge 1$ のとき、$|f^{(n)}(0)| \le e\,(n + 1)!$ を示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $0 \lt r \lt 1 - |z|$ とすると、$z$ を中心とする半径 $r$ の閉円板は $|\zeta| \lt 1$ に含まれるので、定理 6.8 により $|f'(z)| \le \frac{1}{r}$ である。$r \to 1 - |z|$ とすればよい。</p>
+      <p>
+        (b) $0 \lt r \lt 1$ とすると、$|z| = r$ の上で $|f| \le \frac{1}{1 - r}$ なので、$|f^{(n)}(0)| \le \frac{n!}{r^n(1 - r)}$ である。$r = \frac{n}{n + 1}$ とすると、右辺は $n!\,(n + 1)\left(1 + \frac{1}{n}\right)^n$ となり、$\left(1 + \frac{1}{n}\right)^n \lt e$ なので、結論が得られる。<span class="qed">∎</span>
+      </p>
+      <p>円の半径を、場合に応じていちばん都合よく選べることが、この評価式の強みである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$f(z) = \displaystyle\sum_{n=1}^{\infty} \frac{1}{z^2 - n^2}$ とおく。</p>
+  <ol type="a">
+    <li>$f$ は、$\mathbb{C}$ から $\pm 1, \pm 2, \dots$ を除いた領域で正則であることを示せ。</li>
+    <li>$|z| \lt 1$ で、$f(z) = -\displaystyle\sum_{k=0}^{\infty} \left(\sum_{n=1}^{\infty} \frac{1}{n^{2k+2}}\right)z^{2k}$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 領域に含まれるコンパクト集合 $K$ をとり、$K$ が $|z| \le R$ に含まれるとする。$n \ge 2R$ なら、$|z^2 - n^2| \ge n^2 - R^2 \ge \frac{3}{4}n^2$ なので、項の絶対値は $\frac{4}{3n^2}$ 以下である。よって、$n \ge 2R$ の部分は $K$ の上で一様収束する。残りは有限個の正則関数の和である。定理 6.11 により、$f$ は正則である。</p>
+      <p>
+        (b) $f$ は $|z| \lt 1$ で正則なので、係数は $\frac{f^{(m)}(0)}{m!}$ である。定理 6.11 (2) により、導関数は項ごとに計算できる。$\frac{1}{z^2 - n^2} = -\frac{1}{n^2} \cdot \frac{1}{1 - \frac{z^2}{n^2}} = -\sum_{k=0}^{\infty} \frac{z^{2k}}{n^{2k+2}}$ なので、$z^{2k}$ の係数は $-\frac{1}{n^{2k+2}}$ の $n$ についての和で、奇数次の係数は 0 である。<span class="qed">∎</span>
+      </p>
+      <p>定数項は $-\sum \frac{1}{n^2}$ である。第 9 章で、この $f$ の簡単な式を見つけ、平方数の逆数の和を求める。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（2 つの周期をもつ整関数）$f$ を整関数とする。</p>
+  <ol type="a">
+    <li>$\omega_1, \omega_2 \in \mathbb{C}$ は、実数の上で線形独立とする。すべての $z$ で $f(z + \omega_1) = f(z + \omega_2) = f(z)$ なら、$f$ は定数であることを示せ。</li>
+    <li>すべての $z$ で $f(z + 1) = f(z + \sqrt{2}) = f(z)$ なら、$f$ は定数であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) どの $z$ も、実数 $s$, $t$ によって $z = s\omega_1 + t\omega_2$ と書ける。$s$, $t$ から整数部分を除いても、$f$ の値は変わらない。よって、$f$ の値は、コンパクトな平行四辺形 $\{s\omega_1 + t\omega_2 \mid 0 \le s, t \le 1\}$ の上ですべて現れる。連続関数はコンパクト集合の上で有界なので、$f$ は有界で、リウヴィルの定理により定数である。</p>
+      <p>
+        (b) $m$, $n$ を整数とすると、$f(m + n\sqrt{2}) = f(0)$ である。$\sqrt{2}$ は無理数なので、$m + n\sqrt{2}$ の形の数は $\mathbb{R}$ で稠密である。実際、$0 \lt \sqrt{2} - 1 \lt 1$ なので、$(\sqrt{2} - 1)^k$ はこの形の正の数で、いくらでも小さくなり、その整数倍もこの形だからである。$f$ は連続なので、実軸の上で一定である。$z$ のかわりに $z_0 + z$ を考えれば、どの水平な直線の上でも一定である。よって、$f'(z_0) = \lim_{h \to 0} \frac{f(z_0 + h) - f(z_0)}{h}$ を、実数の $h$ で計算すると 0 になる。したがって、$f$ は定数である。<span class="qed">∎</span>
+      </p>
+      <p>(a) が、リウヴィルが見つけた場合である。2 つの方向に周期をもつ、定数でない関数を作るには、値が無限大になる点を許さなければならない。そのような関数を、楕円関数という。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（ベルヌーイ数の大きさ）$\dfrac{z}{e^z - 1} = \displaystyle\sum_{n=0}^{\infty} \frac{B_n}{n!}z^n$ によって、数 $B_n$ を定める。</p>
+  <ol type="a">
+    <li>$B_0$, $B_1$, $B_2$ を求めよ。また、$n \ge 3$ が奇数なら $B_n = 0$ であることを示せ。</li>
+    <li>$\displaystyle\limsup_{n\to\infty} \sqrt[n]{\frac{|B_n|}{n!}} = \frac{1}{2\pi}$ を示せ。</li>
+    <li>どんな $C \gt 0$ についても、$|B_n| \gt C^n$ となる $n$ が無限にあることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\left(1 + \frac{z}{2} + \frac{z^2}{6} + \cdots\right)\left(B_0 + B_1z + \frac{B_2}{2}z^2 + \cdots\right) = 1$ の係数を比べる。$B_0 = 1$, $B_1 + \frac{1}{2} = 0$, $\frac{B_2}{2} + \frac{B_1}{2} + \frac{1}{6} = 0$ なので、$B_1 = -\frac{1}{2}$, $B_2 = \frac{1}{6}$ である。また、</p>
+      $$\frac{z}{e^z - 1} + \frac{z}{2} = \frac{z}{2} \cdot \frac{e^z + 1}{e^z - 1} = \frac{z}{2} \cdot \frac{e^{\frac{z}{2}} + e^{-\frac{z}{2}}}{e^{\frac{z}{2}} - e^{-\frac{z}{2}}}$$
+      <p>は、$z$ を $-z$ に変えても変わらない。よって、3 次以上の奇数次の係数は 0 である。</p>
+      <p>(b) 例 6.6 により、収束半径は $2\pi$ である。定理 3.3 (1) のコーシー・アダマールの公式で、逆数をとればよい。</p>
+      <p>
+        (c) (b) により、$\frac{|B_n|}{n!} \gt \frac{1}{7^n}$ となる $n$ が無限にある。$7 \gt 2\pi$ だからである。そのような $n$ では、$|B_n| \gt \frac{n!}{7^n}$ である。$\frac{n!}{(7C)^n} \to \infty$ なので、十分大きい $n$ では $\frac{n!}{7^n} \gt C^n$ となる。<span class="qed">∎</span>
+      </p>
+      <p>はじめのほうの $B_2 = \frac{1}{6}$, $B_4 = -\frac{1}{30}$, $B_6 = \frac{1}{42}$ を見ると、小さくなっていくように見える。しかし、$B_{20}$ の絶対値は 529 を超える。$\pm 2\pi i$ という遠くの 2 点が、数列の行き先を決めているのである。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>円の上の値から、$f(z) = \frac{1}{2\pi i}\oint \frac{f(\zeta)}{\zeta - z}\,d\zeta$ によって、円の中の値がすべて決まる。中心の値は、円の上の値の平均である。</li>
+    <li>正則関数は、正則な円板の全体でべき級数に展開できる。したがって何回でも微分でき、導関数も正則である。</li>
+    <li>連続関数は、三角形の縁に沿う積分がいつも 0 なら、正則である。</li>
+    <li>$|f^{(n)}(a)| \le \frac{n!\,M}{r^n}$ が成り立つ。これから、有界な整関数は定数だと分かり、代数学の基本定理が出る。</li>
+    <li>正則関数の列が広義一様収束すれば、極限は正則で、導関数の列も極限の導関数に広義一様収束する。</li>
+  </ul>
+</div>
+
+<p>
+  円の上の値が、中を決める。では、もっと少ない情報ではどうだろうか。たとえば、1 点に収束する点の列の上での値だけから、関数の全体が決まるだろうか。また、$|f|$ が最も大きくなるのは、円板の中だろうか、縁だろうか。べき級数で表せることを使うと、どちらにも、すぐにはっきりした答えが出る。次の章では、正則関数の零点と、最大値の原理を調べる。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>"Cauchy, Augustin-Louis", Complete Dictionary of Scientific Biography（MacTutor に置かれた PDF）. <a href="https://mathshistory.st-andrews.ac.uk/DSB/Cauchy.pdf">mathshistory.st-andrews.ac.uk</a><span class="supports">トリノの論文での積分公式とべき級数展開、収束円が最も近い特異点までであること、リウヴィルが二重周期の場合を見つけるまで、コーシーが一般の定理に気づいていなかったこと。</span></li>
+  <li>F. Smithies, "Cauchy and the Creation of Complex Function Theory", Cambridge University Press, 第 6 章の要旨. <a href="https://www.cambridge.org/core/books/cauchy-and-the-creation-of-complex-function-theory/lagrange-series-and-the-turin-memoirs/4DB09A5198606F5268F2A03D14A3805A">www.cambridge.org</a><span class="supports">トリノの論文が石版刷りで出されたこと、天体力学への応用を含むこと。本文は読んでいない。</span></li>
+  <li>"Augustin Louis Cauchy", MacTutor History of Mathematics, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cauchy/">mathshistory.st-andrews.ac.uk</a><span class="supports">宣誓の拒否と、1831 年のトリノへの移動。</span></li>
+  <li>"Liouville theorems", Encyclopedia of Mathematics. <a href="https://encyclopediaofmath.org/wiki/Liouville_theorems">encyclopediaofmath.org</a><span class="supports">1844 年のコーシーの発表と、1847 年のリウヴィルの講義。</span></li>
+  <li>"Karl Theodor Wilhelm Weierstrass", MacTutor History of Mathematics, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Weierstrass/">mathshistory.st-andrews.ac.uk</a><span class="supports">1841 年から 1842 年の未発表の仕事と、関数をべき級数でとらえる考え。</span></li>
+  <li>"Morera's theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Morera%27s_theorem">en.wikipedia.org</a><span class="supports">モレラの 1886 年の論文。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="05-cauchy-theorem.html">第 5 章 コーシーの積分定理</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 7 章 零点と最大値の原理（準備中）</span>
+  </div>
+</nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return (Math.round(v * 100) / 100 || 0).toFixed(2).replace("-", "−"); },
+  cpx: function (p) { var t = Math.round(p[1] * 100) / 100 || 0; return FX.num(p[0]) + (t < 0 ? " − " : " + ") + Math.abs(t).toFixed(2) + "i"; },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"/>'; },
+  dot: function (p, cls, r, extra) { return '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '"' + (extra || "") + "/>"; },
+  path: function (P) { return P.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(""); },
+  axes: function (x, y, w, h, cx, cy) { return '<rect class="panel" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" stroke-width="1"/>' + FX.line(x, cy, x + w, cy, "line-muted", 0.9) + FX.line(cx, y, cx, y + h, "line-muted", 0.9); }
+};
+
+/* ---- 図 6.1: 円の上の値から、中の値を求める ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, PI = Math.PI;
+  function exp(p) { var m = Math.exp(p[0]); return [m * Math.cos(p[1]), m * Math.sin(p[1])]; }
+  function draw() {
+    var z = [$("avg-x").value / 10, $("avg-y").value / 10], n = +$("avg-n").value, r = Math.hypot(z[0], z[1]), P = [], C = [], i, t, w, d, m, k, f, S = [0, 0], g, v, msg;
+    var X = function (p) { return [150 + 80 * p[0], 150 - 80 * p[1]]; }, Y = function (p) { return [355 + 62 * p[0], 150 - 62 * p[1]]; };
+    for (i = 0; i <= 200; i++) { t = 2 * PI * i / 200; C.push(exp([Math.cos(t), Math.sin(t)])); }
+    g = FX.axes(20, 20, 260, 260, 150, 150) + FX.axes(320, 20, 260, 260, 355, 150);
+    g += '<circle class="c1" cx="150" cy="150" r="80" fill="none" stroke-width="2"/><path class="c1" fill="none" stroke-width="1.6" d="' + FX.path(C.map(Y)) + '"/>';
+    for (i = 0; i < n; i++) {
+      t = 2 * PI * i / n; w = [Math.cos(t), Math.sin(t)]; f = exp(w);
+      /* ζ / (ζ − z) を掛けて平均する */
+      d = [w[0] - z[0], w[1] - z[1]]; m = d[0] * d[0] + d[1] * d[1];
+      k = [(w[0] * d[0] + w[1] * d[1]) / m, (w[1] * d[0] - w[0] * d[1]) / m];
+      S[0] += (f[0] * k[0] - f[1] * k[1]) / n; S[1] += (f[0] * k[1] + f[1] * k[0]) / n;
+      g += FX.dot(X(w), "f1", 4) + FX.dot(Y(f), "f1", 4);
+    }
+    v = exp(z);
+    g += FX.dot(X(z), "f2", 6) + FX.text(X(z)[0] + 12, X(z)[1] - 8, "z", 16) + FX.text(238, 168, "1", 13) + FX.text(Y([1, 0])[0], 168, "1", 13) + FX.line(Y([1, 0])[0], 146, Y([1, 0])[0], 154, "line-muted", 1.2);
+    if (Math.abs(r - 1) > 0.02) {
+      g += '<svg x="320" y="20" width="260" height="260" viewBox="320 20 260 260">' + FX.dot(Y(v), "c2", 9, ' fill="none" stroke-width="1.8"') + FX.dot(Y(S), "f2", 5) + "</svg>";
+      msg = "N 個の和は " + FX.cpx(S) + "。" + (r < 1 ? "f(z) = " + FX.cpx(v) + " に近い。" : "z は円の外にあるので、積分は 0 である。f(z) = " + FX.cpx(v) + " とは関係がない。");
+      if (r < 1 && Math.hypot(S[0] - v[0], S[1] - v[1]) > 0.1) msg = "N 個の和は " + FX.cpx(S) + "、f(z) は " + FX.cpx(v) + "。N を増やすと近づく。";
+      if (r > 1 && Math.hypot(S[0], S[1]) > 0.1) msg = "N 個の和は " + FX.cpx(S) + "。z は円の外にあるので、N を増やすと 0 に近づく。";
+    } else msg = "z が円の上にあるので、積分は定義されない。";
+    $("avg-svg").innerHTML = g;
+    $("avg-x-out").textContent = z[0].toFixed(1).replace("-", "−"); $("avg-y-out").textContent = z[1].toFixed(1).replace("-", "−"); $("avg-n-out").textContent = n;
+    $("avg-verdict").textContent = msg;
+  }
+  ["avg-x", "avg-y", "avg-n"].forEach(function (i) { $(i).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 6.2: 収束円とテイラー多項式 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, U = 62;
+  function draw() {
+    var a = $("disk-a").value / 10, n = +$("disk-n").value, R = Math.sqrt(1 + a * a), th = Math.atan2(1, a), i, k, x, s, g, F = [], P = [], A, B;
+    var X = function (p) { return [300 + U * p[0], 140 - U * p[1]]; }, Y = function (x, y) { return [300 + U * x, 375 - 75 * y]; };
+    /* c_k = (−1)^k sin((k+1)θ) / R^{k+1}, θ = arg(a + i) */
+    for (i = 0; i <= 460; i++) {
+      x = -4.6 + 9.2 * i / 460; F.push(Y(x, 1 / (1 + x * x)));
+      s = 0; for (k = 0; k <= n; k++) s += (k % 2 ? -1 : 1) * Math.sin((k + 1) * th) / R * Math.pow((x - a) / R, k);
+      P.push(Y(x, Math.max(-9, Math.min(9, s))));
+    }
+    A = X([a - R, 0])[0]; B = X([a + R, 0])[0];
+    g = FX.axes(10, 5, 580, 270, 300, 140) + FX.axes(10, 285, 580, 130, 300, 375);
+    g += '<svg x="10" y="5" width="580" height="270" viewBox="10 5 580 270"><circle class="c1" cx="' + X([a, 0])[0].toFixed(1) + '" cy="140" r="' + (U * R).toFixed(1) + '" stroke-width="2" style="fill:var(--shade);fill-opacity:.5"/></svg>';
+    g += '<line class="line-muted" x1="' + A.toFixed(1) + '" y1="140" x2="' + A.toFixed(1) + '" y2="415" stroke-width="1" stroke-dasharray="4 4"/><line class="line-muted" x1="' + B.toFixed(1) + '" y1="140" x2="' + B.toFixed(1) + '" y2="415" stroke-width="1" stroke-dasharray="4 4"/>';
+    g += FX.line(X([a, 0])[0], 140, 300, 140 - U, "c1", 1.4) + FX.dot(X([0, 1]), "c2", 5, ' stroke-width="2" style="fill:var(--bg)"') + FX.dot(X([0, -1]), "c2", 5, ' stroke-width="2" style="fill:var(--bg)"') + FX.text(287, 74, "i", 16) + FX.text(282, 218, "−i", 16) + FX.dot(X([a, 0]), "f1", 5) + FX.text(X([a, 0])[0], 160, "a", 16);
+    g += '<svg x="10" y="285" width="580" height="130" viewBox="10 285 580 130"><path class="c1" fill="none" stroke-width="2.4" d="' + FX.path(F) + '"/><path class="c2" fill="none" stroke-width="2" d="' + FX.path(P) + '"/></svg>' + FX.dot(Y(a, 1 / (1 + a * a)), "f1", 4.5);
+    $("disk-svg").innerHTML = g;
+    $("disk-a-out").textContent = a.toFixed(1).replace("-", "−"); $("disk-n-out").textContent = n;
+    $("disk-verdict").textContent = "中心から i と −i までの距離は " + R.toFixed(2) + "。級数は、" + FX.num(a - R) + " < x < " + FX.num(a + R) + " で収束し、その外では発散する。";
+  }
+  ["disk-a", "disk-n"].forEach(function (i) { $(i).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
