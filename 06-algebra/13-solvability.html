@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第13章 方程式の可解性 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="2 次方程式には解の公式がある。3 次と 4 次にもある。ところが、5 次方程式には、四則演算と累乗根で書ける解の公式がない。見つかっていないのではなく、存在しないことが証明できる。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/13-solvability.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第13章 方程式の可解性 | 数学ノート">
+<meta property="og:description" content="2 次方程式には解の公式がある。3 次と 4 次にもある。ところが、5 次方程式には、四則演算と累乗根で書ける解の公式がない。見つかっていないのではなく、存在しないことが証明できる。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/13-solvability.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #car-svg,
+  #hept-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  .widget .slide {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .widget .slide input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #frob-box table {
+    width: auto;
+    margin: 0.6rem auto;
+  }
+  #frob-box td { white-space: nowrap; }
+  #frob-box td.bar { min-width: 190px; }
+  #frob-box .b {
+    display: block;
+    height: 9px;
+    margin: 2px 0;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 公式は、なぜ 4 次で終わるのか</a></li>
+  <li><a href="#history">2 歴史: 公式を探す 300 年</a></li>
+  <li><a href="#polygon">3 正多角形の作図の決着</a></li>
+  <li><a href="#radicals">4 累乗根を加えると、群はどうなるか</a></li>
+  <li><a href="#galois">5 ガロアの定理</a></li>
+  <li><a href="#quintic">6 5 次方程式</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 13 章</p>
+  <h1>方程式の可解性</h1>
+  <p class="subtitle">5 次方程式に解の公式がない理由と、正多角形の作図</p>
+  <p class="lead">
+    2 次方程式には解の公式がある。3 次と 4 次にもある。ところが、5 次方程式には、四則演算と累乗根で書ける解の公式がない。見つかっていないのではなく、存在しないことが証明できる。理由は、5 個のものを並べ替える群が、可換な群の積み重ねに分解できないからである。最後の章では、ガロア理論の基本定理を使ってこれを証明し、第 10 章で残しておいた正多角形の作図の問題にも決着をつける。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>正多角形が作図できるための条件を証明し、正十七角形の作図の筋道を説明できる</li>
+      <li>「累乗根で解ける」ことの正確な意味を述べられる</li>
+      <li>累乗根で解けることと、ガロア群が可解であることが同値になる理由を説明できる</li>
+      <li>一般の 5 次方程式に、累乗根による解の公式がないことを証明できる</li>
+      <li>素数で割ったときの因数分解から、ガロア群の要素を見つけられる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 公式は、なぜ 4 次で終わるのか</h2>
+
+<p>3 次方程式 $x^3 + ax + b = 0$ の解は、次のように書ける（$x^2$ の項は、文字をずらせば消せる）。カルダノの公式と呼ばれる。</p>
+$$x = U + V, \quad U = \sqrt[3]{-\frac{b}{2} + \sqrt{\frac{b^2}{4} + \frac{a^3}{27}}}, \quad V = \sqrt[3]{-\frac{b}{2} - \sqrt{\frac{b^2}{4} + \frac{a^3}{27}}}$$
+<p>ただし、3 乗根は $UV = -\frac{a}{3}$ となるように選ぶ。残りの 2 つの解は、$\omega U + \omega^2V$ と $\omega^2U + \omega V$ である。</p>
+
+<div class="widget" id="car">
+  <p class="widget-title"><span class="tag">図 13.1 操作できます</span>カルダノの公式を、平面で見る</p>
+  <p class="note">$x^3 + ax + b = 0$ の係数を変えよう。複素数平面で、$U$ と $V$ を、原点からの線分で表す。その和が解になる。$U$ と $V$ を 120° ずつ逆向きに回すと、ほかの解になる。</p>
+  <div class="row">
+    <label class="slide">a <input type="range" id="car-a" min="-9" max="9" value="-3"><b id="car-av">−3</b></label>
+    <label class="slide">b <input type="range" id="car-b" min="-9" max="9" value="-1"><b id="car-bv">−1</b></label>
+  </div>
+  <div class="row">
+    <label for="car-k">解</label>
+    <select id="car-k">
+      <option value="0">U + V</option>
+      <option value="1">ωU + ω²V</option>
+      <option value="2">ω²U + ωV</option>
+    </select>
+  </div>
+  <svg id="car-svg" viewBox="0 0 600 320" role="img" aria-label="複素数平面の上の U、V と 3 つの解"></svg>
+  <p class="verdict" id="car-verdict" role="status"></p>
+</div>
+
+<p>
+  4 次方程式も、3 次方程式と 2 次方程式を順に解くことで、同じように解ける。では、5 次方程式はどうか。工夫が足りないだけなのか、それとも、できない理由があるのか。第 10 章の角の三等分と同じで、「できない」ことを示すには、<strong>どんな公式にも共通する特徴</strong>を見つけなければならない。</p>
+<p>
+  その特徴は、群の言葉で書ける。四則演算では、体は広がらない。累乗根を 1 つ加えると、体が 1 段広がる。基本定理によれば、体の 1 段は、群の 1 段に対応する。どんな段が許されるのかを調べればよい。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 公式を探す 300 年</h2>
+
+<ol class="timeline">
+  <li>
+    <time>16 世紀</time>
+    デル・フェッロが 3 次方程式を解くが、秘密にする。タルタリアが 3 次方程式の一般の解法を見つけ、フェラーリが 1540 年に 4 次方程式を解いた。これらの解法は、カルダノが 1545 年に出版した『アルス・マグナ』で広まった。</li>
+  <li>
+    <time>1770 年</time>
+    ラグランジュが、4 次以下の方程式がなぜ累乗根で解けるのかを、根本から調べる論文を発表する。根の並べ替えに注目したもので、群論への第一歩とみることもできる。</li>
+  <li>
+    <time>1799 年</time>
+    ルフィニが、5 次以上の一般の方程式は累乗根では解けない、とする証明を著書で示す。不完全な証明で、反響はほとんどなかった。1821 年になって、コーシーがその仕事をたたえる手紙を送っている。</li>
+  <li>
+    <time>1824 年</time>
+    アーベルが、一般の 5 次方程式が累乗根で解けないことを証明し、6 ページに縮めて自費で出版する。</li>
+  <li>
+    <time>1830 年代</time>
+    ガロアの理論によって、1 つ 1 つの方程式について、累乗根で解けるかどうかを判定できるようになる。公刊は、1846 年である。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>開かれなかった論文</p>
+  <p>
+    ニールス・ヘンリック・アーベルは、1802 年にノルウェーで生まれた。1821 年には、5 次方程式が解けたと信じていた。しかし、具体例を作ろうとして、自分の誤りに気づいた。3 年後に彼が証明したのは、反対の結論だった。アーベルは論文をガウスにも送ったが、ガウスの没後、封を切られないまま見つかった。</p>
+  <p>
+    アーベルは 1829 年 4 月 6 日に、26 歳で亡くなった。ベルリンでの職が決まったことを知らせる手紙が書かれたのは、その 2 日後だった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="polygon"><span class="sec-no">3</span>正多角形の作図の決着</h2>
+
+<p>まず、平方根だけを使う場合を片づける。第 10 章では、作図できる数の次数は 2 の累乗だが、逆は成り立たないことを見た。次数を、ガロア群の位数に取り替えると、逆も成り立つ。</p>
+
+<div class="box thm" id="thm-construct">
+  <p class="box-title"><span class="box-kind">定理 13.1</span>作図できるための必要十分条件</p>
+  <p>$\alpha \in \mathbb{C}$ を $\mathbb{Q}$ の上で代数的な数とし、$L$ を、$\alpha$ の最小多項式の $\mathbb{C}$ の中の分解体とする。$\alpha$ が作図できることは、$[L : \mathbb{Q}]$ が 2 の累乗であることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\alpha$ が作図できるとする。定理 11.8 により、共役な根 $\alpha_1, \dots, \alpha_n$ もすべて作図できる。作図できる数の全体は体なので、$L = \mathbb{Q}(\alpha_1, \dots, \alpha_n)$ の要素は、すべて作図できる。原始元定理により $L = \mathbb{Q}(\theta)$ と書け、$\theta$ は作図できるので、定理 10.10 (2) により、$[L : \mathbb{Q}]$ は 2 の累乗である。</p>
+  <p>
+    逆に、$[L : \mathbb{Q}] = 2^a$ とする。$G = \mathrm{Gal}(L/\mathbb{Q})$ の位数は $2^a$ なので、定理 5.16 の (4) と (3) により、部分群の列 $G = G_0 \supset G_1 \supset \dots \supset G_a = \{1\}$ で、$[G_i : G_{i+1}] = 2$ となるものがある。$K_i = L^{G_i}$ とすると、基本定理により、$\mathbb{Q} = K_0 \subset K_1 \subset \dots \subset K_a = L$ で、$[K_{i+1} : K_i] = 2$ である。$\alpha \in L$ なので、定理 10.10 (1) により、$\alpha$ は作図できる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $x^4 + x + 1$ の分解体の次数は 24 なので（第 12 章の問 9）、根の次数は 4 なのに作図できない。途中の体が、足りないのである。1 の累乗根では、そのようなことは起こらない。</p>
+
+<div class="box thm" id="thm-polygon">
+  <p class="box-title"><span class="box-kind">定理 13.2</span>正多角形の作図</p>
+  <p>$n \ge 3$ とする。次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) 正 $n$ 角形は、定規とコンパスで作図できる。</li>
+    <li>(2) $\varphi(n)$ は 2 の累乗である。</li>
+    <li>(3) $n$ は、2 の累乗と、互いに異なるフェルマー素数いくつか（0 個でもよい）の積である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\mathbb{Q}(\zeta_n)$ は $x^n - 1$ の分解体で、$\zeta_n$ の共役はすべて $\zeta_n$ の累乗なので、$\zeta_n$ の最小多項式の分解体でもある。定理 12.11 (2) により、次数は $\varphi(n)$ なので、定理 13.1 により、(1) と (2) は同値である。</p>
+  <p>
+    $n = 2^ep_1^{k_1} \cdots p_r^{k_r}$（$p_i$ は異なる奇数の素数、$k_i \ge 1$）とすると、定理 2.13 により、$\varphi(n)$ は、$e \ge 1$ のときの $2^{e-1}$ と、$p_i^{k_i - 1}(p_i - 1)$ の積である。これが 2 の累乗であることは、すべての $i$ について $k_i = 1$ で、$p_i - 1$ が 2 の累乗であることと同値である。$p_i - 1$ が 2 の累乗である奇数の素数は、定理 10.13 の証明で見たとおり、フェルマー素数である。よって、(2) と (3) は同値である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>これで、定理 10.14 の証明が終わった。証明をたどれば、平方根を使った式も、順番に求められる。</p>
+
+<div class="box ex" id="ex-17">
+  <p class="box-title"><span class="box-kind">例 13.3</span>正十七角形</p>
+  <p>
+    $\zeta = \zeta_{17}$ とする。$(\mathbb{Z}/17\mathbb{Z})^\times$ は位数 16 の巡回群なので、部分群は、位数 16, 8, 4, 2, 1 のものが 1 つずつあり、1 列に並ぶ。位数 8, 4, 2 の部分群は、次のとおりである。</p>
+  $$\{1, 2, 4, 8, 9, 13, 15, 16\} \supset \{1, 4, 13, 16\} \supset \{1, 16\}$$
+  <p>それぞれについて、$\zeta^k$ を足し合わせた数を $a, b, c$ とする。$c = \zeta + \zeta^{-1} = 2\cos\frac{2\pi}{17}$ が、求めたい数である。</p>
+  <ul>
+    <li><strong>1 段目。</strong>$a$ と、残りの 8 個の和 $a'$ について、$a + a' = -1$ である。積 $aa'$ を展開した 64 個の項には、$\zeta, \dots, \zeta^{16}$ が 4 回ずつ現れるので、$aa' = -4$ である。よって、$a, a'$ は $y^2 + y - 4 = 0$ の解で、$a = \frac{-1 + \sqrt{17}}{2}$, $a' = \frac{-1 - \sqrt{17}}{2}$ である。</li>
+    <li><strong>2 段目。</strong>$b$ と、$\{2, 8, 9, 15\}$ についての和は、足すと $a$、掛けると $-1$ なので、$b = \frac{a + \sqrt{a^2 + 4}}{2}$ である。同じように、$\{3, 5, 12, 14\}$ についての和は、$b' = \frac{a' + \sqrt{a'^2 + 4}}{2}$ である。</li>
+    <li><strong>3 段目。</strong>$c$ と $\zeta^4 + \zeta^{-4}$ は、足すと $b$ で、掛けると $\zeta^5 + \zeta^{-5} + \zeta^3 + \zeta^{-3} = b'$ なので、$c = \frac{b + \sqrt{b^2 - 4b'}}{2}$ である。</li>
+  </ul>
+  <p>平方根だけで書けたので、正十七角形は作図できる。</p>
+</div>
+
+<div class="widget" id="hept">
+  <p class="widget-title"><span class="tag">図 13.2 操作できます</span>正十七角形の頂点を、半分ずつに分ける</p>
+  <p class="note">段を進めると、前の段の組が 2 つに分かれる。濃い大きな点が、1 を含む組である。輪郭だけの大きな点が、そこから分かれた組を表す。</p>
+  <div class="row">
+    <label class="slide">段 <input type="range" id="hept-k" min="0" max="4" value="1"><b id="hept-kv">1</b></label>
+  </div>
+  <svg id="hept-svg" viewBox="0 0 600 340" role="img" aria-label="正十七角形の頂点を部分群で分けた図"></svg>
+  <p class="verdict" id="hept-verdict" role="status"></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="radicals"><span class="sec-no">4</span>累乗根を加えると、群はどうなるか</h2>
+
+<p>平方根を、一般の累乗根に広げよう。この節から先では、体の標数は 0 とする。</p>
+
+<div class="box def" id="def-radical">
+  <p class="box-title"><span class="box-kind">定義 13.4</span>累乗根で解ける</p>
+  <p>$K$ を標数 0 の体とし、$f \in K[x]$ を 1 次以上の多項式とする。体の列 $K = K_0 \subset K_1 \subset \dots \subset K_m$ で、次の 2 つを満たすものがあるとき、方程式 $f(x) = 0$ は、$K$ の上で<span class="term">累乗根で解ける</span>という。</p>
+  <ul>
+    <li>各 $i$ について、$K_i = K_{i-1}(a_i)$, $a_i^{n_i} \in K_{i-1}$ となる $a_i$ と $n_i \ge 1$ がある。</li>
+    <li>$K_m$ は、$f$ の根をすべて含む。</li>
+  </ul>
+</div>
+
+<p>
+  つまり、根がどれも、$K$ の要素から、四則演算と累乗根を有限回使って書けるということである。$K = \mathbb{Q}$ なら、$\sqrt[3]{2 + \sqrt{5}}$ のような式で書けることをいう。</p>
+
+<p>累乗根を 1 つ加える拡大は、1 の累乗根さえそろっていれば、とても単純な群をもつ。しかも、その逆も成り立つ。</p>
+
+<div class="box thm" id="thm-kummer">
+  <p class="box-title"><span class="box-kind">定理 13.5</span>累乗根と巡回群</p>
+  <p>$K$ を標数 0 の体とし、1 の原始 $n$ 乗根 $\zeta$ を含むとする。</p>
+  <ul>
+    <li>(1) $a^n \in K$ なら、$K(a)/K$ はガロア拡大で、ガロア群は、位数が $n$ の約数の巡回群である。</li>
+    <li>(2) $L/K$ がガロア拡大で、ガロア群が位数 $n$ の巡回群なら、$L = K(a)$, $a^n \in K$ となる $a \in L$ がある。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (2) では、生成元 σ で ζ 倍になる要素を探す。線形代数でいえば、σ の固有ベクトルを作る。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $a = 0$ なら明らかである。$a \ne 0$ とする。$x^n - a^n$ の根は $a, \zeta a, \dots, \zeta^{n-1}a$ で、互いに異なり、すべて $K(a)$ に属する。よって、$K(a)/K$ はガロア拡大である。$\sigma$ をガロア群の要素とすると、$\sigma(a) = \zeta^ia$ となる $[i] \in \mathbb{Z}/n\mathbb{Z}$ が決まる。$\zeta \in K$ は動かないので、$\tau(a) = \zeta^ja$ なら $\sigma\tau(a) = \zeta^j\sigma(a) = \zeta^{i+j}a$ である。よって、$\sigma \mapsto [i]$ は準同型写像で、$\sigma$ は $a$ の行き先で決まるので、単射である。巡回群の部分群は巡回群で、位数は $n$ の約数である。</p>
+  <p>
+    (2) ガロア群の生成元を $\sigma$ とする。$b \in L$ と $j = 0, 1, \dots, n - 1$ について、次のようにおく。</p>
+  $$b_j = \frac{1}{n}\sum_{i=0}^{n-1}\zeta^{-ij}\sigma^i(b)$$
+  <p>
+    $\sigma$ は $\zeta$ を動かさず、$\sigma^n = 1$ なので、$\sigma(b_j) = \zeta^jb_j$ である。また、$i \ne 0$ のとき $\sum_j \zeta^{-ij} = 0$ なので、$\sum_j b_j = b$ である。</p>
+  <p>
+    $\sigma(c) = \zeta^jc$ となる 0 でない $c \in L$ があるような $\zeta^j$ の全体を $E$ とする。$\sigma(c) = \zeta^jc$, $\sigma(d) = \zeta^kd$ なら、$\sigma(cd) = \zeta^{j+k}cd$ で、$cd \ne 0$ なので、$E$ は積で閉じている。$1 \in E$ で、$E$ は有限なので、$E$ は $\langle \zeta \rangle$ の部分群である。その位数を $d$ とする。どの $b$ についても、0 でない $b_j$ は $\zeta^j \in E$ を満たすので、$\sigma^d(b_j) = \zeta^{jd}b_j = b_j$ である。よって、$\sigma^d(b) = \sum_j b_j = b$ がすべての $b \in L$ について成り立ち、$\sigma^d = 1$ である。$\sigma$ の位数は $n$ なので $d = n$ で、$\zeta \in E$ である。</p>
+  <p>
+    $\sigma(a) = \zeta a$ となる $a \ne 0$ をとる。$\sigma(a^n) = (\zeta a)^n = a^n$ なので、$a^n \in L^{\langle \sigma \rangle} = K$ である。$a$ の行き先 $a, \zeta a, \dots, \zeta^{n-1}a$ は互いに異なるので、恒等写像以外は $a$ を動かす。よって、$L = K(a)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) の $nb_1 = b + \zeta^{-1}\sigma(b) + \zeta^{-2}\sigma^2(b) + \cdots$ の形の和は、<span class="term">ラグランジュの分解式</span>と呼ばれる。根を、1 の累乗根の重みをつけて足し合わせた式である。</p>
+
+<!-- ================================================================ -->
+<h2 id="galois"><span class="sec-no">5</span>ガロアの定理</h2>
+
+<p>1 段ずつの結果を積み重ねると、この科目の頂上に着く。</p>
+
+<div class="box thm" id="thm-solvable">
+  <p class="box-title"><span class="box-kind">定理 13.6</span>累乗根で解けるための条件</p>
+  <p>$K$ を標数 0 の体、$f \in K[x]$ を 1 次以上の多項式とし、$L$ を $f$ の $K$ の上の分解体とする。$f(x) = 0$ が累乗根で解けることは、$\mathrm{Gal}(L/K)$ が可解群であることと同値である。</p>
+</div>
+
+<p>$f$ が重根をもつときは、異なる既約因子だけを掛け合わせた多項式に取り替えれば、分解体は変わらず、分離的になる。だから、$L/K$ はいつもガロア拡大である。</p>
+
+<div class="proof">
+  <p class="proof-plan">方針: 1 の累乗根を、先に加えておく。そうすれば、体の 1 段と、可換な商群の 1 段が、定理 13.5 で対応する。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>累乗根で解ける ⇒ 可解。</strong>定義 13.4 の列をとり、$M = K_m$ とする。$M = K(a_1, \dots, a_m)$, $L \subset M$ である。$M$ は $K$ のガロア拡大とは限らないので、広げておく。$n = n_1n_2\cdots n_m$ とし、$a_1, \dots, a_m$ の $K$ の上の最小多項式のうち異なるものと、$x^n - 1$ との積の、$M$ の上の分解体を $N$ とする。$N$ は、この積の $K$ の上の分解体でもあるので、$N/K$ はガロア拡大である。$\Gamma = \mathrm{Gal}(N/K)$ とする。$N$ は、1 の原始 $n$ 乗根 $\zeta$ と、$\sigma(a_i)$（$\sigma \in \Gamma$）のすべてで生成される。</p>
+  <p>
+    $F_0 = K$, $F_1 = K(\zeta)$ とし、そこに、$a_1$ の共役 $\sigma(a_1)$ を 1 つずつすべて加え、次に $a_2$ の共役をすべて加え、と続けて、列 $F_0 \subset F_1 \subset \dots \subset F_r = N$ を作る。$\sigma(a_i)^{n_i} = \sigma(a_i^{n_i})$ は、$\sigma(K_{i-1}) = K(\sigma(a_1), \dots, \sigma(a_{i-1}))$ に属するので、$\sigma(a_i)$ を加える段階の体に、もう入っている。1 の原始 $n_i$ 乗根も $F_1$ に入っている。よって、$F_{j+1}/F_j$ は、どれもガロア拡大で、ガロア群は可換である。1 段目は定理 12.11 (1)、ほかの段は定理 13.5 (1) による。</p>
+  <p>
+    $G_j = \mathrm{Gal}(N/F_j)$ とする。基本定理を $N/F_j$ に使うと、$G_{j+1}$ は $G_j$ の正規部分群で、$G_j/G_{j+1} \cong \mathrm{Gal}(F_{j+1}/F_j)$ は可換である。列 $\Gamma = G_0 \supset G_1 \supset \dots \supset G_r = \{1\}$ があるので、$\Gamma$ は可解である。$L/K$ はガロア拡大なので、$\mathrm{Gal}(L/K)$ は $\Gamma$ の商群と同型で、定理 5.16 (1) により可解である。</p>
+  <p>
+    <strong>可解 ⇒ 累乗根で解ける。</strong>$G = \mathrm{Gal}(L/K)$ は可解とし、$n = |G|$ とする。$L$ に 1 の原始 $n$ 乗根 $\zeta$ を加えた体を $L' = L(\zeta)$ とし、$K' = K(\zeta)$ とする。$K'$ は $K$ に累乗根を 1 つ加えた体である。第 12 章の問 7 により、$L'/K'$ はガロア拡大で、$G' = \mathrm{Gal}(L'/K')$ は $G$ の部分群と同型である。よって、$G'$ は可解で、位数は $n$ の約数である。</p>
+  <p>
+    定理 5.16 (3) により、列 $G' = H_0 \supset H_1 \supset \dots \supset H_s = \{1\}$ で、$H_{i+1}$ は $H_i$ の正規部分群、$H_i/H_{i+1}$ は素数位数 $p_i$ の巡回群となるものがある。$F_i = L'^{H_i}$ とすると、$F_{i+1}/F_i$ はガロア拡大で、ガロア群は位数 $p_i$ の巡回群である。$p_i$ は $n$ の約数なので、$F_i$ は 1 の原始 $p_i$ 乗根を含む。定理 13.5 (2) により、$F_{i+1}$ は、$F_i$ に $p_i$ 乗根を 1 つ加えた体である。列 $K \subset K' = F_0 \subset F_1 \subset \dots \subset F_s = L'$ は、定義 13.4 の条件を満たし、$L'$ は $f$ の根をすべて含む。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 640 400" width="640" role="img" aria-label="体の列と部分群の列の対応"><rect class="panel" x="1" y="1" width="638" height="398" stroke-width="1"/><text class="muted" x="210" y="28" font-size="15" text-anchor="middle">体</text><text class="muted" x="470" y="28" font-size="15" text-anchor="middle">群</text><line class="line" x1="210" y1="62" x2="210" y2="128" stroke-width="1.8"/><line class="line" x1="210" y1="148" x2="210" y2="366" stroke-width="1.8"/><line class="line" x1="470" y1="62" x2="470" y2="128" stroke-width="1.8"/><line class="line" x1="470" y1="148" x2="470" y2="290" stroke-width="1.8"/><line class="line-muted" x1="290" y1="62" x2="410" y2="62" stroke-width="1.4" stroke-dasharray="5 5"/><line class="line-muted" x1="290" y1="214" x2="410" y2="214" stroke-width="1.4" stroke-dasharray="5 5"/><line class="line-muted" x1="290" y1="290" x2="410" y2="290" stroke-width="1.4" stroke-dasharray="5 5"/><rect x="130" y="43" width="160" height="38" rx="8" style="fill:var(--surface)"/><rect class="c1" x="130" y="43" width="160" height="38" rx="8" stroke-width="1.8" style="fill:var(--shade)"/><text x="210" y="68" font-size="16" text-anchor="middle">F<tspan dy='4' font-size='12'>s</tspan><tspan dy='-4'> = L′ = L(ζ)</tspan></text><rect x="410" y="43" width="120" height="38" rx="8" style="fill:var(--surface)"/><rect class="c1" x="410" y="43" width="120" height="38" rx="8" stroke-width="1.8" style="fill:var(--shade)"/><text x="470" y="68" font-size="16" text-anchor="middle">{1}</text><rect x="190" y="124" width="40" height="28" style="fill:var(--surface)"/><text x="210" y="142" font-size="18" text-anchor="middle">⋮</text><rect x="450" y="124" width="40" height="28" style="fill:var(--surface)"/><text x="470" y="142" font-size="18" text-anchor="middle">⋮</text><rect x="130" y="195" width="160" height="38" rx="8" style="fill:var(--surface)"/><rect class="c1" x="130" y="195" width="160" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="210" y="220" font-size="16" text-anchor="middle">F<tspan dy='4' font-size='12'>1</tspan></text><rect x="410" y="195" width="120" height="38" rx="8" style="fill:var(--surface)"/><rect class="c1" x="410" y="195" width="120" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="470" y="220" font-size="16" text-anchor="middle">H<tspan dy='4' font-size='12'>1</tspan></text><rect x="130" y="271" width="160" height="38" rx="8" style="fill:var(--surface)"/><rect class="c1" x="130" y="271" width="160" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="210" y="296" font-size="16" text-anchor="middle">F<tspan dy='4' font-size='12'>0</tspan><tspan dy='-4'> = K′ = K(ζ)</tspan></text><rect x="410" y="271" width="120" height="38" rx="8" style="fill:var(--surface)"/><rect class="c1" x="410" y="271" width="120" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="470" y="296" font-size="16" text-anchor="middle">H<tspan dy='4' font-size='12'>0</tspan><tspan dy='-4'> = G′</tspan></text><rect x="130" y="347" width="160" height="38" rx="8" style="fill:var(--surface)"/><rect class="c1" x="130" y="347" width="160" height="38" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="210" y="372" font-size="16" text-anchor="middle">K</text><text x="196" y="256" font-size="15" text-anchor="end" style="fill:var(--accent-2)">p₁ 乗根を加える</text><text x="484" y="256" font-size="15" text-anchor="start" style="fill:var(--accent-2)">商は位数 p₁ の巡回群</text><text x="196" y="182" font-size="15" text-anchor="end" style="fill:var(--accent-2)">p₂ 乗根を加える</text><text x="484" y="182" font-size="15" text-anchor="start" style="fill:var(--accent-2)">商は位数 p₂ の巡回群</text><text x="196" y="334" font-size="15" text-anchor="end" style="fill:var(--accent-2)">1 の n 乗根を加える</text></svg></div>
+  <figcaption>
+    <b>図 13.3</b>証明の後半。可換な商群の段を下りることが、累乗根を 1 つ加えて体の段を上ることに対応する。はじめに 1 の累乗根を加えておくのは、定理 13.5 を使えるようにするためである。</figcaption>
+</figure>
+
+<p>
+  <strong>可解群という名前は、ここから来ている。</strong>方程式が解けるような群、という意味である。4 次以下の方程式が解けることは、$S_2, S_3, S_4$ が可解であること（定理 5.17）から、計算をせずに分かる。公式の形も、群の列から読み取れる。</p>
+
+<div class="box ex" id="ex-cardano">
+  <p class="box-title"><span class="box-kind">例 13.7</span>カルダノの公式の由来</p>
+  <p>
+    $x^3 + ax + b$ の根を $\alpha, \beta, \gamma$ とする。$\omega$ は係数の体に加えておき、一般の場合として、ガロア群が $S_3$ であるとする。$S_3 \supset A_3 \supset \{1\}$ という列がある。$A_3$ は、$\alpha \mapsto \beta \mapsto \gamma \mapsto \alpha$ で生成される位数 3 の巡回群なので、定理 13.5 の証明のとおりに、次の 2 つの和を作る。</p>
+  $$u = \alpha + \omega^2\beta + \omega\gamma, \qquad v = \alpha + \omega\beta + \omega^2\gamma$$
+  <p>
+    $A_3$ の生成元で、$u$ は $\omega$ 倍、$v$ は $\omega^2$ 倍になるので、$u^3$ と $v^3$ は $A_3$ で動かない。$\beta$ と $\gamma$ の入れ替えでは、$u$ と $v$ が入れ替わる。よって、$u^3 + v^3$ と $uv$ は、$S_3$ の全体で動かず、係数で書ける。実際、$\alpha + \beta + \gamma = 0$ を使って計算すると、次のようになる。</p>
+  $$uv = \alpha^2 + \beta^2 + \gamma^2 - \alpha\beta - \beta\gamma - \gamma\alpha = -3a$$
+  $$u^3 + v^3 = (u + v)(u + \omega v)(u + \omega^2v) = 3\alpha \cdot 3\omega^2\beta \cdot 3\omega\gamma = -27b$$
+  <p>
+    $U = \frac{u}{3}$, $V = \frac{v}{3}$ とすると、$U^3 + V^3 = -b$, $U^3V^3 = -\frac{a^3}{27}$ なので、$U^3$ と $V^3$ は $t^2 + bt - \frac{a^3}{27} = 0$ の解である。最後に、$u + v = 3\alpha$ から、$\alpha = U + V$ となる。平方根 1 つは $S_3/A_3$ に、3 乗根は $A_3$ に対応している。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="quintic"><span class="sec-no">6</span>5 次方程式</h2>
+
+<div class="box thm" id="thm-abel">
+  <p class="box-title"><span class="box-kind">定理 13.8</span>アーベル・ルフィニの定理</p>
+  <p>$e_1, \dots, e_n$ を文字とし、$K = \mathbb{Q}(e_1, \dots, e_n)$ とする。一般の $n$ 次方程式</p>
+  $$x^n - e_1x^{n-1} + e_2x^{n-2} - \dots + (-1)^ne_n = 0$$
+  <p>が $K$ の上で累乗根で解けることは、$n \le 4$ と同値である。とくに、$n \ge 5$ のとき、係数から四則演算と累乗根によって解を表す、すべての $n$ 次方程式に通用する公式はない。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>この方程式の、分解体の中の根を $y_1, \dots, y_n$ とする。第 12 章の問 8 では、文字 $x_1, \dots, x_n$ の基本対称式 $s_1, \dots, s_n$ を係数とする方程式のガロア群が、$S_n$ であることを示した（係数の体は $\mathbb{Q}$ とする）。2 つの方程式が、同じものとみなせることを確かめる。多項式 $P$ について $P(s_1, \dots, s_n) = 0$ とする。$x_i$ に $y_i$ を代入すると、解と係数の関係により $s_i$ は $e_i$ になるので、$P(e_1, \dots, e_n) = 0$ である。$e_i$ は文字なので、$P = 0$ である。つまり、$s_1, \dots, s_n$ の間に多項式の関係はなく、$e_i \mapsto s_i$ は体の同型写像 $K \cong \mathbb{Q}(s_1, \dots, s_n)$ を与え、方程式を方程式に移す。定理 11.5 により分解体も同型なので、ガロア群は $S_n$ である。</p>
+  <p>
+    $S_n$ が可解であることは $n \le 4$ と同値なので（定理 5.17）、定理 13.6 から結論が出る。公式があれば、係数が文字の方程式もその公式で解けることになるので、$n \ge 5$ のとき公式はない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  しかし、これで話は終わらない。「すべてに通用する公式」がなくても、1 つ 1 つの方程式は、それぞれ別の式で解けるかもしれない。実際、$x^5 - 2 = 0$ は $\sqrt[5]{2}$ と 1 の 5 乗根で解ける。<strong>係数が整数の、決まった 1 つの方程式で、累乗根では解けないものはあるのか。</strong>それを確かめるには、ガロア群を具体的に求めなければならない。</p>
+
+<h3>素数で割って、ガロア群をのぞく</h3>
+
+<p>有限体の上の因数分解は、有限回の計算でできる。次の定理は、それがガロア群の情報をもっていることを教えてくれる。</p>
+
+<div class="box thm" id="thm-reduction">
+  <p class="box-title"><span class="box-kind">定理 13.9</span>素数を法とする分解とガロア群</p>
+  <p>$f \in \mathbb{Z}[x]$ を $n$ 次のモニックな多項式とし、$p$ を、$\overline{f} \in \mathbb{F}_p[x]$ が分離的になる素数とする。$\overline{f}$ が次数 $d_1, \dots, d_r$ の既約多項式の積に分解されるなら、$f$ の $\mathbb{Q}$ の上のガロア群は、根の置換として、長さ $d_1, \dots, d_r$ の巡回置換の積になる要素を含む。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 根で生成される環を極大イデアルで割って、有限体を作る。その有限体のフロベニウス写像が、ガロア群の要素から来ていることを示す。</p>
+  <p>
+    <span class="proof-head">証明</span>$L$ を $f$ の分解体、$\alpha_1, \dots, \alpha_n$ を根とし、$A = \mathbb{Z}[\alpha_1, \dots, \alpha_n]$ とする。$\alpha_i^n$ は低い次数の式に直せるので、$A$ は、加群として有限個の要素 $v_1, \dots, v_N$ で生成される。</p>
+  <p>
+    <strong>$A \cap \mathbb{Q} = \mathbb{Z}$ である。</strong>$c \in A \cap \mathbb{Q}$ とする。$cv_i = \sum_j m_{ij}v_j$ となる整数の行列 $M = (m_{ij})$ がある。$(cI - M)$ は、0 でない縦ベクトル $(v_i)$ を 0 に移すので、$\det(cI - M) = 0$ である。つまり、$c$ は整数係数のモニックな多項式の有理数の根なので、整数である（定理 8.10）。</p>
+  <p>
+    とくに $\frac{1}{p} \notin A$ なので、$pA \ne A$ である。$p$ を含む $A$ の極大イデアル $\mathfrak{m}$ をとる。$k = A/\mathfrak{m}$ は、$\mathbb{F}_p$ に $\overline{f}$ の根 $\overline{\alpha_1}, \dots, \overline{\alpha_n}$ を添加した体なので、有限体である。$G = \mathrm{Gal}(L/\mathbb{Q})$ の要素は、$A$ を $A$ に移し、極大イデアルを極大イデアルに移す。</p>
+  <p>
+    <strong>フロベニウス写像を持ち上げる。</strong>$k^\times$ の生成元を $u$ とする。$\mathfrak{m}$ と異なる $\sigma^{-1}(\mathfrak{m})$（$\sigma \in G$）は有限個で、どれも極大イデアルなので、それぞれから $\mathfrak{m}$ に属さない要素を選べる。その積を $b$ とすると、$b \notin \mathfrak{m}$ である。$\overline{b} \ne 0$ なので、$\overline{cb} = u$ となる $c \in A$ がある。$a = cb$ とする。$a$ は、$k$ では $u$ になり、$\mathfrak{m}$ と異なるどの $\sigma^{-1}(\mathfrak{m})$ にも属する。</p>
+  <p>
+    $g(x) = \prod_{\sigma \in G}(x - \sigma(a))$ とする。係数は $G$ で動かないので、$A \cap \mathbb{Q} = \mathbb{Z}$ に属する。$\overline{g} \in \mathbb{F}_p[x]$ は $u$ を根にもつので、$u^p$ も根である。よって、$\overline{\sigma(a)} = u^p$ となる $\sigma \in G$ がある。$u^p \ne 0$ なので、$\sigma(a) \notin \mathfrak{m}$、つまり $a \notin \sigma^{-1}(\mathfrak{m})$ である。$a$ の選び方から、$\sigma^{-1}(\mathfrak{m}) = \mathfrak{m}$ である。</p>
+  <p>
+    したがって、$\sigma$ は $k$ の自己同型写像 $\overline{\sigma}$ を引き起こす。$\overline{\sigma}(u) = u^p$ で、$u$ は $k^\times$ の生成元なので、$\overline{\sigma}$ はフロベニウス写像である。よって、$\overline{\sigma(\alpha_i)} = \overline{\alpha_i}^{\,p}$ である。</p>
+  <p>
+    $\overline{f}$ は分離的なので、$\overline{\alpha_1}, \dots, \overline{\alpha_n}$ は互いに異なる。つまり、$\sigma$ による $\alpha_i$ の並べ替えは、フロベニウス写像による $\overline{\alpha_i}$ の並べ替えと同じ形である。定理 11.20 (1) により、後者は、$\overline{f}$ の $d$ 次の既約因子ごとに、その $d$ 個の根を 1 つの輪にめぐらせる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="widget" id="frob">
+  <p class="widget-title"><span class="tag">図 13.4 操作できます</span>素数ごとの分解の型</p>
+  <p class="note">小さい素数から順に、$\mathbb{F}_p$ の上で因数分解し、既約因子の次数の組を数える。重根が出る素数は除く。右端は、ガロア群の中で、巡回置換の長さがその組になる要素の割合である。</p>
+  <div class="row">
+    <label for="frob-f">多項式</label>
+    <select id="frob-f">
+      <option value="0">x⁵ − x − 1</option>
+      <option value="1">x⁵ − 2</option>
+      <option value="2">x⁵ + x⁴ − 4x³ − 3x² + 3x + 1</option>
+    </select>
+  </div>
+  <div class="row">
+    <label class="slide">素数の個数 <input type="range" id="frob-n" min="5" max="400" step="5" value="100"><b id="frob-nv">100</b></label>
+  </div>
+  <div class="scroll" id="frob-box"></div>
+  <p class="verdict" id="frob-verdict" role="status"></p>
+</div>
+
+<p>
+  定理 13.9 から、群にない型は決して現れない。それだけでなく、型の現れる割合も、群の中の割合に近づいていく。フロベニウスとチェボタリョフによる定理だが、証明には解析的な整数論が必要で、この本では扱わない。</p>
+
+<div class="box thm" id="thm-prime-degree">
+  <p class="box-title"><span class="box-kind">定理 13.10</span>素数個のものの置換群</p>
+  <p>$p$ を素数とし、$G$ を、$p$ 個のものに推移的に作用する $S_p$ の部分群とする。$G$ が互換を 1 つでも含めば、$G = S_p$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>軌道の要素の個数 $p$ は $|G|$ の約数なので、コーシーの定理（定理 4.16）により、$G$ は位数 $p$ の要素 $c$ を含む。$p$ 個のものの置換で位数が $p$ のものは、長さ $p$ の巡回置換だけである。含まれる互換を $t = (i\ j)$ とする。$c$ のある累乗は $i$ を $j$ に移し、それも長さ $p$ の巡回置換なので、$c$ をそれに取り替える。番号をつけ直して、$c = (1\ 2\ \cdots\ p)$, $t = (1\ 2)$ としてよい。$c^ktc^{-k} = (k+1\ \ k+2)$ なので、$G$ は隣り合う番号の互換 $(1\ 2), (2\ 3), \dots, (p-1\ \ p)$ をすべて含む。$S_p$ はこれらで生成されるので、$G = S_p$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-quintic">
+  <p class="box-title"><span class="box-kind">定理 13.11</span>累乗根で解けない方程式</p>
+  <p>$x^5 - x - 1$ の $\mathbb{Q}$ の上のガロア群は $S_5$ である。したがって、方程式 $x^5 - x - 1 = 0$ は、累乗根では解けない。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$G$ をガロア群とする。$x^5 - x - 1$ は $\mathbb{Q}$ の上で既約なので（第 11 章の問 10）、$G$ は 5 つの根に推移的に作用する。$\mathbb{F}_2$ の上では、次のように分解される。</p>
+  $$x^5 + x + 1 = (x^2 + x + 1)(x^3 + x^2 + 1)$$
+  <p>
+    2 つの因子は、異なる既約多項式なので（例 8.9）、分離的である。定理 13.9 により、$G$ は、互換と、長さ 3 の巡回置換の積 $\sigma$（動かすものに重なりはない）を含む。$\sigma^3$ は互換なので、定理 13.10 により $G = S_5$ である。$S_5$ は可解でないので、定理 13.6 により、累乗根では解けない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>$x^5 - x - 1 = 0$ の実数の解は、約 $1.1673$ である。この数は確かにあり、いくらでも詳しく計算できる。しかし、<strong>有理数から始めて、四則演算と累乗根を何回使っても、この数を書き表すことはできない</strong>（問 6）。</p>
+
+<div class="box ex" id="ex-solvable-quintic">
+  <p class="box-title"><span class="box-kind">例 13.12</span>解ける 5 次方程式</p>
+  <p>
+    $x^5 - 2$ の分解体は $\mathbb{Q}(\sqrt[5]{2}, \zeta_5)$ で、次数は 20 である（5 と 4 の両方で割り切れ、$5 \cdot 4$ 以下である）。$\mathbb{Q} \subset \mathbb{Q}(\zeta_5) \subset \mathbb{Q}(\sqrt[5]{2}, \zeta_5)$ の 2 つの段の群は、位数 4 と 5 の巡回群なので、ガロア群は可解である。図 13.4 の 3 つ目の多項式の根は、$2\cos\frac{2\pi k}{11}$（$k = 1, \dots, 5$）で、ガロア群は位数 5 の巡回群である。次数が 5 でも、群が小さければ解ける。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>5 次方程式には、解がない</p>
+  <p>
+    正しくない。代数学の基本定理により、複素数の解が必ずある。ないのは、累乗根で書いた公式である。数値としては、いくらでも正確に求められる。また、$x^5 - 2 = 0$ のように、累乗根で解ける 5 次方程式もある。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>一般の公式がないので、累乗根で解けない方程式があるのは当たり前である</p>
+  <p>
+    すぐには出てこない。一般の公式がなくても、方程式ごとに別々の式で解ける可能性は残る。定理 13.8 は、文字を係数とする方程式についての主張で、$x^5 - x - 1$ のような具体的な方程式については、定理 13.11 のように、別に証明しなければならない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>解がすべて実数なら、公式に虚数は現れない</p>
+  <p>
+    正しくない。$x^3 - 3x - 1$ の解は 3 つとも実数だが、カルダノの公式では $\frac{b^2}{4} + \frac{a^3}{27} = -\frac{3}{4}$ となり、虚数の 3 乗根が現れる。$U$ と $V$ が互いに複素共役なので、和が実数になる（図 13.1）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>累乗根で解ければ、定規とコンパスで作図できる</p>
+  <p>
+    正しくない。作図で使えるのは、平方根だけである。$x^3 - 2 = 0$ は累乗根で解けるが、$\sqrt[3]{2}$ は作図できない。作図できるのは、ガロア群の位数が 2 の累乗のときで、可解であるだけでは足りない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の問いに答えよ。</p>
+  <ol type="a">
+    <li>$n = 34, 51, 100, 255$ のうち、正 $n$ 角形が作図できるものを挙げよ。</li>
+    <li>知られている 5 つのフェルマー素数 3, 5, 17, 257, 65537 だけを使うと、正 $n$ 角形が作図できる奇数 $n \ge 3$ は、いくつあるか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $34 = 2 \cdot 17$, $51 = 3 \cdot 17$, $255 = 3 \cdot 5 \cdot 17$ は作図できる。$100 = 2^2 \cdot 5^2$ は、5 を 2 回使うので作図できない。(b) 5 つの素数のうち、1 つ以上を選んで掛ければよいので、$2^5 - 1 = 31$ 個である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>カルダノの公式を使って、$x^3 - 6x - 9 = 0$ を解け。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $a = -6$, $b = -9$ なので、$U^3, V^3$ は $t^2 - 9t + 8 = 0$ の解で、8 と 1 である。$UV = -\frac{a}{3} = 2$ となるように、$U = 2$, $V = 1$ とする。解は、$3$, $2\omega + \omega^2 = \frac{-3 + \sqrt{3}i}{2}$, $2\omega^2 + \omega = \frac{-3 - \sqrt{3}i}{2}$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の方程式は、$\mathbb{Q}$ の上で累乗根で解けるか。</p>
+  <ol type="a">
+    <li>$x^7 - 10 = 0$</li>
+    <li>$x^6 + x^3 + 1 = 0$</li>
+    <li>$x^{10} - x^2 - 1 = 0$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 解ける。$\sqrt[7]{10}$ に、1 の 7 乗根を掛ければよい。1 の 7 乗根も、定義から累乗根である。(b) 解ける。$x^3 = \frac{-1 \pm \sqrt{-3}}{2}$ の 3 乗根をとればよい。(c) 解けない。解ければ、解の 2 乗 $y = x^2$ も同じ体の列に属するので、$y^5 - y - 1 = 0$ のすべての解が累乗根で書けることになり、定理 13.11 に反する。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$f = x^5 - 4x + 2$ とする。</p>
+  <ol type="a">
+    <li>$f$ は $\mathbb{Q}$ の上で既約で、実数の根をちょうど 3 つもつことを示せ。</li>
+    <li>複素共役を使って、$f$ のガロア群が $S_5$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $p = 2$ として、アイゼンシュタインの判定法により既約である。$f(-2) = -22 \lt 0$, $f(0) = 2 \gt 0$, $f(1) = -1 \lt 0$, $f(2) = 26 \gt 0$ なので、実数の根は 3 つ以上ある。$f'(x) = 5x^4 - 4$ の実数の根は 2 つなので、ロルの定理により、$f$ の実数の根は 3 つ以下である。(b) $f$ は既約なので、ガロア群は推移的である。分解体 $L \subset \mathbb{C}$ は、複素共役で自分自身に移る。複素共役は、3 つの実数の根を動かさず、残りの 2 つの虚数の根を入れ替えるので、互換である。定理 13.10 により、ガロア群は $S_5$ である。<span class="qed">∎</span>
+      </p>
+      <p>したがって、$x^5 - 4x + 2 = 0$ も、累乗根では解けない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$L = \mathbb{Q}(\sqrt[5]{2}, \zeta)$（$\zeta = \zeta_5$）を $x^5 - 2$ の分解体とし、根を $\alpha_j = \zeta^j\sqrt[5]{2}$（$j \in \mathbb{F}_5$）とする。</p>
+  <ol type="a">
+    <li>$\mathrm{Gal}(L/\mathbb{Q})$ の要素は、番号 $j$ を $aj + b$（$a \in \mathbb{F}_5^\times$, $b \in \mathbb{F}_5$）に移す置換であり、20 個のすべてが現れることを示せ。</li>
+    <li>それぞれの要素の、巡回置換の長さの組を調べ、図 13.4 の右端の割合を説明せよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\sigma(\zeta) = \zeta^a$, $\sigma(\sqrt[5]{2}) = \zeta^b\sqrt[5]{2}$ とすると、$\sigma(\alpha_j) = \zeta^{aj+b}\sqrt[5]{2} = \alpha_{aj+b}$ である。$(a, b)$ は 20 通りあり、群の位数は $[L : \mathbb{Q}] = 20$ なので、すべて現れる。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $a = 1$, $b = 0$ は恒等置換で、1 個である。$a = 1$, $b \ne 0$ の 4 個は、長さ 5 の巡回置換である。$a \ne 1$ なら、$j = aj + b$ はただ 1 つの解をもつので、動かない番号が 1 つあり、それを 0 にずらせば $j \mapsto aj$ と同じ形である。$a = 4$ の位数は 2 なので、長さは 1, 2, 2 で、5 個ある。$a = 2, 3$ の位数は 4 なので、長さは 1, 4 で、10 個ある。割合は、順に 5%, 20%, 25%, 50% である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$K$ を標数 0 の体とし、$f \in K[x]$ を既約多項式とする。$f$ の根の 1 つ $\alpha$ が、$K$ の要素から四則演算と累乗根で書けるなら、$f$ の根はすべてそうであり、$f$ のガロア群は可解であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>仮定により、累乗根を 1 つずつ加える列 $K = K_0 \subset \dots \subset K_m$ で、$\alpha \in K_m$ となるものがある。定理 13.6 の証明の前半と同じように、$K_m$ を含む体 $N$ を作ると、$N/K$ はガロア拡大で、累乗根を 1 つずつ加えて得られ、$\mathrm{Gal}(N/K)$ は可解である。ここまでの議論では、$L \subset K_m$ であることを使っていない。$N$ は既約多項式 $f$ の根 $\alpha$ を含むので、定理 11.6 (2) により、$f$ の根をすべて含む。よって、どの根も累乗根で書け、$f$ の分解体のガロア群は、可解群 $\mathrm{Gal}(N/K)$ の商群なので、可解である。<span class="qed">∎</span>
+      </p>
+      <p>とくに、$x^5 - x - 1$ の 5 つの根は、どの 1 つも、有理数から四則演算と累乗根で書くことはできない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（2 次体と 1 の累乗根）$p$ を奇数の素数とし、$p^* = (-1)^{\frac{p-1}{2}}p$ とする。</p>
+  <ol type="a">
+    <li>モニックで分離的な $n$ 次多項式 $f$ の根を $\alpha_1, \dots, \alpha_n$ とすると、判別式は $\Delta = (-1)^{\frac{n(n-1)}{2}}f'(\alpha_1)\cdots f'(\alpha_n)$ であることを示せ。</li>
+    <li>$x^p - 1$ の判別式を求め、$\sqrt{p^*} \in \mathbb{Q}(\zeta_p)$ を示せ。</li>
+    <li>$\mathbb{Q}(\zeta_p)$ に含まれる $\mathbb{Q}$ の 2 次拡大は、$\mathbb{Q}(\sqrt{p^*})$ だけであることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f'(\alpha_i) = \prod_{j \ne i}(\alpha_i - \alpha_j)$ なので、$\prod_i f'(\alpha_i) = \prod_{i \ne j}(\alpha_i - \alpha_j)$ である。$\frac{n(n-1)}{2}$ 個の組 $i \lt j$ のそれぞれから、$(\alpha_i - \alpha_j)(\alpha_j - \alpha_i) = -(\alpha_i - \alpha_j)^2$ が出るので、$(-1)^{\frac{n(n-1)}{2}}\Delta$ に等しい。</p>
+      <p>
+        (b) 微分は $px^{p-1}$ である。根の積は、$p$ が奇数なので 1 である。よって、$\Delta = (-1)^{\frac{p(p-1)}{2}}p^p$ となる。$p$ は奇数なので、符号は $(-1)^{\frac{p-1}{2}}$ に等しく、$\Delta = p^* \cdot p^{p-1}$ である。$\delta = \prod_{i \lt j}(\alpha_i - \alpha_j)$ は $\mathbb{Q}(\zeta_p)$ に属し、$\left(\frac{\delta}{p^{(p-1)/2}}\right)^2 = p^*$ である。</p>
+      <p>
+        (c) ガロア群は位数 $p - 1$ の巡回群なので、指数 2 の部分群はただ 1 つである。よって、次数 2 の中間体もただ 1 つで、(b) により $\mathbb{Q}(\sqrt{p^*})$ である。<span class="qed">∎</span>
+      </p>
+      <p>$p = 5, 7, 17$ では $\sqrt{5}, \sqrt{-7}, \sqrt{17}$ で、これまでの計算と合う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（4 次方程式の解法）$f = x^4 + ax^2 + bx + c \in \mathbb{Q}[x]$ の根を $\alpha_1, \dots, \alpha_4$ とし、$\beta_1 = \alpha_1\alpha_2 + \alpha_3\alpha_4$, $\beta_2 = \alpha_1\alpha_3 + \alpha_2\alpha_4$, $\beta_3 = \alpha_1\alpha_4 + \alpha_2\alpha_3$ とする。</p>
+  <ol type="a">
+    <li>$S_4$ の要素は $\beta_1, \beta_2, \beta_3$ を並べ替えることを示せ。3 つとも動かさない要素を求めよ。</li>
+    <li>$s_1 = \alpha_1 + \alpha_2$, $s_2 = \alpha_1 + \alpha_3$, $s_3 = \alpha_1 + \alpha_4$ とすると、$s_i^2 = \beta_i - a$、$s_1s_2s_3 = -b$、$\alpha_1 = \frac{s_1 + s_2 + s_3}{2}$ であることを示せ。</li>
+    <li>4 次方程式を、3 次方程式と 2 次方程式に直して解く手順を説明し、$S_4 \supset V \supset \{e\}$ と比べよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\beta_i$ は、4 つの番号を 2 つずつの組に分ける 3 通りの方法に対応する。置換は、分け方を分け方に移す。3 つの分け方をどれも変えない置換は、$V = \{e, (1\ 2)(3\ 4), (1\ 3)(2\ 4), (1\ 4)(2\ 3)\}$ である。実際、$S_4$ から 3 つの分け方の置換の群 $S_3$ への準同型写像は全射なので、核の位数は $24 \div 6 = 4$ で、$V$ の要素は分け方を変えないことが確かめられる。</p>
+      <p>
+        (b) $x^3$ の係数は 0 なので、$\alpha_3 + \alpha_4 = -s_1$ である。$-s_1^2 = (\alpha_1 + \alpha_2)(\alpha_3 + \alpha_4) = \beta_2 + \beta_3$ で、$\beta_1 + \beta_2 + \beta_3 = \sum_{i \lt j}\alpha_i\alpha_j = a$ なので、$s_1^2 = \beta_1 - a$ である。ほかも同じである。$s_1 + s_2 + s_3 = 3\alpha_1 + \alpha_2 + \alpha_3 + \alpha_4 = 2\alpha_1$ である。また、次のようになる。</p>
+      $$s_1s_2s_3 = \alpha_1^3 + \alpha_1^2(\alpha_2 + \alpha_3 + \alpha_4) + \alpha_1(\alpha_2\alpha_3 + \alpha_3\alpha_4 + \alpha_4\alpha_2) + \alpha_2\alpha_3\alpha_4 = \sum_{i \lt j \lt k}\alpha_i\alpha_j\alpha_k = -b$$
+      <p>2 つ目の等号では、$\alpha_2 + \alpha_3 + \alpha_4 = -\alpha_1$ を使った。<span class="qed">∎</span></p>
+      <p>
+        (c) $\beta_1, \beta_2, \beta_3$ の基本対称式は、4 つの根の対称式なので、$a, b, c$ で書ける。$\beta_i$ は、それを係数とする 3 次方程式の解として求まる。次に、平方根 $s_i = \pm\sqrt{\beta_i - a}$ を、$s_1s_2s_3 = -b$ となるように選べば、$\alpha_1$ が求まる。符号の選び方を変えると、残りの根になる。3 次方程式を解くことが $S_4/V \cong S_3$ に、2 つの平方根（3 つ目は積から決まる。$b = 0$ のときは、どれかが 0 である）をとることが、位数 4 の $V$ に対応している。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（どの次数にも、解けない方程式がある）$n \ge 4$ とする。</p>
+  <ol type="a">
+    <li>$n$ 次のモニックな $f \in \mathbb{Z}[x]$ で、次の 3 つを満たすものがあることを示せ。（i）$\mathbb{F}_2$ の上で既約である。（ii）$\mathbb{F}_3$ の上で、1 次式と、$n - 1$ 次の既約多項式の積になる。（iii）$\mathbb{F}_5$ の上で、2 次の既約多項式と、奇数次の既約多項式 1 つか 2 つの、互いに異なる多項式の積になる。</li>
+    <li>このような $f$ のガロア群は $S_n$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 定理 11.21 により、どの $\mathbb{F}_p$ の上にも、どの次数の既約多項式もあるので、（i）と（ii）のような、モニックな多項式が選べる。（iii）は、$n - 2$ が奇数なら、2 次と $n - 2$ 次のものをとる。$n - 2$ が偶数なら、2 次、1 次、$n - 3$ 次のものをとる。$n = 4$ のときは、異なる 1 次式を 2 つとればよい。中国剰余定理（定理 6.17）により、係数ごとに、2, 3, 5 で割った余りがこれらの多項式の係数になる整数を選べる。最高次の係数は 1 にとる。</p>
+      <p>
+        (b) 3 つの場合とも、$\mathbb{F}_p$ の上で分離的である（定理 11.13）。（i）により $f$ は既約なので、ガロア群 $G$ は推移的である。（iii）と定理 13.9 により、$G$ は、互換と、奇数の長さの巡回置換の積を含む。奇数の長さの最小公倍数乗すれば、互換 $(i\ j)$ だけが残る。（ii）により、$G$ は、1 つの根 $k$ を動かさず、残りの $n - 1$ 個をめぐらせる巡回置換 $c$ を含む。</p>
+      <p>
+        $G$ は推移的なので、$g(i) = k$ となる $g \in G$ があり、$g(i\ j)g^{-1} = (k\ l)$（$l = g(j)$）も $G$ に属する。これを $c$ の累乗で共役にすると、$k$ と、ほかのすべての番号との互換が得られる。$(k\ l)(k\ m)(k\ l) = (l\ m)$ なので、$G$ はすべての互換を含み、$G = S_n$ である。<span class="qed">∎</span>
+      </p>
+      <p>$n \ge 5$ なら $S_n$ は可解でないので、どの次数 $n \ge 5$ にも、累乗根で解けない、整数係数の既約な方程式がある。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（素数次の方程式）$p$ を素数、$K$ を標数 0 の体とし、$f \in K[x]$ を $p$ 次の既約多項式、$L$ を分解体とする。$f(x) = 0$ が累乗根で解けるとし、$G = \mathrm{Gal}(L/K)$ を $p$ 個の根の置換の群とみる。</p>
+  <ol type="a">
+    <li>推移的な置換群 $H$ の正規部分群 $N \ne \{1\}$ は、作用するものの個数が素数なら、推移的であることを示せ。</li>
+    <li>根の番号を $\mathbb{F}_p$ の要素でうまくつけると、$G$ の要素はどれも $j \mapsto aj + b$（$a \in \mathbb{F}_p^\times$, $b \in \mathbb{F}_p$）の形になることを示せ。</li>
+    <li>異なる 2 つの根 $\alpha, \beta$ をどう選んでも、$L = K(\alpha, \beta)$ であることを示せ。</li>
+    <li>有理数係数の 5 次の既約多項式が、実数の根をちょうど 3 つもつなら、累乗根では解けないことを、(c) から導け。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $N$ の軌道を $O$ とし、$h \in H$ とする。$h(O)$ は、$hNh^{-1} = N$ の軌道である。$H$ は推移的なので、$N$ の軌道はどれも $O$ から移ったもので、要素の個数は等しい。個数は素数 $p$ の約数なので、1 か $p$ である。1 なら $N = \{1\}$ となるので、$p$ である。</p>
+      <p>
+        (b) $G$ は可解なので、$G = G_0 \supset G_1 \supset \dots \supset G_r = \{1\}$ で、商群がどれも素数位数のものがある。$G$ は推移的なので、(a) を繰り返し使うと、$G_{r-1}$ も推移的である。$G_{r-1}$ の位数は素数で、$p$ の倍数なので $p$ であり、長さ $p$ の巡回置換 $c$ で生成される。番号を、$c(j) = j + 1$ となるように $\mathbb{F}_p$ でつける。$G_{i+1}$ の要素が問題の形をしていて、$c$ を含むとする。$g \in G_i$ とすると、$gcg^{-1} \in G_{i+1}$ は、長さ $p$ の巡回置換なので、動かない番号がない。$j \mapsto aj + b$ は、$a \ne 1$ なら動かない番号をもつので、$gcg^{-1}$ は $j \mapsto j + a$（$a \ne 0$）の形である。$gc = (gcg^{-1})g$ から、$g(j + 1) = g(j) + a$ となり、$g(j) = aj + g(0)$ である。よって、$G_i$ の要素も問題の形である。これを $G_0 = G$ まで続ける。</p>
+      <p>
+        (c) $\alpha, \beta$ を動かさない $g \in G$ は、異なる 2 つの番号 $j$ について $aj + b = j$ を満たすので、$a = 1$, $b = 0$ で、恒等写像である。よって、$K(\alpha, \beta)$ に対応する部分群は $\{1\}$ で、$K(\alpha, \beta) = L$ である。(d) 累乗根で解けるなら、$\alpha, \beta$ を異なる 2 つの実数の根として、$L = \mathbb{Q}(\alpha, \beta)$ は実数だけからなる。すると、根がすべて実数になり、3 つだけであることに反する。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>$\alpha$ が作図できることは、最小多項式の分解体の次数が 2 の累乗であることと同値である。</li>
+    <li>正 $n$ 角形が作図できることは、$n$ が、2 の累乗と、異なるフェルマー素数いくつかの積であることと同値である。</li>
+    <li>1 の原始 $n$ 乗根があれば、$n$ 乗根を加えることと、ガロア群が巡回群になることは、同じことである。</li>
+    <li>標数 0 の体の上で、方程式が累乗根で解けることは、ガロア群が可解であることと同値である。</li>
+    <li>$S_n$ は $n \ge 5$ で可解でないので、5 次以上の一般の方程式には、累乗根による解の公式がない。$x^5 - x - 1 = 0$ は、具体的な 1 つの方程式として、累乗根で解けない。</li>
+    <li>素数 $p$ を法とする因数分解の型は、ガロア群の要素の巡回置換の型として現れる。</li>
+  </ul>
+</div>
+
+<h3>群・環・体を終えて</h3>
+
+<p>
+  この科目は、正三角形を自分自身に重ねる動かし方を数えることから始まった。足し算も、置換も、図形の対称性も、同じ 4 つの規則に従う。そこから群を定義し、部分群で割り、作用で数え、これ以上割れない単純群まで分解した。次に、足し算と掛け算の両方がある環に移って、素因数分解がいつ 1 通りになるのかを調べた。多項式の環を既約多項式で割ると、根をもつ新しい体が作れた。</p>
+<p>
+  体の拡大では、次元を数えるだけで、ギリシャの三大問題に答えが出た。最後に、体の自己同型写像の群を考えると、体の問題が有限群の問題に変わった。第 5 章で $A_5$ が単純であることを示したときには、それが方程式の解の公式と関係しているようには見えなかっただろう。<strong>離れて見えた 2 つの問題が、同じ構造の別の姿だったと分かる</strong>。これが、抽象的な言葉を使うことの、いちばんの見返りである。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 640 330" width="640" role="img" aria-label="群・環・体の 13 章の流れ"><rect class="panel" x="1" y="1" width="638" height="328" stroke-width="1"/><line class="line" x1="110" y1="50" x2="110" y2="135" stroke-width="1.8"/><line class="line" x1="110" y1="135" x2="205" y2="285" stroke-width="1.8"/><line class="line" x1="430" y1="50" x2="330" y2="135" stroke-width="1.8"/><line class="line" x1="430" y1="50" x2="540" y2="135" stroke-width="1.8"/><line class="line" x1="330" y1="135" x2="330" y2="210" stroke-width="1.8"/><line class="line" x1="330" y1="210" x2="330" y2="285" stroke-width="1.8"/><rect x="20" y="23" width="180" height="54" rx="8" style="fill:var(--surface)"/><rect class="c1" x="20" y="23" width="180" height="54" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="110" y="46" font-size="16" text-anchor="middle" font-weight="700">群、商群</text><text class="muted" x="110" y="66" font-size="14" text-anchor="middle">1, 2, 3</text><rect x="20" y="108" width="180" height="54" rx="8" style="fill:var(--surface)"/><rect class="c1" x="20" y="108" width="180" height="54" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="110" y="131" font-size="16" text-anchor="middle" font-weight="700">作用、群の構造</text><text class="muted" x="110" y="151" font-size="14" text-anchor="middle">4, 5</text><rect x="340" y="23" width="180" height="54" rx="8" style="fill:var(--surface)"/><rect class="c1" x="340" y="23" width="180" height="54" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="430" y="46" font-size="16" text-anchor="middle" font-weight="700">環とイデアル</text><text class="muted" x="430" y="66" font-size="14" text-anchor="middle">6, 7</text><rect x="240" y="108" width="180" height="54" rx="8" style="fill:var(--surface)"/><rect class="c1" x="240" y="108" width="180" height="54" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="330" y="131" font-size="16" text-anchor="middle" font-weight="700">多項式環</text><text class="muted" x="330" y="151" font-size="14" text-anchor="middle">8</text><rect x="465" y="108" width="150" height="54" rx="8" style="fill:var(--surface)"/><rect class="c1" x="465" y="108" width="150" height="54" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="540" y="131" font-size="16" text-anchor="middle" font-weight="700">加群</text><text class="muted" x="540" y="151" font-size="14" text-anchor="middle">9</text><rect x="220" y="183" width="220" height="54" rx="8" style="fill:var(--surface)"/><rect class="c1" x="220" y="183" width="220" height="54" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="330" y="206" font-size="16" text-anchor="middle" font-weight="700">体の拡大、分解体</text><text class="muted" x="330" y="226" font-size="14" text-anchor="middle">10, 11</text><rect x="180" y="260" width="300" height="54" rx="8" style="fill:var(--surface)"/><rect class="c1" x="180" y="260" width="300" height="54" rx="8" stroke-width="1.8" style="fill:var(--shade)"/><text x="330" y="283" font-size="16" text-anchor="middle" font-weight="700">ガロア理論、方程式の可解性</text><text class="muted" x="330" y="303" font-size="14" text-anchor="middle">12, 13</text></svg></div>
+  <figcaption>
+    <b>図 13.5</b>「群・環・体」の全体の流れ。数は章の番号を表す。群の道と、環から体への道が、ガロア理論で出会う。</figcaption>
+</figure>
+
+<p>
+  紹介だけで済ませたことも、いくつかある。$\pi$ が超越数であること、有限単純群の分類、どの体にも代数的に閉じた拡大体があることは、証明しなかった。その先には、群を行列で表す表現論、$\mathbb{Z}[\sqrt{-5}]$ のような環を調べる代数的整数論、多項式の環と図形を結びつける代数幾何がある。段階 2 には、ほかに「複素解析」「測度とルベーグ積分」「多様体」がある。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Quadratic, cubic and quartic equations", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Quadratic_etc_equations/">mathshistory.st-andrews.ac.uk</a><span class="supports">デル・フェッロが解法を秘密にしたこと、タルタリアとフェラーリの解法、1545 年の『アルス・マグナ』。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Joseph-Louis Lagrange", MacTutor. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Lagrange/">mathshistory.st-andrews.ac.uk</a><span class="supports">1770 年の論文が、4 次以下の方程式が解ける理由と、根の置換を調べたものであること。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Paolo Ruffini", MacTutor. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Ruffini/">mathshistory.st-andrews.ac.uk</a><span class="supports">1799 年の著書と反響の少なさ、1821 年のコーシーの手紙、1540 年のフェラーリの解法。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Niels Henrik Abel", MacTutor. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Abel/">mathshistory.st-andrews.ac.uk</a><span class="supports">生没年月日、1821 年の誤り、1824 年の自費出版、ガウスの没後に未開封で見つかったこと、4 月 8 日の手紙。</span></li>
+  <li>"Abel–Ruffini theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Abel%E2%80%93Ruffini_theorem">en.wikipedia.org</a><span class="supports">ルフィニの証明が不完全だったこと、アーベルの 1824 年の証明が 6 ページだったこと、ガロアの理論で 1 つ 1 つの方程式が判定できること。</span></li>
+  <li>"Chebotarev density theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Chebotarev_density_theorem">en.wikipedia.org</a><span class="supports">素数を法とする分解の型の割合についての、フロベニウスとチェボタリョフの定理。</span></li>
+  <li>"Galois theory", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Galois_theory">en.wikipedia.org</a><span class="supports">ガロアの論文が 1846 年に公刊されたこと。</span></li>
+</ul>
+
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="12-galois.html">第 12 章 ガロア理論の基本定理</a>
+  </div>
+  <div class="next">
+    <small>次の科目</small>
+    <span class="pending">複素解析（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+function minus(x) { return String(x).replace("-", "−"); }
+
+/* ---- 図 13.1: カルダノの公式 ---- */
+(function () {
+  var svg = document.getElementById("car-svg"), A = document.getElementById("car-a"), B = document.getElementById("car-b"), K = document.getElementById("car-k"), verdict = document.getElementById("car-verdict");
+  var cx = 300, cy = 160, u = 42;
+  function mul(p, q) { return [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]]; }
+  function add(p, q) { return [p[0] + q[0], p[1] + q[1]]; }
+  function w(k) { return [Math.cos(2 * Math.PI * k / 3), Math.sin(2 * Math.PI * k / 3)]; }
+  function X(p) { return (cx + u * p[0]).toFixed(1); }
+  function Y(p) { return (cy - u * p[1]).toFixed(1); }
+  function num(p) {
+    var re = Math.abs(p[0]) < 5e-4 ? 0 : p[0], im = Math.abs(p[1]) < 5e-4 ? 0 : p[1];
+    if (!im) return minus(re.toFixed(3));
+    return (re ? minus(re.toFixed(3)) + (im < 0 ? " − " : " + ") : im < 0 ? "−" : "") + Math.abs(im).toFixed(3) + "i";
+  }
+  function seg(p, q, c, dash) { return '<line x1="' + X(p) + '" y1="' + Y(p) + '" x2="' + X(q) + '" y2="' + Y(q) + '" style="stroke:var(' + c + ");stroke-width:" + (dash ? "1.4;stroke-dasharray:5 4" : "2.6") + '"/>'; }
+  function label(p, t) {
+    var l = Math.sqrt(p[0] * p[0] + p[1] * p[1]) || 1, q = [p[0] * (1 + 0.38 / l), p[1] * (1 + 0.38 / l)];
+    return '<text x="' + X(q) + '" y="' + (+Y(q) + 5).toFixed(1) + '" font-size="15" text-anchor="middle">' + t + "</text>";
+  }
+  function draw() {
+    var a = +A.value, b = +B.value, k = +K.value, R = b * b / 4 + a * a * a / 27, U, V;
+    if (R >= 0) {
+      var t = -b / 2 + (b > 0 ? -1 : 1) * Math.sqrt(R);              /* 絶対値の大きい方から求める */
+      U = [Math.cbrt(t), 0];
+      V = [t ? -a / 3 / U[0] : 0, 0];
+    } else {
+      var r = Math.sqrt(-a / 3), th = Math.atan2(Math.sqrt(-R), -b / 2) / 3;
+      U = [r * Math.cos(th), r * Math.sin(th)];
+      V = [U[0], -U[1]];
+    }
+    var roots = [0, 1, 2].map(function (j) { return add(mul(w(j), U), mul(w(-j), V)); });
+    var p = mul(w(k), U), q = mul(w(-k), V), s = roots[k], o = [0, 0];
+    var out = '<rect class="panel" x="1" y="1" width="598" height="318" stroke-width="1"/><line class="line-muted" x1="10" y1="160" x2="590" y2="160" stroke-width="1"/><line class="line-muted" x1="300" y1="8" x2="300" y2="312" stroke-width="1"/>';
+    out += seg(p, s, "--muted", 1) + seg(q, s, "--muted", 1) + seg(o, p, "--accent") + seg(o, q, "--accent");
+    roots.forEach(function (z, j) {
+      out += '<circle cx="' + X(z) + '" cy="' + Y(z) + '" r="' + (j === k ? 7.5 : 5) + '" style="fill:var(' + (j === k ? "--accent-2" : "--surface") + ');stroke:var(--accent-2);stroke-width:2"/>';
+    });
+    var near = Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) < 0.3;
+    if (Math.abs(p[0]) + Math.abs(p[1]) > 0.05) out += label(p, ["U", "ωU", "ω²U"][k] + (near ? ", " + ["V", "ω²V", "ωV"][k] : ""));
+    if (!near && Math.abs(q[0]) + Math.abs(q[1]) > 0.05) out += label(q, ["V", "ω²V", "ωV"][k]);
+    svg.innerHTML = out;
+    document.getElementById("car-av").textContent = minus(a);
+    document.getElementById("car-bv").textContent = minus(b);
+    verdict.textContent = "平方根の中は b²/4 + a³/27 = " + minus(R.toFixed(3)) + "。U = " + num(U) + "、V = " + num(V) + "。解は " + roots.map(num).join("、 ") + "。" +
+      (R < -1e-12 ? "平方根の中が負なので、U と V は虚数だが、3 つの解はすべて実数になる。" : Math.abs(R) < 1e-12 ? "平方根の中が 0 なので、重解がある。" : "実数の解は 1 つである。");
+  }
+  A.addEventListener("input", draw);
+  B.addEventListener("input", draw);
+  K.addEventListener("change", draw);
+  draw();
+})();
+
+/* ---- 図 13.2: 正十七角形 ---- */
+(function () {
+  var svg = document.getElementById("hept-svg"), K = document.getElementById("hept-k"), verdict = document.getElementById("hept-verdict");
+  var TEXT = [
+    "1 以外の 16 個の頂点の和は −1 で、有理数である。",
+    "和 a と a′ は y² + y − 4 = 0 の解で、a = (−1 + √17)/2 ≈ 1.5616、a′ ≈ −2.5616。",
+    "a に属する 8 個を分けた和は、y² − ay − 1 = 0 の解で、b ≈ 2.0495 と −0.4879。",
+    "b に属する 4 個を分けた和は、y² − by + b′ = 0（b′ ≈ 0.3442）の解で、c = 2cos(2π/17) ≈ 1.8650 と 0.1845。",
+    "最後に、ζ と 1/ζ は y² − cy + 1 = 0 の解である。平方根を 4 回使って、頂点 1 に着いた。"
+  ];
+  function group(d) { var h = [], k, r, i; for (k = 1; k < 17; k++) { r = 1; for (i = 0; i < d; i++) r = r * k % 17; if (r === 1) h.push(k); } return h; }
+  function draw() {
+    var s = +K.value, H = group(16 >> s), P = s ? group(16 >> (s - 1)) : H, pts = [], k, out = '<rect class="panel" x="1" y="1" width="598" height="338" stroke-width="1"/>';
+    for (k = 0; k < 17; k++) { var t = 2 * Math.PI * k / 17; pts.push([300 + 128 * Math.cos(t), 170 - 128 * Math.sin(t), 300 + 153 * Math.cos(t), 175 - 153 * Math.sin(t)]); }
+    out += '<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '" style="fill:var(--shade);fill-opacity:.35;stroke:var(--muted);stroke-width:1.4"/><line class="line-muted" x1="130" y1="170" x2="470" y2="170" stroke-width="1"/>';
+    pts.forEach(function (p, k) {
+      var on = H.indexOf(k) >= 0, half = !on && P.indexOf(k) >= 0;
+      out += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (on || half ? 8.5 : 4) + '" style="fill:var(' + (on ? "--accent" : "--surface") + ");stroke:var(" + (on ? "--accent" : half ? "--accent-2" : "--muted") + ");stroke-width:" + (half ? 2.8 : 1.6) + '"/>' +
+        '<text x="' + p[2].toFixed(1) + '" y="' + (p[3] - (k ? 0 : 12)).toFixed(1) + '" font-size="15" text-anchor="middle"' + (on || half ? ' font-weight="700"' : ' class="muted"') + ">" + k + "</text>";
+    });
+    svg.innerHTML = out;
+    document.getElementById("hept-kv").textContent = s;
+    verdict.textContent = "1 を含む組は {" + H.join(", ") + "}。" + TEXT[s];
+  }
+  K.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 13.4: 素数を法とする分解の型 ---- */
+(function () {
+  var F = document.getElementById("frob-f"), N = document.getElementById("frob-n"), box = document.getElementById("frob-box"), verdict = document.getElementById("frob-verdict");
+  /* f: 低い次数からの係数。g: 巡回置換の型ごとの要素の個数 */
+  var TYPES = ["1+1+1+1+1", "2+1+1+1", "2+2+1", "3+1+1", "3+2", "4+1", "5"];
+  var DATA = [
+    { f: [-1, -1, 0, 0, 0, 1], g: [1, 10, 15, 20, 20, 30, 24], t: "ガロア群は S₅ で、位数は 120 である。群には 7 つの型がすべてあるが、少ない型は、素数を増やさないと現れない。" },
+    { f: [-2, 0, 0, 0, 0, 1], g: [1, 0, 5, 0, 0, 10, 4], t: "ガロア群の位数は 20 で、可解である。現れない型が 3 つある。" },
+    { f: [1, 3, -3, -4, 1, 1], g: [1, 0, 0, 0, 0, 0, 4], t: "ガロア群は位数 5 の巡回群である。1 次式に分かれるか、まったく分かれないかの、どちらかしかない。" }
+  ];
+  function trim(a) { while (a.length && !a[a.length - 1]) a.pop(); return a; }
+  function inv(a, p) { var r = 1, e = p - 2; a %= p; while (e) { if (e & 1) r = r * a % p; a = a * a % p; e >>= 1; } return r; }
+  function mod(a, f, p) {
+    a = trim(a.slice());
+    var c = inv(f[f.length - 1], p);
+    while (a.length >= f.length) {
+      var q = a[a.length - 1] * c % p, s = a.length - f.length;
+      for (var i = 0; i < f.length; i++) a[s + i] = (a[s + i] + p * p - q * f[i]) % p;
+      trim(a);
+    }
+    return a;
+  }
+  function mul(a, b, f, p) {
+    var r = [], i, j;
+    for (i = 0; i < a.length + b.length; i++) r.push(0);
+    for (i = 0; i < a.length; i++) for (j = 0; j < b.length; j++) r[i + j] = (r[i + j] + a[i] * b[j]) % p;
+    return mod(r, f, p);
+  }
+  function gcd(a, b, p) { a = trim(a.slice()); b = trim(b.slice()); while (b.length) { var t = mod(a, b, p); a = b; b = t; } return a; }
+  function frob(h, f, p) { var r = [1], e = p; while (e) { if (e & 1) r = mul(r, h, f, p); h = mul(h, h, f, p); e >>= 1; } return r; }
+  function type(c, p) {
+    var f = c.map(function (x) { return (x % p + p) % p; }), d = f.slice(1).map(function (x, i) { return x * (i + 1) % p; });
+    if (gcd(f, d, p).length !== 1) return null;                        /* 重根がある */
+    function common(h) { h = h.slice(); while (h.length < 2) h.push(0); h[1] = (h[1] + p - 1) % p; h = trim(h); return h.length ? gcd(f, h, p).length - 1 : 5; }
+    var h = frob([0, 1], f, p), n1 = common(h), n2 = common(frob(h, f, p)) - n1, rest = 5 - n1 - n2, t = [], i;
+    if (rest) t.push(rest);
+    for (i = 0; i < n2; i += 2) t.push(2);
+    for (i = 0; i < n1; i++) t.push(1);
+    return t.join("+");
+  }
+  var cache = [[], [], []], primes = [], next = 2;
+  function prime(i) { while (primes.length <= i) { if (primes.every(function (q) { return next % q; })) primes.push(next); next++; } return primes[i]; }
+  function draw() {
+    var k = +F.value, n = +N.value, D = DATA[k], C = cache[k], count = {}, order = D.g.reduce(function (a, b) { return a + b; }), i = C.length ? C[C.length - 1][2] + 1 : 0;
+    for (; C.length < n; i++) { var p = prime(i), t = type(D.f, p); if (t) C.push([p, t, i]); }
+    C.slice(0, n).forEach(function (c) { count[c[1]] = (count[c[1]] || 0) + 1; });
+    function pct(x) { return (100 * x).toFixed(1) + "%"; }
+    function bar(x, c) { return '<span class="b" style="width:' + (190 * x).toFixed(0) + "px;background:var(" + c + ')"></span>'; }
+    box.innerHTML = "<table><thead><tr><th>次数の組</th><th>素数の個数</th><th>素数の割合</th><th></th><th>群での割合</th></tr></thead><tbody>" + TYPES.map(function (t, j) {
+      var a = (count[t] || 0) / n, b = D.g[j] / order;
+      return "<tr><td>" + t.replace(/\+/g, " + ") + "</td><td>" + (count[t] || 0) + "</td><td>" + pct(a) + '</td><td class="bar">' + bar(a, "--accent") + bar(b, "--accent-2") + "</td><td>" + pct(b) + "</td></tr>";
+    }).join("") + "</tbody></table>";
+    document.getElementById("frob-nv").textContent = n;
+    verdict.textContent = C[n - 1][0] + " までの " + n + " 個の素数（上の棒が素数、下の棒が群）。" + D.t;
+  }
+  F.addEventListener("change", draw);
+  N.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
