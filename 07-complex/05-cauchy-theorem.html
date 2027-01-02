@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第5章 コーシーの積分定理 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="正則関数を閉曲線に沿って積分すると、その曲線を領域の中で 1 点まで縮められるなら、値は 0 になる。これがコーシーの積分定理で、複素解析のほとんどの結果の源である。この章では、微分できることだけを使って、まず三角形の縁で証明する。">
+<link rel="canonical" href="https://math.kittttttan.info/07-complex/05-cauchy-theorem.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第5章 コーシーの積分定理 | 数学ノート">
+<meta property="og:description" content="正則関数を閉曲線に沿って積分すると、その曲線を領域の中で 1 点まで縮められるなら、値は 0 になる。これがコーシーの積分定理で、複素解析のほとんどの結果の源である。この章では、微分できることだけを使って、まず三角形の縁で証明する。">
+<meta property="og:url" content="https://math.kittttttan.info/07-complex/05-cauchy-theorem.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #lift-svg,
+  #move-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #lift label,
+  #move label {
+    min-width: 6rem;
+  }
+  #lift input,
+  #move input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #lift output,
+  #move output {
+    min-width: 3.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">複素解析</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 正則なら、原始関数があるか</a></li>
+  <li><a href="#history">2 歴史: 仮定を 1 つ外すまで</a></li>
+  <li><a href="#triangle">3 三角形の縁に沿う積分</a></li>
+  <li><a href="#star">4 星形の領域</a></li>
+  <li><a href="#homotopy">5 曲線を変形する</a></li>
+  <li><a href="#simply">6 単連結な領域と、対数の存在</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">複素解析 第 5 章</p>
+  <h1>コーシーの積分定理</h1>
+  <p class="subtitle">正則なら、道を変えても値は変わらない</p>
+  <p class="lead">
+    正則関数を閉曲線に沿って積分すると、その曲線を領域の中で 1 点まで縮められるなら、値は 0 になる。これがコーシーの積分定理で、複素解析のほとんどの結果の源である。この章では、微分できることだけを使って、まず三角形の縁で証明する。次に、星形の領域、さらに曲線の変形へと広げる。最後に、穴のない領域では、どの正則関数にも原始関数があり、対数や平方根も自由にとれることを示す。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>三角形の縁に沿う積分が 0 になることを、微分の定義から証明できる</li>
+      <li>星形の領域で、正則関数の原始関数を作れる</li>
+      <li>積分路を取りかえて、実数の積分を求められる</li>
+      <li>曲線を変形して、積分を簡単な円の上の積分に直せる</li>
+      <li>領域が単連結かどうかを判断し、対数や平方根の存在を示せる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 正則なら、原始関数があるか</h2>
+
+<p>
+  前の章で、閉曲線に沿う積分がいつも 0 になることと、原始関数があることは同じだと分かった（定理 4.10）。しかし、$e^{z^2}$ に原始関数があるかどうかは、この定理だけでは判断できない。すべての閉曲線を調べることは、できないからである。</p>
+<p>
+  手がかりは、グリーンの定理にある。$f = u + iv$ とすると、$\oint f\,dz$ の実部は $u\,dx - v\,dy$ の積分、虚部は $v\,dx + u\,dy$ の積分だった。グリーンの定理で面積分に直すと、中身は $-v_x - u_y$ と $u_x - v_y$ になる。コーシー・リーマンの方程式 $u_x = v_y$, $u_y = -v_x$ は、<strong>この 2 つがちょうど 0 になる</strong>という式である。</p>
+
+<div class="box thm" id="thm-c1">
+  <p class="box-title"><span class="box-kind">定理 5.1</span>導関数が連続な場合</p>
+  <p>$K$ を「解析 II」第 9 章の意味のよい図形とし、$f$ は、$K$ を含む開集合で正則で、$f'$ も連続とする。$K$ の境界に沿う $f$ の積分は 0 である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f' = u_x + iv_x = v_y - iu_y$ が連続なので、$u$ と $v$ は $C^1$ 級である。よって、グリーンの定理（「解析 II」の定理 9.11）が使え、定理 2.4 により次のようになる。</p>
+  $$\oint_{\partial K} f\,dz = \iint_K (-v_x - u_y)\,dx\,dy + i\iint_K (u_x - v_y)\,dx\,dy = 0$$
+  <p><span class="qed">∎</span></p>
+</div>
+
+<p>ほとんど 1 行で終わった。しかし、2 つの問いが残る。</p>
+<ul>
+  <li>正則の定義は、各点で微分できることだけである。$f'$ が連続だという仮定は、外せるのか。</li>
+  <li>$\frac{1}{z}$ の例があるので、どんな閉曲線でもよいわけではない。どんな領域の、どんな閉曲線ならよいのか。</li>
+</ul>
+<p>
+  1 つめは、細かい注文に見えるかもしれない。しかし、この仮定が外れるかどうかで、理論の土台が変わる。外せれば、<strong>正則関数の導関数は、実はいつも連続で、それ自身が正則である</strong>ことまで、次の章で証明できる。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 仮定を 1 つ外すまで</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1825 年</time>
+    コーシーが、2 点を結ぶ道を少しずつ変えても、積分の値は変わらないと論じる。</li>
+  <li>
+    <time>1851 年</time>
+    リーマンが、学位論文でグリーンの公式の証明を発表する。</li>
+  <li>
+    <time>1875 年</time>
+    ブリオとブーケが、導関数の連続性を仮定しない証明を出版する。星形の領域から始める方針だったが、途中に誤りがあった。</li>
+  <li>
+    <time>1884 年</time>
+    グルサが、より簡単で厳密な証明を発表する。導関数の連続性は、まだ仮定していた。</li>
+  <li>
+    <time>1900 年</time>
+    グルサが、連続性の仮定を外した証明を発表する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>何を仮定しているのか</p>
+  <p>
+    コーシーは、扱う関数の導関数が連続だと、いつも考えていた。しかも、そのことをはっきり書かず、ただ「関数」とか「連続な関数」と呼んでいた。半世紀後、ブリオとブーケは、この仮定のない証明を試みる。ところが、彼らは差の商が導関数に近づく速さを、どの点でも同じだと思い込んでいた。各点で微分できるというだけでは、速さはそろわない。</p>
+  <p>
+    グルサは、1884 年の証明を、オズグッドの求めに応じて 1900 年に補い、仮定を外すことに成功した。微分できることだけから出発する、最初の正しい証明とみなされている。この章の第 3 節で、同じ考えによる証明を、三角形を使って述べる。鍵は、速さをそろえようとせず、<strong>悪い場所をどこまでも追いつめる</strong>ことである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="triangle"><span class="sec-no">3</span>三角形の縁に沿う積分</h2>
+
+<p>
+  3 点 $a, b, c$ を頂点とする三角形 $\Delta$ というときは、周だけでなく内部も含める。3 点が一直線上にあって、つぶれていてもよい。$a \to b \to c \to a$ と進む閉曲線に沿う積分を、$\oint_{\partial\Delta}$ と書く。</p>
+
+<div class="box thm" id="thm-goursat">
+  <p class="box-title"><span class="box-kind">定理 5.2</span>グルサの定理</p>
+  <p>$f$ を開集合 $D$ の上の正則関数とする。$D$ に含まれるどの三角形 $\Delta$ についても、次が成り立つ。</p>
+  $$\oint_{\partial\Delta} f(z)\,dz = 0$$
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 265" width="600" role="img" aria-label="三角形を 4 つに分け、1 つを選んで、さらに分けていく"><path class="c1" fill="none" stroke-width="2.4" d="M30 240L270 215L130 35Z"/><path class="line-muted" fill="none" stroke-width="1.5" d="M150 227.5L200 125L80 137.5Z"/><path class="c2" fill="none" stroke-width="1.5" d="M45.9 229.3L132.3 220.3L81.9 155.5Z"/><polygon class="f2" points="95,224.1 85.6,229.7 84.6,220.7"/><polygon class="f2" points="103.4,183.1 113.1,188.3 106,193.8"/><polygon class="f2" points="61.2,197.8 61.6,186.8 69.7,190.7"/><path class="c2" fill="none" stroke-width="1.5" d="M165.9 216.8L252.3 207.8L201.9 143Z"/><polygon class="f2" points="215,211.6 205.6,217.2 204.6,208.2"/><polygon class="f2" points="223.4,170.6 233.1,175.8 226,181.3"/><polygon class="f2" points="181.2,185.3 181.6,174.3 189.7,178.2"/><path class="c2" fill="none" stroke-width="1.5" d="M95.9 126.8L182.3 117.8L131.9 53Z"/><polygon class="f2" points="145,121.6 135.6,127.2 134.6,118.2"/><polygon class="f2" points="153.4,80.6 163.1,85.8 156,91.3"/><polygon class="f2" points="111.2,95.3 111.6,84.3 119.7,88.2"/><path class="c2" fill="none" stroke-width="1.5" d="M184.1 135.7L97.7 144.7L148.1 209.5Z"/><polygon class="f2" points="135,140.9 144.4,135.3 145.4,144.3"/><polygon class="f2" points="126.6,181.9 116.9,176.7 124,171.2"/><polygon class="f2" points="168.8,167.2 168.4,178.2 160.3,174.3"/><path class="c1" fill="none" stroke-width="2.4" d="M340 240L580 215L440 35Z"/><path class="line-muted" fill="none" stroke-width="1" d="M460 227.5L510 125L390 137.5Z"/><polygon points="460,227.5 580,215 510,125" style="fill:var(--shade);opacity:.55"/><path class="c1" fill="none" stroke-width="1.8" d="M460 227.5L580 215L510 125Z"/><path class="line-muted" fill="none" stroke-width="1" d="M520 221.2L545 170L485 176.2Z"/><polygon points="545,170 485,176.2 520,221.2" style="fill:var(--shade);opacity:.55"/><path class="c1" fill="none" stroke-width="1.8" d="M545 170L485 176.2L520 221.2Z"/><path class="line-muted" fill="none" stroke-width="1" d="M515 173.1L502.5 198.8L532.5 195.6Z"/><polygon points="532.5,195.6 502.5,198.8 520,221.2" style="fill:var(--shade);opacity:.55"/><path class="c1" fill="none" stroke-width="1.8" d="M532.5 195.6L502.5 198.8L520 221.2Z"/><path class="line-muted" fill="none" stroke-width="1" d="M517.5 197.2L511.2 210L526.2 208.4Z"/><polygon points="532.5,195.6 517.5,197.2 526.2,208.4" style="fill:var(--shade);opacity:.55"/><path class="c1" fill="none" stroke-width="1.2" d="M532.5 195.6L517.5 197.2L526.2 208.4Z"/><path class="line-muted" fill="none" stroke-width="1" d="M525 196.4L521.9 202.8L529.4 202Z"/><polygon points="521.9,202.8 529.4,202 525,196.4" style="fill:var(--shade);opacity:.55"/><path class="c1" fill="none" stroke-width="1.2" d="M521.9 202.8L529.4 202L525 196.4Z"/><circle class="f2" cx="525.4" cy="200.4" r="3.5"/><line class="line-muted" x1="529.4" y1="195.4" x2="560" y2="70" stroke-width="1"/><text x="568" y="66" font-size="17" text-anchor="middle">c</text><text x="380" y="110" font-size="17" text-anchor="middle">Δ</text><text x="70" y="110" font-size="17" text-anchor="middle">Δ</text></svg></div>
+  <figcaption>
+    <b>図 5.1</b>左: 各辺の中点で 4 つに分ける。内側の辺は、逆向きに 2 度通るので打ち消し合う。右: 積分の大きい三角形を選び続けると、1 点 $c$ に縮まる。</figcaption>
+</figure>
+
+<div class="proof">
+  <p class="proof-plan">方針: 三角形を 4 つに分けて、積分の絶対値がいちばん大きいものを選ぶ。くり返すと 1 点に縮まる。その点の近くでは $f$ はほぼ 1 次式で、1 次式の積分は 0 である。誤差が、分けた回数に見合うほど小さいことを確かめる。</p>
+  <p>
+    <span class="proof-head">証明</span>$I = \left|\oint_{\partial\Delta} f\,dz\right|$ とし、$\Delta$ の周の長さを $\ell$ とする。各辺の中点を結んで、$\Delta$ を 4 つの三角形に分け、どれも同じ向きに回る。内側の辺の上の積分は打ち消し合うので、4 つの積分の和は、もとの積分に等しい。よって、4 つのうちの少なくとも 1 つは、積分の絶対値が $\frac{I}{4}$ 以上である。それを $\Delta_1$ とする。$\Delta_1$ を同じように分けて $\Delta_2$ を選び、これをくり返すと、次を満たす三角形の列 $\Delta \supset \Delta_1 \supset \Delta_2 \supset \cdots$ ができる。</p>
+  $$\left|\oint_{\partial\Delta_n} f\,dz\right| \ge \frac{I}{4^n}, \qquad (\Delta_n \text{ の周の長さ}) = \frac{\ell}{2^n}$$
+  <p>
+    $\Delta_n$ から点 $z_n$ を 1 つずつ選ぶ。三角形の 2 点の距離は周の長さ以下なので、$m \ge n$ なら $|z_m - z_n| \le \frac{\ell}{2^n}$ である。よって $(z_n)$ はコーシー列で、収束する（定理 1.9）。極限を $c$ とする。$\Delta_n$ は閉集合で、$z_n$ から先の点をすべて含むので、$c$ はどの $\Delta_n$ にも属する。とくに $c \in D$ である。</p>
+  <p>$f$ は $c$ で微分できる。$\varepsilon \gt 0$ を任意にとると、$\delta \gt 0$ があって、$|z - c| \lt \delta$ のとき、</p>
+  $$f(z) = f(c) + f'(c)(z - c) + r(z), \qquad |r(z)| \le \varepsilon|z - c|$$
+  <p>
+    となる。$\frac{\ell}{2^n} \lt \delta$ となる $n$ をとる。1 次式 $f(c) + f'(c)(z - c)$ には原始関数があるので、$\partial\Delta_n$ に沿う積分は 0 である。$\Delta_n$ の上では $|z - c| \le \frac{\ell}{2^n}$ なので、長さによる評価（定理 4.6）により、</p>
+  $$\frac{I}{4^n} \le \left|\oint_{\partial\Delta_n} f\,dz\right| = \left|\oint_{\partial\Delta_n} r\,dz\right| \le \varepsilon \cdot \frac{\ell}{2^n} \cdot \frac{\ell}{2^n} = \frac{\varepsilon\ell^2}{4^n}$$
+  <p>となる。よって $I \le \varepsilon\ell^2$ である。$\varepsilon$ は任意なので、$I = 0$ である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  両辺の $4^n$ が、ちょうど打ち消し合った。積分は面積に比例して小さくなり、誤差は「周の長さの 2 乗」に $\varepsilon$ を掛けた分だけ、さらに小さい。$f'$ の連続性は、どこにも使っていない。点 $c$ の 1 か所で微分できることだけを使った。</p>
+<p>次の小さな拡張は、次の章で決定的な役割をもつ。</p>
+
+<div class="box thm" id="thm-except">
+  <p class="box-title"><span class="box-kind">定理 5.3</span>1 点の例外は許される</p>
+  <p>$f$ は開集合 $D$ で連続で、1 点 $p \in D$ を除いて正則とする。このときも、$D$ に含まれるどの三角形 $\Delta$ についても、$\displaystyle\oint_{\partial\Delta} f(z)\,dz = 0$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$p \notin \Delta$ なら、$D \setminus \{p\}$ に定理 5.2 を使えばよい。$p$ が $\Delta$ の頂点のときは、$p$ から出る 2 辺の上に、$p$ に近い点 $x$, $y$ をとる。$\Delta$ は、三角形 $p, x, y$ と、$p$ を含まない 2 つの三角形に分かれる。あとの 2 つに沿う積分は 0 なので、もとの積分は、小さい三角形に沿う積分に等しい。$f$ は $\Delta$ の上で有界なので、$x, y \to p$ とすると、長さによる評価により、これは 0 に近づく。もとの積分は $x$, $y$ によらないので、0 である。</p>
+  <p>
+    $p$ が $\Delta$ のほかの点なら、$p$ と 3 頂点を結んで 3 つの三角形に分ける（つぶれたものがあってもよい）。どれも $p$ を頂点とするので、積分は 0 である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="star"><span class="sec-no">4</span>星形の領域</h2>
+
+<p>三角形で 0 になれば、原始関数を作れる。1 点からまっすぐ積分すればよいのである。</p>
+
+<div class="box def" id="def-star">
+  <p class="box-title"><span class="box-kind">定義 5.4</span>星形</p>
+  <p>開集合 $D$ に点 $a$ があって、すべての $z \in D$ について、線分 $[a, z]$ が $D$ に含まれるとき、$D$ を、$a$ を中心とする<span class="term">星形</span>の領域という。</p>
+</div>
+
+<p>円板、半平面、長方形の内部、平面全体は星形である。0 以下の実数を除いた $D_0$ も、1 を中心とする星形である。</p>
+
+<div class="box thm" id="thm-star">
+  <p class="box-title"><span class="box-kind">定理 5.5</span>星形の領域のコーシーの積分定理</p>
+  <p>$D$ を星形の領域とする。$f$ は $D$ で正則、または、$D$ で連続で 1 点を除いて正則とする。このとき、$f$ は $D$ の上に原始関数をもち、$D$ の中のどの閉曲線 $\gamma$ についても $\displaystyle\oint_\gamma f(z)\,dz = 0$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$D$ の中心を $a$ とし、$F(z) = \int_{[a, z]} f(\zeta)\,d\zeta$ とおく。$z \in D$ に対し、$|h|$ を、線分 $[z, z + h]$ が $D$ に含まれるほど小さくとる。3 点 $a$, $z$, $z + h$ を頂点とする三角形は、$a$ と $[z, z + h]$ の点を結ぶ線分を合わせたものなので、$D$ に含まれる。定理 5.2 または定理 5.3 により、その縁に沿う積分は 0 なので、</p>
+  $$F(z + h) - F(z) = \int_{[z, z+h]} f(\zeta)\,d\zeta$$
+  <p>である。ここから先は、定理 4.10 の証明とまったく同じで、$F'(z) = f(z)$ となる。後半は、定理 4.10 による。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 500 300" width="500" role="img" aria-label="星形の領域と、中心 a、点 z、点 z + h を結ぶ三角形"><polygon class="line-muted" stroke-width="1.5" stroke-dasharray="5 4" style="fill:var(--shade)" points="472.1,124.6 347.9,85.6 280.2,9.4 182.8,71.6 46.6,88.5 110.5,166 94.1,252.6 231,238.3 357.1,274.9 377.7,188.6"/><line class="c1" x1="250" y1="150" x2="361.1" y2="121.3" stroke-width="2.2"/><line class="c1" x1="250" y1="150" x2="387.7" y2="139.2" stroke-width="2.2"/><line class="c2" x1="361.1" y1="121.3" x2="387.7" y2="139.2" stroke-width="3"/><circle class="f1" cx="250" cy="150" r="5"/><circle class="f1" cx="361.1" cy="121.3" r="5"/><circle class="f2" cx="387.7" cy="139.2" r="5"/><text x="236" y="156" font-size="17" text-anchor="middle">a</text><text x="357.1" y="109.3" font-size="17" text-anchor="middle">z</text><text x="397.7" y="145.2" font-size="16" text-anchor="start">z + h</text><text x="210" y="198" font-size="17" text-anchor="middle">D</text></svg></div>
+  <figcaption>
+    <b>図 5.2</b>星形の領域での原始関数。中心 $a$ からは、どの点もまっすぐに見通せる。三角形の縁の積分が 0 なので、$F(z + h)$ と $F(z)$ の差は、短い辺の上の積分になる。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-entire">
+  <p class="box-title"><span class="box-kind">例 5.6</span>原始関数があると分かる</p>
+  <ul>
+    <li>$\mathbb{C}$ は星形なので、$e^{z^2}$ には、$\mathbb{C}$ 全体での原始関数がある。式で書けるかどうかとは、関係がない。$\int_0^z e^{\zeta^2}d\zeta$ が、その 1 つである。</li>
+    <li>$\frac{1}{z}$ は $D_0$ で正則なので、$D_0$ の上に原始関数がある。実際、$\operatorname{Log} z$ である。</li>
+    <li>$|z| = 1$ に沿う $\frac{e^z}{z - 2}$ の積分は 0 である。この関数は、星形の領域 $|z| \lt 2$ で正則だからである。</li>
+  </ul>
+</div>
+
+<p>積分定理は、実数の積分を求める道具にもなる。もとの道より計算しやすい道に、取りかえるのである。</p>
+
+<div class="box ex" id="ex-gauss">
+  <p class="box-title"><span class="box-kind">例 5.7</span>$e^{-x^2}\cos 2bx$ の積分</p>
+  <p>$b$ を実数とする。$f(z) = e^{-z^2}$ を、$-R$, $R$, $R + bi$, $-R + bi$ を頂点とする長方形の縁に沿って積分する。$f$ は $\mathbb{C}$ で正則なので、値は 0 である。つまり、次が成り立つ。</p>
+  $$\int_{-R}^{R} e^{-(x+bi)^2}\,dx = \int_{-R}^{R} e^{-x^2}\,dx + (\text{縦の 2 辺の積分})$$
+  <p>
+    縦の辺 $z = \pm R + iy$ の上では、$|f(z)| = e^{-R^2+y^2} \le e^{-R^2+b^2}$ である。辺の長さは $|b|$ なので、縦の積分は、$R \to \infty$ で 0 に近づく。「解析 II」の定理 8.13 により、右辺の極限は $\sqrt{\pi}$ である。左辺の中身は $e^{b^2}e^{-x^2}(\cos 2bx - i\sin 2bx)$ で、$\sin$ の部分は奇関数なので消える。よって、</p>
+  $$\int_{-\infty}^{\infty} e^{-x^2}\cos 2bx\,dx = \sqrt{\pi}\,e^{-b^2}$$
+  <p>となる。<strong>積分路を上に $b$ だけ持ち上げたこと</strong>が、計算のすべてである。</p>
+</div>
+
+<div class="widget" id="lift">
+  <p class="widget-title"><span class="tag">図 5.3 操作できます</span>積分路を持ち上げる</p>
+  <p class="note">左は長方形の縁。右は、縁を反時計回りに進みながら $e^{-z^2}\Delta z$ をつないだもの。茶色は、上の辺に当たる部分である。</p>
+  <div class="row">
+    <label for="lift-b">高さ $b$</label><input type="range" id="lift-b" min="0" max="12" step="1" value="8"><output id="lift-b-out" for="lift-b"></output>
+  </div>
+  <div class="row">
+    <label for="lift-r">半分の幅 $R$</label><input type="range" id="lift-r" min="5" max="30" step="1" value="12"><output id="lift-r-out" for="lift-r"></output>
+  </div>
+  <svg id="lift-svg" viewBox="0 0 600 300" role="img" aria-label="左に長方形の縁、右に積分をつないだ閉じた曲線"></svg>
+  <p class="verdict" id="lift-verdict" role="status"></p>
+</div>
+
+<p>右の曲線は、いつも閉じている。$R$ を大きくすると、縦の辺に当たる部分が縮み、上の辺の積分が $\sqrt{\pi}$ に近づいていく。</p>
+
+<!-- ================================================================ -->
+<h2 id="homotopy"><span class="sec-no">5</span>曲線を変形する</h2>
+
+<p>
+  星形でない領域では、閉曲線によって、積分が 0 になったりならなかったりする。それを決めるのは曲線の変形である。「解析 II」の定理 9.16 の考えを、導関数の連続性を仮定せずに使えるようにする。</p>
+
+<div class="box def" id="def-homotopy">
+  <p class="box-title"><span class="box-kind">定義 5.8</span>閉曲線の変形</p>
+  <p>
+    $D$ を開集合とし、$\gamma_0, \gamma_1 : [0, 1] \to D$ を閉曲線とする。連続写像 $H : [0, 1] \times [0, 1] \to D$ があって、次を満たすとき、$\gamma_0$ は $D$ の中で $\gamma_1$ に<span class="term">連続的に変形できる</span>という。</p>
+  $$H(t, 0) = \gamma_0(t), \quad H(t, 1) = \gamma_1(t), \quad H(0, s) = H(1, s)$$
+  <p>$\gamma_1$ が 1 点にとどまる曲線のとき、$\gamma_0$ は $D$ の中で 1 点に縮められるという。</p>
+</div>
+
+<p>$s$ を時刻とみれば、輪ゴムが $D$ の中を動いていく様子である。途中で $D$ の外に出てはいけない。</p>
+
+<div class="box thm" id="thm-homotopy">
+  <p class="box-title"><span class="box-kind">定理 5.9</span>コーシーの積分定理（変形による形）</p>
+  <p>$f$ を開集合 $D$ の上の正則関数とする。閉曲線 $\gamma_0$ が、$D$ の中で $\gamma_1$ に連続的に変形できるなら、次が成り立つ。</p>
+  $$\oint_{\gamma_0} f(z)\,dz = \oint_{\gamma_1} f(z)\,dz$$
+  <p>とくに、$D$ の中で 1 点に縮められる閉曲線に沿う積分は、0 である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 変形を小さな升目に分ける。1 つの升目の像は小さな円板に収まり、円板は星形なので、その中では積分が 0 である。</p>
+  <p>
+    <span class="proof-head">証明</span>$H$ の像 $K$ は、$D$ に含まれるコンパクト集合なので、$\delta \gt 0$ があって、$K$ のどの点を中心とする半径 $\delta$ の円板も $D$ に含まれる。$H$ は一様連続なので、$N$ を大きくとって $[0, 1] \times [0, 1]$ を 1 辺 $\frac{1}{N}$ の升目に分けると、各升目の像は、$p_{j,k} = H\left(\frac{j}{N}, \frac{k}{N}\right)$ を左下の角の像として、円板 $D(p_{j,k}, \delta)$ に収まる。</p>
+  <p>
+    $\sigma_k$ を、$p_{0,k}, p_{1,k}, \dots, p_{N,k}$ を順に結ぶ折れ線とする。$p_{0,k} = p_{N,k}$ なので、閉曲線である。四角形 $p_{j,k} \to p_{j+1,k} \to p_{j+1,k+1} \to p_{j,k+1} \to p_{j,k}$ は 1 つの円板に収まるので、定理 5.5 により、これに沿う $f$ の積分は 0 である。$k$ を固定して $j$ について足すと、となり合う四角形の共通の辺は打ち消し合い、両端の辺も $H(0, s) = H(1, s)$ により打ち消し合う。残るのは $\sigma_k$ と $\sigma_{k+1}$ の積分の差なので、2 つは等しい。よって、$\sigma_0$ と $\sigma_N$ の積分は等しい。</p>
+  <p>
+    最後に、$\gamma_0$ の $\frac{j}{N} \le t \le \frac{j+1}{N}$ の部分と、その両端を結ぶ線分は、同じ円板に収まるので、積分は等しい。$j$ について足すと、$\gamma_0$ と $\sigma_0$ の積分は等しい。$\gamma_1$ と $\sigma_N$ についても同じである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="widget" id="move">
+  <p class="widget-title"><span class="tag">図 5.4 操作できます</span>閉曲線を動かして、積分を見る</p>
+  <p class="note">$f(z) = \dfrac{1}{z + 1} + \dfrac{2}{z - 1}$ を、反時計回りの閉曲線に沿って積分する。小さい丸で示した $-1$ と 1 では、$f$ は定義されない。</p>
+  <div class="row">
+    <label for="move-x">左右の位置</label><input type="range" id="move-x" min="-25" max="25" step="1" value="-10"><output id="move-x-out" for="move-x"></output>
+  </div>
+  <div class="row">
+    <label for="move-r">大きさ</label><input type="range" id="move-r" min="3" max="16" step="1" value="8"><output id="move-r-out" for="move-r"></output>
+  </div>
+  <div class="row">
+    <label for="move-w">ゆがみ</label><input type="range" id="move-w" min="0" max="6" step="1" value="3"><output id="move-w-out" for="move-w"></output>
+  </div>
+  <svg id="move-svg" viewBox="0 0 600 300" role="img" aria-label="2 つの除かれた点と、動かせる閉曲線"></svg>
+  <p class="verdict" id="move-verdict" role="status"></p>
+</div>
+
+<p>
+  位置、大きさ、ゆがみを変えても、値はまったく変わらない。変わるのは、曲線が $-1$ か 1 を越えた瞬間だけである。$-1$ を囲むと $2\pi i$、1 を囲むと $4\pi i$、両方なら $6\pi i$ になる。積分の値は、曲線の形ではなく、<strong>何を囲んでいるか</strong>で決まっている。</p>
+
+<div class="box thm" id="thm-circles">
+  <p class="box-title"><span class="box-kind">定理 5.10</span>円の取りかえ</p>
+  <p>$|a - b| + \rho \lt r$ とする。つまり、円 $|z - b| = \rho$ が、円 $|z - a| = r$ の内側にある。$f$ が、2 つの円と、その間の部分を含む開集合で正則なら、次が成り立つ。</p>
+  $$\oint_{|z-a|=r} f(z)\,dz = \oint_{|z-b|=\rho} f(z)\,dz$$
+  <p>小さい円の内側では、$f$ は正則でなくても、定義されていなくてもよい。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$0 \le s \le 1$ に対し、$c_s = (1 - s)a + sb$, $r_s = (1 - s)r + s\rho$ とし、$H(t, s) = c_s + r_se^{2\pi it}$ とする。$s = 0$ で大きい円、$s = 1$ で小さい円になる。途中の円が、2 つの円の間にあることを確かめればよい。</p>
+  <p>
+    $|H(t, s) - a| \le s|b - a| + (1 - s)r + s\rho \le r$ なので、大きい円の外には出ない。また、$|H(t, s) - b| \ge r_s - (1 - s)|a - b| = \rho + (1 - s)(r - \rho - |a - b|) \ge \rho$ なので、小さい円の中にも入らない。よって、定理 5.9 が使える。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-outward">
+  <p class="box-title"><span class="box-kind">例 5.11</span>縮める、広げる</p>
+  <p>
+    <strong>縮める。</strong>$|a - z_0| \lt r$ なら、$\displaystyle\oint_{|z-z_0|=r} \frac{dz}{z - a}$ は、$a$ を中心とする小さな円の上の積分に等しく、例 4.4 により $2\pi i$ である。前の章で回転数の性質から導いた結果が、もう一度得られた。</p>
+  <p>
+    <strong>広げる。</strong>$\displaystyle\oint_{|z|=2} \frac{dz}{z^3 - 1}$ を求める。1 の 3 乗根は 3 つとも $|z| \lt 2$ にある。外側には正則でない点がないので、円を半径 $R \gt 2$ まで広げても、値は変わらない。長さによる評価により、絶対値は $\frac{2\pi R}{R^3 - 1}$ 以下である。$R \to \infty$ で 0 に近づくので、値は 0 である。部分分数に分ける必要もない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="simply"><span class="sec-no">6</span>単連結な領域と、対数の存在</h2>
+
+<div class="box def" id="def-simply">
+  <p class="box-title"><span class="box-kind">定義 5.12</span>単連結</p>
+  <p>領域 $D$ の中のどの閉曲線も、$D$ の中で 1 点に縮められるとき、$D$ は<span class="term">単連結</span>であるという。</p>
+</div>
+
+<p>
+  星形の領域は、単連結である。中心を $a$ として、$H(t, s) = (1 - s)\gamma(t) + sa$ とすれば、どの閉曲線も、線分に沿ってまっすぐ $a$ に縮む。大まかには、単連結とは<strong>穴がないこと</strong>である。</p>
+
+<div class="box thm" id="thm-simply">
+  <p class="box-title"><span class="box-kind">定理 5.13</span>単連結な領域のコーシーの積分定理</p>
+  <p>$D$ を単連結な領域とする。$D$ の上のどの正則関数 $f$ も、$D$ の上に原始関数をもつ。また、$D$ の中のどの閉曲線 $\gamma$ についても、$\displaystyle\oint_\gamma f(z)\,dz = 0$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定義 5.12 と定理 5.9 により、閉曲線に沿う積分は 0 である。定理 4.10 により、原始関数がある。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 248" width="600" role="img" aria-label="星形の領域、切り込みのある円環、円環"><path class="line-muted" stroke-width="1.5" stroke-dasharray="5 4" fill-rule="evenodd" style="fill:var(--shade)" d="M186 115L188 110.6L189.7 106.1L191 101.4L191.8 96.6L192 91.7L191.7 86.8L190.8 82.1L189.3 77.4L187.3 73.1L184.7 69L181.5 65.3L177.9 62L173.9 59.2L169.6 56.8L165 55L160.3 53.6L155.4 52.7L150.5 52.3L145.7 52.3L141 52.6L136.5 53.3L132.1 54.1L128 55.1L124.1 56.1L120.5 57.1L117.1 58.1L113.9 58.9L110.8 59.5L107.9 59.9L105 60L102.1 59.9L99.2 59.5L96.1 58.9L92.9 58.1L89.5 57.1L85.9 56.1L82 55.1L77.9 54.1L73.5 53.3L69 52.6L64.3 52.3L59.5 52.3L54.6 52.7L49.7 53.6L45 55L40.4 56.8L36.1 59.2L32.1 62L28.5 65.3L25.3 69L22.7 73.1L20.7 77.4L19.2 82.1L18.3 86.8L18 91.7L18.2 96.6L19 101.4L20.3 106.1L22 110.6L24 115L26.3 119.1L28.9 123L31.6 126.6L34.3 130L37.1 133.2L39.8 136.2L42.5 139L45 141.7L47.4 144.4L49.6 147L51.6 149.6L53.6 152.3L55.4 155.1L57.2 158L59 161L60.7 164.2L62.6 167.4L64.5 170.7L66.7 174L69 177.4L71.6 180.6L74.4 183.8L77.4 186.8L80.8 189.5L84.4 192L88.2 194.1L92.2 195.8L96.4 197L100.7 197.7L105 198L109.3 197.7L113.6 197L117.8 195.8L121.8 194.1L125.6 192L129.2 189.5L132.6 186.8L135.6 183.8L138.4 180.6L141 177.4L143.3 174L145.5 170.7L147.4 167.4L149.3 164.2L151 161L152.8 158L154.6 155.1L156.4 152.3L158.4 149.6L160.4 147L162.6 144.4L165 141.7L167.5 139L170.2 136.2L172.9 133.2L175.7 130L178.4 126.6L181.1 123L183.7 119.1Z"/><circle class="c1" cx="105" cy="115" r="38" fill="none" stroke-width="2"/><circle class="c1" cx="105" cy="115" r="25" fill="none" stroke-width="1.2"/><circle class="c1" cx="105" cy="115" r="12" fill="none" stroke-width="1.2"/><circle class="f1" cx="105" cy="115" r="3.5"/><path class="line-muted" stroke-width="1.5" stroke-dasharray="5 4" fill-rule="evenodd" style="fill:var(--shade)" d="M216.1 128.5L217.3 134.8L219 140.9L221.2 146.8L223.8 152.6L226.8 158.2L230.2 163.5L234 168.6L238.2 173.3L242.7 177.8L247.5 181.9L252.6 185.6L258 188.9L263.7 191.8L269.5 194.3L275.5 196.4L281.6 198L287.8 199.1L294.1 199.8L300.5 200L306.8 199.7L313.1 199L319.3 197.8L325.4 196.1L331.4 194L337.2 191.4L342.8 188.5L348.1 185.1L353.2 181.3L358 177.1L362.5 172.7L366.6 167.8L370.3 162.7L373.7 157.4L376.6 151.8L379.2 146L381.2 140L382.9 133.8L384.1 127.6L384.8 121.3L385 115L384.8 108.7L384.1 102.4L382.9 96.2L381.2 90L379.2 84L376.6 78.2L373.7 72.6L370.3 67.3L366.6 62.2L362.5 57.3L358 52.9L353.2 48.7L348.1 44.9L342.8 41.5L337.2 38.6L331.4 36L325.4 33.9L319.3 32.2L313.1 31L306.8 30.3L300.5 30L294.1 30.2L287.8 30.9L281.6 32L275.5 33.6L269.5 35.7L263.7 38.2L258 41.1L252.6 44.4L247.5 48.1L242.7 52.2L238.2 56.7L234 61.4L230.2 66.5L226.8 71.8L223.8 77.4L221.2 83.2L219 89.1L217.3 95.2L216.1 101.5L262 102.4L263 99.8L264.2 97.2L265.5 94.7L267 92.3L268.7 90.1L270.5 87.9L272.5 85.9L274.6 84.1L276.9 82.4L279.2 80.8L281.7 79.4L284.3 78.2L286.9 77.2L289.6 76.4L292.3 75.7L295.1 75.3L297.9 75.1L300.8 75L303.6 75.2L306.4 75.5L309.1 76.1L311.9 76.8L314.5 77.7L317.1 78.8L319.6 80.1L322 81.6L324.3 83.2L326.5 85L328.6 87L330.5 89.1L332.2 91.3L333.8 93.6L335.2 96L336.5 98.6L337.5 101.2L338.4 103.9L339.1 106.6L339.6 109.4L339.9 112.2L340 115L339.9 117.8L339.6 120.6L339.1 123.4L338.4 126.1L337.5 128.8L336.5 131.4L335.2 134L333.8 136.4L332.2 138.7L330.5 140.9L328.6 143L326.5 145L324.3 146.8L322 148.4L319.6 149.9L317.1 151.2L314.5 152.3L311.9 153.2L309.1 153.9L306.4 154.5L303.6 154.8L300.8 155L297.9 154.9L295.1 154.7L292.3 154.3L289.6 153.6L286.9 152.8L284.3 151.8L281.7 150.6L279.2 149.2L276.9 147.6L274.6 145.9L272.5 144.1L270.5 142.1L268.7 139.9L267 137.7L265.5 135.3L264.2 132.8L263 130.2L262 127.6Z"/><path class="c1" fill="none" stroke-width="2" d="M250.7 170.2L253.9 172.9L257.4 175.5L260.9 177.8L264.6 180L268.4 181.9L272.3 183.6L276.3 185.1L280.3 186.3L284.5 187.3L288.6 188.1L292.9 188.7L297.1 188.9L301.4 189L305.6 188.8L309.8 188.3L314 187.7L318.2 186.7L322.3 185.6L326.3 184.2L330.2 182.5L334.1 180.7L337.8 178.6L341.4 176.4L344.8 173.9L348.1 171.2L351.3 168.3L354.3 165.3L357.1 162.1L359.7 158.7L362.1 155.2L364.3 151.6L366.3 147.9L368.1 144L369.6 140L371 136L372.1 131.9L372.9 127.7L373.5 123.5L373.9 119.3L374 115L373.9 110.7L373.5 106.5L372.9 102.3L372.1 98.1L371 94L369.6 90L368.1 86L366.3 82.1L364.3 78.4L362.1 74.8L359.7 71.3L357.1 67.9L354.3 64.7L351.3 61.7L348.1 58.8L344.8 56.1L341.4 53.6L337.8 51.4L334.1 49.3L330.2 47.5L326.3 45.8L322.3 44.4L318.2 43.3L314 42.3L309.8 41.7L305.6 41.2L301.4 41L297.1 41.1L292.9 41.3L288.6 41.9L284.5 42.7L280.3 43.7L276.3 44.9L272.3 46.4L268.4 48.1L264.6 50L260.9 52.2L257.4 54.5L253.9 57.1L250.7 59.8L265.4 76.2L267.6 74.3L270 72.5L272.5 70.9L275.1 69.3L277.8 68L280.5 66.8L283.3 65.8L286.2 64.9L289.1 64.2L292 63.6L295 63.2L298 63L301 63L303.9 63.1L306.9 63.5L309.9 63.9L312.8 64.6L315.7 65.4L318.5 66.4L321.2 67.5L323.9 68.8L326.5 70.3L329.1 71.9L331.5 73.6L333.8 75.5L336 77.5L338.1 79.7L340.1 81.9L341.9 84.3L343.6 86.7L345.2 89.3L346.6 91.9L347.8 94.6L348.9 97.4L349.9 100.3L350.6 103.1L351.2 106.1L351.7 109L351.9 112L352 115L351.9 118L351.7 121L351.2 123.9L350.6 126.9L349.9 129.7L348.9 132.6L347.8 135.4L346.6 138.1L345.2 140.7L343.6 143.3L341.9 145.7L340.1 148.1L338.1 150.3L336 152.5L333.8 154.5L331.5 156.4L329.1 158.1L326.5 159.7L323.9 161.2L321.2 162.5L318.5 163.6L315.7 164.6L312.8 165.4L309.9 166.1L306.9 166.5L303.9 166.9L301 167L298 167L295 166.8L292 166.4L289.1 165.8L286.2 165.1L283.3 164.2L280.5 163.2L277.8 162L275.1 160.7L272.5 159.1L270 157.5L267.6 155.7L265.4 153.8Z"/><path class="c1" fill="none" stroke-width="1.2" d="M325 179.3L326.9 178.5L328.8 177.7L330.7 176.8L332.5 175.9L334.3 174.9L336.1 173.8L337.9 172.7L339.6 171.5L341.3 170.3L342.9 169L344.5 167.7L346.1 166.4L347.6 165L349.1 163.5L350.5 162L351.9 160.5L353.2 158.9L354.5 157.3L355.8 155.7L356.9 154L358.1 152.2L359.2 150.5L360.2 148.7L361.2 146.9L362.1 145L363 143.1L363.8 141.2L364.6 139.3L365.3 137.4L365.9 135.4L366.5 133.4L367 131.4L367.5 129.4L367.9 127.4L368.2 125.3L368.5 123.3L368.7 121.2L368.9 119.1L369 117.1L369 115L369 112.9L368.9 110.9L368.7 108.8L368.5 106.7L368.2 104.7L367.9 102.6L367.5 100.6L367 98.6L366.5 96.6L365.9 94.6L365.3 92.6L364.6 90.7L363.8 88.8L363 86.9L362.1 85L361.2 83.1L360.2 81.3L359.2 79.5L358.1 77.8L356.9 76L355.8 74.3L354.5 72.7L353.2 71.1L351.9 69.5L350.5 68L349.1 66.5L347.6 65L346.1 63.6L344.5 62.3L342.9 61L341.3 59.7L339.6 58.5L337.9 57.3L336.1 56.2L334.3 55.1L332.5 54.1L330.7 53.2L328.8 52.3L326.9 51.5L325 50.7L320.7 61.9L322.2 62.5L323.8 63.2L325.3 63.9L326.9 64.7L328.4 65.6L329.8 66.4L331.3 67.3L332.7 68.3L334.1 69.3L335.4 70.4L336.8 71.4L338 72.6L339.3 73.7L340.5 74.9L341.7 76.1L342.9 77.4L344 78.7L345 80.1L346.1 81.4L347 82.8L348 84.2L348.9 85.7L349.7 87.2L350.6 88.7L351.3 90.2L352 91.8L352.7 93.3L353.3 94.9L353.9 96.5L354.5 98.2L354.9 99.8L355.4 101.5L355.7 103.1L356.1 104.8L356.4 106.5L356.6 108.2L356.8 109.9L356.9 111.6L357 113.3L357 115L357 116.7L356.9 118.4L356.8 120.1L356.6 121.8L356.4 123.5L356.1 125.2L355.7 126.9L355.4 128.5L354.9 130.2L354.5 131.8L353.9 133.5L353.3 135.1L352.7 136.7L352 138.2L351.3 139.8L350.6 141.3L349.7 142.8L348.9 144.3L348 145.8L347 147.2L346.1 148.6L345 149.9L344 151.3L342.9 152.6L341.7 153.9L340.5 155.1L339.3 156.3L338 157.4L336.8 158.6L335.4 159.6L334.1 160.7L332.7 161.7L331.3 162.7L329.8 163.6L328.4 164.4L326.9 165.3L325.3 166.1L323.8 166.8L322.2 167.5L320.7 168.1Z"/><path class="c1" fill="none" stroke-width="1.2" d="M362 137.6L362.2 137.1L362.4 136.5L362.6 136L362.8 135.4L362.9 134.9L363.1 134.3L363.3 133.8L363.4 133.2L363.6 132.7L363.7 132.1L363.9 131.6L364 131L364.2 130.4L364.3 129.9L364.4 129.3L364.6 128.8L364.7 128.2L364.8 127.6L364.9 127.1L365 126.5L365.1 125.9L365.2 125.4L365.3 124.8L365.4 124.2L365.4 123.6L365.5 123.1L365.6 122.5L365.6 121.9L365.7 121.3L365.7 120.8L365.8 120.2L365.8 119.6L365.9 119L365.9 118.5L365.9 117.9L366 117.3L366 116.7L366 116.2L366 115.6L366 115L366 114.4L366 113.8L366 113.3L366 112.7L365.9 112.1L365.9 111.5L365.9 111L365.8 110.4L365.8 109.8L365.7 109.2L365.7 108.7L365.6 108.1L365.6 107.5L365.5 106.9L365.4 106.4L365.4 105.8L365.3 105.2L365.2 104.6L365.1 104.1L365 103.5L364.9 102.9L364.8 102.4L364.7 101.8L364.6 101.2L364.4 100.7L364.3 100.1L364.2 99.6L364 99L363.9 98.4L363.7 97.9L363.6 97.3L363.4 96.8L363.3 96.2L363.1 95.7L362.9 95.1L362.8 94.6L362.6 94L362.4 93.5L362.2 92.9L362 92.4L356.4 94.4L356.5 94.9L356.7 95.4L356.9 95.9L357 96.4L357.2 96.9L357.4 97.4L357.5 97.9L357.7 98.4L357.8 98.9L357.9 99.4L358.1 99.9L358.2 100.4L358.3 101L358.5 101.5L358.6 102L358.7 102.5L358.8 103L358.9 103.5L359 104L359.1 104.6L359.2 105.1L359.3 105.6L359.3 106.1L359.4 106.6L359.5 107.1L359.6 107.7L359.6 108.2L359.7 108.7L359.7 109.2L359.8 109.8L359.8 110.3L359.9 110.8L359.9 111.3L359.9 111.9L359.9 112.4L360 112.9L360 113.4L360 114L360 114.5L360 115L360 115.5L360 116L360 116.6L360 117.1L359.9 117.6L359.9 118.1L359.9 118.7L359.9 119.2L359.8 119.7L359.8 120.2L359.7 120.8L359.7 121.3L359.6 121.8L359.6 122.3L359.5 122.9L359.4 123.4L359.3 123.9L359.3 124.4L359.2 124.9L359.1 125.4L359 126L358.9 126.5L358.8 127L358.7 127.5L358.6 128L358.5 128.5L358.3 129L358.2 129.6L358.1 130.1L357.9 130.6L357.8 131.1L357.7 131.6L357.5 132.1L357.4 132.6L357.2 133.1L357 133.6L356.9 134.1L356.7 134.6L356.5 135.1L356.4 135.6Z"/><circle class="f1" cx="363" cy="115" r="3"/><path class="line-muted" stroke-width="1.5" stroke-dasharray="5 4" fill-rule="evenodd" style="fill:var(--shade)" d="M580 115L579.7 108.3L579 101.7L577.7 95.2L575.8 88.7L573.5 82.5L570.7 76.4L567.5 70.6L563.8 65L559.6 59.8L555.1 54.9L550.2 50.4L545 46.2L539.4 42.5L533.6 39.3L527.5 36.5L521.3 34.2L514.8 32.3L508.3 31L501.7 30.3L495 30L488.3 30.3L481.7 31L475.2 32.3L468.7 34.2L462.5 36.5L456.4 39.3L450.6 42.5L445 46.2L439.8 50.4L434.9 54.9L430.4 59.8L426.2 65L422.5 70.6L419.3 76.4L416.5 82.5L414.2 88.7L412.3 95.2L411 101.7L410.3 108.3L410 115L410.3 121.7L411 128.3L412.3 134.8L414.2 141.3L416.5 147.5L419.3 153.6L422.5 159.4L426.2 165L430.4 170.2L434.9 175.1L439.8 179.6L445 183.8L450.6 187.5L456.4 190.7L462.5 193.5L468.7 195.8L475.2 197.7L481.7 199L488.3 199.7L495 200L501.7 199.7L508.3 199L514.8 197.7L521.3 195.8L527.5 193.5L533.6 190.7L539.4 187.5L545 183.8L550.2 179.6L555.1 175.1L559.6 170.2L563.8 165L567.5 159.4L570.7 153.6L573.5 147.5L575.8 141.3L577.7 134.8L579 128.3L579.7 121.7L580 115ZM535 115L534.9 111.9L534.5 108.7L533.9 105.7L533 102.6L532 99.7L530.6 96.8L529.1 94.1L527.4 91.5L525.4 89L523.3 86.7L521 84.6L518.5 82.6L515.9 80.9L513.2 79.4L510.3 78L507.4 77L504.3 76.1L501.3 75.5L498.1 75.1L495 75L491.9 75.1L488.7 75.5L485.7 76.1L482.6 77L479.7 78L476.8 79.4L474.1 80.9L471.5 82.6L469 84.6L466.7 86.7L464.6 89L462.6 91.5L460.9 94.1L459.4 96.8L458 99.7L457 102.6L456.1 105.7L455.5 108.7L455.1 111.9L455 115L455.1 118.1L455.5 121.3L456.1 124.3L457 127.4L458 130.3L459.4 133.2L460.9 135.9L462.6 138.5L464.6 141L466.7 143.3L469 145.4L471.5 147.4L474.1 149.1L476.8 150.6L479.7 152L482.6 153L485.7 153.9L488.7 154.5L491.9 154.9L495 155L498.1 154.9L501.3 154.5L504.3 153.9L507.4 153L510.3 152L513.2 150.6L515.9 149.1L518.5 147.4L521 145.4L523.3 143.3L525.4 141L527.4 138.5L529.1 135.9L530.6 133.2L532 130.3L533 127.4L533.9 124.3L534.5 121.3L534.9 118.1L535 115Z"/><circle class="c2" cx="495" cy="115" r="62" fill="none" stroke-width="2.2"/><text x="105" y="235" font-size="17" text-anchor="middle">A</text><text x="300" y="235" font-size="17" text-anchor="middle">B</text><text x="495" y="235" font-size="17" text-anchor="middle">C</text></svg></div>
+  <figcaption>
+    <b>図 5.5</b>A は星形で、単連結である。B は星形ではないが、単連結である。C の円環は単連結でない。穴を囲む閉曲線は、縮めようとすると穴に引っかかる。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-regions">
+  <p class="box-title"><span class="box-kind">例 5.14</span>単連結なもの、単連結でないもの</p>
+  <ul>
+    <li><strong>$\mathbb{C} \setminus \{0\}$ と円環</strong>は、単連結でない。0 を囲む円に沿う $\frac{1}{z}$ の積分が、0 でないからである。</li>
+    <li><strong>切り込みを入れた円環</strong> $\{re^{i\theta} \mid 1 \lt r \lt 2,\ -\pi \lt \theta \lt \pi\}$ は、星形ではないが、単連結である。$e^z$ は、長方形 $0 \lt x \lt \log 2$, $-\pi \lt y \lt \pi$ をこの領域に写す同相写像で、逆写像は $\operatorname{Log}$ である。閉曲線を長方形に移して、そこで縮め、もとに戻せばよい。</li>
+    <li>同じ理由で、単連結な領域と同相な領域は、単連結である。</li>
+  </ul>
+</div>
+
+<p>第 3 章では、対数の枝を、切り込みを入れた平面の上で作った。単連結でありさえすれば、どんな形の領域でも枝を作れる。</p>
+
+<div class="box thm" id="thm-log">
+  <p class="box-title"><span class="box-kind">定理 5.15</span>対数と $n$ 乗根の存在</p>
+  <p>$D$ を単連結な領域とし、$f$ を、$D$ の上で 0 にならない正則関数とする。$f'$ は連続とする。</p>
+  <ul>
+    <li>(1) $D$ の上の正則関数 $g$ で、$e^{g(z)} = f(z)$ を満たすものがある。</li>
+    <li>(2) $n$ を正の整数とすると、$D$ の上の正則関数 $h$ で、$h(z)^n = f(z)$ を満たすものがある。</li>
+  </ul>
+  <p>とくに、0 を含まない単連結な領域の上には、対数の枝がある。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $g$ は $\frac{f'}{f}$ の原始関数のはずである。閉曲線に沿う積分が 0 になることを、曲線を $f$ で写した先の回転数から示す。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $\gamma$ を $D$ の中の閉曲線とする。$f'$ が連続なので、$f \circ \gamma$ も区分的に $C^1$ 級の閉曲線で、0 を通らない。$(f \circ \gamma)' = f'(\gamma)\gamma'$ なので、</p>
+  $$\oint_\gamma \frac{f'(z)}{f(z)}\,dz = \oint_{f \circ \gamma} \frac{dw}{w}$$
+  <p>
+    である。$H$ を、$\gamma$ を $D$ の中で 1 点に縮める変形とすると、$f \circ H$ は、$f \circ \gamma$ を $\mathbb{C} \setminus \{0\}$ の中で 1 点に縮める変形である。$\frac{1}{w}$ は $\mathbb{C} \setminus \{0\}$ で正則なので、定理 5.9 により、右辺は 0 である。よって、定理 4.10 により、$\frac{f'}{f}$ の原始関数 $G$ がある。</p>
+  <p>
+    $\left(fe^{-G}\right)' = f'e^{-G} - f \cdot \frac{f'}{f}e^{-G} = 0$ なので、$fe^{-G}$ は 0 でない定数である。それを $e^k$ と書き、$g = G + k$ とすればよい。</p>
+  <p>
+    (2) $h = e^{g/n}$ とすればよい。最後の主張は、$f(z) = z$ の場合である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  「$f'$ は連続とする」という仮定は、次の章で、いつも成り立つと分かるので、あとで消してよい。第 13 章では、この定理の (2)、つまり平方根がとれることが、リーマンの写像定理の証明を支える。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>閉曲線の上で正則なら、積分は 0 である</p>
+  <p>
+    正しくない。$\frac{1}{z}$ は単位円の上のどの点でも正則だが、積分は $2\pi i$ である。必要なのは、曲線を縮めていく途中も、ずっと正則な所を通れることである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>穴のある領域では、原始関数はない</p>
+  <p>
+    いつもそうとは限らない。$\frac{1}{z^2}$ は $\mathbb{C} \setminus \{0\}$ の上に、原始関数 $-\frac{1}{z}$ をもつ。単連結なら「どの正則関数にも」原始関数がある、というのが定理 5.13 である。単連結でなければ、関数ごとに調べることになる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>連結なら、単連結である</p>
+  <p>
+    正しくない。言葉は似ているが、別の性質である。円環は連結だが、単連結でない。連結は「どの 2 点も結べる」こと、単連結は、それに加えて「どの閉曲線も縮められる」ことである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>どの穴のまわりの回転数も 0 なら、曲線は 1 点に縮められる</p>
+  <p>
+    穴が 1 つなら正しいが、2 つ以上では正しくない。$\mathbb{C} \setminus \{-1, 1\}$ の中で、$-1$ を正の向きに、1 を正の向きに、$-1$ を負の向きに、1 を負の向きに、と順に回る曲線を考える。回転数はどちらも 0 だが、この領域の中では 1 点に縮められないことが知られている。証明には、もう少し位相の道具がいる。それでも、正則関数の積分は 0 になる。第 9 章では、縮められるかどうかではなく、回転数だけで積分が決まることを示す。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の関数を $|z| = 1$ に沿って積分した値を求めよ。コーシーの積分定理からすぐに 0 と分かるものは、どれか。</p>
+  <ol type="a">
+    <li>$\dfrac{e^{z^2}}{z - 3}$</li>
+    <li>$\dfrac{1}{z^2 + 2z + 2}$</li>
+    <li>$\tan z$</li>
+    <li>$\dfrac{1}{4z^2 + 1}$</li>
+    <li>$\bar{z}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $|z| \lt 3$ で正則なので、0。(b) 分母が 0 になるのは $z = -1 \pm i$ で、絶対値は $\sqrt{2}$ である。$|z| \lt \sqrt{2}$ で正則なので、0。(c) $\cos z = 0$ となる点は $\frac{\pi}{2} + n\pi$（$n$ は整数）で、絶対値は $\frac{\pi}{2} \gt 1$ 以上なので、0。この 3 つは、定理からすぐに分かる。</p>
+      <p>(d) $z = \pm\frac{i}{2}$ が内側にあるので、定理は使えない。$\frac{1}{4z^2 + 1} = \frac{1}{4i}\left(\frac{1}{z - \frac{i}{2}} - \frac{1}{z + \frac{i}{2}}\right)$ と分けると、値は $\frac{1}{4i}(2\pi i - 2\pi i) = 0$ である。</p>
+      <p>(e) 正則でない。例 4.11 により、値は $2\pi i$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の領域は、星形か。単連結か。</p>
+  <ol type="a">
+    <li>上半平面 $\operatorname{Im} z \gt 0$</li>
+    <li>円板から中心を除いた $0 \lt |z| \lt 1$</li>
+    <li>$\mathbb{C}$ から、虚軸の $iy$（$|y| \ge 1$）の部分を除いた領域</li>
+    <li>$\mathbb{C} \setminus [-1, 1]$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) どの点を中心としても星形である。よって、単連結でもある。</p>
+      <p>(b) 0 を囲む円に沿う $\frac{1}{z}$ の積分が 0 でないので、単連結でない。よって、星形でもない。</p>
+      <p>(c) 0 を中心とする星形で、単連結である。$z = x + yi$ と 0 を結ぶ線分が除いた部分と交わるのは、$x = 0$, $|y| \ge 1$ の場合だけだからである。</p>
+      <p>(d) $|z| = 2$ に沿う $\frac{1}{z}$ の積分が 0 でないので、単連結でも星形でもない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の積分を求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\oint_{|z|=2} \frac{2z - 1}{z^2 - z}\,dz$</li>
+    <li>$\displaystyle\oint_{|z-1|=\frac{1}{2}} \frac{2z - 1}{z^2 - z}\,dz$</li>
+    <li>$\displaystyle\oint_{|z|=2} \frac{dz}{z^5 + z + 1}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$\frac{2z - 1}{z^2 - z} = \frac{1}{z} + \frac{1}{z - 1}$ である。</p>
+      <p>(a) 0 と 1 はどちらも内側にあるので、$4\pi i$。(b) 1 だけが内側にあるので、$2\pi i$。</p>
+      <p>(c) $|z| \ge 2$ なら、$|z^5 + z + 1| \ge |z|^5 - |z| - 1 \gt 0$ なので、円の上と外側で正則である。例 5.11 と同じように円を広げると、絶対値は $\frac{2\pi R}{R^5 - R - 1}$ 以下で、$R \to \infty$ で 0 に近づく。よって、0 である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$\displaystyle\oint_{|z|=1} \frac{e^z - 1}{z}\,dz = 0$ を示し、次の積分を求めよ。</p>
+  $$\int_0^{2\pi} e^{\cos t}\cos(\sin t)\,dt$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $\frac{e^z - 1}{z} = \sum_{n=1}^{\infty} \frac{z^{n-1}}{n!}$ の右辺は $\mathbb{C}$ 全体で収束するべき級数で、正則である。よって、積分は 0 である。したがって、$\oint_{|z|=1} \frac{e^z}{z}\,dz = \oint_{|z|=1} \frac{dz}{z} = 2\pi i$ となる。</p>
+      <p>$z = e^{it}$ とおくと、左辺は $i\int_0^{2\pi} e^{e^{it}}\,dt$ である。$e^{e^{it}} = e^{\cos t}(\cos(\sin t) + i\sin(\sin t))$ なので、両辺を $i$ で割って実部を比べると、求める値は $2\pi$ である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$a, b \gt 0$ とする。楕円 $\gamma(t) = a\cos t + ib\sin t$（$0 \le t \le 2\pi$）が、$\mathbb{C} \setminus \{0\}$ の中で単位円に変形できることを示し、次を示せ。</p>
+  $$\int_0^{2\pi} \frac{dt}{a^2\cos^2 t + b^2\sin^2 t} = \frac{2\pi}{ab}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$a_s = (1 - s)a + s$, $b_s = (1 - s)b + s$ とおくと、どちらも正である。よって、$a_s\cos t + ib_s\sin t$ は 0 にならず、楕円を単位円に移す変形になる（助変数は、$t$ を $2\pi t$ に取りかえて、$[0, 1]$ にそろえればよい）。定理 5.9 により、$\oint_\gamma \frac{dz}{z} = 2\pi i$ である。</p>
+      <p>一方、次のように計算できる。</p>
+      $$\frac{\gamma'(t)}{\gamma(t)} = \frac{(-a\sin t + ib\cos t)(a\cos t - ib\sin t)}{a^2\cos^2 t + b^2\sin^2 t}$$
+      <p>分子の虚部は $ab\sin^2 t + ab\cos^2 t = ab$ である。両辺の虚部を比べればよい。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>（複素数の逆正接）$D$ を、問 2 (c) の領域とする。$F(z) = \displaystyle\int_{[0, z]} \frac{d\zeta}{1 + \zeta^2}$ とおく。</p>
+  <ol type="a">
+    <li>$F$ は $D$ で正則で、実数 $x$ では $F(x) = \arctan x$ であることを示せ。</li>
+    <li>$D$ の上で $e^{2iF(z)} = \dfrac{1 + iz}{1 - iz}$ を示し、$\tan F(z) = z$ を導け。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\frac{1}{1 + z^2}$ は、$\pm i$ を含まない $D$ で正則である。$D$ は 0 を中心とする星形なので、定理 5.5 の証明により、$F$ は原始関数で、正則である。実数 $x$ では、$F(x) = \int_0^x \frac{dt}{1 + t^2} = \arctan x$ である。</p>
+      <p>(b) $G(z) = \frac{1 - iz}{1 + iz}e^{2iF(z)}$ とおく。$\pm i \notin D$ なので、分母は 0 にならない。積の微分により、次のようになる。</p>
+      $$\frac{G'(z)}{G(z)} = \frac{-i}{1 - iz} - \frac{i}{1 + iz} + \frac{2i}{1 + z^2} = 0$$
+      <p>よって $G$ は定数で、$G(0) = 1$ なので、前半が成り立つ。$E = e^{2iF(z)}$ とおくと、$E + 1 = \frac{2}{1 - iz} \ne 0$ なので、</p>
+      $$\tan F(z) = \frac{1}{i} \cdot \frac{E - 1}{E + 1} = \frac{1}{i} \cdot \frac{2iz}{2} = z$$
+      <p>となる。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（正則でない分だけ、積分が残る）$K$ をよい図形とし、$f = u + iv$ を、$K$ を含む開集合で実関数の意味で $C^1$ 級とする。次を示せ。</p>
+  $$\oint_{\partial K} f\,dz = 2i\iint_K \frac{\partial f}{\partial \bar{z}}\,dx\,dy$$
+  <p>また、$K = \{x + yi \mid 0 \le x \le 1,\ 0 \le y \le 1\}$ のとき、$|z|^2$ の、$\partial K$ に沿う積分を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>グリーンの定理により、左辺は $\iint_K \bigl((-v_x - u_y) + i(u_x - v_y)\bigr)\,dx\,dy$ である。一方、定義 2.7 により $\frac{\partial f}{\partial \bar{z}} = \frac{1}{2}\bigl((u_x - v_y) + i(v_x + u_y)\bigr)$ なので、$2i$ を掛けると、中身が一致する。<span class="qed">∎</span>
+      </p>
+      <p>$|z|^2 = z\bar{z}$ では、$\frac{\partial f}{\partial \bar{z}} = z$ である。$\iint_K (x + yi)\,dx\,dy = \frac{1 + i}{2}$ なので、積分は $2i \cdot \frac{1 + i}{2} = -1 + i$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$D$ を、1 も $-1$ も含まない単連結な領域とする。</p>
+  <ol type="a">
+    <li>$D$ の上の正則関数 $s$ で、$s(z)^2 = z^2 - 1$ を満たすものが、ちょうど 2 つあることを示せ。</li>
+    <li>$D$ を、$\mathbb{C}$ から実軸の $|x| \ge 1$ の部分を除いた領域とし、$s(0) = i$ とする。$s(2i)$ と $s(-2i)$ を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $z^2 - 1$ は $D$ で 0 にならず、導関数 $2z$ は連続なので、定理 5.15 (2) により、1 つある。それを $s$ とすると、$-s$ も条件を満たし、$s \ne 0$ なので $s$ とは違う。$\tilde{s}$ も条件を満たすとすると、$\left(\frac{\tilde{s}}{s}\right)^2 = 1$ である。$\frac{\tilde{s}}{s}$ は、連結な $D$ の上の連続関数で、1 か $-1$ しかとらないので、定数である。よって、$\tilde{s} = \pm s$ である。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) この $D$ は、0 を中心とする星形なので、単連結である。虚軸の上では $s(iy)^2 = -(1 + y^2)$ なので、$\frac{s(iy)}{i\sqrt{1 + y^2}}$ は 1 か $-1$ しかとらない $y$ の連続関数で、$y = 0$ で 1 である。よって $s(iy) = i\sqrt{1 + y^2}$ で、$s(2i) = s(-2i) = \sqrt{5}\,i$ となる。</p>
+      <p>第 3 章の問 7 の、$\mathbb{C} \setminus [-1, 1]$ の上の平方根とは、別の関数である。そちらは奇関数だった。切り込みの入れ方で、できる枝が変わる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（直線の例外も許される）$f$ は開集合 $D$ で連続で、$D$ から実軸を除いた部分で正則とする。</p>
+  <ol type="a">
+    <li>三角形 $\Delta \subset D$ が、$\operatorname{Im} z \ge 0$ の範囲にあるとき、$\displaystyle\oint_{\partial\Delta} f\,dz = 0$ を示せ。（ヒント: 少し上にずらす。）</li>
+    <li>$D$ に含まれるすべての三角形で、同じことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\varepsilon_0 \gt 0$ を、$0 \le \varepsilon \le \varepsilon_0$ のとき $\Delta + i\varepsilon \subset D$ となるようにとる。$\Delta$ がコンパクトなので、とれる。$\varepsilon \gt 0$ なら、$\Delta + i\varepsilon$ は上半平面にあり、そこで $f$ は正則なので、定理 5.2 により次が成り立つ。</p>
+      $$0 = \oint_{\partial(\Delta + i\varepsilon)} f(z)\,dz = \oint_{\partial\Delta} f(z + i\varepsilon)\,dz$$
+      <p>$f$ は、コンパクト集合 $\{z + i\varepsilon \mid z \in \Delta,\ 0 \le \varepsilon \le \varepsilon_0\}$ の上で一様連続なので、$\varepsilon \to 0$ のとき、$f(z + i\varepsilon)$ は $\Delta$ の上で $f(z)$ に一様収束する。定理 4.8 により、$\oint_{\partial\Delta} f\,dz = 0$ である。</p>
+      <p>
+        (b) 下半平面の側にある三角形でも、同じである。$\Delta$ が両側にまたがるときは、実軸で $\Delta$ を 2 つに切る。切り口で分かれた部分は、三角形か四角形で、四角形は対角線で 2 つの三角形に分けられる。どの三角形も片側にあるので、(a) により積分は 0 である。足すと、切り口と対角線の積分は打ち消し合い、もとの積分が残る。<span class="qed">∎</span>
+      </p>
+      <p>次の章で、三角形の縁に沿う積分がいつも 0 になる連続関数は、正則であることを示す（モレラの定理）。すると、この $f$ は、実軸の上でも正則だと分かる。正則でないかもしれない点が直線の上に並んでいても、連続でありさえすれば、例外にはなれないのである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（円環の正則関数）$A = \{z \mid r_1 \lt |z| \lt r_2\}$（$0 \le r_1 \lt r_2$）とし、$f$ を $A$ の上の正則関数とする。$r_1 \lt r \lt r_2$ となる $r$ をとり、$c = \displaystyle\frac{1}{2\pi i}\oint_{|z|=r} f(z)\,dz$ とおく。</p>
+  <ol type="a">
+    <li>$c$ は、$r$ の選び方によらないことを示せ。</li>
+    <li>$f(z) - \dfrac{c}{z}$ は、$A$ の上に原始関数をもつことを示せ。</li>
+    <li>$A$ の中のどの閉曲線 $\gamma$ についても、$\displaystyle\oint_\gamma f\,dz = 2\pi i\,c\,n(\gamma, 0)$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 定理 5.10 で、$a = b = 0$ とすればよい。</p>
+      <p>
+        (b) $g(z) = f(z) - \frac{c}{z}$ とおくと、$\oint_{|z|=r} g\,dz = 2\pi ic - 2\pi ic = 0$ である。$A$ から負の実軸を除いた領域を $A_1$、正の実軸を除いた領域を $A_2$ とする。例 5.14 と同じように、どちらも単連結である（$r_1 = 0$ のときは、左に限りなくのびる帯を使う）。よって、$g$ は、$A_1$ の上に原始関数 $F_1$、$A_2$ の上に原始関数 $F_2$ をもつ。</p>
+      <p>
+        $A$ の $\operatorname{Im} z \gt 0$ の部分と、$\operatorname{Im} z \lt 0$ の部分は、それぞれ連結なので、その上で $F_1 - F_2$ は定数である。値を $k_+$, $k_-$ とする。円 $|z| = r$ を、$r$ から出発して 1 周する。$r$ から $ir$ までと、$-ir$ から $r$ までは $A_1$ に、$ir$ から $-r$ を通って $-ir$ までは $A_2$ に含まれるので、</p>
+      $$0 = \bigl(F_1(ir) - F_1(r)\bigr) + \bigl(F_2(-ir) - F_2(ir)\bigr) + \bigl(F_1(r) - F_1(-ir)\bigr) = k_+ - k_-$$
+      <p>となる。$F_2$ のかわりに $F_2 + k_+$ をとれば、$A_1 \cap A_2$ の全体で $F_1$ と一致するので、2 つをつないで、$A$ の上の原始関数が得られる。</p>
+      <p>(c) (b) により $\oint_\gamma g\,dz = 0$ なので、$\oint_\gamma f\,dz = c\oint_\gamma \frac{dz}{z} = 2\pi i\,c\,n(\gamma, 0)$ である。<span class="qed">∎</span></p>
+      <p>円環の上の正則関数が原始関数をもつのを妨げるのは、$\frac{c}{z}$ の 1 項だけである。この $c$ は、第 9 章で「留数」と呼ぶ数にあたる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>正則関数を三角形の縁に沿って積分すると 0 になる。導関数の連続性は、仮定しなくてよい。連続な関数なら、1 点の例外も許される。</li>
+    <li>星形の領域では、中心からまっすぐ積分すれば、原始関数ができる。</li>
+    <li>閉曲線を、関数が正則な範囲の中で連続的に変形しても、積分は変わらない。1 点に縮められるなら、積分は 0 である。</li>
+    <li>円の上の積分は、間の部分で正則なら、別の円の上の積分に取りかえられる。</li>
+    <li>単連結な領域では、どの正則関数にも原始関数がある。0 にならない正則関数には、対数と $n$ 乗根がある。</li>
+  </ul>
+</div>
+
+<p>
+  円の取りかえを、$\frac{f(z)}{z - a}$ に使ってみよう。$f$ が正則なら、$a$ を囲む円の半径を、いくら小さくしても、積分の値は変わらない。半径を 0 に近づけると、$f(z)$ はほとんど $f(a)$ になり、残るのは $f(a)$ と $\oint \frac{dz}{z - a} = 2\pi i$ の積である。つまり、円の上の値だけから、中の点での値 $f(a)$ が求まる。これがコーシーの積分公式で、次の章では、そこから驚くほど多くのことが導かれる。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。その下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>Julià Cufí, Agustí Reventós, "A historical review of the Cauchy-Riemann equations and the Cauchy Theorem", arXiv:2311.16649 [math.HO], 2023. <a href="https://arxiv.org/abs/2311.16649">arxiv.org</a><span class="supports">コーシーの 1825 年の論文の議論と、導関数の連続性についての扱い、リーマンの 1851 年のグリーンの公式の証明、ブリオとブーケの 1875 年の証明とその誤り、グルサの 1884 年と 1900 年の証明、オズグッドの求め。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="04-line-integral.html">第 4 章 複素線積分</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 6 章 コーシーの積分公式（準備中）</span>
+  </div>
+</nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return (Math.round(v * 100) / 100 || 0).toFixed(2).replace("-", "−"); },
+  cpx: function (p) { var t = Math.round(p[1] * 100) / 100 || 0; return FX.num(p[0]) + (t < 0 ? " − " : " + ") + Math.abs(t).toFixed(2) + "i"; },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"/>'; },
+  dot: function (p, cls, r, extra) { return '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '"' + (extra || "") + "/>"; },
+  path: function (P) { return P.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(""); },
+  axes: function (x, y, w, h, cx, cy) { return '<rect class="panel" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" stroke-width="1"/>' + FX.line(x, cy, x + w, cy, "line-muted", 0.9) + FX.line(cx, y, cx, y + h, "line-muted", 0.9); }
+};
+
+/* ---- 図 5.3: 積分路を持ち上げる ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  /* 線分 p から q まで、e^{-z^2} Δz をつなぐ。P には途中の点を入れる */
+  function side(p, q, o, P) {
+    var n = 240, i, x, y, m, a, dx = (q[0] - p[0]) / n, dy = (q[1] - p[1]) / n, c = o[0], d = o[1];
+    P.push([c, d]);
+    for (i = 0; i < n; i++) {
+      x = p[0] + (i + 0.5) * dx; y = p[1] + (i + 0.5) * dy; m = Math.exp(y * y - x * x); a = -2 * x * y;
+      c += m * (Math.cos(a) * dx - Math.sin(a) * dy); d += m * (Math.cos(a) * dy + Math.sin(a) * dx);
+      P.push([c, d]);
+    }
+    return [c - o[0], d - o[1]];
+  }
+  function draw() {
+    var b = $("lift-b").value / 10, R = $("lift-r").value / 10, B = [], V = [], U = [], W = [], g, I, J, K, e, x0, e2;
+    var X = function (p) { return [150 + 40 * p[0], 185 - 40 * p[1]]; }, Y = function (p) { return [450 + 56 * p[0], 150 - 56 * p[1]]; };
+    x0 = -side([0, 0], [R, 0], [0, 0], []) [0];
+    I = side([-R, 0], [R, 0], [x0, 0], B); e = B[B.length - 1];
+    J = side([R, 0], [R, b], e, V); e = V[V.length - 1];
+    K = side([R, b], [-R, b], e, U); e2 = U[U.length - 1];
+    side([-R, b], [-R, 0], e2, W);
+    g = FX.axes(20, 20, 260, 260, 150, 185) + FX.axes(320, 20, 260, 260, 450, 150);
+    var A = X([-R, 0]), C = X([R, 0]), D = X([R, b]), E = X([-R, b]);
+    g += '<path class="c1" fill="none" stroke-width="2.4" d="' + FX.path([E, A, C, D]) + '"/>' + FX.line(D[0], D[1], E[0], E[1], "c2", 2.6);
+    g += FX.text(A[0], A[1] + 20, "−R", 14) + FX.text(C[0], C[1] + 20, "R", 14);
+    g += FX.text(D[0] + 4, D[1] - 9, "R + bi", 14, "end") + FX.dot(A, "f1", 4.5);
+    g += '<path class="c1" fill="none" stroke-width="2.2" d="' + FX.path(B.concat(V).map(Y)) + '"/><path class="c2" fill="none" stroke-width="2.4" d="' + FX.path(U.map(Y)) + '"/><path class="c1" fill="none" stroke-width="2.2" d="' + FX.path(W.map(Y)) + '"/>';
+    g += FX.dot(Y([x0, 0]), "f1", 4.5);
+    $("lift-svg").innerHTML = g;
+    $("lift-b-out").textContent = b.toFixed(1);
+    $("lift-r-out").textContent = R.toFixed(1);
+    $("lift-verdict").textContent = "左から右へ積分した値は、下の辺で " + FX.num(I[0]) + "、上の辺で " + FX.num(-K[0]) + "。縦の辺の積分の絶対値は、それぞれ " + Math.hypot(J[0], J[1]).toFixed(4) + "。π の平方根は 1.77 である。";
+  }
+  ["lift-b", "lift-r"].forEach(function (i) { $(i).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 5.4: 閉曲線を動かす ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, PI = Math.PI, N = 1200;
+  function draw() {
+    var c = $("move-x").value / 10, r = $("move-r").value / 10, w = $("move-w").value / 20, P = [], i, t, s, g, V = [0, 0], turn = [0, 0], near = [9, 9], Q = [-1, 1], msg, k, p, q, A, B, L, ux, uy;
+    var X = function (p) { return [300 + 70 * p[0], 150 - 70 * p[1]]; };
+    for (i = 0; i <= N; i++) { t = 2 * PI * i / N; s = r * (1 + w * Math.cos(3 * t + 0.5)); P.push([c + s * Math.cos(t), s * Math.sin(t)]); }
+    for (k = 0; k < 2; k++) for (i = 0; i < N; i++) {
+      p = [P[i][0] - Q[k], P[i][1]]; q = [P[i + 1][0] - Q[k], P[i + 1][1]];
+      near[k] = Math.min(near[k], Math.hypot(p[0], p[1]));
+      turn[k] += Math.atan2(p[0] * q[1] - p[1] * q[0], p[0] * q[0] + p[1] * q[1]);
+      p = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; s = (k + 1) / (p[0] * p[0] + p[1] * p[1]); q = [P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]];
+      V[0] += s * (p[0] * q[0] + p[1] * q[1]); V[1] += s * (p[0] * q[1] - p[1] * q[0]);
+    }
+    g = FX.axes(5, 10, 590, 280, 300, 150) + '<path class="c1" stroke-width="2.4" style="fill:var(--shade);fill-opacity:.5" d="' + FX.path(P.map(X)) + 'Z"/>';
+    for (i = 0; i < 4; i++) {
+      k = Math.round(N * (i + 0.5) / 4); A = X(P[k]); B = X(P[k + 1]); L = Math.hypot(B[0] - A[0], B[1] - A[1]); ux = (B[0] - A[0]) / L; uy = (B[1] - A[1]) / L;
+      g += '<path class="f1" d="' + FX.path([[A[0] + 8 * ux, A[1] + 8 * uy], [A[0] - 6 * ux - 6 * uy, A[1] - 6 * uy + 6 * ux], [A[0] - 6 * ux + 6 * uy, A[1] - 6 * uy - 6 * ux]]) + 'Z"/>';
+    }
+    Q.forEach(function (x) { A = X([x, 0]); g += FX.dot(A, "c2", 5, ' stroke-width="2" style="fill:var(--bg)"') + FX.text(A[0], A[1] + 24, x < 0 ? "−1" : "1", 15); });
+    $("move-svg").innerHTML = g;
+    $("move-x-out").textContent = c.toFixed(1).replace("-", "−");
+    $("move-r-out").textContent = r.toFixed(1);
+    $("move-w-out").textContent = (w * 20).toFixed(0);
+    turn = turn.map(function (v) { return Math.round(v / (2 * PI)); });
+    k = 2 * turn[0] + 4 * turn[1];
+    if (Math.min(near[0], near[1]) < 0.02) msg = "曲線が、除いた点を通っている。積分は定義されない。";
+    else msg = (turn[0] ? turn[1] ? "−1 と 1 の両方を囲む" : "−1 だけを囲む" : turn[1] ? "1 だけを囲む" : "どちらの点も囲まない") + "。積分の値は " + FX.cpx(V) + (k ? " で、" + k + "πi にあたる。" : " である。");
+    $("move-verdict").textContent = msg;
+  }
+  ["move-x", "move-r", "move-w"].forEach(function (i) { $(i).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
