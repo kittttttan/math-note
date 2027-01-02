@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第2章 剰余類とラグランジュの定理 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="部分群をずらして並べると、群全体がすき間も重なりもなく覆われる。どの 1 切れも同じ大きさなので、部分群の位数は、群の位数を割り切る。この単純な事実から、フェルマーの小定理とオイラーの定理が、ほとんど計算なしに出てくる。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/02-lagrange.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第2章 剰余類とラグランジュの定理 | 数学ノート">
+<meta property="og:description" content="部分群をずらして並べると、群全体がすき間も重なりもなく覆われる。どの 1 切れも同じ大きさなので、部分群の位数は、群の位数を割り切る。この単純な事実から、フェルマーの小定理とオイラーの定理が、ほとんど計算なしに出てくる。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/02-lagrange.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #cos-svg,
+  #rsa-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #pow-table table {
+    margin: 0.6rem auto;
+    font-variant-numeric: tabular-nums;
+  }
+  #pow-table th,
+  #pow-table td {
+    min-width: 2.1rem;
+    padding: 0.15rem 0.35rem;
+    border: 1px solid var(--rule);
+  }
+  #pow-table th { color: var(--muted); font-weight: 400; }
+  #pow-table .one { background: var(--thm-bg); color: var(--thm); font-weight: 700; }
+  #pow-table .unit { color: var(--text); font-weight: 700; }
+  #rsa-demo .slide {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #rsa-demo .slide input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: なぜ、いっせいに 1 に戻るのか</a></li>
+  <li><a href="#history">2 歴史: 定理より先に、いくつもの特別な場合があった</a></li>
+  <li><a href="#coset">3 剰余類</a></li>
+  <li><a href="#lagrange">4 ラグランジュの定理</a></li>
+  <li><a href="#euler">5 フェルマーの小定理とオイラーの定理</a></li>
+  <li><a href="#rsa">6 鍵を公開する暗号</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 2 章</p>
+  <h1>剰余類とラグランジュの定理</h1>
+  <p class="subtitle">部分群は、群を同じ大きさに切り分ける</p>
+  <p class="lead">
+    部分群をずらして並べると、群全体がすき間も重なりもなく覆われる。どの 1 切れも同じ大きさなので、部分群の位数は、群の位数を割り切る。この単純な事実から、フェルマーの小定理とオイラーの定理が、ほとんど計算なしに出てくる。章の終わりでは、これを使って、鍵を公開しても読まれない暗号を組み立てる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>部分群による左剰余類と右剰余類を、具体的に書き出せる</li>
+      <li>ラグランジュの定理を証明し、部分群や要素の位数を絞り込める</li>
+      <li>フェルマーの小定理とオイラーの定理を使って、大きな累乗の余りを求められる</li>
+      <li>ラグランジュの定理とフェルマーの小定理の、逆が成り立たない例を挙げられる</li>
+      <li>RSA 暗号で元の文に戻る理由を説明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: なぜ、いっせいに 1 に戻るのか</h2>
+
+<p>
+  7 を法として、3 の累乗を計算してみよう。$3, 2, 6, 4, 5, 1$ と移り、6 乗で 1 に戻る。2 の累乗は $2, 4, 1$ で、3 乗で 1 に戻り、もちろん 6 乗でも 1 になる。次の図で、法 $n$ をいろいろに変えて、1 の現れ方を観察してほしい。</p>
+
+<div class="widget" id="pow">
+  <p class="widget-title"><span class="tag">図 2.1 操作できます</span>累乗の余りの表</p>
+  <p class="note">第 $a$ 行、第 $k$ 列に、$a^k$ を $n$ で割った余りを書いた。1 になったところを塗ってある。</p>
+  <div class="row">
+    <label for="pow-n">法 n =</label>
+    <select id="pow-n"></select>
+  </div>
+  <div class="scroll" id="pow-table"></div>
+  <p class="verdict" id="pow-verdict" role="status"></p>
+</div>
+
+<p>
+  $n$ が素数のとき、いちばん右の $n - 1$ 列目は、すべて 1 になっている。1 に初めて戻るまでの回数は行によって違うが、どれも $n - 1$ の約数である。$n$ が素数でないときは、ずっと 1 に戻らない行がある。それでも、1 に戻る行だけを見れば、やはりいっせいに 1 になる列がある。</p>
+<p>
+  前の章の言葉で言えば、こうなる。$(\mathbb{Z}/7\mathbb{Z})^\times$ は位数 6 の群で、その要素の位数は 1, 2, 3, 6 のどれかである。正三角形の群の位数も 6 で、部分群の位数は 1, 2, 3, 6 だった。<strong>部分や要素の位数は、いつも全体の位数の約数になるのだろうか。</strong>なるとすれば、なぜだろうか。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 定理より先に、いくつもの特別な場合があった</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1640 年</time>
+    フェルマーが、10 月 18 日付のフレニクルへの手紙で、いまフェルマーの小定理と呼ばれる事実を述べる。証明は書かれていない。</li>
+  <li>
+    <time>1736 年、1763 年</time>
+    オイラーが、小定理の証明を発表する（印刷は 1741 年）。1763 年に出版した論文では、法が素数でない場合に広げる。</li>
+  <li>
+    <time>1771 年</time>
+    ラグランジュが、$n$ 個の変数の多項式で変数を入れ替えると、できる式の個数は必ず $n!$ の約数になると述べる。</li>
+  <li>
+    <time>1801 年</time>
+    ガウスが『整数論』で、素数を法とする掛け算の群にあたる場合を証明する。</li>
+  <li>
+    <time>1844 年、1861 年</time>
+    コーシーが対称群の部分群について、ジョルダンが一般の置換群について、ラグランジュの定理を証明する。</li>
+  <li>
+    <time>1976 年、1977 年</time>
+    ディフィーとヘルマンが、公開鍵暗号の考えを発表する。翌年、リヴェスト、シャミア、エーデルマンが、オイラーの定理を使った方式を公表する。3 人の頭文字から RSA と呼ばれる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>役に立たないはずだった数学</p>
+  <p>
+    フェルマーは手紙に、「長くなりすぎるのを恐れないなら、証明をお送りするのですが」と書いた。その証明は見つかっていない。ライプニッツが 1683 年より前に書いた証明も、原稿のまま出版されなかった。</p>
+  <p>
+    それから 300 年後の 1940 年、ハーディは『ある数学者の弁明』で、整数論が戦争の役に立つ方法はまだ誰も見つけておらず、この先何年も、見つける者はいそうにないと書いた。</p>
+  <p>
+    ところが 1973 年、イギリスの政府通信本部（GCHQ）で、コックスが、のちの RSA とほぼ同じ暗号を内部文書に記していた。この文書は機密とされ、公になったのは 1997 年である。そのあいだに、RSA は独立に発見され、広く使われるようになっていた。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="coset"><span class="sec-no">3</span>剰余類</h2>
+
+<p>
+  $\mathbb{Z}$ を、3 で割った余りで 3 つに分けたことを思い出そう。3 の倍数の全体 $3\mathbb{Z}$ は部分群である。余りが 1 の整数の全体は、$3\mathbb{Z}$ に 1 を足してずらしたもの、余りが 2 の整数の全体は、2 を足してずらしたものである。同じことを、どの群でも行う。</p>
+
+<div class="box def" id="def-coset">
+  <p class="box-title"><span class="box-kind">定義 2.1</span>剰余類</p>
+  <p>$H$ を群 $G$ の部分群とし、$a \in G$ とする。次の集合を、それぞれ $a$ を含む $H$ の<span class="term">左剰余類</span>、<span class="term">右剰余類</span>という。</p>
+  $$aH = \{ah \mid h \in H\}, \qquad Ha = \{ha \mid h \in H\}$$
+  <p>左剰余類の全体の集合を、$G/H$ と書く。</p>
+</div>
+
+<p>$e \in H$ なので、$a$ はたしかに $aH$ に属する。$eH = H$ なので、$H$ 自身も左剰余類の 1 つである。足し算で書く群では、$a + H$ と書く。</p>
+
+<div class="box ex" id="ex-coset">
+  <p class="box-title"><span class="box-kind">例 2.2</span>剰余類の例</p>
+  <ul>
+    <li><strong>整数。</strong>$\mathbb{Z}$ の部分群 $n\mathbb{Z}$ の剰余類 $a + n\mathbb{Z}$ は、$n$ を法とする $a$ の同値類 $[a]$ である。その全体は、これまで $\mathbb{Z}/n\mathbb{Z}$ と書いてきたものに一致する。</li>
+    <li><strong>平面。</strong>足し算の群 $\mathbb{R}^2$ で、原点を通る直線 $W$ は部分群である。剰余類 $\boldsymbol{a} + W$ は、$W$ を平行移動した直線である。連立一次方程式の解の全体が、1 つの解に、同次形の解の空間を足したものだったこと（「線形代数」第 1 章）も、解の全体が剰余類であることを述べている。</li>
+    <li><strong>正三角形の群。</strong>$D_3$ で $H = \{e, s\}$ とする。左剰余類は $H$, $rH = \{r, rs\}$, $r^2H = \{r^2, r^2s\}$ である。右剰余類は、$sr = r^2s$, $sr^2 = rs$ なので、$H$, $Hr = \{r, r^2s\}$, $Hr^2 = \{r^2, rs\}$ である。$rH \ne Hr$ となっている。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 560 280" width="560" role="img" aria-label="原点を通る直線 W と、それを平行移動した直線たち"><rect class="panel" x="10" y="10" width="540" height="260" stroke-width="1"/><line class="line-muted" x1="30" y1="150" x2="530" y2="150" stroke-width="1"/><line class="line-muted" x1="280" y1="24" x2="280" y2="256" stroke-width="1"/><line class="c1" x1="325" y1="252.0" x2="520" y2="174.0" stroke-width="1.8"/><line class="c1" x1="225" y1="252.0" x2="520" y2="134.0" stroke-width="1.8"/><line class="c1" x1="125" y1="252.0" x2="520" y2="94.0" stroke-width="1.8"/><line class="c2" x1="40" y1="246.0" x2="520" y2="54.0" stroke-width="3.4"/><line class="c1" x1="40" y1="206.0" x2="485" y2="28.0" stroke-width="1.8"/><line class="c1" x1="40" y1="166.0" x2="385" y2="28.0" stroke-width="1.8"/><line class="c1" x1="40" y1="126.0" x2="285" y2="28.0" stroke-width="1.8"/><circle cx="280" cy="150" r="4" style="fill:var(--text)"/><text x="268" y="168" font-size="15" text-anchor="middle">O</text><line x1="280" y1="150" x2="312" y2="62" class="line" stroke-width="1.8" stroke-dasharray="5 4"/><circle cx="312" cy="57.2" r="4" style="fill:var(--text)"/><text x="322" y="48" font-size="16" style="font-style:italic">a</text><text x="470" y="96" font-size="16" style="font-style:italic">W</text><text x="148" y="99" font-size="16" style="font-style:italic">a + W</text></svg></div>
+  <figcaption>
+    <b>図 2.2</b>平面の部分群 $W$（太い線）と、その剰余類。平行な直線が、平面をすき間も重なりもなく埋めつくす。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-coset">
+  <p class="box-title"><span class="box-kind">定理 2.3</span>剰余類は、群を等分する</p>
+  <p>$H$ を群 $G$ の部分群とする。</p>
+  <ul>
+    <li>(1) $aH = bH$ であることは、$a^{-1}b \in H$ であることと同値である。とくに、$aH = H$ は $a \in H$ と同値である。</li>
+    <li>(2) 左剰余類の全体は、$G$ の分割である。つまり、$G$ のどの要素もただ 1 つの左剰余類に属する。</li>
+    <li>(3) $h \mapsto ah$ は、$H$ から $aH$ への全単射である。とくに、$H$ が有限なら、どの左剰余類も $|H|$ 個の要素からなる。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 「$a^{-1}b \in H$」という関係が同値関係であることを示す。反射律、対称律、推移律が、部分群の 3 つの条件にちょうど対応する。</p>
+  <p>
+    <span class="proof-head">証明</span>$a^{-1}b \in H$ のとき $a \sim b$ とする。$a^{-1}a = e \in H$ なので、反射律が成り立つ。$a^{-1}b \in H$ なら、逆元 $b^{-1}a$ も $H$ に属するので、対称律が成り立つ。$a^{-1}b, b^{-1}c \in H$ なら、積 $a^{-1}c$ も $H$ に属するので、推移律が成り立つ。よって、$\sim$ は同値関係である。</p>
+  <p>
+    $a \sim b$ は、ある $h \in H$ について $a^{-1}b = h$、つまり $b = ah$ となることである。よって、$a$ の同値類は $aH$ である。同値類は分割になり、$a \sim b$ と $[a] = [b]$ は同値なので（「集合と写像」の定理 3.8 と定理 3.10）、(1) と (2) が分かる。</p>
+  <p>(3) 全射であることは、$aH$ の定義そのものである。$ah = ah'$ なら、消去法則により $h = h'$ なので、単射である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  右剰余類についても、左右を入れ替えた同じ定理が成り立つ（(1) の条件は $ba^{-1} \in H$ になる）。左と右で、切れ目の位置は違うことがあっても、1 切れの大きさは同じである。次の図で、正方形の群 $D_4$ を切り分けてみよう。</p>
+
+<div class="widget" id="cos">
+  <p class="widget-title"><span class="tag">図 2.3 操作できます</span>正方形の群 D₄ を、部分群で切り分ける</p>
+  <p class="note">$D_4$ の 8 つの要素を、$H$ の剰余類ごとに塗り分ける。四角の下の番号が同じものは、同じ剰余類に属する。</p>
+  <div class="row">
+    <label for="cos-h">部分群 H =</label>
+    <select id="cos-h">
+      <option value="0">{e, s}</option>
+      <option value="1">{e, rs}</option>
+      <option value="2">{e, r²}</option>
+      <option value="3">{e, r, r², r³}</option>
+      <option value="4">{e, r², s, r²s}</option>
+    </select>
+    <label for="cos-side">切り分け方</label>
+    <select id="cos-side">
+      <option value="L">左剰余類 aH</option>
+      <option value="R">右剰余類 Ha</option>
+    </select>
+  </div>
+  <svg id="cos-svg" viewBox="0 0 600 230" role="img" aria-label="正方形の群の 8 つの要素と、その剰余類"></svg>
+  <p class="verdict" id="cos-verdict" role="status"></p>
+</div>
+
+<p>$H = \{e, s\}$ では左と右の切り分け方が違うのに、$H = \{e, r^2\}$ では一致する。左右が一致する部分群は特別な役割をもち、次の章の主役になる。</p>
+
+<!-- ================================================================ -->
+<h2 id="lagrange"><span class="sec-no">4</span>ラグランジュの定理</h2>
+
+<div class="box def" id="def-index">
+  <p class="box-title"><span class="box-kind">定義 2.4</span>指数</p>
+  <p>部分群 $H$ の左剰余類の個数 $|G/H|$ を、$G$ における $H$ の<span class="term">指数</span>といい、$[G : H]$ と書く。</p>
+</div>
+
+<p>
+  右剰余類で数えても、個数は同じである。$aH$ の要素の逆元を集めると、$(ah)^{-1} = h^{-1}a^{-1}$ なので、右剰余類 $Ha^{-1}$ になる。こうして、左剰余類と右剰余類が 1 対 1 に対応するからである。$G$ が無限群でも、指数は有限になることがある。$[\mathbb{Z} : n\mathbb{Z}] = n$ である。</p>
+
+<div class="box thm" id="thm-lagrange">
+  <p class="box-title"><span class="box-kind">定理 2.5</span>ラグランジュの定理</p>
+  <p>$H$ が有限群 $G$ の部分群なら、次が成り立つ。とくに、$|H|$ は $|G|$ の約数である。</p>
+  $$|G| = [G : H]\,|H|$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定理 2.3 により、$G$ は $[G : H]$ 個の左剰余類に、重なりなく分かれる。そのどれも $|H|$ 個の要素からなる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>証明は 2 行で終わった。しかし、その結果は強力である。要素の位数についての問いにも、答えが出る。</p>
+
+<div class="box thm" id="thm-exponent">
+  <p class="box-title"><span class="box-kind">定理 2.6</span>要素の位数は、群の位数の約数である</p>
+  <p>$G$ を有限群とする。どの $a \in G$ についても、$a$ の位数は $|G|$ の約数であり、$a^{|G|} = e$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$a$ の位数は有限である。有限群では、$a$ の累乗がすべて違うことはありえないからである（定理 1.16）。位数を $n$ とすると、$|\langle a \rangle| = n$ なので、ラグランジュの定理により、$n$ は $|G|$ の約数である。$|G| = nk$ とすると、$a^{|G|} = (a^n)^k = e$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-d4">
+  <p class="box-title"><span class="box-kind">例 2.7</span>正方形の群の部分群</p>
+  <p>
+    $|D_4| = 8$ なので、部分群の位数は 1, 2, 4, 8 に限られる。位数 2 の部分群は、位数 2 の要素 $r^2, s, rs, r^2s, r^3s$ が 1 つずつ生成する 5 個である。</p>
+  <p>
+    位数 4 の部分群は、位数 4 の要素を含めば $\langle r \rangle$ である（$r$ と $r^3$ だけが位数 4 で、どちらも同じ部分群を生成する）。含まなければ、$e$ と、位数 2 の要素 3 個からなる。回転は $e$ と $r^2$ しか使えないので、裏返し $x$ を含む。裏返し $x, y$ の積は回転なので、もう 1 つの裏返し $y$ との積 $xy$ は、$e$ でない回転 $r^2$ である。よって $y = xr^2 = r^2x$ と決まり、$\{e, r^2, s, r^2s\}$ と $\{e, r^2, rs, r^3s\}$ の 2 個がある。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 680 325" width="680" role="img" aria-label="正方形の群の部分群 10 個の包含関係"><rect class="panel" x="1" y="1" width="678" height="323" stroke-width="1"/><line class="line-muted" x1="300" y1="40" x2="130" y2="120" stroke-width="1.5"/><line class="line-muted" x1="300" y1="40" x2="300" y2="120" stroke-width="1.5"/><line class="line-muted" x1="300" y1="40" x2="470" y2="120" stroke-width="1.5"/><line class="line-muted" x1="130" y1="120" x2="50" y2="205" stroke-width="1.5"/><line class="line-muted" x1="130" y1="120" x2="165" y2="205" stroke-width="1.5"/><line class="line-muted" x1="130" y1="120" x2="300" y2="205" stroke-width="1.5"/><line class="line-muted" x1="300" y1="120" x2="300" y2="205" stroke-width="1.5"/><line class="line-muted" x1="470" y1="120" x2="300" y2="205" stroke-width="1.5"/><line class="line-muted" x1="470" y1="120" x2="435" y2="205" stroke-width="1.5"/><line class="line-muted" x1="470" y1="120" x2="550" y2="205" stroke-width="1.5"/><line class="line-muted" x1="50" y1="205" x2="300" y2="285" stroke-width="1.5"/><line class="line-muted" x1="165" y1="205" x2="300" y2="285" stroke-width="1.5"/><line class="line-muted" x1="300" y1="205" x2="300" y2="285" stroke-width="1.5"/><line class="line-muted" x1="435" y1="205" x2="300" y2="285" stroke-width="1.5"/><line class="line-muted" x1="550" y1="205" x2="300" y2="285" stroke-width="1.5"/><rect class="c1" x="273.0" y="24" width="54.0" height="32" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="300" y="45" font-size="15" text-anchor="middle">D₄</text><rect class="c1" x="54.5" y="104" width="151.0" height="32" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="130" y="125" font-size="15" text-anchor="middle">{e, r², s, r²s}</text><rect class="c2" x="273.0" y="104" width="54.0" height="32" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="300" y="125" font-size="15" text-anchor="middle">⟨r⟩</text><rect class="c1" x="390.0" y="104" width="160.0" height="32" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="470" y="125" font-size="15" text-anchor="middle">{e, r², rs, r³s}</text><rect class="c1" x="23.0" y="189" width="54.0" height="32" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="50" y="210" font-size="15" text-anchor="middle">⟨s⟩</text><rect class="c1" x="134.5" y="189" width="61.0" height="32" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="165" y="210" font-size="15" text-anchor="middle">⟨r²s⟩</text><rect class="c1" x="273.0" y="189" width="54.0" height="32" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="300" y="210" font-size="15" text-anchor="middle">⟨r²⟩</text><rect class="c1" x="408.0" y="189" width="54.0" height="32" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="435" y="210" font-size="15" text-anchor="middle">⟨rs⟩</text><rect class="c1" x="519.5" y="189" width="61.0" height="32" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="550" y="210" font-size="15" text-anchor="middle">⟨r³s⟩</text><rect class="c1" x="273.0" y="269" width="54.0" height="32" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="300" y="290" font-size="15" text-anchor="middle">{e}</text><text class="muted" x="640" y="45" font-size="14" text-anchor="middle">位数 8</text><text class="muted" x="640" y="125" font-size="14" text-anchor="middle">位数 4</text><text class="muted" x="640" y="210" font-size="14" text-anchor="middle">位数 2</text><text class="muted" x="640" y="290" font-size="14" text-anchor="middle">位数 1</text></svg></div>
+  <figcaption>
+    <b>図 2.4</b>$D_4$ の 10 個の部分群。線で結ばれたものは、下が上に含まれる。位数は、上から 8, 4, 2, 1 で、どれも 8 の約数である。</figcaption>
+</figure>
+
+<p>位数がとても小さい群は、これだけで完全に分類できる。</p>
+
+<div class="box thm" id="thm-small">
+  <p class="box-title"><span class="box-kind">定理 2.8</span>位数の小さい群</p>
+  <ul>
+    <li>(1) $p$ が素数なら、位数 $p$ の群は巡回群で、$\mathbb{Z}/p\mathbb{Z}$ と同型である。</li>
+    <li>(2) 位数 4 の群は、$\mathbb{Z}/4\mathbb{Z}$ か、クラインの四元群と同型である。</li>
+  </ul>
+  <p>したがって、位数 5 以下の群はすべて可換である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $e$ でない要素 $a$ をとる。$a$ の位数は $p$ の約数で、1 でないので、$p$ である。よって $\langle a \rangle = G$ となり、定理 1.21 により $\mathbb{Z}/p\mathbb{Z}$ と同型である。</p>
+  <p>
+    (2) 位数 4 の要素があれば、巡回群である。なければ、$e$ 以外の 3 つの要素 $a, b, c$ の位数は、すべて 2 である。$ab$ は、$e$ でも（$b = a^{-1} = a$ となってしまう）、$a$ でも、$b$ でもないので、$ab = c$ である。同じように、$a, b, c$ のうちの違う 2 つの積は、残りの 1 つになる。演算表が 1 通りに決まったので、このような群は互いに同型である。クラインの四元群は、その 1 つである（例 1.22）。</p>
+  <p>位数 1, 2, 3, 4, 5 の群は、自明な群か、(1) か (2) の群で、どれも可換である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  可換でない群は、位数 6 で初めて現れる。$S_3$ である。位数 6 の群は、$\mathbb{Z}/6\mathbb{Z}$ と $S_3$ の 2 種類しかない（問 9）。</p>
+
+<h3>逆は成り立たない</h3>
+
+<p>
+  ラグランジュの定理は、部分群の位数が約数であることを述べる。逆に、<strong>約数があれば、その位数の部分群があるとは言っていない</strong>。巡回群ではいつもあったが（定理 1.19）、一般には違う。</p>
+
+<div class="box ex" id="ex-a4">
+  <p class="box-title"><span class="box-kind">例 2.9</span>位数 6 の部分群をもたない、位数 12 の群</p>
+  <p>
+    交代群 $A_4$ の位数は $\frac{4!}{2} = 12$ である。6 は 12 の約数だが、$A_4$ に位数 6 の部分群はない。</p>
+  <p>
+    位数 6 の部分群 $H$ があったとする。$[A_4 : H] = 2$ なので、左剰余類は 2 つしかない。$a$ を長さ 3 の巡回置換とする。長さ 3 の巡回置換は 2 つの互換の積なので、$a \in A_4$ である。$a \notin H$ と仮定すると、$H$ と $aH$ が 2 つの左剰余類である。$a^2H$ は、そのどちらかに等しい。$a^2H = aH$ なら、$a \in H$ となり、矛盾する。$a^2H = H$ なら、$a^2 \in H$ で、$a^3 = e$ なので $a = a^4 = (a^2)^2 \in H$ となり、やはり矛盾する。</p>
+  <p>
+    よって、$H$ は長さ 3 の巡回置換をすべて含む。ところが、その個数は、文字の選び方 4 通りと、回る向き 2 通りで、8 個ある。位数 6 の $H$ には入りきらない。</p>
+</div>
+
+<p>では、どんな約数なら、その位数の部分群が必ずあるのか。これは第 5 章のシローの定理で明らかになる。</p>
+
+<!-- ================================================================ -->
+<h2 id="euler"><span class="sec-no">5</span>フェルマーの小定理とオイラーの定理</h2>
+
+<p>ラグランジュの定理を、余りの掛け算の群 $(\mathbb{Z}/n\mathbb{Z})^\times$ に使う。必要なのは、この群の位数だけである。</p>
+
+<div class="box def" id="def-phi">
+  <p class="box-title"><span class="box-kind">定義 2.10</span>オイラーの関数</p>
+  <p>自然数 $n$ について、$0 \le a \lt n$, $\gcd(a, n) = 1$ となる整数 $a$ の個数を $\varphi(n)$ と書き、<span class="term">オイラーの関数</span>という。</p>
+</div>
+
+<p>
+  例 1.14 で見たように、$[a]$ が掛け算の逆元をもつことは、$\gcd(a, n) = 1$ と同値である。よって、$\varphi(n) = |(\mathbb{Z}/n\mathbb{Z})^\times|$ である。$\varphi(1) = 1$, $\varphi(8) = 4$、そして、素数 $p$ については $\varphi(p) = p - 1$ である。</p>
+
+<div class="box thm" id="thm-euler">
+  <p class="box-title"><span class="box-kind">定理 2.11</span>オイラーの定理、フェルマーの小定理</p>
+  <ul>
+    <li>(1)（オイラー）$\gcd(a, n) = 1$ なら、$a^{\varphi(n)} \equiv 1 \pmod n$ である。</li>
+    <li>(2)（フェルマー）$p$ が素数で、$a$ が $p$ で割り切れないなら、$a^{p-1} \equiv 1 \pmod p$ である。</li>
+    <li>(3) $p$ が素数なら、すべての整数 $a$ について、$a^p \equiv a \pmod p$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $[a]$ は、位数 $\varphi(n)$ の群 $(\mathbb{Z}/n\mathbb{Z})^\times$ の要素である。定理 2.6 により、$[a]^{\varphi(n)} = [1]$ である。(2) $\varphi(p) = p - 1$ なので、(1) から分かる。(3) $a$ が $p$ で割り切れないなら、(2) の両辺に $a$ を掛ける。割り切れるなら、両辺とも $p$ の倍数である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>第 1 節の図で、$n$ が素数のときに $n - 1$ 列目がすべて 1 になったのは、(2) のためである。</p>
+
+<div class="box ex" id="ex-power">
+  <p class="box-title"><span class="box-kind">例 2.12</span>大きな累乗の余り</p>
+  <p>
+    $3^{100}$ を 7 で割った余りを求める。$3^6 \equiv 1 \pmod 7$ で、$100 = 6 \cdot 16 + 4$ なので、$3^{100} \equiv 3^4 = 81 \equiv 4$ である。<strong>指数は、$p - 1$ を法として考えてよい。</strong>底は $p$ を法とし、指数は $p - 1$ を法とする、という違いに注意してほしい。</p>
+</div>
+
+<p>$\varphi(n)$ の値は、$n$ の素因数から計算できる。ここでは、あとで使う場合だけを示す。</p>
+
+<div class="box thm" id="thm-phi">
+  <p class="box-title"><span class="box-kind">定理 2.13</span>$\varphi$ の値</p>
+  <ul>
+    <li>(1) $p$ が素数で $k \ge 1$ なら、$\varphi(p^k) = p^k - p^{k-1}$</li>
+    <li>(2) $p, q$ が違う素数なら、$\varphi(pq) = (p - 1)(q - 1)$</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 0 以上 $p^k$ 未満の整数のうち、$p^k$ との最大公約数が 1 でないのは、$p$ の倍数である。それは $p^{k-1}$ 個ある。</p>
+  <p>
+    (2) 0 以上 $pq$ 未満の整数のうち、除かれるのは、$p$ の倍数 $q$ 個と、$q$ の倍数 $p$ 個である。両方の倍数は、0 だけである。$p$ の倍数 $pm$ が $q$ でも割り切れるなら、定理 1.13 (3) により $q$ が $m$ を割り切り、$pm$ は $pq$ の倍数になるからである。よって、$\varphi(pq) = pq - q - p + 1 = (p - 1)(q - 1)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>一般に、$\gcd(m, n) = 1$ なら $\varphi(mn) = \varphi(m)\varphi(n)$ が成り立つ。これは、第 6 章の中国剰余定理から、自然に導かれる。</p>
+
+<div class="box ex" id="ex-341">
+  <p class="box-title"><span class="box-kind">例 2.14</span>素数のふりをする数</p>
+  <p>
+    $2^{n-1} \equiv 1 \pmod n$ が成り立たなければ、$n$（$n \ge 3$ の奇数）は素数でない。約数を 1 つも見つけずに、素数でないと言い切れる。では、成り立てば素数だろうか。</p>
+  <p>
+    $341 = 11 \cdot 31$ は素数でない。ところが、$2^{10} = 1024 = 3 \cdot 341 + 1$ なので、$2^{340} = (2^{10})^{34} \equiv 1 \pmod{341}$ である。1820 年にサリュスが見つけたこの 341 は、2 を底とする<span class="term">擬素数</span>と呼ばれる。底を 3 に替えると、$3^{340} \equiv 56 \pmod{341}$ なので、素数でないことが見抜ける。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="rsa"><span class="sec-no">6</span>鍵を公開する暗号</h2>
+
+<p>
+  「集合と写像」第 2 章では、数字を $a$ 倍して 1 の位をとる暗号を考えた。この暗号では、隠す方法 $a$ が分かれば、元に戻す方法もすぐに分かる。だから、送る人と受け取る人は、前もって、ひそかに $a$ を決めておかなければならない。会ったこともない相手と、どうやって秘密の約束をすればよいのだろうか。</p>
+<p>
+  隠す方法を公開しても、戻す方法が分からなければよい。それを、オイラーの定理が可能にする。掛け算の代わりに、<strong>累乗</strong>を使うのである。</p>
+
+<div class="box thm" id="thm-rsa">
+  <p class="box-title"><span class="box-kind">定理 2.15</span>RSA 暗号の原理</p>
+  <p>$p, q$ を違う素数とし、$N = pq$ とする。自然数 $e, d$ が $ed \equiv 1 \pmod{(p - 1)(q - 1)}$ を満たすなら、すべての整数 $m$ について、次が成り立つ。</p>
+  $$(m^e)^d \equiv m \pmod N$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $\gcd(m, N) = 1$ ならオイラーの定理から出る。そうでない $m$ も含めて示すために、$p$ と $q$ のそれぞれについて、フェルマーの小定理を使う。</p>
+  <p>
+    <span class="proof-head">証明</span>$ed = 1 + k(p - 1)(q - 1)$ となる整数 $k \ge 0$ がある。$m^{ed} \equiv m \pmod p$ を示す。$m$ が $p$ で割り切れるなら、両辺とも $p$ の倍数である。割り切れないなら、フェルマーの小定理により、次のようになる。</p>
+  $$m^{ed} = m \cdot (m^{p-1})^{k(q-1)} \equiv m \cdot 1 = m \pmod p$$
+  <p>
+    同じように、$m^{ed} \equiv m \pmod q$ である。$m^{ed} - m$ は $p$ でも $q$ でも割り切れるので、定理 2.13 (2) の証明で見たように、$pq = N$ で割り切れる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  使い方は次のとおりである。受け取る人は、大きな素数 $p, q$ を選び、$N = pq$ と、$\gcd(e, (p-1)(q-1)) = 1$ となる $e$ を公開する。$d$ は、互除法を使って $e$ の逆元として求め（例 1.14）、秘密にしておく。送る人は、文を 0 以上 $N$ 未満の整数 $m$ で表し、$m^e$ を $N$ で割った余り $c$ を送る。受け取った人は、$c^d$ を $N$ で割った余りを計算すれば、$m$ を取り戻せる。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 640 250" width="640" role="img" aria-label="送る人が公開鍵で暗号にし、受け取る人が秘密鍵で元に戻す"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--text)"/></marker></defs><rect class="panel" x="1" y="1" width="638" height="248" stroke-width="1"/><rect class="c1" x="20" y="130" width="180" height="90" rx="10" stroke-width="1.8" style="fill:var(--surface)"/><text x="110" y="156" font-size="15" text-anchor="middle" font-weight="700">送る人</text><text x="110" y="180" font-size="15" text-anchor="middle">文 m を用意する</text><text x="110" y="204" font-size="15" text-anchor="middle">c = mᵉ mod N</text><rect class="c2" x="440" y="130" width="180" height="90" rx="10" stroke-width="1.8" style="fill:var(--surface)"/><text x="530" y="156" font-size="15" text-anchor="middle" font-weight="700">受け取る人</text><text x="530" y="180" font-size="15" text-anchor="middle">秘密鍵 d を使う</text><text x="530" y="204" font-size="15" text-anchor="middle">m = cᵈ mod N</text><rect class="line-muted" x="230" y="20" width="180" height="66" rx="10" stroke-width="1.8" style="fill:var(--surface)"/><text x="320" y="46" font-size="15" text-anchor="middle" font-weight="700">誰でも見られる</text><text x="320" y="70" font-size="15" text-anchor="middle">公開鍵 N, e</text><line class="line" x1="440" y1="150" x2="392" y2="90" stroke-width="1.8" marker-end="url(#ar)"/><line class="line" x1="248" y1="90" x2="200" y2="142" stroke-width="1.8" marker-end="url(#ar)"/><line class="line" x1="202" y1="185" x2="436" y2="185" stroke-width="1.8" marker-end="url(#ar)"/><text x="320" y="176" font-size="15" text-anchor="middle">暗号文 c</text><text class="muted" x="320" y="206" font-size="13.5" text-anchor="middle">途中で盗み見られてもよい</text></svg></div>
+  <figcaption>
+    <b>図 2.5</b>RSA 暗号のしくみ。暗号にする鍵 $(N, e)$ は誰に見られてもよく、秘密にするのは $d$ だけである。2 人が前もって秘密を共有する必要はない。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-rsa">
+  <p class="box-title"><span class="box-kind">例 2.16</span>小さな数で試す</p>
+  <p>
+    $p = 17$, $q = 23$ とすると、$N = 391$, $(p - 1)(q - 1) = 352$ である。$e = 3$ とする。$3 \cdot 235 = 705 = 2 \cdot 352 + 1$ なので、$d = 235$ である。</p>
+  <p>
+    $m = 100$ を送る。$100^3 = 1000000 = 2557 \cdot 391 + 213$ なので、暗号文は $c = 213$ である。元に戻すには $213^{235}$ の余りがいる。235 回掛ける必要はない。$213^2, 213^4, 213^8, \dots$ の余りを、2 乗を繰り返して求め、$235 = 128 + 64 + 32 + 8 + 2 + 1$ にあたるものだけを掛ければよい。7 回の 2 乗と 5 回の掛け算で、100 に戻る。</p>
+</div>
+
+<div class="widget" id="rsa-demo">
+  <p class="widget-title"><span class="tag">図 2.6 操作できます</span>暗号にして、元に戻す</p>
+  <div class="row">
+    <label for="rsa-pq">素数の組</label>
+    <select id="rsa-pq">
+      <option value="17,23,3">p = 17, q = 23, e = 3</option>
+      <option value="11,31,7">p = 11, q = 31, e = 7</option>
+      <option value="29,31,11">p = 29, q = 31, e = 11</option>
+    </select>
+  </div>
+  <div class="row">
+    <label class="slide">送る数 m <input type="range" id="rsa-m" min="0" max="390" value="100"><b id="rsa-mv">100</b></label>
+  </div>
+  <svg id="rsa-svg" viewBox="0 0 600 190" role="img" aria-label="m から暗号文 c へ、そして m へ戻る計算"></svg>
+  <p class="verdict" id="rsa-verdict" role="status"></p>
+</div>
+
+<h3>なぜ、破れないと考えられているのか</h3>
+
+<p>
+  $N$ と $e$ は公開されている。$(p - 1)(q - 1)$ が分かれば $d$ も求められるが、それには $N$ を素因数分解しなければならない。$391 = 17 \cdot 23$ はすぐに分かる。しかし、$p$ と $q$ が何百桁もあると、知られているどの方法でも、現実的な時間では分解できない。掛けるのは簡単で、戻すのは難しい。この非対称さが、鍵を公開できる理由である。</p>
+<p>
+  ただし、素因数分解が本当に難しいことは、証明されていない。また、RSA を破るのに素因数分解が必要なのかどうかも、知られていない。1977 年、発明者たちは 129 桁の数を使った暗号文を、懸賞金 100 ドルをつけて雑誌に載せた。この数は、1994 年までに、600 人を超える有志の計算機を結んで分解された。桁数は、計算機の進歩に合わせて、増やし続けなければならない。大きな量子コンピュータができれば、素因数分解が速くできることも分かっている。</p>
+<p>
+  また、ここで説明したのは原理だけで、このままの形で使うと安全ではない。たとえば、同じ $m$ はいつも同じ $c$ になるので、送られそうな文をすべて暗号にして見比べれば、中身が分かってしまう。実際には、乱数を混ぜるなどの工夫が加えられている。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>$|G|$ の約数 $m$ があれば、位数 $m$ の部分群がある</p>
+  <p>正しくない。$A_4$ の位数は 12 だが、位数 6 の部分群はない（例 2.9）。要素についても同じで、$S_3$ の位数は 6 だが、位数 6 の要素はない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>剰余類は部分群である</p>
+  <p>
+    正しくない。$aH$ が部分群なら $e$ を含むので、$e$ を含むただ 1 つの左剰余類 $H$ に等しい。$H$ 以外の剰余類は、部分群ではない。$\mathbb{Z}$ の奇数の全体は $2\mathbb{Z}$ の剰余類だが、足し算について閉じていない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$aH = bH$ なら、$a = b$ である</p>
+  <p>
+    正しくない。$aH = bH$ は、$a$ と $b$ が同じ 1 切れに入っていること、つまり $a^{-1}b \in H$ を意味するだけである。$D_3$ で $H = \{e, s\}$ なら、$r \ne rs$ だが $rH = rsH$ である。剰余類には、ふつう、いくつもの名前がある。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$a^{\varphi(n)} \equiv 1 \pmod n$ は、どの $a$ でも成り立つ</p>
+  <p>
+    正しくない。$\gcd(a, n) = 1$ が必要である。$n = 6$, $a = 2$ では、$\varphi(6) = 2$ だが、$2^2 = 4 \not\equiv 1$ である。2 の累乗は 2, 4, 2, 4, … と繰り返し、1 には決して戻らない。また、成り立つときも、$\varphi(n)$ が最小の指数とは限らない。$(\mathbb{Z}/8\mathbb{Z})^\times$ では、$\varphi(8) = 4$ だが、すべての要素が 2 乗で 1 になる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$\mathbb{Z}/12\mathbb{Z}$ の部分群 $H = \langle [4] \rangle$ の剰余類を、すべて書き出せ。$H$ の指数を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$H = \{[0], [4], [8]\}$ である。剰余類は、$H$, $[1] + H = \{[1], [5], [9]\}$, $[2] + H = \{[2], [6], [10]\}$, $[3] + H = \{[3], [7], [11]\}$ の 4 つである。指数は 4 で、$12 = 4 \cdot 3$ となっている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$S_3$ の部分群 $H = \{e, (1\ 2)\}$ の左剰余類と右剰余類を、すべて書き出せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>右にある置換を先に行う約束に注意して計算する。$(1\ 3)(1\ 2) = (1\ 2\ 3)$, $(2\ 3)(1\ 2) = (1\ 3\ 2)$ なので、左剰余類は次の 3 つである。</p>
+      $$\{e, (1\ 2)\}, \quad \{(1\ 3), (1\ 2\ 3)\}, \quad \{(2\ 3), (1\ 3\ 2)\}$$
+      <p>$(1\ 2)(1\ 3) = (1\ 3\ 2)$, $(1\ 2)(2\ 3) = (1\ 2\ 3)$ なので、右剰余類は次の 3 つである。</p>
+      $$\{e, (1\ 2)\}, \quad \{(1\ 3), (1\ 3\ 2)\}, \quad \{(2\ 3), (1\ 2\ 3)\}$$
+      <p>$H$ 以外では、組み合わせが違っている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次を求めよ。</p>
+  <ol type="a">
+    <li>$2^{1000}$ を 13 で割った余り</li>
+    <li>$7^{2027}$ の下 2 桁</li>
+    <li>$\varphi(27)$ と $\varphi(35)$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $2^{12} \equiv 1 \pmod{13}$ で、$1000 = 12 \cdot 83 + 4$ なので、$2^{1000} \equiv 2^4 = 16 \equiv 3$ である。</p>
+      <p>(b) $7^4 = 2401 \equiv 1 \pmod{100}$ である。$2027 = 4 \cdot 506 + 3$ なので、$7^{2027} \equiv 7^3 = 343 \equiv 43$ となり、下 2 桁は 43 である。$\varphi(100) = 40$ なので、$7^{40} \equiv 1$ はオイラーの定理から分かるが、もっと小さい 4 乗で 1 に戻っている。</p>
+      <p>(c) $\varphi(27) = 27 - 9 = 18$, $\varphi(35) = 4 \cdot 6 = 24$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>RSA 暗号で、$p = 5$, $q = 11$, $e = 3$ とする。</p>
+  <ol type="a">
+    <li>$N$ と、$0 \lt d \lt 40$ となる秘密鍵 $d$ を求めよ。</li>
+    <li>$m = 8$ の暗号文 $c$ を求めよ。</li>
+    <li>$c^d$ を $N$ で割った余りが 8 になることを、2 乗の繰り返しで確かめよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $N = 55$, $(p - 1)(q - 1) = 40$ である。$3 \cdot 27 = 81 = 2 \cdot 40 + 1$ なので、$d = 27$ である。</p>
+      <p>(b) $8^3 = 512 = 9 \cdot 55 + 17$ なので、$c = 17$ である。</p>
+      <p>(c) 55 を法として、$17^2 = 289 \equiv 14$, $17^4 \equiv 14^2 = 196 \equiv 31$, $17^8 \equiv 31^2 = 961 \equiv 26$, $17^{16} \equiv 26^2 = 676 \equiv 16$ である。$27 = 16 + 8 + 2 + 1$ なので、$16 \cdot 26 = 416 \equiv 31$, $31 \cdot 14 = 434 \equiv 49$, $49 \cdot 17 = 833 \equiv 8$ となる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$G$ を有限群、$H, K$ をその部分群とする。</p>
+  <ol type="a">
+    <li>$|H|$ と $|K|$ の最大公約数が 1 なら、$H \cap K = \{e\}$ であることを示せ。</li>
+    <li>$K \subset H$ なら、$[G : K] = [G : H][H : K]$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $H \cap K$ は $H$ の部分群でも $K$ の部分群でもあるので、その位数は $|H|$ と $|K|$ の公約数、つまり 1 である。</p>
+      <p>
+        (b) $K$ は $H$ の部分群でもある。ラグランジュの定理を 3 回使うと、$[G : K] = \frac{|G|}{|K|} = \frac{|G|}{|H|} \cdot \frac{|H|}{|K|} = [G : H][H : K]$ である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$H$ を群 $G$ の部分群とし、$[G : H] = 2$ とする。</p>
+  <ol type="a">
+    <li>すべての $a \in G$ について、$aH = Ha$ であることを示せ。</li>
+    <li>すべての $a \in G$ について、$a^2 \in H$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $a \in H$ なら、$aH = H = Ha$ である。$a \notin H$ とする。左剰余類は 2 つで、1 つは $H$ なので、もう 1 つは残り全部の $G \setminus H$ であり、$aH = G \setminus H$ である。右剰余類も 2 つなので、同じように $Ha = G \setminus H$ である。</p>
+      <p>
+        (b) $a \in H$ なら明らかである。$a \notin H$ とする。$a^2 \notin H$ なら、$a$ と $a^2$ は同じ左剰余類 $G \setminus H$ に属するので、定理 2.3 (1) により $a^{-1}a^2 = a \in H$ となり、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>長さ 3 の巡回置換 $a$ は $a = (a^2)^2$ を満たすので、(b) から、$A_4$ の指数 2 の部分群は長さ 3 の巡回置換をすべて含むことになる。例 2.9 の議論は、この性質の応用だったのである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（ウィルソンの定理）$p$ を素数とする。</p>
+  <ol type="a">
+    <li>$(\mathbb{Z}/p\mathbb{Z})^\times$ で、$x^2 = [1]$ を満たすのは $[1]$ と $[-1]$ だけであることを示せ。</li>
+    <li>$(p - 1)! \equiv -1 \pmod p$ であることを示せ。</li>
+    <li>$n \ge 2$ が素数でなければ、$(n - 1)! \equiv -1 \pmod n$ は成り立たないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $a^2 \equiv 1$ なら、$p$ は $a^2 - 1 = (a - 1)(a + 1)$ を割り切る。$p$ は素数なので、$a - 1$ か $a + 1$ を割り切る。逆は明らかである。</p>
+      <p>
+        (b) $[1][2] \cdots [p - 1]$ は、$(\mathbb{Z}/p\mathbb{Z})^\times$ の要素をすべて掛けたものである。(a) により、自分自身が逆元であるのは $[1]$ と $[-1]$ だけなので、残りの要素は、自分と、自分とは違う逆元との組に分かれ、組ごとの積は $[1]$ である。$p \ge 3$ なら、残るのは $[1][-1] = [-1]$ である。$p = 2$ なら、$1! = 1 \equiv -1 \pmod 2$ である。</p>
+      <p>
+        (c) $n$ は、$1 \lt c \lt n$ となる約数 $c$ をもつ。$c$ は $(n - 1)!$ を割り切る。もし $n$ が $(n - 1)! + 1$ を割り切るなら、$c$ も $(n - 1)! + 1$ を割り切り、差の 1 も割り切ることになって、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>フェルマーの小定理とは違い、ウィルソンの定理は、素数であることの必要十分条件である。ただし、$(n - 1)!$ の計算に手間がかかるので、素数の判定には向かない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$p$ を 2 でも 5 でもない素数とする。</p>
+  <ol type="a">
+    <li>$\frac{1}{p}$ の小数展開が、小数点のすぐ後から繰り返すことと、繰り返しの最小の長さが、$(\mathbb{Z}/p\mathbb{Z})^\times$ での $[10]$ の位数に等しいことを示せ。（ヒント: $10^k - 1$ が $p$ で割り切れるとき、$\frac{1}{p} = \frac{m}{10^k - 1}$ と書ける。）</li>
+    <li>$\frac{1}{7}$, $\frac{1}{11}$, $\frac{1}{13}$ の、繰り返しの長さを求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $[10]$ の位数を $k$ とする。$10^k - 1 = pm$ となる自然数 $m$ がある。$\frac{1}{p} = \frac{m}{10^k - 1} = \frac{m}{10^k} + \frac{m}{10^{2k}} + \cdots$ であり、$0 \lt m \lt 10^k - 1$ なので、$m$ を（必要なら頭に 0 を補って）$k$ 桁で書いたものが、小数点のすぐ後から繰り返す。</p>
+      <p>
+        逆に、長さ $l$ の繰り返しになっているとし、その $l$ 桁が表す整数を $m'$ とすると、同じ計算で $\frac{1}{p} = \frac{m'}{10^l - 1}$ である。よって $10^l - 1 = pm'$ となり、$10^l \equiv 1 \pmod p$ である。したがって、$l$ は $k$ の倍数であり、最小の長さは $k$ である。<span class="qed">∎</span>
+      </p>
+      <p>(b) 7 を法とすると、10 の累乗は $3, 2, 6, 4, 5, 1$ なので、長さは 6 である。実際、$\frac{1}{7} = 0.142857142857\cdots$ である。$10^2 = 100 \equiv 1 \pmod{11}$ なので、$\frac{1}{11} = 0.0909\cdots$ の長さは 2 である。13 を法とすると、$10, 9, 12, 3, 4, 1$ なので、長さは 6 である。</p>
+      <p>ラグランジュの定理により、長さはいつも $p - 1$ の約数である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（位数 6 の群）$G$ を位数 6 の群とする。</p>
+  <ol type="a">
+    <li>位数が偶数の群は、位数 2 の要素をもつことを示せ。（ヒント: 要素を、その逆元と組にする。）</li>
+    <li>$G$ は、位数 3 の要素をもつことを示せ。</li>
+    <li>$G$ は、$\mathbb{Z}/6\mathbb{Z}$ か $D_3$ と同型であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $a \ne a^{-1}$ となる要素は、$a$ と $a^{-1}$ の組に分かれるので、偶数個ある。よって、$a = a^{-1}$、つまり $a^2 = e$ となる要素も偶数個ある。$e$ がその 1 つなので、$e$ 以外にもある。</p>
+      <p>
+        (b) 要素の位数は 1, 2, 3, 6 のどれかである。位数 6 の要素 $x$ があれば、$x^2$ の位数は 3 である。位数 3 も 6 もなければ、すべての要素が $a^2 = e$ を満たすので、$G$ は可換である（第 1 章の問 5）。$e$ でない違う 2 つの要素 $a, b$ をとると、$\{e, a, b, ab\}$ は積について閉じているので、位数 4 の部分群である。4 は 6 の約数でないので、矛盾する。</p>
+      <p>
+        (c) $a$ を位数 3 の要素、$b$ を位数 2 の要素とする。$\langle a \rangle$ の要素の位数は 1 か 3 なので、$b \notin \langle a \rangle$ であり、$G = \{e, a, a^2, b, ab, a^2b\}$ である。$ba$ は $\langle a \rangle$ に属さず（属せば $b \in \langle a \rangle$ となる）、$b$ でもない。よって、$ba = ab$ か $ba = a^2b$ である。</p>
+      <p>
+        $ba = ab$ なら、位数 3 と 2 の最大公約数は 1 なので、$ab$ の位数は 6 である（第 1 章の問 9）。よって、$G$ は巡回群である。$ba = a^2b = a^{-1}b$ なら、$a^ib^j \mapsto r^is^j$（$0 \le i \le 2$, $0 \le j \le 1$）は、$D_3$ への全単射である。積の計算に使う規則 $a^3 = e$, $b^2 = e$, $ba = a^{-1}b$ が、$r^3 = e$, $s^2 = e$, $sr = r^{-1}s$ と同じ形なので、これは積を保ち、同型写像である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（巡回群の見分け方）$n$ を自然数とし、$\sum_{d \mid n}$ は、$n$ の正の約数 $d$ すべてについての和を表すとする。</p>
+  <ol type="a">
+    <li>$\sum_{d \mid n} \varphi(d) = n$ を示せ。（ヒント: $\mathbb{Z}/n\mathbb{Z}$ の要素を、位数ごとに数える。）</li>
+    <li>$G$ を位数 $n$ の群とし、$n$ のどの約数 $d$ についても、$x^d = e$ を満たす $x \in G$ は $d$ 個以下であるとする。$G$ は巡回群であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\mathbb{Z}/n\mathbb{Z}$ の要素の位数は $n$ の約数である。$d$ を $n$ の約数とする。位数 $d$ の部分群はただ 1 つで、それは巡回群である（定理 1.19）。位数 $d$ の要素は、どれもこの部分群の生成元である。定理 1.18 により、位数 $d$ の巡回群 $\langle c \rangle$ の生成元は、$c^k$（$0 \le k \lt d$, $\gcd(d, k) = 1$）なので、$\varphi(d)$ 個ある。すべての $d$ について足すと、要素の総数 $n$ になる。</p>
+      <p>
+        (b) $G$ の位数 $d$ の要素の個数を $\psi(d)$ とする。位数 $d$ の要素 $a$ が 1 つでもあれば、$\langle a \rangle$ の $d$ 個の要素はすべて $x^d = e$ を満たすので、仮定により、$x^d = e$ の解はこれで全部である。位数 $d$ の要素は、$\langle a \rangle$ の生成元であり、$\varphi(d)$ 個ある。つまり、$\psi(d)$ は 0 か $\varphi(d)$ である。要素の位数は $n$ の約数なので、(a) と合わせて、次のようになる。</p>
+      $$n = \sum_{d \mid n} \psi(d) \le \sum_{d \mid n} \varphi(d) = n$$
+      <p>等号が成り立つので、すべての $d$ について $\psi(d) = \varphi(d)$ である。とくに $\psi(n) = \varphi(n) \ge 1$ なので、位数 $n$ の要素があり、$G$ は巡回群である。<span class="qed">∎</span></p>
+      <p>$p$ が素数のとき、$(\mathbb{Z}/p\mathbb{Z})^\times$ はこの条件を満たす。$x^d - 1$ の根が $d$ 個以下だからである。このことは、第 8 章で多項式の根の個数を調べたあとで証明する。図 2.1 で、$n$ が素数のとき、最後の列まで 1 に戻らない行が必ずあるのは、そのためである。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>部分群 $H$ の左剰余類 $aH$ は、群をすき間も重なりもなく覆い、どれも $H$ と同じ大きさである。$aH = bH$ は、$a^{-1}b \in H$ と同値である。</li>
+    <li>ラグランジュの定理: $|G| = [G : H]|H|$ である。部分群の位数も、要素の位数も、$|G|$ の約数である。逆に、約数があっても、その位数の部分群があるとは限らない。</li>
+    <li>位数が素数の群は、巡回群である。</li>
+    <li>$\gcd(a, n) = 1$ なら $a^{\varphi(n)} \equiv 1 \pmod n$ である。$n$ が素数 $p$ なら、$a^{p-1} \equiv 1 \pmod p$ となる。</li>
+    <li>RSA 暗号は、$m \mapsto m^e$ を $m \mapsto m^d$ で元に戻す。$d$ を求めることの難しさが、鍵の公開を可能にする。</li>
+  </ul>
+</div>
+
+<p>
+  $\mathbb{Z}/n\mathbb{Z}$ は、剰余類の集合 $\mathbb{Z}/n\mathbb{Z}$ であると同時に、それ自身が群だった。では、一般の剰余類の集合 $G/H$ も、群にできるだろうか。$(aH)(bH) = abH$ と定めたいが、剰余類にはいくつもの名前があるので、代表元の選び方によって答えが変わるかもしれない。うまくいくのは、左剰余類と右剰余類が一致するときである。次の章では、こうして作る商群と、群から群への写像を調べる。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>"Lagrange's theorem (group theory)", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Lagrange%27s_theorem_(group_theory)">en.wikipedia.org</a><span class="supports">ラグランジュ 1771 年の多項式についての命題、ガウス 1801 年、コーシー 1844 年、ジョルダン 1861 年の証明。</span></li>
+  <li>"Fermat's little theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Fermat%27s_little_theorem">en.wikipedia.org</a><span class="supports">1640 年 10 月 18 日の手紙と、証明についての言葉、ライプニッツの未発表の証明、オイラー 1736 年の証明、サリュスが 1820 年に見つけた 341。</span></li>
+  <li>"Euler's theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Euler%27s_theorem">en.wikipedia.org</a><span class="supports">オイラーの証明の発表（1736 年）と印刷（1741 年）、1763 年の論文での一般化。</span></li>
+  <li>"RSA cryptosystem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/RSA_cryptosystem">en.wikipedia.org</a><span class="supports">ディフィーとヘルマン 1976 年、RSA の公表 1977 年、オイラーの関数を使っていること、コックスの 1973 年の内部文書と 1997 年の公開。</span></li>
+  <li>"The Magic Words are Squeamish Ossifrage", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/The_Magic_Words_are_Squeamish_Ossifrage">en.wikipedia.org</a><span class="supports">1977 年の 129 桁の懸賞問題、賞金 100 ドル、1993 年から 1994 年にかけての分解と、600 人を超える参加者。</span></li>
+  <li>"A Mathematician's Apology", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/A_Mathematician%27s_Apology">en.wikipedia.org</a><span class="supports">整数論と戦争についての、ハーディの 1940 年の言葉。</span></li>
+</ul>
+
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="01-groups.html">第 1 章 群</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 3 章 商群と準同型定理（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 2.1: 累乗の余りの表 ---- */
+(function () {
+  var sel = document.getElementById("pow-n"), box = document.getElementById("pow-table"), verdict = document.getElementById("pow-verdict");
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  for (var i = 3; i <= 14; i++) sel.add(new Option(i, i));
+  sel.value = 7;
+  function draw() {
+    var n = +sel.value, a, k, x, phi = 0, orders = [];
+    var out = "<table><thead><tr><th>a \\ k</th>";
+    for (k = 1; k < n; k++) out += "<th>" + k + "</th>";
+    out += "</tr></thead><tbody>";
+    for (a = 1; a < n; a++) {
+      var unit = gcd(a, n) === 1, ord = 0;
+      out += '<tr><th class="' + (unit ? "unit" : "") + '">' + a + "</th>";
+      for (k = 1, x = 1; k < n; k++) {
+        x = x * a % n;
+        if (x === 1 && !ord) ord = k;
+        out += "<td" + (x === 1 ? ' class="one"' : "") + ">" + x + "</td>";
+      }
+      out += "</tr>";
+      if (unit) { phi++; if (orders.indexOf(ord) < 0) orders.push(ord); }
+    }
+    box.innerHTML = out + "</tbody></table>";
+    orders.sort(function (p, q) { return p - q; });
+    verdict.textContent = phi === n - 1
+      ? n + " は素数で、" + phi + " 列目はすべて 1 である。初めて 1 に戻るまでの回数は " + orders.join(", ") + " のどれかで、どれも " + phi + " の約数である。"
+      : n + " は素数でない。1 に戻るのは、" + n + " との最大公約数が 1 である " + phi + " 個の行（太字の a）だけで、その行は " + phi + " 列目ですべて 1 になる。初めて 1 に戻るまでの回数は " + orders.join(", ") + " のどれかである。";
+  }
+  sel.addEventListener("change", draw);
+  draw();
+})();
+
+/* ---- 図 2.3: D4 の剰余類 ---- */
+(function () {
+  var svg = document.getElementById("cos-svg"), verdict = document.getElementById("cos-verdict");
+  var sh = document.getElementById("cos-h"), ss = document.getElementById("cos-side");
+  /* r^i s^j を i + 4j で表す */
+  var NAME = ["e", "r", "r²", "r³", "s", "rs", "r²s", "r³s"];
+  var SUB = [[0, 4], [0, 5], [0, 2], [0, 1, 2, 3], [0, 2, 4, 6]];
+  var FILL = ["var(--shade)", "var(--shade-2)", "var(--thm-bg)", "var(--ex-bg)"];
+  var LINE = ["var(--accent)", "var(--accent-2)", "var(--thm)", "var(--ex)"];
+  function mul(x, y) {
+    var i = x % 4, j = x >> 2, k = y % 4, l = y >> 2;
+    return (i + (j ? 4 - k : k)) % 4 + 4 * (j ^ l);
+  }
+  function classes(H, left) {
+    var cls = [], n = 0;
+    for (var a = 0; a < 8; a++) {
+      if (cls[a] !== undefined) continue;
+      H.forEach(function (h) { cls[left ? mul(a, h) : mul(h, a)] = n; });
+      n++;
+    }
+    return { cls: cls, n: n };
+  }
+  function draw() {
+    var H = SUB[+sh.value], left = ss.value === "L", c = classes(H, left), g;
+    var out = '<rect class="panel" x="1" y="1" width="598" height="228" stroke-width="1"/>';
+    for (g = 0; g < 8; g++) {
+      var x = 70 + 120 * (g % 4), y = 18 + 104 * (g >> 2), k = c.cls[g];
+      out += '<rect x="' + x + '" y="' + y + '" width="100" height="64" rx="10" style="fill:' + FILL[k] + ";stroke:" + LINE[k] + ';stroke-width:2"/>';
+      out += '<text x="' + (x + 50) + '" y="' + (y + 40) + '" font-size="21" text-anchor="middle" style="font-style:italic">' + NAME[g] + "</text>";
+      out += '<text class="muted" x="' + (x + 50) + '" y="' + (y + 82) + '" font-size="14" text-anchor="middle">' + "①②③④"[k] + "</text>";
+    }
+    svg.innerHTML = out;
+    var lists = [];
+    for (var i = 0; i < c.n; i++) lists.push("①②③④"[i] + " {" + NAME.filter(function (_, j) { return c.cls[j] === i; }).join(", ") + "}");
+    var same = classes(H, true).cls.join() === classes(H, false).cls.join();
+    verdict.textContent = (left ? "左" : "右") + "剰余類は " + lists.join("、") + " の " + c.n + " 個。8 = " + c.n + " × " + H.length + " である。" +
+      (same ? "この H では、左と右の切り分け方が一致する。" : "この H では、左と右の切り分け方が違う。");
+  }
+  sh.addEventListener("change", draw);
+  ss.addEventListener("change", draw);
+  draw();
+})();
+
+/* ---- 図 2.6: RSA ---- */
+(function () {
+  var svg = document.getElementById("rsa-svg"), verdict = document.getElementById("rsa-verdict");
+  var sel = document.getElementById("rsa-pq"), sm = document.getElementById("rsa-m");
+  function power(a, k, n) {
+    var x = 1;
+    for (a %= n; k; k >>= 1) { if (k & 1) x = x * a % n; a = a * a % n; }
+    return x;
+  }
+  function draw() {
+    var v = sel.value.split(",").map(Number), p = v[0], q = v[1], e = v[2], N = p * q, f = (p - 1) * (q - 1), d = 1;
+    while (d * e % f !== 1) d++;
+    sm.max = N - 1;
+    var m = +sm.value, c = power(m, e, N), back = power(c, d, N);
+    document.getElementById("rsa-mv").textContent = m;
+    function box(x, label, val, cls) {
+      return '<rect class="' + cls + '" x="' + x + '" y="62" width="110" height="72" rx="10" stroke-width="2" style="fill:var(--surface)"/>' +
+        '<text class="muted" x="' + (x + 55) + '" y="52" font-size="14" text-anchor="middle">' + label + "</text>" +
+        '<text x="' + (x + 55) + '" y="107" font-size="25" font-weight="700" text-anchor="middle">' + val + "</text>";
+    }
+    function arrow(x, t1, t2) {
+      return '<line class="line" x1="' + x + '" y1="98" x2="' + (x + 84) + '" y2="98" stroke-width="2"/><path d="M' + (x + 78) + " 91L" + (x + 90) + " 98L" + (x + 78) + ' 105z" style="fill:var(--text)"/>' +
+        '<text x="' + (x + 43) + '" y="86" font-size="14" text-anchor="middle">' + t1 + "</text>" +
+        '<text class="muted" x="' + (x + 43) + '" y="122" font-size="13" text-anchor="middle">' + t2 + "</text>";
+    }
+    svg.innerHTML = '<rect class="panel" x="1" y="1" width="598" height="188" stroke-width="1"/>' +
+      box(30, "送る数 m", m, "c1") + arrow(151, e + " 乗する", "公開鍵") + box(245, "暗号文 c", c, "line-muted") +
+      arrow(366, d + " 乗する", "秘密鍵") + box(460, "戻した数", back, "c2") +
+      '<text class="muted" x="300" y="170" font-size="14" text-anchor="middle">計算はすべて、N = ' + N + " で割った余りで行う</text>";
+    verdict.textContent = "公開するのは N = " + N + " と e = " + e + "。秘密にするのは d = " + d + "。" + e + " × " + d + " = " + e * d + " は、" +
+      "(p − 1)(q − 1) = " + f + " で割ると 1 余る。" + (c === m ? "この m では、暗号文が元の数と同じになってしまっている。" : "");
+  }
+  sel.addEventListener("change", draw);
+  sm.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
