@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第4章 複素線積分 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="実数の積分では、a から b まで進む道は 1 本しかなかった。複素数では、2 点を結ぶ道が無数にある。積分の値は、道によって変わるのだろうか。この章では、曲線に沿う複素数の積分を定義し、計算と評価の方法をそろえる。">
+<link rel="canonical" href="https://math.kittttttan.info/07-complex/04-line-integral.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第4章 複素線積分 | 数学ノート">
+<meta property="og:description" content="実数の積分では、a から b まで進む道は 1 本しかなかった。複素数では、2 点を結ぶ道が無数にある。積分の値は、道によって変わるのだろうか。この章では、曲線に沿う複素数の積分を定義し、計算と評価の方法をそろえる。">
+<meta property="og:url" content="https://math.kittttttan.info/07-complex/04-line-integral.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #sum-svg,
+  #win-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #sum label,
+  #win label {
+    min-width: 6rem;
+  }
+  #sum input,
+  #win input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #sum output,
+  #win output {
+    min-width: 3.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">複素解析</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 道を変えると、値は変わるか</a></li>
+  <li><a href="#history">2 歴史: 手紙の中の定理</a></li>
+  <li><a href="#definition">3 複素線積分の定義</a></li>
+  <li><a href="#properties">4 性質と評価</a></li>
+  <li><a href="#primitive">5 原始関数と、道によらないこと</a></li>
+  <li><a href="#winding">6 回転数</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">複素解析 第 4 章</p>
+  <h1>複素線積分</h1>
+  <p class="subtitle">平面の道に沿って、足し合わせる</p>
+  <p class="lead">
+    実数の積分では、$a$ から $b$ まで進む道は 1 本しかなかった。複素数では、2 点を結ぶ道が無数にある。積分の値は、道によって変わるのだろうか。この章では、曲線に沿う複素数の積分を定義し、計算と評価の方法をそろえる。そして、値が道によらないことは、微分してもとの関数になる関数、つまり原始関数があることと同じだと証明する。その分かれ目に立つのが $\frac{1}{z}$ の積分で、そこから回転数が現れる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>曲線をパラメータで表し、定義から複素線積分を計算できる</li>
+      <li>曲線の長さと関数の大きさから、積分の絶対値を評価できる</li>
+      <li>原始関数があるときに、端点だけから積分を求められる</li>
+      <li>$(z - a)^n$ の円周上の積分を使って、有理関数の積分を求められる</li>
+      <li>閉曲線の、ある点のまわりの回転数を求められる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 道を変えると、値は変わるか</h2>
+
+<p>
+  1 から $-1$ までの、$z^2$ の積分を考える。実数なら、$\int_1^{-1} x^2\,dx = \left[\frac{x^3}{3}\right]_1^{-1} = -\frac{2}{3}$ である。複素平面では、実軸の上をまっすぐ進まずに、遠回りをしてもよい。道を細かい折れ線に分け、それぞれの一歩 $\Delta z$ に、その場所での $f(z)$ を掛けて足す。$f(z)\Delta z$ は複素数の積なので、<strong>一歩ごとに、$f(z)$ の分だけ回転と拡大をしてからつなぐ</strong>ことになる。</p>
+
+<div class="widget" id="sum">
+  <p class="widget-title"><span class="tag">図 4.1 操作できます</span>回して、伸ばして、つなぐ</p>
+  <p class="note">左は、1 から $-1$ への半楕円の道。右は、$f(z)\Delta z$ を順につないだ折れ線で、終点（茶色の点）が積分の近似値である。</p>
+  <div class="row">
+    <label for="sum-f">関数</label>
+    <select id="sum-f">
+      <option value="A">A: z の 2 乗</option>
+      <option value="B">B: 1/z</option>
+      <option value="C">C: z の共役</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="sum-b">道のふくらみ $b$</label><input type="range" id="sum-b" min="-12" max="12" step="1" value="8"><output id="sum-b-out" for="sum-b"></output>
+  </div>
+  <div class="row">
+    <label for="sum-n">分ける数</label><input type="range" id="sum-n" min="3" max="60" step="1" value="12"><output id="sum-n-out" for="sum-n"></output>
+  </div>
+  <svg id="sum-svg" viewBox="0 0 600 300" role="img" aria-label="左に 1 から −1 への道、右に f(z)Δz をつないだ折れ線"></svg>
+  <p class="verdict" id="sum-verdict" role="status"></p>
+</div>
+
+<p>
+  A では、どの道を通っても、終点は $-\frac{2}{3}$ である。B では、0 の上を通るか下を通るかによって、値が $\pi i$ と $-\pi i$ に分かれる。C では、道を少し変えるだけで、値も変わる。</p>
+<ul>
+  <li>値が道によらないのは、どんな関数のときか。</li>
+  <li>B の 2 つの値の差 $2\pi i$ は、何を表しているのか。</li>
+</ul>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 手紙の中の定理</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1811 年</time>
+    ガウスが、ベッセルへの手紙で、複素数の範囲の積分を平面の曲線に沿う和として説明し、値が道によらないための条件を述べる。証明は発表しなかった。</li>
+  <li>
+    <time>1814 年</time>
+    コーシーが、定積分の論文をアカデミーで発表する。1827 年に出版された版の注には、長方形の縁をたどる 2 つの道で、積分が等しくなることが書かれている。</li>
+  <li>
+    <time>1825 年</time>
+    コーシーが、虚の端点をもつ定積分の論文を出版する。積分を和の極限として定義し、道による違いを論じる。</li>
+  <li>
+    <time>1846 年</time>
+    コーシーが、閉曲線に沿う積分の論文で、いまグリーンの公式と呼ばれる式を、証明なしで述べる。</li>
+  <li>
+    <time>1865 年</time>
+    メビウスが、閉曲線の回転数を、曲線を横切るたびに数を増減させて求める規則を示す。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>「非常に美しい定理」</p>
+  <p>
+    1811 年 12 月 18 日、ガウスは天文学者ベッセルに手紙を書いた。積分 $\int \varphi(x)\,dx$ の上の端が $a + bi$ のとき、それは何を意味するのか。ガウスの答えは明快である。実数の全体を直線と考えるように、複素数の全体は平面と考えられる。$x$ は、その平面の曲線の上を、無限に小さい歩みで $a + bi$ まで進む。そのときの $\varphi(x)\,dx$ をすべて足したものが、積分である。</p>
+  <p>
+    進み方は無数にある。しかし、とガウスは続ける。2 つの道にはさまれた範囲で $\varphi(x)$ が無限大にならなければ、値は 1 つに決まる。「これは非常に美しい定理で、難しくない証明を、適当な機会に示すつもりだ」。その機会は来なかった。手紙を収めた往復書簡集が出版されたのは、1880 年である。その間にコーシーがこの問題に取り組み、定理にはコーシーの名がついた。この章ではガウスの言う積分を定義し、次の章でその「美しい定理」を証明する。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="definition"><span class="sec-no">3</span>複素線積分の定義</h2>
+
+<p>まず、実数の変数 $t$ の、複素数値の関数を積分する。実部と虚部を別々に積分すればよい。</p>
+
+<div class="box def" id="def-realint">
+  <p class="box-title"><span class="box-kind">定義 4.1</span>複素数値関数の積分</p>
+  <p>$g = p + iq : [\alpha, \beta] \to \mathbb{C}$ を連続とする（$p$, $q$ は実数値）。次のように定める。</p>
+  $$\int_\alpha^\beta g(t)\,dt = \int_\alpha^\beta p(t)\,dt + i\int_\alpha^\beta q(t)\,dt$$
+</div>
+
+<div class="box thm" id="thm-absint">
+  <p class="box-title"><span class="box-kind">定理 4.2</span>積分の絶対値</p>
+  <p>$c \in \mathbb{C}$ なら $\displaystyle\int_\alpha^\beta cg(t)\,dt = c\int_\alpha^\beta g(t)\,dt$ である。また、$\alpha \le \beta$ のとき、次が成り立つ。</p>
+  $$\left|\int_\alpha^\beta g(t)\,dt\right| \le \int_\alpha^\beta |g(t)|\,dt$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 積分の値を回転させて正の実数にすれば、実数の積分の不等式に帰着する。</p>
+  <p>
+    <span class="proof-head">証明</span>前半は、$c$ と $g$ を実部と虚部に分けて計算すれば分かる。後半では、積分の値を $I = |I|e^{i\theta}$ とおく。$|I| = e^{-i\theta}I = \int_\alpha^\beta e^{-i\theta}g(t)\,dt$ は実数なので、右辺の実部に等しい。よって、</p>
+  $$|I| = \int_\alpha^\beta \operatorname{Re}\bigl(e^{-i\theta}g(t)\bigr)\,dt \le \int_\alpha^\beta |e^{-i\theta}g(t)|\,dt = \int_\alpha^\beta |g(t)|\,dt$$
+  <p>となる。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  次に、道を定める。この科目で単に<span class="term">曲線</span>というときは、区分的に $C^1$ 級の曲線、つまり、有限個の $C^1$ 級の曲線を順につないだ連続写像 $\gamma : [\alpha, \beta] \to \mathbb{C}$ のことである。$\gamma(\alpha)$ を始点、$\gamma(\beta)$ を終点という。両者が等しいとき、閉曲線という。</p>
+
+<div class="box def" id="def-lineint">
+  <p class="box-title"><span class="box-kind">定義 4.3</span>複素線積分</p>
+  <p>$\gamma : [\alpha, \beta] \to \mathbb{C}$ を $C^1$ 級の曲線とし、$f$ を $\gamma$ の上で定義された連続関数とする。次の値を、$\gamma$ に沿う $f$ の<span class="term">複素線積分</span>という。</p>
+  $$\int_\gamma f(z)\,dz = \int_\alpha^\beta f(\gamma(t))\gamma'(t)\,dt$$
+  <p>
+    区分的に $C^1$ 級の曲線では、それぞれの部分の積分の和とする。閉曲線のとき、$\oint$ と書くこともある。円 $|z - a| = r$ に沿う積分 $\displaystyle\oint_{|z-a|=r}$ では、反時計回りに 1 周する $\gamma(t) = a + re^{it}$（$0 \le t \le 2\pi$）を使う。</p>
+</div>
+
+<p>
+  $z = \gamma(t)$ と置換した式だと思えばよい。$f = u + iv$, $dz = dx + i\,dy$ とみて形式的に掛けると、</p>
+$$\int_\gamma f(z)\,dz = \int_\gamma (u\,dx - v\,dy) + i\int_\gamma (v\,dx + u\,dy)$$
+<p>
+  となる。成分で計算すれば、これが正しいことも分かる。複素線積分は、「解析 II」第 9 章の線積分 2 つを、1 つにまとめたものである。</p>
+
+<div class="box ex" id="ex-power">
+  <p class="box-title"><span class="box-kind">例 4.4</span>$(z - a)^n$ を円に沿って積分する</p>
+  <p>$n$ を整数とする。$z = a + re^{it}$, $dz = ire^{it}\,dt$ なので、次のようになる。</p>
+  $$\oint_{|z-a|=r} (z - a)^n\,dz = \int_0^{2\pi} r^ne^{int} \cdot ire^{it}\,dt = ir^{n+1}\int_0^{2\pi} e^{i(n+1)t}\,dt$$
+  <p>$n \ne -1$ なら、$e^{i(n+1)t}$ の実部と虚部は、1 周の間にちょうど打ち消し合い、積分は 0 である。$n = -1$ なら、関数は定数 1 なので、</p>
+  $$\oint_{|z-a|=r} \frac{dz}{z - a} = 2\pi i$$
+  <p>
+    となる。<strong>$(z - a)$ の累乗の中で、$-1$ 乗だけが生き残る。</strong>しかも、値は半径によらない。この科目の計算のほとんどが、この 1 つの式に支えられている。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 325" width="600" role="img" aria-label="z の n 乗と Δz の積をつないだ矢印。n が −1 のときだけ一直線になる"><line class="c1" x1="150" y1="160" x2="148.3" y2="151.6" stroke-width="2"/><polygon class="f1" points="147,144.7 151.9,150.9 144.8,152.3"/><line class="c1" x1="147" y1="144.7" x2="142.2" y2="137.5" stroke-width="2"/><polygon class="f1" points="138.3,131.7 145.2,135.5 139.2,139.5"/><line class="c1" x1="138.3" y1="131.7" x2="131.1" y2="126.9" stroke-width="2"/><polygon class="f1" points="125.3,123 133.1,123.9 129.1,129.9"/><line class="c1" x1="125.3" y1="123" x2="116.9" y2="121.4" stroke-width="2"/><polygon class="f1" points="110,120 117.6,117.8 116.2,124.9"/><line class="c1" x1="110" y1="120" x2="101.6" y2="121.7" stroke-width="2"/><polygon class="f1" points="94.7,123 100.9,118.1 102.3,125.2"/><line class="c1" x1="94.7" y1="123" x2="87.5" y2="127.8" stroke-width="2"/><polygon class="f1" points="81.7,131.7 85.5,124.8 89.5,130.8"/><line class="c1" x1="81.7" y1="131.7" x2="76.9" y2="138.9" stroke-width="2"/><polygon class="f1" points="73,144.7 73.9,136.9 79.9,140.9"/><line class="c1" x1="73" y1="144.7" x2="71.4" y2="153.1" stroke-width="2"/><polygon class="f1" points="70,160 67.8,152.4 74.9,153.8"/><line class="c1" x1="70" y1="160" x2="71.7" y2="168.4" stroke-width="2"/><polygon class="f1" points="73,175.3 68.1,169.1 75.2,167.7"/><line class="c1" x1="73" y1="175.3" x2="77.8" y2="182.5" stroke-width="2"/><polygon class="f1" points="81.7,188.3 74.8,184.5 80.8,180.5"/><line class="c1" x1="81.7" y1="188.3" x2="88.9" y2="193.1" stroke-width="2"/><polygon class="f1" points="94.7,197 86.9,196.1 90.9,190.1"/><line class="c1" x1="94.7" y1="197" x2="103.1" y2="198.6" stroke-width="2"/><polygon class="f1" points="110,200 102.4,202.2 103.8,195.1"/><line class="c1" x1="110" y1="200" x2="118.4" y2="198.3" stroke-width="2"/><polygon class="f1" points="125.3,197 119.1,201.9 117.7,194.8"/><line class="c1" x1="125.3" y1="197" x2="132.5" y2="192.2" stroke-width="2"/><polygon class="f1" points="138.3,188.3 134.5,195.2 130.5,189.2"/><line class="c1" x1="138.3" y1="188.3" x2="143.1" y2="181.1" stroke-width="2"/><polygon class="f1" points="147,175.3 146.1,183.1 140.1,179.1"/><line class="c1" x1="147" y1="175.3" x2="148.6" y2="166.9" stroke-width="2"/><polygon class="f1" points="150,160 152.2,167.6 145.1,166.2"/><circle class="f2" cx="150" cy="160" r="4.5"/><text x="110" y="312" font-size="16" text-anchor="middle">n = 0</text><line class="c2" x1="300" y1="285" x2="300" y2="276.4" stroke-width="2"/><polygon class="f2" points="300,269.4 303.6,276.4 296.4,276.4"/><line class="c2" x1="300" y1="269.4" x2="300" y2="260.8" stroke-width="2"/><polygon class="f2" points="300,253.8 303.6,260.8 296.4,260.8"/><line class="c2" x1="300" y1="253.8" x2="300" y2="245.2" stroke-width="2"/><polygon class="f2" points="300,238.2 303.6,245.2 296.4,245.2"/><line class="c2" x1="300" y1="238.2" x2="300" y2="229.6" stroke-width="2"/><polygon class="f2" points="300,222.6 303.6,229.6 296.4,229.6"/><line class="c2" x1="300" y1="222.6" x2="300" y2="214" stroke-width="2"/><polygon class="f2" points="300,207 303.6,214 296.4,214"/><line class="c2" x1="300" y1="207" x2="300" y2="198.4" stroke-width="2"/><polygon class="f2" points="300,191.4 303.6,198.4 296.4,198.4"/><line class="c2" x1="300" y1="191.4" x2="300" y2="182.7" stroke-width="2"/><polygon class="f2" points="300,175.7 303.6,182.7 296.4,182.7"/><line class="c2" x1="300" y1="175.7" x2="300" y2="167.1" stroke-width="2"/><polygon class="f2" points="300,160.1 303.6,167.1 296.4,167.1"/><line class="c2" x1="300" y1="160.1" x2="300" y2="151.5" stroke-width="2"/><polygon class="f2" points="300,144.5 303.6,151.5 296.4,151.5"/><line class="c2" x1="300" y1="144.5" x2="300" y2="135.9" stroke-width="2"/><polygon class="f2" points="300,128.9 303.6,135.9 296.4,135.9"/><line class="c2" x1="300" y1="128.9" x2="300" y2="120.3" stroke-width="2"/><polygon class="f2" points="300,113.3 303.6,120.3 296.4,120.3"/><line class="c2" x1="300" y1="113.3" x2="300" y2="104.7" stroke-width="2"/><polygon class="f2" points="300,97.7 303.6,104.7 296.4,104.7"/><line class="c2" x1="300" y1="97.7" x2="300" y2="89.1" stroke-width="2"/><polygon class="f2" points="300,82.1 303.6,89.1 296.4,89.1"/><line class="c2" x1="300" y1="82.1" x2="300" y2="73.5" stroke-width="2"/><polygon class="f2" points="300,66.5 303.6,73.5 296.4,73.5"/><line class="c2" x1="300" y1="66.5" x2="300" y2="57.9" stroke-width="2"/><polygon class="f2" points="300,50.9 303.6,57.9 296.4,57.9"/><line class="c2" x1="300" y1="50.9" x2="300" y2="42.3" stroke-width="2"/><polygon class="f2" points="300,35.3 303.6,42.3 296.4,42.3"/><circle class="f1" cx="300" cy="285" r="4.5"/><text x="300" y="312" font-size="16" text-anchor="middle">n = −1</text><line class="c1" x1="450" y1="160" x2="451.7" y2="151.6" stroke-width="2"/><polygon class="f1" points="453,144.7 455.2,152.3 448.1,150.9"/><line class="c1" x1="453" y1="144.7" x2="457.8" y2="137.5" stroke-width="2"/><polygon class="f1" points="461.7,131.7 460.8,139.5 454.8,135.5"/><line class="c1" x1="461.7" y1="131.7" x2="468.9" y2="126.9" stroke-width="2"/><polygon class="f1" points="474.7,123 470.9,129.9 466.9,123.9"/><line class="c1" x1="474.7" y1="123" x2="483.1" y2="121.4" stroke-width="2"/><polygon class="f1" points="490,120 483.8,124.9 482.4,117.8"/><line class="c1" x1="490" y1="120" x2="498.4" y2="121.7" stroke-width="2"/><polygon class="f1" points="505.3,123 497.7,125.2 499.1,118.1"/><line class="c1" x1="505.3" y1="123" x2="512.5" y2="127.8" stroke-width="2"/><polygon class="f1" points="518.3,131.7 510.5,130.8 514.5,124.8"/><line class="c1" x1="518.3" y1="131.7" x2="523.1" y2="138.9" stroke-width="2"/><polygon class="f1" points="527,144.7 520.1,140.9 526.1,136.9"/><line class="c1" x1="527" y1="144.7" x2="528.6" y2="153.1" stroke-width="2"/><polygon class="f1" points="530,160 525.1,153.8 532.2,152.4"/><line class="c1" x1="530" y1="160" x2="528.3" y2="168.4" stroke-width="2"/><polygon class="f1" points="527,175.3 524.8,167.7 531.9,169.1"/><line class="c1" x1="527" y1="175.3" x2="522.2" y2="182.5" stroke-width="2"/><polygon class="f1" points="518.3,188.3 519.2,180.5 525.2,184.5"/><line class="c1" x1="518.3" y1="188.3" x2="511.1" y2="193.1" stroke-width="2"/><polygon class="f1" points="505.3,197 509.1,190.1 513.1,196.1"/><line class="c1" x1="505.3" y1="197" x2="496.9" y2="198.6" stroke-width="2"/><polygon class="f1" points="490,200 496.2,195.1 497.6,202.2"/><line class="c1" x1="490" y1="200" x2="481.6" y2="198.3" stroke-width="2"/><polygon class="f1" points="474.7,197 482.3,194.8 480.9,201.9"/><line class="c1" x1="474.7" y1="197" x2="467.5" y2="192.2" stroke-width="2"/><polygon class="f1" points="461.7,188.3 469.5,189.2 465.5,195.2"/><line class="c1" x1="461.7" y1="188.3" x2="456.9" y2="181.1" stroke-width="2"/><polygon class="f1" points="453,175.3 459.9,179.1 453.9,183.1"/><line class="c1" x1="453" y1="175.3" x2="451.4" y2="166.9" stroke-width="2"/><polygon class="f1" points="450,160 454.9,166.2 447.8,167.6"/><circle class="f2" cx="450" cy="160" r="4.5"/><text x="490" y="312" font-size="16" text-anchor="middle">n = −2</text><text x="110" y="225" font-size="14" text-anchor="middle">和は 0</text><text x="490" y="225" font-size="14" text-anchor="middle">和は 0</text><text x="314" y="70" font-size="14" text-anchor="start">和は 2πi に近い</text></svg></div>
+  <figcaption>
+    <b>図 4.2</b>単位円を 16 等分し、$z^n\Delta z$ を順につないだ。$n = 0$ では、円の歩みがそのまま閉じる。$n = -2$ では、逆向きに回って閉じる。$n = -1$ のときだけ、$\frac{1}{z}$ の回転が進む向きの変化をちょうど打ち消し、すべての矢印が真上を向く。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-first">
+  <p class="box-title"><span class="box-kind">例 4.5</span>図 4.1 の答え合わせ</p>
+  <p>道は $\gamma(t) = \cos t + ib\sin t$（$0 \le t \le \pi$）である。</p>
+  <ul>
+    <li><strong>A。</strong>$z^2 = \left(\frac{z^3}{3}\right)'$ なので、$\gamma(t)^2\gamma'(t) = \frac{d}{dt}\frac{\gamma(t)^3}{3}$ である。積分は $\frac{(-1)^3 - 1^3}{3} = -\frac{2}{3}$ で、$b$ によらない。</li>
+    <li><strong>B。</strong>$b = 1$ のとき、$\int_0^\pi e^{-it} \cdot ie^{it}\,dt = \pi i$ である。$b = -1$ のときは $-\pi i$ である。</li>
+    <li><strong>C。</strong>$\overline{\gamma(t)}\gamma'(t) = (\cos t - ib\sin t)(-\sin t + ib\cos t)$ の実部は $(b^2 - 1)\sin t\cos t$、虚部は $b$ である。積分は $\pi bi$ で、$b$ に比例する。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="properties"><span class="sec-no">4</span>性質と評価</h2>
+
+<div class="box thm" id="thm-basic">
+  <p class="box-title"><span class="box-kind">定理 4.6</span>複素線積分の性質</p>
+  <p>$f$, $g$ は曲線 $\gamma$ の上で連続とし、$c \in \mathbb{C}$ とする。</p>
+  <ul>
+    <li>(1) $\displaystyle\int_\gamma (f + cg)\,dz = \int_\gamma f\,dz + c\int_\gamma g\,dz$ である。</li>
+    <li>(2) 値は、曲線をたどる速さによらない。つまり、$\sigma$ が $C^1$ 級で、始点を始点に、終点を終点に対応させるなら、$\gamma$ と $\gamma \circ \sigma$ に沿う積分は等しい。</li>
+    <li>(3) $\gamma$ を逆向きにたどる曲線を $-\gamma$ とすると、$\displaystyle\int_{-\gamma} f\,dz = -\int_\gamma f\,dz$ である。$\gamma_1$ の終点と $\gamma_2$ の始点が同じとき、つないだ曲線に沿う積分は、2 つの積分の和である。</li>
+    <li>(4) $\gamma$ の上で $|f| \le M$ とし、$\gamma$ の長さを $L = \displaystyle\int_\alpha^\beta |\gamma'(t)|\,dt$ とすると、次が成り立つ。</li>
+  </ul>
+  $$\left|\int_\gamma f(z)\,dz\right| \le ML$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) は定義から分かる。(2) と (3) は、上で見たとおり、実部と虚部が「解析 II」の線積分なので、同じ科目の定理 9.3 による。(4) 定理 4.2 により、左辺は $\int_\alpha^\beta |f(\gamma(t))||\gamma'(t)|\,dt \le M\int_\alpha^\beta |\gamma'(t)|\,dt = ML$ 以下である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (4) を<span class="term">長さによる評価</span>とよぶことにする。複素解析では、積分の値を正確に求めるより、「0 に近づく」ことを示せば十分な場面が多い。その主役が、この不等式である。</p>
+
+<div class="box ex" id="ex-estimate">
+  <p class="box-title"><span class="box-kind">例 4.7</span>大きな半円の上の積分は消える</p>
+  <p>
+    $R \gt 1$ とし、上半平面にある半円 $\gamma_R(t) = Re^{it}$（$0 \le t \le \pi$）に沿って、$\frac{1}{1 + z^2}$ を積分する。$|z| = R$ の上では、三角不等式により $|1 + z^2| \ge R^2 - 1$ である。長さは $\pi R$ なので、</p>
+  $$\left|\int_{\gamma_R} \frac{dz}{1 + z^2}\right| \le \frac{\pi R}{R^2 - 1} \to 0 \quad (R \to \infty)$$
+  <p>
+    となる。道は限りなく長くなるのに、関数がそれより速く小さくなるので、積分は消える。第 9 章では、この事実を使って、実数の積分 $\int_{-\infty}^{\infty} \frac{dx}{1 + x^2}$ を求める。</p>
+</div>
+
+<div class="box thm" id="thm-exchange">
+  <p class="box-title"><span class="box-kind">定理 4.8</span>極限と積分の交換</p>
+  <p>曲線 $\gamma$ の上で、連続関数の列 $(f_n)$ が $f$ に一様収束するなら、$f$ は $\gamma$ の上で連続で、次が成り立つ。</p>
+  $$\lim_{n\to\infty} \int_\gamma f_n(z)\,dz = \int_\gamma f(z)\,dz$$
+  <p>とくに、一様収束する級数は、項ごとに積分してよい。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>連続性は、「解析 II」の定理 1.5 の証明が、そのまま通用する。$\gamma$ の上での $|f_n - f|$ の上限を $M_n$ とすると、$M_n \to 0$ である。長さによる評価により、2 つの積分の差の絶対値は $M_nL$ 以下なので、0 に収束する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="primitive"><span class="sec-no">5</span>原始関数と、道によらないこと</h2>
+
+<p>図 4.1 の A で値が道によらなかったのは、$z^2$ が $\frac{z^3}{3}$ の導関数だったからである。一般に、次が成り立つ。</p>
+
+<div class="box thm" id="thm-ftc">
+  <p class="box-title"><span class="box-kind">定理 4.9</span>微分積分学の基本定理</p>
+  <p>$f$ を領域 $D$ の上の連続関数とする。$D$ の上の正則関数 $F$ が $F' = f$ を満たすとき、$F$ を $f$ の<span class="term">原始関数</span>という。$D$ の中の、$a$ から $b$ への曲線 $\gamma$ について、次が成り立つ。</p>
+  $$\int_\gamma f(z)\,dz = F(b) - F(a)$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$C^1$ 級の部分では、定理 2.11 (1) の計算により $\frac{d}{dt}F(\gamma(t)) = F'(\gamma(t))\gamma'(t) = f(\gamma(t))\gamma'(t)$ である。実部と虚部に、実数の微分積分学の基本定理を使うと、積分は両端での $F \circ \gamma$ の差になる。つなぐと、途中の値は打ち消し合う。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-path">
+  <p class="box-title"><span class="box-kind">定理 4.10</span>原始関数があるための条件</p>
+  <p>領域 $D$ の上の連続関数 $f$ について、次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) $f$ は、$D$ の上に原始関数をもつ。</li>
+    <li>(2) $D$ の中の曲線に沿う $f$ の積分は、始点と終点だけで決まる。</li>
+    <li>(3) $D$ の中のどの閉曲線に沿う $f$ の積分も、0 である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (2) から (1) を示すのが中心である。1 点から $z$ までの積分を $F(z)$ とし、差の商を、短い線分の上の積分で評価する。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) から (3) は、定理 4.9 で $a = b$ とすればよい。(3) から (2) を示す。$\gamma_1$ と $\gamma_2$ が、同じ始点と終点をもつとする。$\gamma_1$ のあとに $-\gamma_2$ をつなぐと閉曲線になるので、$\int_{\gamma_1} f\,dz - \int_{\gamma_2} f\,dz = 0$ である。</p>
+  <p>
+    (2) から (1) を示す。$z_0 \in D$ を固定する。領域のどの 2 点も折れ線で結べる（「解析 II」の定義 9.4 とその説明）ので、$z \in D$ に対して、$z_0$ から $z$ への曲線に沿う $f$ の積分を $F(z)$ とおく。(2) により、曲線の選び方によらない。</p>
+  <p>
+    $z \in D$ とし、$|h|$ を、$z$ から $z + h$ への線分 $[z, z + h]$ が $D$ に含まれるほど小さくとる。$z_0$ から $z$ への曲線に、この線分をつなぐと、$F(z + h) - F(z) = \int_{[z, z+h]} f(\zeta)\,d\zeta$ である。また、$\int_{[z, z+h]} d\zeta = h$ なので、</p>
+  $$\frac{F(z + h) - F(z)}{h} - f(z) = \frac{1}{h}\int_{[z, z+h]} \bigl(f(\zeta) - f(z)\bigr)\,d\zeta$$
+  <p>
+    となる。線分の長さは $|h|$ なので、右辺の絶対値は、線分の上での $|f(\zeta) - f(z)|$ の最大値以下である。$f$ は連続なので、$h \to 0$ のとき、これは 0 に収束する。よって $F'(z) = f(z)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 590 285" width="590" role="img" aria-label="領域 D の中の、z₀ から z への曲線と、z から z + h への線分"><path class="line-muted" stroke-width="1.5" stroke-dasharray="5 4" style="fill:var(--shade)" d="M50 150C40 60 150 20 270 35C400 20 530 50 540 140C550 230 430 265 300 245C170 270 60 250 50 150Z"/><path class="c1" fill="none" stroke-width="2.4" d="M110 190C170 90 250 230 360 150"/><line class="c2" x1="360" y1="150" x2="440" y2="105" stroke-width="3"/><circle class="f1" cx="110" cy="190" r="5"/><circle class="f1" cx="360" cy="150" r="5"/><circle class="f2" cx="440" cy="105" r="5"/><text x="104" y="215" font-size="16" text-anchor="middle">z₀</text><text x="364" y="178" font-size="16" text-anchor="middle">z</text><text x="466" y="100" font-size="16" text-anchor="middle">z + h</text><text x="225" y="140" font-size="15" text-anchor="middle">F(z)</text><text x="385" y="112" font-size="15" text-anchor="end" >約 f(z)h</text><text x="490" y="200" font-size="17" text-anchor="middle">D</text></svg></div>
+  <figcaption>
+    <b>図 4.3</b>定理 4.10 の証明。$F(z + h)$ と $F(z)$ の差は、最後の短い線分の上の積分だけである。線分の上では $f$ の値はほとんど変わらないので、差はほぼ $f(z)h$ になる。</figcaption>
+</figure>
+
+<p>
+  実数の連続関数には、必ず原始関数があった。区間では、行って戻る以外に閉じた道がないので、(3) が自動的に成り立っていたのである。平面では、そうはいかない。</p>
+
+<div class="box ex" id="ex-primitive">
+  <p class="box-title"><span class="box-kind">例 4.11</span>原始関数があるもの、ないもの</p>
+  <ul>
+    <li><strong>多項式、$e^z$, $\sin z$。</strong>$\mathbb{C}$ 全体に原始関数がある。べき級数の和も、収束円の内側で、項ごとに積分した級数が原始関数になる。</li>
+    <li><strong>$(z - a)^n$（$n \le -2$）。</strong>$\mathbb{C} \setminus \{a\}$ に、原始関数 $\frac{(z - a)^{n+1}}{n + 1}$ がある。だから、$a$ を囲むどんな閉曲線に沿っても、積分は 0 である。例 4.4 は、円の場合だった。</li>
+    <li><strong>$\frac{1}{z}$。</strong>円に沿う積分が $2\pi i \ne 0$ なので、$\mathbb{C} \setminus \{0\}$ の上には原始関数がない。切り込みを入れた領域 $D_0$（定理 3.11）の上では、$\operatorname{Log} z$ が原始関数である。</li>
+    <li><strong>$\bar{z}$。</strong>半径 $r$ の円に沿う積分は $\int_0^{2\pi} re^{-it} \cdot ire^{it}\,dt = 2\pi ir^2$ である。どんなに小さな円でも 0 でないので、どの領域の上にも原始関数がない。</li>
+  </ul>
+</div>
+
+<p>$\frac{1}{z}$ と $\bar{z}$ では、事情がまったく違う。$\frac{1}{z}$ の問題は 0 という 1 点にあり、0 のまわりを回らなければ、原始関数がある。第 3 章の対数の枝は、この言葉で言い直せる。</p>
+
+<div class="box thm" id="thm-logbranch">
+  <p class="box-title"><span class="box-kind">定理 4.12</span>対数の枝があるための条件</p>
+  <p>0 を含まない領域 $D$ の上に対数の枝があることは、$D$ の中のすべての閉曲線 $\gamma$ について $\displaystyle\oint_\gamma \frac{dz}{z} = 0$ となることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>枝があれば、定理 3.12 (1) により、それは $\frac{1}{z}$ の原始関数なので、積分は 0 である。逆に、積分がつねに 0 なら、定理 4.10 により、$\frac{1}{z}$ の原始関数 $F$ がある。$\left(ze^{-F(z)}\right)' = e^{-F(z)} - z \cdot \frac{1}{z}e^{-F(z)} = 0$ なので、$ze^{-F(z)}$ は 0 でない定数 $c$ である。$c = e^k$ となる $k$ をとると、$e^{F(z)+k} = z$ となり、$F + k$ は対数の枝である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="winding"><span class="sec-no">6</span>回転数</h2>
+
+<p>
+  $\oint \frac{dz}{z}$ の値は、円なら $2\pi i$ である。2 周すれば $4\pi i$、逆向きなら $-2\pi i$ になる。一般の閉曲線でも、この積分を $2\pi i$ で割れば、何周したかが分かるはずである。</p>
+
+<div class="box def" id="def-winding">
+  <p class="box-title"><span class="box-kind">定義 4.13</span>回転数</p>
+  <p>点 $a$ を通らない閉曲線 $\gamma$ に対して、次の値を、$\gamma$ の $a$ のまわりの<span class="term">回転数</span>という。</p>
+  $$n(\gamma, a) = \frac{1}{2\pi i}\oint_\gamma \frac{dz}{z - a}$$
+</div>
+
+<div class="widget" id="win">
+  <p class="widget-title"><span class="tag">図 4.4 操作できます</span>点を動かして、回転数を読む</p>
+  <p class="note">茶色の点 $a$ を動かして、曲線を越えさせると、回転数はどう変わるか。点線は、$a$ から右へのばした半直線である。曲線が下から上へ横切る所に ＋、上から下へ横切る所に − をつけた。</p>
+  <div class="row">
+    <label for="win-f">曲線</label>
+    <select id="win-f">
+      <option value="A">A: 二重に回る曲線</option>
+      <option value="B">B: 8 の字</option>
+      <option value="C">C: 輪の多い曲線</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="win-x">$a$ の実部</label><input type="range" id="win-x" min="-27" max="27" step="1" value="4"><output id="win-x-out" for="win-x"></output>
+  </div>
+  <div class="row">
+    <label for="win-y">$a$ の虚部</label><input type="range" id="win-y" min="-13" max="13" step="1" value="2"><output id="win-y-out" for="win-y"></output>
+  </div>
+  <svg id="win-svg" viewBox="0 0 600 320" role="img" aria-label="閉曲線と、動かせる点 a"></svg>
+  <p class="verdict" id="win-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-winding">
+  <p class="box-title"><span class="box-kind">定理 4.14</span>回転数の性質</p>
+  <p>$\gamma : [\alpha, \beta] \to \mathbb{C}$ を閉曲線とし、その像を $\Gamma$ とする。</p>
+  <ul>
+    <li>(1) $n(\gamma, a)$ は整数である。「解析 II」第 9 章で、角の場の線積分から定めた回転数と一致する。</li>
+    <li>(2) $a$ の関数 $n(\gamma, a)$ は、$\mathbb{C} \setminus \Gamma$ の各連結成分の上で定数である。</li>
+    <li>(3) $\Gamma$ を含む円板の外側の点 $a$ では、$n(\gamma, a) = 0$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は、途中までの積分 $\varphi(t)$ を使うと、$\gamma(t) - a$ が $e^{\varphi(t)}$ の定数倍になることから示す。(2) と (3) では、整数の値しかとらないことを利用する。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $\varphi(t) = \int_\alpha^t \frac{\gamma'(s)}{\gamma(s) - a}\,ds$ とおく。$\varphi$ は連続で、$C^1$ 級の部分では $\varphi'(t) = \frac{\gamma'(t)}{\gamma(t) - a}$ である。よって、</p>
+  $$\frac{d}{dt}\left((\gamma(t) - a)e^{-\varphi(t)}\right) = \bigl(\gamma'(t) - (\gamma(t) - a)\varphi'(t)\bigr)e^{-\varphi(t)} = 0$$
+  <p>
+    となり、$(\gamma(t) - a)e^{-\varphi(t)}$ は定数である。$t = \alpha$ と $t = \beta$ での値を比べると、$\varphi(\alpha) = 0$, $\gamma(\alpha) = \gamma(\beta)$ なので、$e^{\varphi(\beta)} = 1$ である。よって、$\varphi(\beta)$ は $2\pi i$ の整数倍である。</p>
+  <p>
+    後半は、平行移動して $a = 0$ とする。$\frac{dz}{z} = \frac{\bar{z}\,dz}{|z|^2}$ を実部と虚部に分けると、$\frac{x\,dx + y\,dy}{x^2 + y^2} + i\frac{-y\,dx + x\,dy}{x^2 + y^2}$ となる。$2\pi i$ で割った値は整数なので、実部の積分は 0 で、虚部の積分だけが残る。それが角の場の線積分である。</p>
+  <p>
+    (2) $a \notin \Gamma$ とする。$\Gamma$ はコンパクトなので、$a$ から $\Gamma$ までの距離 $d$ は正である。$|b - a| \lt \frac{d}{2}$ なら、$z \in \Gamma$ で $|z - a| \ge d$, $|z - b| \ge \frac{d}{2}$ なので、$\gamma$ の長さを $L$ とすると、</p>
+  $$|n(\gamma, a) - n(\gamma, b)| = \frac{1}{2\pi}\left|\oint_\gamma \frac{a - b}{(z - a)(z - b)}\,dz\right| \le \frac{L}{2\pi} \cdot \frac{2|a - b|}{d^2}$$
+  <p>
+    となる。よって、$n(\gamma, a)$ は $a$ の連続関数である。整数の値しかとらないので、連結な集合の上では定数である（「位相空間」の定理 7.5）。</p>
+  <p>
+    (3) $\Gamma$ を含む円板 $B$ の外側は連結で、$\Gamma$ と交わらないので、(2) により、$n(\gamma, a)$ はそこで一定である。$|a| \to \infty$ とすると、長さによる評価により、$|n(\gamma, a)|$ は $\frac{L}{2\pi}$ を、$a$ から $\Gamma$ までの距離で割った値以下なので、0 に収束する。よって、その一定の値は 0 である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  円 $|z - z_0| = r$ を反時計回りに 1 周する曲線では、中心での回転数は 1 なので、(2) と (3) により、<strong>内側のすべての点で 1、外側のすべての点で 0</strong> である。円の内側の点 $a$ が中心でなくても、$\oint \frac{dz}{z - a} = 2\pi i$ だということになる。定義から直接に計算しようとすると、意外に手間のかかる積分である。</p>
+<p>
+  図 4.4 では、点が曲線を 1 本横切るたびに、回転数が 1 だけ変わる。曲線の進む向きに対して、<strong>左側の部分の回転数は、右側の部分より 1 大きい</strong>。遠くの 0 から始めて、横切る線を数えていけば、どの部分の回転数も読みとれる。点線の上の ＋ と − は、この数え方を表している。この規則は、証明なしで紹介しておく。これから先、「曲線の内側」という言葉は、回転数が 0 でない点、という意味で使う。どんなに複雑な曲線でも、この意味ならはっきりしているからである。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>連続関数には、必ず原始関数がある</p>
+  <p>
+    実数でしか正しくない。$\bar{z}$ は $\mathbb{C}$ で連続だが、どの領域の上にも原始関数がない（例 4.11）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>正則関数の、閉曲線に沿う積分は 0 である</p>
+  <p>
+    このままでは、正しくない。$\frac{1}{z}$ は $\mathbb{C} \setminus \{0\}$ で正則だが、単位円に沿う積分は $2\pi i$ である。曲線の内側に正則でない点があるかどうかが問題になる。正しい条件は、次の章で述べる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$\operatorname{Re}\displaystyle\int_\gamma f\,dz = \int_\gamma \operatorname{Re} f\,dz$ である</p>
+  <p>
+    正しくない。$dz$ も複素数だからである。$f = i$ とし、$\gamma$ を 0 から $i$ への線分とすると、左辺は $\operatorname{Re}(i \cdot i) = -1$、右辺は 0 である。実部を積分の中に入れてよいのは、定義 4.1 のように、実数の変数で積分するときだけである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>積分が 0 になるのは、内側で正則なときだけである</p>
+  <p>
+    正しくない。$\frac{1}{z^2}$ は 0 で正則でないが、0 を囲む円に沿う積分は 0 である。積分が見分けるのは、$\frac{1}{z}$ の項だけである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>0 から $1 + i$ への道として、線分 $\gamma_1$ と、0 から 1 を経て $1 + i$ に進む折れ線 $\gamma_2$ を考える。次の関数を、それぞれに沿って積分せよ。</p>
+  <ol type="a">
+    <li>$\bar{z}$</li>
+    <li>$\operatorname{Re} z$</li>
+    <li>$z$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$\gamma_1(t) = (1 + i)t$ とし、$\gamma_2$ は $t$ と $1 + it$（どちらも $0 \le t \le 1$）に分ける。</p>
+      <p>(a) $\gamma_1$: $\int_0^1 (1 - i)t(1 + i)\,dt = \int_0^1 2t\,dt = 1$。$\gamma_2$: $\int_0^1 t\,dt + \int_0^1 (1 - it)i\,dt = \frac{1}{2} + \left(i + \frac{1}{2}\right) = 1 + i$。</p>
+      <p>(b) $\gamma_1$: $\int_0^1 t(1 + i)\,dt = \frac{1 + i}{2}$。$\gamma_2$: $\int_0^1 t\,dt + \int_0^1 i\,dt = \frac{1}{2} + i$。</p>
+      <p>(c) 原始関数 $\frac{z^2}{2}$ があるので、どちらも $\frac{(1 + i)^2}{2} = i$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の積分を求めよ。</p>
+  <ol type="a">
+    <li>0 から $\pi i$ への曲線に沿う $e^z$ の積分</li>
+    <li>0 から $i$ への曲線に沿う $ze^{z^2}$ の積分</li>
+    <li>1 から $i$ への曲線に沿う $\frac{1}{z}$ の積分。ただし、単位円の上を、反時計回りに進む場合と、時計回りに進む場合</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $e^{\pi i} - e^0 = -2$ である。</p>
+      <p>(b) 原始関数は $\frac{1}{2}e^{z^2}$ なので、$\frac{1}{2}\left(e^{-1} - 1\right)$ である。</p>
+      <p>(c) $z = e^{it}$ とすると、$\frac{dz}{z} = i\,dt$ である。反時計回りでは $t$ が 0 から $\frac{\pi}{2}$ まで動くので $\frac{\pi}{2}i$、時計回りでは 0 から $-\frac{3\pi}{2}$ まで動くので $-\frac{3\pi}{2}i$ である。差は $2\pi i$ になっている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の積分を求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\oint_{|z|=2} \frac{(z + 1)^3}{z^2}\,dz$</li>
+    <li>$\displaystyle\oint_{|z|=2} \frac{dz}{z^2 - 1}$</li>
+    <li>$\displaystyle\oint_{|z-1|=1} \frac{dz}{z^2 - 1}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 展開すると $z + 3 + \frac{3}{z} + \frac{1}{z^2}$ で、$\frac{1}{z}$ の項だけが残る。$3 \cdot 2\pi i = 6\pi i$ である。</p>
+      <p>(b) $\frac{1}{z^2 - 1} = \frac{1}{2}\left(\frac{1}{z - 1} - \frac{1}{z + 1}\right)$ である。1 も $-1$ も円の内側にあり、どちらも回転数は 1 なので、$\frac{1}{2}(2\pi i - 2\pi i) = 0$ である。</p>
+      <p>(c) 1 は内側、$-1$ は外側にあるので、$\frac{1}{2}(2\pi i - 0) = \pi i$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$R \gt 1$ とし、$\gamma_R(t) = Re^{it}$（$0 \le t \le \pi$）とする。$\displaystyle\int_{\gamma_R} \frac{e^{iz}}{z^2 + 1}\,dz \to 0$（$R \to \infty$）を示せ。下半平面の半円では、同じ議論ができないのはなぜか。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$z = x + yi$ とすると、$|e^{iz}| = e^{-y}$ である。上半平面では $y \ge 0$ なので、$|e^{iz}| \le 1$ である。よって、積分の絶対値は $\frac{\pi R}{R^2 - 1}$ 以下で、0 に収束する。<span class="qed">∎</span>
+      </p>
+      <p>下半平面では $|e^{iz}| = e^{|y|}$ となり、半円の底では $e^R$ になる。分母の $R^2$ では押さえられない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>（面積）$D$ を、「解析 II」第 9 章の意味のよい図形とし、$\partial D$ を、$D$ を左手に見て進む境界とする。$\displaystyle\oint_{\partial D} \bar{z}\,dz = 2i\mu(D)$ を示せ。$\mu(D)$ は $D$ の面積である。また、$\gamma(t) = 2e^{it} + e^{2it}$（$0 \le t \le 2\pi$）が囲む図形の面積を求めよ。この曲線は、自分自身と交わらない。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$\bar{z}\,dz = (x - iy)(dx + i\,dy) = (x\,dx + y\,dy) + i(x\,dy - y\,dx)$ である。グリーンの定理により、1 つめの境界積分は 0、2 つめは $2\mu(D)$ である。<span class="qed">∎</span>
+      </p>
+      <p>曲線では、$\bar{\gamma}\gamma' = (2e^{-it} + e^{-2it})(2ie^{it} + 2ie^{2it}) = i(4 + 4e^{it} + 2e^{-it} + 2)$ である。1 周の積分で残るのは定数だけで、$6i \cdot 2\pi = 12\pi i$ となる。よって、面積は $6\pi$ である。この曲線は、ハート形に似た形で、カージオイドという。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$n$ を 0 以上の整数とする。$\displaystyle\oint_{|z|=1} \left(z + \frac{1}{z}\right)^{2n}\frac{dz}{z}$ を 2 通りに計算して、次を示せ。</p>
+  $$\frac{1}{2\pi}\int_0^{2\pi} \cos^{2n} t\,dt = \frac{1}{4^n}\binom{2n}{n}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$z = e^{it}$ とすると $z + \frac{1}{z} = 2\cos t$, $\frac{dz}{z} = i\,dt$ なので、積分は $4^ni\int_0^{2\pi} \cos^{2n} t\,dt$ である。一方、二項定理で展開すると $\sum_{k=0}^{2n} \binom{2n}{k}z^{2n-2k} \cdot \frac{1}{z}$ で、例 4.4 により、$k = n$ の項だけが残る。その値は $2\pi i\binom{2n}{n}$ である。両者を比べればよい。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（犬の散歩）$\gamma_0, \gamma_1 : [\alpha, \beta] \to \mathbb{C}$ を閉曲線とし、すべての $t$ で</p>
+  $$|\gamma_1(t) - \gamma_0(t)| \lt |\gamma_0(t) - a|$$
+  <p>とする。$n(\gamma_0, a) = n(\gamma_1, a)$ であることを示せ。（ヒント: $\frac{\gamma_1 - a}{\gamma_0 - a}$ は、どこを動くか。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>仮定により、$\gamma_0(t) \ne a$ である。$\gamma_1(t) = a$ なら両辺が等しくなってしまうので、$\gamma_1(t) \ne a$ でもある。$q(t) = \frac{\gamma_1(t) - a}{\gamma_0(t) - a}$ とおくと、$|q(t) - 1| = \frac{|\gamma_1(t) - \gamma_0(t)|}{|\gamma_0(t) - a|} \lt 1$ である。よって $q$ は、開円板 $D(1, 1)$ の中の閉曲線である。</p>
+      <p>$\gamma_1 - a = q \cdot (\gamma_0 - a)$ を微分して、両辺で割ると、</p>
+      $$\frac{\gamma_1'}{\gamma_1 - a} = \frac{q'}{q} + \frac{\gamma_0'}{\gamma_0 - a}$$
+      <p>となる。積分すると $n(\gamma_1, a) = n(q, 0) + n(\gamma_0, a)$ である。$D(1, 1)$ の上では、$\operatorname{Log} z$ が $\frac{1}{z}$ の原始関数なので、定理 4.9 により $n(q, 0) = 0$ である。<span class="qed">∎</span></p>
+      <p>$\gamma_0$ を人、$\gamma_1$ を犬、$a$ を柱とみる。綱の長さが、人から柱までの距離よりいつも短ければ、人と犬が柱を回る回数は等しい。第 10 章で、根の個数を数えるときに使う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（ジョルダンの補題）$f$ は、半円 $\gamma_R(t) = Re^{it}$（$0 \le t \le \pi$）の上で連続で、$|f| \le M$ とする。</p>
+  <ol type="a">
+    <li>$0 \le t \le \frac{\pi}{2}$ のとき、$\sin t \ge \frac{2t}{\pi}$ であることを示せ。</li>
+    <li>$\displaystyle\left|\int_{\gamma_R} f(z)e^{iz}\,dz\right| \le \pi M$ を示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $p(t) = \sin t - \frac{2t}{\pi}$ は、$p'' = -\sin t \le 0$ なので、グラフは上に凸で、両端 0 と $\frac{\pi}{2}$ での値は 0 である。よって、その間で $p \ge 0$ である。</p>
+      <p>(b) $|e^{iRe^{it}}| = e^{-R\sin t}$ で、$|\gamma_R'| = R$ なので、左辺は次の値以下である。</p>
+      $$MR\int_0^\pi e^{-R\sin t}\,dt = 2MR\int_0^{\frac{\pi}{2}} e^{-R\sin t}\,dt \le 2MR\int_0^{\frac{\pi}{2}} e^{-\frac{2Rt}{\pi}}\,dt = \pi M(1 - e^{-R})$$
+      <p>これは $\pi M$ より小さい。<span class="qed">∎</span></p>
+      <p>長さによる評価では $\pi RM$ となり、$R$ 倍だけ悪い。$f$ が $\frac{1}{z}$ のようにゆっくり小さくなる関数でも、この補題なら、$R \to \infty$ で積分が消えることが分かる。第 9 章で使う。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（係数を積分で取り出す）$f(z) = \displaystyle\sum_{n=0}^{\infty} c_nz^n$ の収束半径を $R \gt 0$ とし、$0 \lt r \lt R$ とする。</p>
+  <ol type="a">
+    <li>$c_n = \displaystyle\frac{1}{2\pi i}\oint_{|z|=r} \frac{f(z)}{z^{n+1}}\,dz$ を示せ。</li>
+    <li>$|z| = r$ の上で $|f| \le M$ なら、$|c_n| \le \dfrac{M}{r^n}$ であることを示せ。</li>
+    <li>$\displaystyle\frac{1}{2\pi}\int_0^{2\pi} |f(re^{it})|^2\,dt = \sum_{n=0}^{\infty} |c_n|^2r^{2n}$ を示せ。</li>
+    <li>$R = \infty$ で、$f$ が $\mathbb{C}$ 全体で有界なら、$f$ は定数であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 円 $|z| = r$ の上で、$\sum_k c_kz^{k-n-1}$ は一様収束する（定理 3.2）。項ごとに積分すると、例 4.4 により、$k = n$ の項だけが残り、$2\pi ic_n$ となる。</p>
+      <p>(b) (a) に、長さによる評価を使う。$\frac{1}{2\pi} \cdot \frac{M}{r^{n+1}} \cdot 2\pi r = \frac{M}{r^n}$ である。</p>
+      <p>
+        (c) $|f|^2 = f\bar{f}$ で、$\overline{f(re^{it})} = \sum_k \overline{c_k}r^ke^{-ikt}$ である。この級数は $t$ について一様収束し、$f$ は円の上で有界なので、$f$ を掛けても一様収束する。項ごとに積分すると、</p>
+      $$\frac{1}{2\pi}\int_0^{2\pi} |f(re^{it})|^2\,dt = \sum_{k=0}^{\infty} \overline{c_k}r^k \cdot \frac{1}{2\pi}\int_0^{2\pi} f(re^{it})e^{-ikt}\,dt$$
+      <p>となる。(a) で $z = re^{it}$ とすると、右端の積分と $\frac{1}{2\pi}$ の積は $c_kr^k$ である。</p>
+      <p>
+        (d) $|f| \le M$ なら、(b) により、すべての $r \gt 0$ で $|c_n| \le \frac{M}{r^n}$ である。$n \ge 1$ なら、$r \to \infty$ として $c_n = 0$ となる。<span class="qed">∎</span>
+      </p>
+      <p>第 6 章で、整関数は必ず $\mathbb{C}$ 全体で収束するべき級数で表せることを示す。すると、(d) は「有界な整関数は定数である」というリウヴィルの定理になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（平方根の枝と、回転数の偶奇）$D$ を、1 と $-1$ を含まない領域とする。</p>
+  <ol type="a">
+    <li>$D$ の上に $s(z)^2 = z^2 - 1$ となる連続関数 $s$ があるなら、$s$ は正則で、$\dfrac{s'(z)}{s(z)} = \dfrac{1}{2}\left(\dfrac{1}{z - 1} + \dfrac{1}{z + 1}\right)$ であることを示せ。</li>
+    <li>そのような $s$ があることは、$D$ の中のすべての閉曲線 $\gamma$ で $n(\gamma, 1) + n(\gamma, -1)$ が偶数になることと同値であることを示せ。</li>
+    <li>$D = \mathbb{C} \setminus [-1, 1]$ の場合と、$D = \mathbb{C} \setminus \{1, -1\}$ の場合を調べよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $z, w \in D$ について、$(s(w) - s(z))(s(w) + s(z)) = w^2 - z^2$ である。$s(z) \ne 0$ で、$s$ は連続なので、$w \to z$ のとき $\frac{s(w) - s(z)}{w - z} = \frac{w + z}{s(w) + s(z)} \to \frac{z}{s(z)}$ となる。よって $s$ は正則で、$\frac{s'}{s} = \frac{z}{z^2 - 1}$ である。これを部分分数に分ければよい。</p>
+      <p>(b) $s$ があるとする。閉曲線 $\gamma$ に対し、$s \circ \gamma$ は 0 を通らない閉曲線で、次が成り立つ。</p>
+      $$n(s \circ \gamma, 0) = \frac{1}{2\pi i}\oint_\gamma \frac{s'(z)}{s(z)}\,dz = \frac{1}{2}\bigl(n(\gamma, 1) + n(\gamma, -1)\bigr)$$
+      <p>左辺は整数なので、$n(\gamma, 1) + n(\gamma, -1)$ は偶数である。</p>
+      <p>
+        逆に、つねに偶数とする。$z_0 \in D$ と、$s_0^2 = z_0^2 - 1$ となる $s_0$ を固定し、$z_0$ から $z$ への曲線 $\gamma_z$ に沿って、$g = \frac{1}{2}\left(\frac{1}{\zeta - 1} + \frac{1}{\zeta + 1}\right)$ を積分した値を $E$ とする。曲線を取りかえると、$E$ の値は、閉曲線に沿う $g$ の積分だけ変わる。それは $\pi i(n(\gamma, 1) + n(\gamma, -1))$ で、仮定により $2\pi i$ の整数倍である。よって、$s(z) = s_0e^E$ は曲線の選び方によらない。定理 4.10 の証明と同じ計算で、各点の近くでは $E$ を $g$ の原始関数にとれるので、$s$ は正則で、$s' = gs$ である。すると、</p>
+      $$\left(\frac{s^2}{z^2 - 1}\right)' = \frac{2gs^2(z^2 - 1) - 2zs^2}{(z^2 - 1)^2} = 0$$
+      <p>となる。$2g(z^2 - 1) = 2z$ だからである。$z_0$ での値は 1 なので、$s(z)^2 = z^2 - 1$ である。</p>
+      <p>
+        (c) 1 つめでは、線分 $[-1, 1]$ は連結で、$D$ の中の曲線と交わらないので、定理 4.14 (2) により $n(\gamma, 1) = n(\gamma, -1)$ である。和は偶数なので、$s$ がある。2 つめでは、1 を中心とする半径 1 の円で、和が $1 + 0 = 1$ となる。よって、$s$ はない。<span class="qed">∎</span>
+      </p>
+      <p>第 3 章の問 7 では、うまい式を見つけて $s$ を作った。ここでは、あるかないかが、領域の形だけから判定できている。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>複素線積分は、$\int_\gamma f\,dz = \int_\alpha^\beta f(\gamma(t))\gamma'(t)\,dt$ で定める。たどる速さによらず、向きを逆にすると符号が変わる。</li>
+    <li>$|f| \le M$ で、長さが $L$ なら、積分の絶対値は $ML$ 以下である。一様収束する級数は、項ごとに積分できる。</li>
+    <li>積分が道によらないことと、閉曲線に沿う積分がすべて 0 であることと、原始関数があることは、同値である。</li>
+    <li>$\oint_{|z-a|=r} (z - a)^n\,dz$ は、$n = -1$ のとき $2\pi i$、それ以外の整数では 0 である。</li>
+    <li>回転数 $n(\gamma, a) = \frac{1}{2\pi i}\oint_\gamma \frac{dz}{z - a}$ は整数で、曲線の補集合の各連結成分で一定、遠くでは 0 である。</li>
+  </ul>
+</div>
+
+<p>
+  原始関数があれば、積分は道によらない。しかし、原始関数があるかどうかを、どうやって知ればよいのだろうか。$e^{z^2}$ の原始関数を、知っている関数の組み合わせで書こうとしても、うまくいかない。次の章の主役であるコーシーの積分定理は、正則でさえあれば、穴のない領域には必ず原始関数があることを保証する。ガウスが「非常に美しい」と呼んだ定理である。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>Julià Cufí, Agustí Reventós, "A historical review of the Cauchy-Riemann equations and the Cauchy Theorem", arXiv:2311.16649 [math.HO], 2023. <a href="https://arxiv.org/abs/2311.16649">arxiv.org</a><span class="supports">ガウスの 1811 年 12 月 18 日の手紙の内容（英訳）と、往復書簡集の出版年、コーシーの 1814 年の論文と 1827 年の出版、長方形についての注、1825 年の論文での積分の定義、1846 年の論文のグリーンの公式。</span></li>
+  <li>"Winding number", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Winding_number">en.wikipedia.org</a><span class="supports">メビウスの 1865 年の規則と、曲線の左側の部分の回転数が 1 大きいこと。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="03-power-series.html">第 3 章 べき級数と初等関数</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 5 章 コーシーの積分定理（準備中）</span>
+  </div>
+</nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return (Math.round(v * 100) / 100 || 0).toFixed(2).replace("-", "−"); },
+  cpx: function (p) { var t = Math.round(p[1] * 100) / 100 || 0; return FX.num(p[0]) + (t < 0 ? " − " : " + ") + Math.abs(t).toFixed(2) + "i"; },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"/>'; },
+  dot: function (p, cls, r, extra) { return '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '"' + (extra || "") + "/>"; },
+  path: function (P) { return P.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(""); },
+  axes: function (x, y, w, h, cx, cy) { return '<rect class="panel" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" stroke-width="1"/>' + FX.line(x, cy, x + w, cy, "line-muted", 0.9) + FX.line(cx, y, cx, y + h, "line-muted", 0.9); }
+};
+
+/* ---- 図 4.1: f(z)Δz をつなぐ ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, PI = Math.PI;
+  function draw() {
+    var k = $("sum-f").value, b = $("sum-b").value / 10, n = +$("sum-n").value, V = k === "A" ? 110 : 34, ox = k === "A" ? 500 : 450, P = [], Q = [[0, 0]], x = 0, y = 0, i, g, p, q, c, s, t, d, f, msg, ok = !(k === "B" && b === 0);
+    var X = function (p) { return [150 + 92 * p[0], 150 - 92 * p[1]]; }, Y = function (p) { return [ox + V * p[0], 150 - V * p[1]]; };
+    var z = function (t) { return [Math.cos(t), b * Math.sin(t)]; };
+    for (i = 0; i <= n; i++) P.push(z(PI * i / n));
+    for (i = 0; i < n && ok; i++) {
+      p = z(PI * (i + 0.5) / n); d = [P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]];
+      c = p[0]; s = p[1]; t = c * c + s * s;
+      f = k === "A" ? [c * c - s * s, 2 * c * s] : k === "B" ? [c / t, -s / t] : [c, -s];
+      x += f[0] * d[0] - f[1] * d[1]; y += f[0] * d[1] + f[1] * d[0];
+      Q.push([x, y]);
+    }
+    g = FX.axes(20, 20, 260, 260, 150, 150) + FX.axes(320, 20, 260, 260, ox, 150);
+    g += '<path class="c1" fill="none" stroke-width="2.4" d="' + FX.path(P.map(X)) + '"/>';
+    P.forEach(function (p, i) { g += FX.dot(X(p), "f1", i && i < n ? 2.6 : 5); });
+    g += FX.dot([150, 150], "line", 3, ' style="fill:var(--bg)"') + FX.text(250, 168, "1", 14) + FX.text(50, 168, "−1", 14) + FX.text(140, 167, "0", 13);
+    if (k === "A") g += FX.line(ox - V * 2 / 3, 145, ox - V * 2 / 3, 155, "line-muted", 1.4) + FX.text(ox - V * 2 / 3, 174, "−2/3", 13);
+    else for (i = -1; i <= 1; i += 2) g += FX.line(ox - 5, 150 - i * V * PI, ox + 5, 150 - i * V * PI, "line-muted", 1.4) + FX.text(ox + 12, 155 - i * V * PI, i > 0 ? "πi" : "−πi", 13, "start");
+    if (ok) {
+      /* 枠の外は、入れ子の svg で切り取る */
+      g += '<svg x="320" y="20" width="260" height="260" viewBox="320 20 260 260"><path class="c1" fill="none" stroke-width="2" stroke-linejoin="round" d="' + FX.path(Q.map(Y)) + '"/>';
+      Q.forEach(function (p, i) { if (i < n) g += FX.dot(Y(p), "f1", i ? 2.4 : 4.5); });
+      g += FX.dot(Y(Q[n]), "f2", 6) + "</svg>";
+    }
+    $("sum-svg").innerHTML = g;
+    $("sum-b-out").textContent = b.toFixed(1).replace("-", "−");
+    $("sum-n-out").textContent = n;
+    q = k === "A" ? [-2 / 3, 0] : k === "B" ? [0, b > 0 ? PI : -PI] : [0, PI * b];
+    msg = ok ? "和は " + FX.cpx([x, y]) + "。積分の値は " + FX.cpx(q) + " である。" : "道が 0 を通るので、1/z の積分は定義できない。";
+    $("sum-verdict").textContent = msg;
+  }
+  $("sum-f").addEventListener("change", draw);
+  ["sum-b", "sum-n"].forEach(function (i) { $(i).addEventListener("input", draw); });
+  draw();
+})();
+
+/* ---- 図 4.4: 回転数 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, PI = Math.PI, N = 1440;
+  var F = {
+    A: function (t) { return [0.75 * (Math.cos(t) + Math.cos(2 * t)), 0.75 * (Math.sin(t) + Math.sin(2 * t))]; },
+    B: function (t) { return [2.2 * Math.cos(t), 1.1 * Math.sin(2 * t)]; },
+    C: function (t) { return [0.6 * Math.cos(t) + 0.7 * Math.cos(4 * t), 0.6 * Math.sin(t) + 0.7 * Math.sin(4 * t)]; }
+  };
+  var X = function (p) { return [300 + 105 * p[0], 160 - 105 * p[1]]; };
+  function draw() {
+    var k = $("win-f").value, a = [$("win-x").value / 10, $("win-y").value / 10], f = F[k], P = [], i, p, q, w = 0, near = 9, g, A, B, L, ux, uy, R = [], x, on, m = k === "C" ? 9 : k === "B" ? 4 : 6;
+    for (i = 0; i <= N; i++) P.push(f(2 * PI * i / N));
+    g = FX.axes(5, 10, 590, 300, 300, 160) + '<path class="c1" fill="none" stroke-width="2.4" d="' + FX.path(P.map(X)) + 'Z"/>';
+    for (i = 0; i < N; i++) {
+      p = [P[i][0] - a[0], P[i][1] - a[1]]; q = [P[i + 1][0] - a[0], P[i + 1][1] - a[1]];
+      near = Math.min(near, Math.hypot(p[0], p[1]));
+      w += Math.atan2(p[0] * q[1] - p[1] * q[0], p[0] * q[0] + p[1] * q[1]);
+      if ((p[1] <= 0) !== (q[1] <= 0)) { x = p[0] - p[1] * (q[0] - p[0]) / (q[1] - p[1]); if (x > 0) R.push([x + a[0], q[1] > p[1]]); }
+    }
+    on = near < 0.02; w = Math.round(w / (2 * PI));
+    for (i = 0; i < m; i++) {
+      x = Math.round(N * (i + 0.5) / m); A = X(P[x]); B = X(P[x + 1]); L = Math.hypot(B[0] - A[0], B[1] - A[1]); ux = (B[0] - A[0]) / L; uy = (B[1] - A[1]) / L;
+      g += '<path class="f1" d="' + FX.path([[A[0] + 8 * ux, A[1] + 8 * uy], [A[0] - 6 * ux - 6 * uy, A[1] - 6 * uy + 6 * ux], [A[0] - 6 * ux + 6 * uy, A[1] - 6 * uy - 6 * ux]]) + 'Z"/>';
+    }
+    A = X(a);
+    if (!on) {
+      g += '<line class="c2" x1="' + A[0].toFixed(1) + '" y1="' + A[1].toFixed(1) + '" x2="595" y2="' + A[1].toFixed(1) + '" stroke-width="1.5" stroke-dasharray="5 4"/>';
+      /* 近すぎる印は、上に重ねずに積む */
+      R.sort(function (r, s) { return r[0] - s[0]; });
+      R.forEach(function (r, i) {
+        var c = X([r[0], a[1]]), b = i && R[i - 1].at;
+        if (b && c[0] - b[0] < 17) c = [b[0], b[1] - 18];
+        r.at = c;
+        g += '<circle class="c2" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="8" stroke-width="1.5" style="fill:var(--bg)"/>' + FX.text(c[0], c[1] + 5, r[1] ? "+" : "−", 15);
+      });
+    }
+    g += FX.dot(A, "f2", 6) + FX.text(A[0] - 12, A[1] - 9, "a", 16);
+    $("win-svg").innerHTML = g;
+    $("win-x-out").textContent = a[0].toFixed(1).replace("-", "−");
+    $("win-y-out").textContent = a[1].toFixed(1).replace("-", "−");
+    p = R.filter(function (r) { return r[1]; }).length;
+    $("win-verdict").textContent = on ? "a が曲線の上にあるので、回転数は定義されない。" : "回転数は " + String(w).replace("-", "−") + "。点線の上の ＋ は " + p + " 個、− は " + (R.length - p) + " 個である。";
+  }
+  $("win-f").addEventListener("change", draw);
+  ["win-x", "win-y"].forEach(function (i) { $(i).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
