@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第2章 複素微分 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="複素数の関数の微分は、実数のときとまったく同じ式で定義する。違うのは、変数が平面の上を動くので、近づく方向が無限にあることである。どの方向から近づいても同じ極限になる、という条件は、見かけよりはるかに厳しい。">
+<link rel="canonical" href="https://math.kittttttan.info/07-complex/02-derivative.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第2章 複素微分 | 数学ノート">
+<meta property="og:description" content="複素数の関数の微分は、実数のときとまったく同じ式で定義する。違うのは、変数が平面の上を動くので、近づく方向が無限にあることである。どの方向から近づいても同じ極限になる、という条件は、見かけよりはるかに厳しい。">
+<meta property="og:url" content="https://math.kittttttan.info/07-complex/02-derivative.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #quo-svg,
+  #sq-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #quo label,
+  #sq label {
+    min-width: 6rem;
+  }
+  #quo input,
+  #sq input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #quo output,
+  #sq output {
+    min-width: 3.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">複素解析</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 平面の上で、傾きは決まるか</a></li>
+  <li><a href="#history">2 歴史: 流体と地図から</a></li>
+  <li><a href="#derivative">3 複素微分と正則関数</a></li>
+  <li><a href="#cr">4 コーシー・リーマンの方程式</a></li>
+  <li><a href="#rigid">5 正則関数は硬い</a></li>
+  <li><a href="#conformal">6 等角性: 複素数の「傾き」の意味</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">複素解析 第 2 章</p>
+  <h1>複素微分</h1>
+  <p class="subtitle">どの方向から近づいても、同じ答えになる</p>
+  <p class="lead">
+    複素数の関数の微分は、実数のときとまったく同じ式で定義する。違うのは、変数が平面の上を動くので、近づく方向が無限にあることである。どの方向から近づいても同じ極限になる、という条件は、見かけよりはるかに厳しい。この章では、その条件をコーシー・リーマンの方程式として書き表し、複素微分のできる写像が、小さな図形を回転と拡大だけで写すことを証明する。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>定義に戻って、複素微分ができるかどうかを判定できる</li>
+      <li>コーシー・リーマンの方程式を使って、正則な範囲を求められる</li>
+      <li>実の全微分と複素微分の違いを、行列の形で説明できる</li>
+      <li>実部だけから、正則関数の虚部を復元できる</li>
+      <li>正則関数が、ある点で図形を何倍にし、何度回すかを答えられる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 平面の上で、傾きは決まるか</h2>
+
+<p>
+  実数の関数 $x^2$ の微分は、$\frac{(x + h)^2 - x^2}{h} = 2x + h \to 2x$ と計算した。この式は、$x$ と $h$ を複素数にしても、そのまま意味をもつ。複素数どうしなら、割り算ができるからである。一般のベクトルでは、こうはいかない。「解析 II」で全微分を行列で定めたのは、ベクトルで割れなかったからである。</p>
+<p>同じ計算を、共役をとる関数 $f(z) = \bar{z}$ でしてみよう。</p>
+$$\frac{\overline{z + h} - \bar{z}}{h} = \frac{\bar{h}}{h}$$
+<p>
+  $h$ が実数なら、この値は 1 である。$h = it$（$t$ は実数）なら、$\frac{-it}{it} = -1$ である。どんなに $h$ を小さくしても、近づく方向によって値が違う。極限は存在しない。$\bar{z}$ は、グラフに角があるわけでも、とぎれているわけでもない。実軸についての折り返しという、これ以上なく素直な写像である。それなのに、微分できない。</p>
+
+<div class="widget" id="quo">
+  <p class="widget-title"><span class="tag">図 2.1 操作できます</span>近づく方向を変えて、差の商を見る</p>
+  <p class="note">左は、$z_0 = 1 + \frac{1}{2}i$ から $h$ だけ離れた点である。右の大きな点は、差の商 $\frac{f(z_0 + h) - f(z_0)}{h}$ の値である。$h$ の向きを 1 周させたときに商が通る道を、茶色の線で示す。</p>
+  <div class="row">
+    <label for="quo-f">関数</label>
+    <select id="quo-f">
+      <option value="A">A: z の 2 乗</option>
+      <option value="B">B: z の共役</option>
+      <option value="C">C: |z| の 2 乗</option>
+      <option value="D">D: 指数関数 exp z</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="quo-t">$h$ の向き</label><input type="range" id="quo-t" min="0" max="360" step="5" value="40"><output id="quo-t-out" for="quo-t"></output>
+  </div>
+  <div class="row">
+    <label for="quo-r">$|h|$</label><input type="range" id="quo-r" min="1" max="30" step="1" value="25"><output id="quo-r-out" for="quo-r"></output>
+  </div>
+  <svg id="quo-svg" viewBox="0 0 600 300" role="img" aria-label="左に z0 と h、右に差の商の値と、向きを変えたときの道"></svg>
+  <p class="verdict" id="quo-verdict" role="status"></p>
+</div>
+
+<p>
+  A と D では、$|h|$ を小さくすると、茶色の道が 1 点に縮む。その点が微分係数である。B では、いくら小さくしても、半径 1 の円のまま変わらない。C でも、道は 1 点に縮まない。次のことを調べよう。</p>
+<ul>
+  <li>どんな関数なら、方向によらずに微分できるのか。実部と虚部の言葉で判定できるか。</li>
+  <li>微分係数 $f'(z_0)$ は複素数である。「傾き」が複素数とは、どういうことか。</li>
+</ul>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 流体と地図から</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1569 年</time>
+    メルカトルが、航海のための世界地図を作る。地球の上で一定の方位に進む船の航路が、地図の上では直線になる。</li>
+  <li>
+    <time>1752 年</time>
+    ダランベールが、流体の研究の中で、いまコーシー・リーマンの方程式と呼ばれる関係を見つける。</li>
+  <li>
+    <time>1777 年</time>
+    オイラーも、同じ方程式を見つける。</li>
+  <li>
+    <time>1814 年、1829 年</time>
+    コーシーが、定積分についての論文を発表する。のちの複素関数論の土台となる。1829 年には、複素数を変数とする複素数値の関数をはじめて定義する。</li>
+  <li>
+    <time>1825 年</time>
+    ガウスが、1 つの曲面をほかの曲面に、最も小さい部分で相似になるように写す方法の論文を出版する。1822 年のコペンハーゲンの懸賞に応じたものである。</li>
+  <li>
+    <time>1851 年</time>
+    リーマンが学位論文で、複素関数を、等角写像や面のつながり方という幾何学の立場から調べる。</li>
+  <li>
+    <time>1875 年</time>
+    ブリオとブーケが著書で、「正則」にあたる holomorphe という言葉を使う。ギリシア語の「全体」と「形」を合わせた言葉である。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>角を守る地図</p>
+  <p>
+    16 世紀の船乗りは、羅針盤で方位を一定に保って進めば、まっすぐ進んでいると考えていた。地図を作っていたメルカトルは、それが誤りであることに気づいた。球面の上で一定の方位に進む船の道は、らせんのような曲線になる。1569 年の世界地図では、経線も、緯線も、この曲線も、すべて直線で描かれていた。地図の上の角が、海の上の角と一致しているのである。その代わりに、面積は正しくない。極に近い土地ほど、大きく描かれる。</p>
+  <p>
+    角を守る写像は、ほかにどれだけあるのか。ガウスは曲面から曲面への写像について、この問題を論じた。平面から平面への写像なら、答えは、この章の主役である複素微分のできる関数になる。1851 年、リーマンはこの見方を学位論文の柱にした。審査したガウスは、報告書で、リーマンの独創性を「輝かしいほどに実り豊か」と評した。複素関数を、式ではなく、形を写すものとして見る数学が、ここから始まった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="derivative"><span class="sec-no">3</span>複素微分と正則関数</h2>
+
+<p>
+  $\mathbb{C}$ の開集合 $U$ の上で定義され、複素数の値をとる関数 $f : U \to \mathbb{C}$ を考える。関数の極限と連続は、$\mathbb{C}$ を $\mathbb{R}^2$ とみて定める。</p>
+
+<div class="box def" id="def-diff">
+  <p class="box-title"><span class="box-kind">定義 2.1</span>複素微分可能、正則</p>
+  <p>$f : U \to \mathbb{C}$, $z_0 \in U$ とする。$h$ が 0 でない<strong>複素数</strong>の値をとって 0 に近づくとき、極限</p>
+  $$f'(z_0) = \lim_{h \to 0} \frac{f(z_0 + h) - f(z_0)}{h}$$
+  <p>
+    が存在するなら、$f$ は $z_0$ で<span class="term">複素微分可能</span>であるといい、$f'(z_0)$ を微分係数という。$U$ のすべての点で複素微分可能なとき、$f$ は $U$ で<span class="term">正則</span>であるという。$z_0$ を含むある開円板で正則なとき、点 $z_0$ で正則であるという。$\mathbb{C}$ 全体で正則な関数を<span class="term">整関数</span>という。</p>
+</div>
+
+<p>
+  「$z_0$ で正則」は、$z_0$ だけでなく、そのまわりのすべての点での複素微分可能性を求めている。この違いには、意味がある（例 2.2 の 3 つめ）。</p>
+
+<div class="box ex" id="ex-first">
+  <p class="box-title"><span class="box-kind">例 2.2</span>定義から調べる</p>
+  <ul>
+    <li><strong>$z^n$ は整関数である。</strong>$n$ を自然数とすると、二項定理により $\frac{(z + h)^n - z^n}{h} = nz^{n-1} + h(\cdots)$ で、$(\cdots)$ は $z$ と $h$ の多項式である。よって $(z^n)' = nz^{n-1}$ となる。</li>
+    <li><strong>$\bar{z}$ は、どの点でも複素微分可能でない。</strong>第 1 節で計算したとおりである。</li>
+    <li><strong>$|z|^2$ は、0 だけで複素微分可能である。</strong>$|z + h|^2 - |z|^2 = z\bar{h} + \bar{z}h + |h|^2$ を $h$ で割ると、$z\frac{\bar{h}}{h} + \bar{z} + \bar{h}$ となる。$z = 0$ なら、これは 0 に収束する。$z \ne 0$ なら、$\frac{\bar{h}}{h}$ の値が方向によって変わるので、収束しない。0 のどんな近くにも微分できない点があるので、0 で正則ではない。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-rules">
+  <p class="box-title"><span class="box-kind">定理 2.3</span>微分の計算法則</p>
+  <ul>
+    <li>(1) $f$ が $z_0$ で複素微分可能であることは、ある $\alpha \in \mathbb{C}$ について
+      $$f(z_0 + h) = f(z_0) + \alpha h + r(h), \quad \lim_{h \to 0} \frac{r(h)}{h} = 0$$
+      となることと同値である。このとき $\alpha = f'(z_0)$ で、$f$ は $z_0$ で連続である。</li>
+    <li>(2) $f$, $g$ が $z_0$ で複素微分可能なら、和、積、商（$g(z_0) \ne 0$ のとき）も複素微分可能で、次が成り立つ。$$(f + g)' = f' + g', \quad (fg)' = f'g + fg', \quad \left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}$$</li>
+    <li>(3) $f$ が $z_0$ で、$g$ が $f(z_0)$ で複素微分可能なら、$g \circ f$ は $z_0$ で複素微分可能で、$(g \circ f)'(z_0) = g'(f(z_0))f'(z_0)$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $r(h) = f(z_0 + h) - f(z_0) - \alpha h$ とおき、$h$ で割れば、$\frac{r(h)}{h} \to 0$ は差の商が $\alpha$ に収束することと同じである。$h \to 0$ のとき $\alpha h + r(h) \to 0$ なので、$f$ は連続である。</p>
+  <p>
+    (2) 「解析 I」の証明は、四則と極限の計算法則しか使っていない。どちらも複素数で成り立つ（定理 1.9）ので、そのまま通用する。</p>
+  <p>
+    (3) $w_0 = f(z_0)$ とし、$\varphi(k) = \frac{g(w_0 + k) - g(w_0)}{k}$（$k \ne 0$）, $\varphi(0) = g'(w_0)$ と定めると、$\varphi$ は 0 で連続で、$k = 0$ も含めて $g(w_0 + k) - g(w_0) = \varphi(k)k$ である。$k = f(z_0 + h) - f(z_0)$ を代入して $h$ で割ると、</p>
+  $$\frac{g(f(z_0 + h)) - g(f(z_0))}{h} = \varphi\bigl(f(z_0 + h) - f(z_0)\bigr) \cdot \frac{f(z_0 + h) - f(z_0)}{h}$$
+  <p>となる。$h \to 0$ のとき、右辺は $g'(w_0)f'(z_0)$ に収束する。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  したがって、多項式は整関数であり、多項式の商（有理関数）は、分母が 0 でない範囲で正則である。計算の規則は、高校で学んだものと何も変わらない。では、実数の微分との違いは、どこに現れるのだろうか。</p>
+
+<!-- ================================================================ -->
+<h2 id="cr"><span class="sec-no">4</span>コーシー・リーマンの方程式</h2>
+
+<p>
+  $z = x + yi$ とし、$f$ を実部と虚部に分けて $f(x + yi) = u(x, y) + iv(x, y)$ と書く。$u$ と $v$ は、2 つの実数の変数をもつ実数値の関数である。$f$ が複素微分可能なら、$h$ を実数の方向から近づけても、虚軸の方向から近づけても、同じ極限になる。</p>
+<ul>
+  <li>$h = t$（実数）のとき、極限は $\frac{\partial u}{\partial x} + i\frac{\partial v}{\partial x}$ である。</li>
+  <li>$h = it$ のとき、極限は $\frac{1}{i}\left(\frac{\partial u}{\partial y} + i\frac{\partial v}{\partial y}\right) = \frac{\partial v}{\partial y} - i\frac{\partial u}{\partial y}$ である。</li>
+</ul>
+<p>
+  2 つが等しいことから、$u_x = v_y$, $u_y = -v_x$ が得られる。2 つの方向を比べただけなのに、全微分可能性と合わせると、これで十分になる。</p>
+
+<div class="box thm" id="thm-cr">
+  <p class="box-title"><span class="box-kind">定理 2.4</span>コーシー・リーマンの方程式</p>
+  <p>$f = u + iv$ とし、$z_0 \in U$ とする。次の 2 つは同値である。</p>
+  <ul>
+    <li>(1) $f$ は $z_0$ で複素微分可能である。</li>
+    <li>(2) $f$ は、$\mathbb{R}^2$ から $\mathbb{R}^2$ への写像 $(x, y) \mapsto (u, v)$ として $z_0$ で全微分可能で、$z_0$ で次の<span class="term">コーシー・リーマンの方程式</span>を満たす。</li>
+  </ul>
+  $$\frac{\partial u}{\partial x} = \frac{\partial v}{\partial y}, \quad \frac{\partial u}{\partial y} = -\frac{\partial v}{\partial x}$$
+  <p>このとき、$f'(z_0) = u_x(z_0) + iv_x(z_0)$ である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: どちらの微分も、$f$ の変化を 1 次の写像で近似している。複素微分では、その写像が「複素数を掛ける」形に限られる。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) を仮定し、$f'(z_0) = a + bi$ とする。定理 2.3 (1) により、$f(z_0 + h) - f(z_0) = (a + bi)h + r(h)$ で、$\frac{|r(h)|}{|h|} \to 0$ である。$h = s + ti$ とすると、$(a + bi)h = (as - bt) + (bs + at)i$ なので、これは、行列 $\begin{pmatrix} a & -b \\ b & a \end{pmatrix}$ による全微分の定義そのものである。「解析 II」の定理 3.4 により、全微分の行列はヤコビ行列に限られるので、</p>
+  $$\begin{pmatrix} u_x & u_y \\ v_x & v_y \end{pmatrix} = \begin{pmatrix} a & -b \\ b & a \end{pmatrix}$$
+  <p>となる。成分を比べれば、コーシー・リーマンの方程式と $f'(z_0) = u_x + iv_x$ が得られる。</p>
+  <p>
+    逆に (2) を仮定する。$a = u_x(z_0)$, $b = v_x(z_0)$ とおくと、方程式により、ヤコビ行列は上の右辺の形になる。この行列を $(s, t)$ に掛けることは、複素数 $a + bi$ を $h = s + ti$ に掛けることである。よって、$f(z_0 + h) = f(z_0) + (a + bi)h + r(h)$, $\frac{|r(h)|}{|h|} \to 0$ となり、定理 2.3 (1) により複素微分可能である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  「線形代数」第 6 章の問 9 では、実数の意味で線形な写像 $g : \mathbb{C} \to \mathbb{C}$ が、$g(iw) = ig(w)$ も満たせば、複素数を掛ける写像になることを見た。定理 2.4 が述べているのは、<strong>微分にその条件を課したものが複素微分だ</strong>、ということである。実の $2 \times 2$ 行列には 4 つの自由な成分があるが、複素微分で許されるのは、そのうちの 2 つぶんだけである。</p>
+
+<p>全微分可能性は、「解析 II」の定理 3.6 を使うと、ふつうは見ただけで確かめられる。</p>
+
+<div class="box thm" id="thm-c1">
+  <p class="box-title"><span class="box-kind">定理 2.5</span>正則性の判定</p>
+  <p>$u$ と $v$ が $U$ で $C^1$ 級で、$U$ のすべての点でコーシー・リーマンの方程式を満たすなら、$f = u + iv$ は $U$ で正則である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$C^1$ 級なら全微分可能なので、各点で定理 2.4 を使えばよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-cr">
+  <p class="box-title"><span class="box-kind">例 2.6</span>方程式で調べる</p>
+  <ul>
+    <li><strong>$e^z$ は整関数で、$(e^z)' = e^z$ である。</strong>$u = e^x\cos y$, $v = e^x\sin y$ は $C^1$ 級である。$u_x = e^x\cos y = v_y$, $u_y = -e^x\sin y = -v_x$ なので、方程式を満たす。微分は $u_x + iv_x = e^x\cos y + ie^x\sin y = e^z$ である。</li>
+    <li><strong>$\bar{z}$。</strong>$u = x$, $v = -y$ なので、$u_x = 1$, $v_y = -1$ である。方程式はどこでも成り立たない。</li>
+    <li><strong>$x^2 + iy^2$。</strong>$u_x = 2x$, $v_y = 2y$, $u_y = v_x = 0$ なので、複素微分可能なのは、直線 $y = x$ の上の点だけである。この直線は開円板を含まないので、どの点でも正則でない。$x^2$ も $y^2$ も何回でも微分できるのに、組み合わせ方だけで、正則でなくなる。</li>
+  </ul>
+</div>
+
+<h3>$\bar{z}$ を含まない関数</h3>
+
+<p>
+  $f_x = u_x + iv_x$, $f_y = u_y + iv_y$ と書くと、コーシー・リーマンの方程式は、1 つの式 $f_y = if_x$ にまとまる。$i$ 倍の方向に動けば、変化も $i$ 倍になる、という意味である。この式を、次の記号で表すと便利である。</p>
+
+<div class="box def" id="def-wirtinger">
+  <p class="box-title"><span class="box-kind">定義 2.7</span>$z$ と $\bar{z}$ による微分の記号</p>
+  <p>$f$ が全微分可能なとき、次のように定める。</p>
+  $$\frac{\partial f}{\partial z} = \frac{1}{2}\left(\frac{\partial f}{\partial x} - i\frac{\partial f}{\partial y}\right), \quad \frac{\partial f}{\partial \bar{z}} = \frac{1}{2}\left(\frac{\partial f}{\partial x} + i\frac{\partial f}{\partial y}\right)$$
+  <p>コーシー・リーマンの方程式は、$\dfrac{\partial f}{\partial \bar{z}} = 0$ と同値である。正則関数では、$\dfrac{\partial f}{\partial z} = f'$ である。</p>
+</div>
+
+<p>
+  記号の由来は、次の計算にある。$f$ の全微分は $f_xs + f_yt$ で、$s = \frac{h + \bar{h}}{2}$, $t = \frac{h - \bar{h}}{2i}$ を代入すると、</p>
+$$f(z_0 + h) = f(z_0) + \frac{\partial f}{\partial z}h + \frac{\partial f}{\partial \bar{z}}\bar{h} + r(h)$$
+<p>
+  となる。$\bar{h}$ の項があると、差の商に $\frac{\bar{h}}{h}$ が残り、方向によって値が変わる。また、この 2 つの記号には、ふつうの積の微分の公式が使え、$\frac{\partial z}{\partial \bar{z}} = 0$, $\frac{\partial \bar{z}}{\partial \bar{z}} = 1$ である。だから、$x$ と $y$ の多項式を、$x = \frac{z + \bar{z}}{2}$, $y = \frac{z - \bar{z}}{2i}$ によって $z$ と $\bar{z}$ の多項式に書き直すと、$\frac{\partial}{\partial \bar{z}}$ は、$z$ を定数とみて $\bar{z}$ で微分したものになる。たとえば $|z|^2 = z\bar{z}$ では $\frac{\partial}{\partial \bar{z}}(z\bar{z}) = z$ で、0 になるのは $z = 0$ だけである。例 2.2 の結果が、1 行で出た。</p>
+
+<h3>実部から虚部を復元する</h3>
+
+<p>コーシー・リーマンの方程式は、$u$ の微分から $v$ の微分を決めている。ということは、実部が分かれば、虚部もほぼ分かるはずである。</p>
+
+<div class="box ex" id="ex-recover">
+  <p class="box-title"><span class="box-kind">例 2.8</span>虚部を探す</p>
+  <p>
+    $u = x^2 - y^2 + 3x$ を実部とする整関数を探す。$v_y = u_x = 2x + 3$ なので、$y$ で積分して $v = 2xy + 3y + g(x)$ である。$v_x = 2y + g'(x)$ は、$-u_y = 2y$ に等しくなければならないので、$g' = 0$ である。よって、$v = 2xy + 3y + c$（$c$ は実数の定数）で、$f = (x^2 - y^2 + 2xyi) + 3(x + yi) + ci = z^2 + 3z + ci$ となる。</p>
+  <p>
+    いつもできるわけではない。$u = x^2$ なら、$v_y = 2x$ から $v = 2xy + g(x)$ となるが、$v_x = 2y + g'(x)$ は $-u_y = 0$ になりえない。$C^2$ 級の $u$ と $v$ が方程式を満たすなら、偏微分の順序を交換して、</p>
+  $$u_{xx} + u_{yy} = (v_y)_x + (-v_x)_y = v_{yx} - v_{xy} = 0$$
+  <p>
+    となる。「解析 II」第 4 章の問 8 で見た調和関数である。正則関数の実部は、何でもよいわけではなく、調和関数に限られる。この関係は、第 11 章でくわしく調べる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="rigid"><span class="sec-no">5</span>正則関数は硬い</h2>
+
+<p>
+  コーシー・リーマンの方程式は、実部と虚部を強く結びつけている。一方だけを自由に変えることはできない。この「硬さ」を表す、最初の定理を示そう。</p>
+
+<div class="box def" id="def-domain">
+  <p class="box-title"><span class="box-kind">定義 2.9</span>領域</p>
+  <p>$\mathbb{C}$ の、空でない連結な開集合を<span class="term">領域</span>という。</p>
+</div>
+
+<div class="box thm" id="thm-const">
+  <p class="box-title"><span class="box-kind">定理 2.10</span>定数になる条件</p>
+  <p>$f$ を領域 $D$ で正則な関数とする。次のどれか 1 つが成り立てば、$f$ は定数である。</p>
+  <ul>
+    <li>(1) $D$ でつねに $f' = 0$ である。</li>
+    <li>(2) $\operatorname{Re} f$ が定数である。または、$\operatorname{Im} f$ が定数である。</li>
+    <li>(3) $|f|$ が定数である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) では、開円板の中で定数であることを示し、連結性で全体に広げる。(2) と (3) は、(1) に帰着する。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $f' = u_x + iv_x = v_y - iu_y$ なので、$u$ と $v$ の偏導関数はすべて 0 である。$D$ に含まれる開円板の中では、中心から、横、縦の順に線分をたどって、どの点にも行ける。1 変数の平均値の定理により、どちらの線分の上でも $u$ と $v$ は変わらない。よって、$f$ は各開円板の中で定数である。</p>
+  <p>
+    $z_0 \in D$ とし、$A = \{z \in D \mid f(z) = f(z_0)\}$ とする。いま示したことから、$A$ は開集合である。また、$f$ は連続なので、$A$ は $D$ の閉集合でもある。$D$ は連結で、$A \ne \emptyset$ なので、「位相空間」の定理 7.2 により $A = D$ である。</p>
+  <p>
+    (2) $u$ が定数なら、$u_x = u_y = 0$ なので、$f' = u_x - iu_y = 0$ となる。$v$ が定数のときも同じである。</p>
+  <p>
+    (3) $|f| = c$ とする。$c = 0$ なら $f = 0$ である。$c \ne 0$ とし、$u^2 + v^2 = c^2$ を $x$ と $y$ で微分すると、$uu_x + vv_x = 0$, $uu_y + vv_y = 0$ である。2 つめにコーシー・リーマンの方程式を使うと、$-uv_x + vu_x = 0$ となる。よって、次のようになる。</p>
+  $$\bar{f}f' = (u - iv)(u_x + iv_x) = (uu_x + vv_x) + i(uv_x - vu_x) = 0$$
+  <p>$|f| = c \ne 0$ なので、$f' = 0$ である。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  とくに、<strong>実数の値だけをとる正則関数は、定数しかない</strong>。$|z|$ や $\operatorname{Re} z$ のような、実数値の自然な関数は、正則関数の世界には 1 つも入れない。この先の章では、もっと驚くべき硬さが現れる。</p>
+
+<!-- ================================================================ -->
+<h2 id="conformal"><span class="sec-no">6</span>等角性: 複素数の「傾き」の意味</h2>
+
+<p>
+  $z_0$ の近くでは、$f(z_0 + h) - f(z_0) \approx f'(z_0)h$ である。第 1 章で見たように、複素数を掛けることは、回転と拡大だった。だから、$f'(z_0) \ne 0$ なら、$f$ は $z_0$ の近くの小さな図形を、$|f'(z_0)|$ 倍に拡大し、$\arg f'(z_0)$ だけ回して写す。これが、複素数の「傾き」の意味である。</p>
+
+<div class="widget" id="sq">
+  <p class="widget-title"><span class="tag">図 2.2 操作できます</span>小さな正方形の行き先</p>
+  <p class="note">左の青い正方形を写した先が、右の茶色の図形である。点線は、$f$ を 1 次の写像で近似した行き先である。正方形を小さくして、形を比べよう。</p>
+  <div class="row">
+    <label for="sq-f">関数</label>
+    <select id="sq-f">
+      <option value="A">A: z の 2 乗</option>
+      <option value="B">B: 指数関数 exp z</option>
+      <option value="C">C: 1/z</option>
+      <option value="D">D: z の共役</option>
+      <option value="E">E: 2x + iy</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="sq-t">$z_0$ の位置</label><input type="range" id="sq-t" min="0" max="100" step="2" value="26"><output id="sq-t-out" for="sq-t"></output>
+  </div>
+  <div class="row">
+    <label for="sq-s">1 辺の長さ</label><input type="range" id="sq-s" min="2" max="14" step="1" value="10"><output id="sq-s-out" for="sq-s"></output>
+  </div>
+  <svg id="sq-svg" viewBox="0 0 600 300" role="img" aria-label="左に正方形、右にその像"></svg>
+  <p class="verdict" id="sq-verdict" role="status"></p>
+</div>
+
+<p>
+  角を正確に述べるために、曲線を使う。区間の上の微分可能な写像 $\gamma : (-\delta, \delta) \to \mathbb{C}$ で、$\gamma(0) = z_0$, $\gamma'(0) \ne 0$ となるものを、$z_0$ を通る曲線とよぶ。$\gamma'(0)$ が、接線の向きを表す。2 つの曲線 $\gamma_1$, $\gamma_2$ について、$\gamma_1$ から $\gamma_2$ へ測った<strong>向きのついた角</strong>を、$\arg\frac{\gamma_2'(0)}{\gamma_1'(0)}$ と定める。</p>
+
+<div class="box thm" id="thm-conformal">
+  <p class="box-title"><span class="box-kind">定理 2.11</span>等角性</p>
+  <p>$f$ が $z_0$ で複素微分可能で、$f'(z_0) \ne 0$ とする。</p>
+  <ul>
+    <li>(1) $z_0$ を通る曲線 $\gamma$ について、$(f \circ \gamma)'(0) = f'(z_0)\gamma'(0)$ である。</li>
+    <li>(2) $z_0$ を通る 2 つの曲線のなす向きのついた角は、$f$ で写しても変わらない。</li>
+  </ul>
+  <p>どの点でもこの性質をもつ写像を、<span class="term">等角写像</span>という。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 定理 2.3 (3) の証明で、$h$ を実数の変数 $t$ に、$f$ と $g$ を $\gamma$ と $f$ に読みかえればよい。(2) (1) により、次のようになる。</p>
+  $$\arg\frac{(f \circ \gamma_2)'(0)}{(f \circ \gamma_1)'(0)} = \arg\frac{f'(z_0)\gamma_2'(0)}{f'(z_0)\gamma_1'(0)} = \arg\frac{\gamma_2'(0)}{\gamma_1'(0)}$$
+  <p><span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 620 285" width="620" role="img" aria-label="左の正方形の格子が、右の直交する放物線の格子に移る"><line class="line-muted" x1="30" y1="215" x2="225" y2="215" stroke-width="1"/><line class="line-muted" x1="50" y1="30" x2="50" y2="235" stroke-width="1"/><path class="c1" fill="none" stroke-width="2" d="M50 215L50 65"/><path class="c2" fill="none" stroke-width="1.8" d="M50 215L200 215"/><path class="c1" fill="none" stroke-width="2" d="M75 215L75 65"/><path class="c2" fill="none" stroke-width="1.8" d="M50 190L200 190"/><path class="c1" fill="none" stroke-width="2" d="M100 215L100 65"/><path class="c2" fill="none" stroke-width="1.8" d="M50 165L200 165"/><path class="c1" fill="none" stroke-width="2" d="M125 215L125 65"/><path class="c2" fill="none" stroke-width="1.8" d="M50 140L200 140"/><path class="c1" fill="none" stroke-width="2" d="M150 215L150 65"/><path class="c2" fill="none" stroke-width="1.8" d="M50 115L200 115"/><path class="c1" fill="none" stroke-width="2" d="M175 215L175 65"/><path class="c2" fill="none" stroke-width="1.8" d="M50 90L200 90"/><path class="c1" fill="none" stroke-width="2" d="M200 215L200 65"/><path class="c2" fill="none" stroke-width="1.8" d="M50 65L200 65"/><line class="line" x1="250" y1="140" x2="302" y2="140" stroke-width="2"/><path d="M310 140l-11 -6v12Z" style="fill:var(--text)"/><text x="280" y="128" font-size="16" text-anchor="middle">z²</text><line class="line-muted" x1="335" y1="255" x2="605" y2="255" stroke-width="1"/><line class="line-muted" x1="470" y1="20" x2="470" y2="270" stroke-width="1"/><path class="c1" fill="none" stroke-width="2" d="M473.1 255L473 253.8L472.6 252.5L472 251.2L471.1 250L470 248.8L468.6 247.5L467 246.2L465.1 245L463 243.8L460.6 242.5L458 241.2L455.1 240L452 238.8L448.6 237.5L445 236.2L441.1 235L437 233.8L432.6 232.5L428 231.2L423.1 230L418 228.8L412.6 227.5L407 226.2L401.1 225L395 223.8L388.6 222.5L382 221.2L375.1 220L368 218.8L360.6 217.5"/><path class="c2" fill="none" stroke-width="1.8" d="M466.9 255L467 253.8L467.4 252.5L468 251.2L468.9 250L470 248.8L471.4 247.5L473 246.2L474.9 245L477 243.8L479.4 242.5L482 241.2L484.9 240L488 238.8L491.4 237.5L495 236.2L498.9 235L503 233.8L507.4 232.5L512 231.2L516.9 230L522 228.8L527.4 227.5L533 226.2L538.9 225L545 223.8L551.4 222.5L558 221.2L564.9 220L572 218.8L579.4 217.5"/><path class="c1" fill="none" stroke-width="2" d="M482.5 255L482.4 252.5L482 250L481.4 247.5L480.5 245L479.4 242.5L478 240L476.4 237.5L474.5 235L472.4 232.5L470 230L467.4 227.5L464.5 225L461.4 222.5L458 220L454.4 217.5L450.5 215L446.4 212.5L442 210L437.4 207.5L432.5 205L427.4 202.5L422 200L416.4 197.5L410.5 195L404.4 192.5L398 190L391.4 187.5L384.5 185L377.4 182.5L370 180"/><path class="c2" fill="none" stroke-width="1.8" d="M457.5 255L457.6 252.5L458 250L458.6 247.5L459.5 245L460.6 242.5L462 240L463.6 237.5L465.5 235L467.6 232.5L470 230L472.6 227.5L475.5 225L478.6 222.5L482 220L485.6 217.5L489.5 215L493.6 212.5L498 210L502.6 207.5L507.5 205L512.6 202.5L518 200L523.6 197.5L529.5 195L535.6 192.5L542 190L548.6 187.5L555.5 185L562.6 182.5L570 180"/><path class="c1" fill="none" stroke-width="2" d="M498.1 255L498 251.2L497.6 247.5L497 243.8L496.1 240L495 236.2L493.6 232.5L492 228.8L490.1 225L488 221.2L485.6 217.5L483 213.8L480.1 210L477 206.2L473.6 202.5L470 198.8L466.1 195L462 191.2L457.6 187.5L453 183.8L448.1 180L443 176.2L437.6 172.5L432 168.8L426.1 165L420 161.2L413.6 157.5L407 153.8L400.1 150L393 146.2L385.6 142.5"/><path class="c2" fill="none" stroke-width="1.8" d="M441.9 255L442 251.2L442.4 247.5L443 243.8L443.9 240L445 236.2L446.4 232.5L448 228.8L449.9 225L452 221.2L454.4 217.5L457 213.8L459.9 210L463 206.2L466.4 202.5L470 198.8L473.9 195L478 191.2L482.4 187.5L487 183.8L491.9 180L497 176.2L502.4 172.5L508 168.8L513.9 165L520 161.2L526.4 157.5L533 153.8L539.9 150L547 146.2L554.4 142.5"/><path class="c1" fill="none" stroke-width="2" d="M520 255L519.9 250L519.5 245L518.9 240L518 235L516.9 230L515.5 225L513.9 220L512 215L509.9 210L507.5 205L504.9 200L502 195L498.9 190L495.5 185L491.9 180L488 175L483.9 170L479.5 165L474.9 160L470 155L464.9 150L459.5 145L453.9 140L448 135L441.9 130L435.5 125L428.9 120L422 115L414.9 110L407.5 105"/><path class="c2" fill="none" stroke-width="1.8" d="M420 255L420.1 250L420.5 245L421.1 240L422 235L423.1 230L424.5 225L426.1 220L428 215L430.1 210L432.5 205L435.1 200L438 195L441.1 190L444.5 185L448.1 180L452 175L456.1 170L460.5 165L465.1 160L470 155L475.1 150L480.5 145L486.1 140L492 135L498.1 130L504.5 125L511.1 120L518 115L525.1 110L532.5 105"/><path class="c1" fill="none" stroke-width="2" d="M548.1 255L548 248.8L547.6 242.5L547 236.2L546.1 230L545 223.8L543.6 217.5L542 211.2L540.1 205L538 198.8L535.6 192.5L533 186.2L530.1 180L527 173.8L523.6 167.5L520 161.2L516.1 155L512 148.8L507.6 142.5L503 136.2L498.1 130L493 123.8L487.6 117.5L482 111.2L476.1 105L470 98.8L463.6 92.5L457 86.2L450.1 80L443 73.8L435.6 67.5"/><path class="c2" fill="none" stroke-width="1.8" d="M391.9 255L392 248.8L392.4 242.5L393 236.2L393.9 230L395 223.8L396.4 217.5L398 211.2L399.9 205L402 198.8L404.4 192.5L407 186.2L409.9 180L413 173.8L416.4 167.5L420 161.2L423.9 155L428 148.8L432.4 142.5L437 136.2L441.9 130L447 123.8L452.4 117.5L458 111.3L463.9 105L470 98.8L476.4 92.5L483 86.2L489.9 80L497 73.8L504.4 67.5"/><path class="c1" fill="none" stroke-width="2" d="M582.5 255L582.4 247.5L582 240L581.4 232.5L580.5 225L579.4 217.5L578 210L576.4 202.5L574.5 195L572.4 187.5L570 180L567.4 172.5L564.5 165L561.4 157.5L558 150L554.4 142.5L550.5 135L546.4 127.5L542 120L537.4 112.5L532.5 105L527.4 97.5L522 90L516.4 82.5L510.5 75L504.4 67.5L498 60L491.4 52.5L484.5 45L477.4 37.5L470 30"/><path class="c2" fill="none" stroke-width="1.8" d="M357.5 255L357.6 247.5L358 240L358.6 232.5L359.5 225L360.6 217.5L362 210L363.6 202.5L365.5 195L367.6 187.5L370 180L372.6 172.5L375.5 165L378.6 157.5L382 150L385.6 142.5L389.5 135L393.6 127.5L398 120L402.6 112.5L407.5 105L412.6 97.5L418 90L423.6 82.5L429.5 75L435.6 67.5L442 60L448.6 52.5L455.5 45L462.6 37.5L470 30"/><line class="c1" x1="470" y1="255" x2="357.5" y2="255" stroke-width="2"/><line class="c2" x1="470" y1="255" x2="582.5" y2="255" stroke-width="1.8"/><circle cx="50" cy="215" r="4.5" style="fill:var(--text)"/><circle cx="470" cy="255" r="4.5" style="fill:var(--text)"/><text x="40" y="232" font-size="15" text-anchor="middle">0</text><text x="470" y="274" font-size="15" text-anchor="middle">0</text><text x="232" y="220" font-size="14" text-anchor="middle">x</text><text x="50" y="22" font-size="14" text-anchor="middle">y</text><text x="612" y="260" font-size="14" text-anchor="middle">u</text><text x="470" y="15" font-size="14" text-anchor="middle">v</text></svg></div>
+  <figcaption>
+    <b>図 2.3</b>$z \mapsto z^2$ による格子の像。直線は放物線に曲がるが、交わりは直角のままである。例外は 0 で、$f'(0) = 0$ となり、90° の角が 180° に開く。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-square">
+  <p class="box-title"><span class="box-kind">例 2.12</span>$z^2$ のようす</p>
+  <ul>
+    <li>$f'(1 + i) = 2 + 2i = 2\sqrt{2}e^{\frac{\pi}{4}i}$ である。$1 + i$ の近くの小さな図形は、$2\sqrt{2}$ 倍になり、左に 45° 回る。</li>
+    <li>直線 $x = c$（$c \ne 0$）は、$u = c^2 - y^2$, $v = 2cy$ から $y$ を消すと、放物線 $u = c^2 - \frac{v^2}{4c^2}$ に移る。直線 $y = c$ は、$u = \frac{v^2}{4c^2} - c^2$ に移る。2 種類の放物線が必ず直角に交わることは、計算すれば分かるが、等角性からは計算なしで分かる。</li>
+    <li>0 では等角でない。$re^{i\theta} \mapsto r^2e^{2i\theta}$ なので、0 から出る 2 本の半直線のなす角は、2 倍になる。</li>
+  </ul>
+</div>
+
+<p>
+  ヤコビ行列の行列式は、$u_xv_y - u_yv_x = u_x^2 + v_x^2 = |f'(z_0)|^2$ である。面積は $|f'|^2$ 倍になり、0 でなければ正なので、裏返しは起きない。0 でないなら、逆関数定理も使える。</p>
+
+<div class="box thm" id="thm-inverse">
+  <p class="box-title"><span class="box-kind">定理 2.13</span>逆関数の微分</p>
+  <p>
+    $f$ は $z_0$ を含む開集合で正則で、$f'$ は連続とし、$f'(z_0) \ne 0$ とする。$z_0$ を含む開集合 $V$ と、$f(z_0)$ を含む開集合 $W$ があって、$f$ は $V$ から $W$ への全単射になる。逆写像 $g : W \to V$ も正則で、次が成り立つ。</p>
+  $$g'(w) = \frac{1}{f'(g(w))}$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f' = u_x + iv_x = v_y - iu_y$ が連続なので、$u$, $v$ は $C^1$ 級である。$z_0$ でのヤコビ行列の行列式は $|f'(z_0)|^2 \ne 0$ なので、「解析 II」の定理 5.4 により、$V$, $W$ と、$C^1$ 級の逆写像 $g$ がある。$g$ の $w$ でのヤコビ行列は、$f$ の $g(w)$ でのヤコビ行列の逆行列である。複素数 $\alpha \ne 0$ を掛ける写像の逆写像は、$\frac{1}{\alpha}$ を掛ける写像なので、$g$ のヤコビ行列も、複素数 $\frac{1}{f'(g(w))}$ を掛ける形をしている。定理 2.4 により、$g$ は正則である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  「$f'$ は連続とし」という仮定が、気になるかもしれない。実数の関数では、微分できても導関数が連続とは限らなかった。ところが第 6 章で、<strong>正則関数の導関数は、必ず連続で、それどころか、また正則である</strong>ことを証明する。そのときには、この仮定は不要になる。それまでは、仮定が必要なところでは明記する。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>1 点でコーシー・リーマンの方程式が成り立てば、その点で複素微分可能である</p>
+  <p>
+    正しくない。全微分可能性も必要である。$f(x + yi) = \sqrt{|xy|}$ は、2 つの軸の上で 0 なので、0 での偏微分係数はすべて 0 で、方程式を満たす。しかし、$h = t(1 + i)$（$t \gt 0$）とすると、差の商は $\frac{t}{t(1 + i)} = \frac{1}{1 + i}$ で、$h = t$ のときの 0 と食い違う。なお、$f$ が開集合で連続で、そのすべての点で偏微分可能で、方程式を満たすなら、正則であることが知られている（ルーマンとメンショフの定理）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>1 点で複素微分可能なら、そこで正則である</p>
+  <p>
+    正しくない。$|z|^2$ は 0 で複素微分可能だが、0 で正則でない。正則という言葉は、いつも開集合とともに使う。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>平均値の定理 $f(b) - f(a) = f'(c)(b - a)$ は、正則関数でも成り立つ</p>
+  <p>
+    正しくない。$f(z) = e^z$, $a = 0$, $b = 2\pi i$ とすると、左辺は $1 - 1 = 0$ だが、$f'(c) = e^c$ は 0 にならない。ただし、差の大きさを上から押さえる不等式は成り立つ（問 7）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$f'$ が 0 にならなければ、$f$ は単射である</p>
+  <p>
+    1 点の近くでは正しい（定理 2.13）が、全体では正しくない。$e^z$ の導関数は 0 にならないが、$e^z$ は周期 $2\pi i$ をもつ。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の関数を微分せよ。また、正則な範囲を答えよ。</p>
+  <ol type="a">
+    <li>$(z^2 + i)^3$</li>
+    <li>$e^{z^2}$</li>
+    <li>$\dfrac{z}{z^2 + 1}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $3(z^2 + i)^2 \cdot 2z = 6z(z^2 + i)^2$ である。整関数である。</p>
+      <p>(b) $2ze^{z^2}$ である。整関数どうしの合成なので、整関数である。</p>
+      <p>(c) $\frac{(z^2 + 1) - z \cdot 2z}{(z^2 + 1)^2} = \frac{1 - z^2}{(z^2 + 1)^2}$ である。分母が 0 になる $\pm i$ を除いた範囲で正則である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の関数が複素微分可能な点をすべて求めよ。正則な点はあるか。</p>
+  <ol type="a">
+    <li>$z\operatorname{Re} z$</li>
+    <li>$e^{\bar{z}}$</li>
+    <li>$\bar{z}^2 + 2z\bar{z}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>どれも、実部と虚部は何回でも微分できるので、コーシー・リーマンの方程式だけを調べればよい。</p>
+      <p>(a) $u = x^2$, $v = xy$ である。$u_x = 2x$, $v_y = x$ から $x = 0$、$u_y = 0$, $v_x = y$ から $y = 0$ である。0 だけで複素微分可能で、正則な点はない。</p>
+      <p>(b) $u = e^x\cos y$, $v = -e^x\sin y$ である。$u_x = v_y$ から $\cos y = 0$、$u_y = -v_x$ から $\sin y = 0$ となる。同時には成り立たないので、どの点でも複素微分可能でない。</p>
+      <p>(c) $\frac{\partial f}{\partial \bar{z}} = 2\bar{z} + 2z = 4\operatorname{Re} z$ である。よって、虚軸の上の点だけで複素微分可能である。虚軸は開円板を含まないので、正則な点はない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$u = x^3 - 3xy^2 + 2y$ を実部とする整関数をすべて求め、$z$ の式で表せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$v_y = u_x = 3x^2 - 3y^2$ なので、$v = 3x^2y - y^3 + g(x)$ である。$v_x = 6xy + g'(x)$ が $-u_y = 6xy - 2$ に等しいので、$g(x) = -2x + c$ である。よって、次のようになる。</p>
+      $$f = (x^3 - 3xy^2) + (3x^2y - y^3)i + (2y - 2xi) + ci = z^3 - 2iz + ci \quad (c \text{ は実数})$$
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>次の関数は、指定された点の近くの小さな図形を、何倍にし、何度回すか。</p>
+  <ol type="a">
+    <li>$z^2$、点 $-\frac{i}{2}$</li>
+    <li>$e^z$、点 $\log 2 + \frac{\pi}{3}i$</li>
+    <li>$\dfrac{1}{z}$、点 $2i$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $f' = 2z = -i$ である。大きさは変わらず、右に 90° 回る。</p>
+      <p>(b) $f' = e^z = 2e^{\frac{\pi}{3}i}$ である。2 倍になり、左に 60° 回る。</p>
+      <p>(c) $f' = -\frac{1}{z^2} = -\frac{1}{-4} = \frac{1}{4}$ である。$\frac{1}{4}$ 倍になり、回らない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>（極座標と対数）$f = u + iv$ を、0 を除いた範囲で全微分可能とし、$z = re^{i\theta}$ によって $r$ と $\theta$ の関数とみる。</p>
+  <ol type="a">
+    <li>コーシー・リーマンの方程式は $\dfrac{\partial f}{\partial \theta} = ir\dfrac{\partial f}{\partial r}$ と同値であり、このとき $f'(z) = e^{-i\theta}\dfrac{\partial f}{\partial r}$ であることを示せ。</li>
+    <li>$\mathbb{C}$ から 0 以下の実数を除いた領域で、$L(z) = \log|z| + i\operatorname{Arg} z$ は正則で、$L'(z) = \dfrac{1}{z}$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p><span class="proof-head">証明</span>(a) 連鎖律により、次のようになる。</p>
+      $$\frac{\partial f}{\partial r} = f_x\cos\theta + f_y\sin\theta, \quad \frac{\partial f}{\partial \theta} = r(-f_x\sin\theta + f_y\cos\theta)$$
+      <p>よって、</p>
+      $$\frac{\partial f}{\partial \theta} - ir\frac{\partial f}{\partial r} = r\bigl(-f_x(\sin\theta + i\cos\theta) + f_y(\cos\theta - i\sin\theta)\bigr) = re^{-i\theta}(f_y - if_x)$$
+      <p>である。左辺が 0 であることは、$f_y = if_x$、つまりコーシー・リーマンの方程式と同値である。このとき $\frac{\partial f}{\partial r} = f_x(\cos\theta + i\sin\theta) = e^{i\theta}f'(z)$ である。</p>
+      <p>
+        (b) この領域の点は、$r \gt 0$, $-\pi \lt \theta \lt \pi$ によってただ 1 通りに $re^{i\theta}$ と書け、$L = \log r + i\theta$ である。極座標の写像のヤコビ行列の行列式は $r \ne 0$ なので、逆関数定理により、$r$ と $\theta$ は各点の近くで $x$, $y$ の $C^1$ 級の関数である。よって、$L$ は全微分可能である。$\frac{\partial L}{\partial \theta} = i = ir \cdot \frac{1}{r} = ir\frac{\partial L}{\partial r}$ なので、(a) により正則で、$L'(z) = e^{-i\theta} \cdot \frac{1}{r} = \frac{1}{z}$ である。<span class="qed">∎</span>
+      </p>
+      <p>$e^{L(z)} = z$ なので、$L$ は指数関数の逆関数の 1 つである。第 3 章の主役の 1 つになる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$f$ を領域 $D$ で正則な関数とする。</p>
+  <ol type="a">
+    <li>$\overline{f(z)}$ も $D$ で正則なら、$f$ は定数であることを示せ。</li>
+    <li>$D^* = \{\bar{z} \mid z \in D\}$ とする。$g(z) = \overline{f(\bar{z})}$ は $D^*$ で正則で、$g'(z) = \overline{f'(\bar{z})}$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f + \bar{f} = 2\operatorname{Re} f$ は正則で、虚部が 0 である。定理 2.10 (2) により、定数である。よって $\operatorname{Re} f$ は定数で、もう一度 (2) により $f$ も定数である。</p>
+      <p>(b) $z \in D^*$ とする。$h \to 0$ のとき $\bar{h} \to 0$ なので、次のようになる。</p>
+      $$\frac{g(z + h) - g(z)}{h} = \overline{\left(\frac{f(\bar{z} + \bar{h}) - f(\bar{z})}{\bar{h}}\right)} \to \overline{f'(\bar{z})}$$
+      <p><span class="qed">∎</span></p>
+      <p>共役を 1 回とると正則でなくなるが、2 回とると正則に戻る。裏返しを 2 回すれば、表に戻るからである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（平均値の定理の代わり）$f$ を領域 $D$ で正則な関数とし、$a, b \in D$ を結ぶ線分は $D$ に含まれるとする。線分の上でつねに $|f'| \le M$ なら、次が成り立つことを示せ。</p>
+  $$|f(b) - f(a)| \le M|b - a|$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$f(b) = f(a)$ なら明らかである。そうでないとき、$f(b) - f(a) = |f(b) - f(a)|e^{i\alpha}$ とし、実数の変数 $t$（$0 \le t \le 1$）の実数値関数</p>
+      $$p(t) = \operatorname{Re}\bigl(e^{-i\alpha}f(a + t(b - a))\bigr)$$
+      <p>を考える。$p(1) - p(0) = \operatorname{Re}\bigl(e^{-i\alpha}(f(b) - f(a))\bigr) = |f(b) - f(a)|$ である。定理 2.11 (1) と同じ計算で、$p'(t) = \operatorname{Re}\bigl(e^{-i\alpha}f'(a + t(b - a))(b - a)\bigr)$ なので、$|p'(t)| \le M|b - a|$ である。実数の平均値の定理により、ある $0 \lt c \lt 1$ について $p(1) - p(0) = p'(c) \le M|b - a|$ となる。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（直交と面積）$f = u + iv$ を正則関数とし、$f' \ne 0$ とする。</p>
+  <ol type="a">
+    <li>$u$ の等高線と $v$ の等高線は、直角に交わることを示せ。</li>
+    <li>長方形 $0 \le x \le 1$, $0 \le y \le \frac{\pi}{2}$ を $e^z$ で写した図形の面積を、$|f'|^2$ の積分で求めよ。図形の形からも確かめよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 勾配は等高線と直交する（「解析 II」の例 3.11）ので、勾配どうしが直交することを示せばよい。$\nabla u \cdot \nabla v = u_xv_x + u_yv_y = u_xv_x - v_xu_x = 0$ である。$|\nabla u| = |\nabla v| = |f'| \ne 0$ なので、どちらの勾配も $\boldsymbol{0}$ でない。<span class="qed">∎</span>
+      </p>
+      <p>(b) $e^z$ は、この長方形の上で単射である。$|f'|^2 = e^{2x}$ なので、変数変換の公式により、面積は次のようになる。</p>
+      $$\int_0^{\frac{\pi}{2}}\int_0^1 e^{2x}\,dx\,dy = \frac{\pi}{2} \cdot \frac{e^2 - 1}{2} = \frac{\pi(e^2 - 1)}{4}$$
+      <p>像は、半径 1 と $e$ の円にはさまれた輪の $\frac{1}{4}$ である。その面積は $\frac{1}{4}(\pi e^2 - \pi)$ で、一致する。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（連続性は外せない）$f(z) = e^{-\frac{1}{z^4}}$（$z \ne 0$）, $f(0) = 0$ とする。</p>
+  <ol type="a">
+    <li>$f$ は、$\mathbb{C}$ のすべての点で偏微分可能で、コーシー・リーマンの方程式を満たすことを示せ。</li>
+    <li>$f$ は 0 で連続でないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $z \ne 0$ では、正則関数の合成なので正則で、方程式を満たす。0 では、$t$ を 0 でない実数とすると、$t^4 = (it)^4$ なので、$f(t) = f(it) = e^{-\frac{1}{t^4}}$ である。$s = \frac{1}{|t|}$ とすると $\left|\frac{f(t)}{t}\right| = se^{-s^4} \to 0$（$t \to 0$）なので、$f_x(0) = f_y(0) = 0$ である。よって、0 でも方程式を満たす。</p>
+      <p>
+        (b) $z = re^{\frac{\pi}{4}i}$（$r \gt 0$）とすると、$z^4 = -r^4$ なので、$f(z) = e^{\frac{1}{r^4}}$ となり、$r \to 0$ のとき限りなく大きくなる。<span class="qed">∎</span>
+      </p>
+      <p>誤解 1 で述べた定理で、連続性の仮定が欠かせないことを示す例である。ルーマンが指摘した。0 の近くでのこの激しいふるまいには、第 8 章で「真性特異点」という名前がつく。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（角を守るなら、正則である）</p>
+  <ol type="a">
+    <li>実数の意味で線形な写像 $g : \mathbb{C} \to \mathbb{C}$ は、ある $\alpha, \beta \in \mathbb{C}$ によって $g(h) = \alpha h + \beta\bar{h}$ と書けることを示せ。</li>
+    <li>$g$ が単射で、0 から出る半直線どうしのなす向きのついた角を変えないなら、$\beta = 0$ であることを示せ。</li>
+    <li>$C^1$ 級の写像 $f : U \to \mathbb{C}$ のヤコビ行列の行列式がどこでも 0 でなく、$f$ が曲線どうしのなす向きのついた角を変えないなら、$f$ は正則であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $h = s + ti$ とすると、$g(h) = sg(1) + tg(i)$ である。$s = \frac{h + \bar{h}}{2}$, $t = \frac{h - \bar{h}}{2i}$ を代入して整理すればよい。$\alpha = \frac{g(1) - ig(i)}{2}$, $\beta = \frac{g(1) + ig(i)}{2}$ となる。</p>
+      <p>
+        (b) $g$ は単射なので、$g(1) = \alpha + \beta \ne 0$ である。1 の向きから $e^{i\theta}$ の向きへの角は $\theta$ なので、仮定により、$\frac{g(e^{i\theta})}{g(1)}$ の偏角の 1 つは $\theta$ である。つまり、すべての $\theta$ について、次の値は正の実数である。</p>
+      $$\frac{g(e^{i\theta})}{g(1)e^{i\theta}} = \frac{\alpha + \beta e^{-2i\theta}}{\alpha + \beta}$$
+      <p>
+        $\beta' = \frac{\beta}{\alpha + \beta}$ とおく。$\theta = 0$ のときの値 1 を引くと、$\beta'(e^{-2i\theta} - 1)$ も実数である。$\theta = \frac{\pi}{2}$ とすると、$-2\beta'$ は実数である。$\theta = \frac{\pi}{4}$ とすると、$\beta'(-i - 1)$ も実数である。$\beta'$ は実数なので、虚部を見ると $\beta' = 0$、つまり $\beta = 0$ である。</p>
+      <p>
+        (c) $z_0 \in U$ での全微分を $g$ とする。行列式が 0 でないので、$g$ は単射である。$z_0$ から $h$ の向きに進む直線 $\gamma(t) = z_0 + th$ を $f$ で写した曲線の、$t = 0$ での速度は $g(h)$ である。よって、$g$ は (b) の仮定を満たし、$g(h) = \alpha h$ となる。定理 2.4 により、$f$ は $z_0$ で複素微分可能である。<span class="qed">∎</span>
+      </p>
+      <p>平面から平面への写像で、角とその向きを守るものは、導関数が 0 にならない正則関数だけである。地図作りの問題と、方向によらない微分の問題は、同じものだった。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>複素微分は、複素数の $h$ がどの方向から 0 に近づいても、差の商が同じ値に収束することを求める。開集合の各点で複素微分可能な関数を、正則関数という。</li>
+    <li>複素微分可能であることは、全微分可能で、$u_x = v_y$, $u_y = -v_x$ が成り立つことと同値である。</li>
+    <li>計算法則は実数のときと同じで、多項式、有理関数、$e^z$ は正則である。$\bar{z}$, $|z|$, $\operatorname{Re} z$ は正則でない。</li>
+    <li>領域の上の正則関数は、導関数が 0 か、実部、虚部、絶対値のどれかが定数なら、定数である。</li>
+    <li>$f'(z_0) \ne 0$ なら、$f$ は $z_0$ の近くで、$|f'(z_0)|$ 倍の拡大と $\arg f'(z_0)$ の回転をし、角と向きを守る。</li>
+  </ul>
+</div>
+
+<p>
+  正則関数として、これまでに多項式、有理関数、指数関数を見つけた。もっと豊かな例を、どう作ればよいだろうか。答えは、べき級数である。次の章では、べき級数が収束する円の中で正則であることを示し、三角関数を複素数に広げる。そして、対数と累乗の「値が 1 つに決まらない」という問題に取り組む。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Leonhard Euler", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Euler/">mathshistory.st-andrews.ac.uk</a><span class="supports">コーシー・リーマンの方程式を、ダランベールが 1752 年に流体の研究で、オイラーが 1777 年に見つけたこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Augustin Louis Cauchy", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cauchy/">mathshistory.st-andrews.ac.uk</a><span class="supports">1814 年の定積分の論文が複素関数論の土台になったことと、1829 年の複素変数の複素数値関数の定義。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Georg Friedrich Bernhard Riemann", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Riemann/">mathshistory.st-andrews.ac.uk</a><span class="supports">1851 年の学位論文の内容（等角写像、面のつながり方）と、ガウスの報告書の評価。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Gerardus Mercator", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Mercator_Gerardus/">mathshistory.st-andrews.ac.uk</a><span class="supports">船乗りの思い違いと一定の方位の航路の曲線、1569 年の世界地図の性質。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Johann Carl Friedrich Gauss", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/">mathshistory.st-andrews.ac.uk</a><span class="supports">1822 年のコペンハーゲンの懸賞と、曲面を最も小さい部分で相似に写す論文の 1825 年の出版。</span></li>
+  <li>"Conformal map", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Conformal_map">en.wikipedia.org</a><span class="supports">メルカトル図法が等角であること。</span></li>
+  <li>"Holomorphic function", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Holomorphic_function">en.wikipedia.org</a><span class="supports">ブリオとブーケの 1875 年の著書での holomorphe という用語と、その語源。</span></li>
+  <li>"Looman–Menchoff theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Looman%E2%80%93Menchoff_theorem">en.wikipedia.org</a><span class="supports">定理の内容と、問 9 の関数をルーマンが指摘したこと。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="01-complex-plane.html">第 1 章 複素数と複素平面</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 3 章 べき級数と初等関数（準備中）</span>
+  </div>
+</nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return (Math.round(v * 100) / 100 || 0).toFixed(2).replace("-", "−"); },
+  cpx: function (p) { var t = Math.round(p[1] * 100) / 100 || 0; return FX.num(p[0]) + (t < 0 ? " − " : " + ") + Math.abs(t).toFixed(2) + "i"; },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"/>'; },
+  dot: function (p, cls, r) { return '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '"/>'; },
+  path: function (P, close) { return P.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("") + (close ? "Z" : ""); },
+  /* 原点が (cx, cy)、単位の長さが u の座標。枠は (x, y, w, h) */
+  axes: function (x, y, w, h, cx, cy) { return '<rect class="panel" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" stroke-width="1"/>' + FX.line(x, cy, x + w, cy, "line-muted", 0.9) + FX.line(cx, y, cx, y + h, "line-muted", 0.9); }
+};
+
+/* ---- 図 2.1: 差の商 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, A = [1, 0.5];
+  var F = {
+    A: { f: function (x, y) { return [x * x - y * y, 2 * x * y]; }, d: [2, 1] },
+    B: { f: function (x, y) { return [x, -y]; } },
+    C: { f: function (x, y) { return [x * x + y * y, 0]; } },
+    D: { f: function (x, y) { var r = Math.exp(x); return [r * Math.cos(y), r * Math.sin(y)]; }, d: [Math.E * Math.cos(0.5), Math.E * Math.sin(0.5)] }
+  };
+  var X = function (p) { return [60 + 105 * p[0], 205 - 105 * p[1]]; }, Y = function (p) { return [400 + 50 * p[0], 175 - 50 * p[1]]; };
+  function draw() {
+    var q = F[$("quo-f").value], d = +$("quo-t").value, t = d * Math.PI / 180, r = $("quo-r").value / 50, w0 = q.f(A[0], A[1]), g, P = [], k, a, b, v;
+    var Q = function (s) { var h = [r * Math.cos(s), r * Math.sin(s)], w = q.f(A[0] + h[0], A[1] + h[1]), a = w[0] - w0[0], b = w[1] - w0[1], n = r * r; return [(a * h[0] + b * h[1]) / n, (b * h[0] - a * h[1]) / n]; };
+    g = FX.axes(20, 25, 240, 240, 60, 205) + FX.axes(300, 25, 280, 240, 400, 175);
+    a = X(A); b = X([A[0] + r * Math.cos(t), A[1] + r * Math.sin(t)]);
+    g += '<circle class="line-muted" cx="' + a[0] + '" cy="' + a[1] + '" r="' + (105 * r).toFixed(1) + '" stroke-width="1.2" stroke-dasharray="4 4"/>' + FX.line(a[0], a[1], b[0], b[1], "c1", 2.6) + FX.dot(b, "f1", 5) + '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4.5" style="fill:var(--text)"/>';
+    g += FX.text(a[0], a[1] + (Math.sin(t) < 0 ? -11 : 21), "z₀", 15);
+    for (k = 0; k <= 120; k++) P.push(Y(Q(Math.PI * k / 60)));
+    g += '<path class="c2" fill="none" stroke-width="2" d="' + FX.path(P, true) + '"/>';
+    v = Q(t);
+    if (q.d) { a = Y(q.d); g += '<circle cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="3.5" style="fill:var(--text)"/>'; }
+    g += FX.dot(Y(v), "f2", 6) + FX.text(140, 287, "z₀ + h", 14) + FX.text(440, 287, "差の商", 14) + FX.text(452, 190, "1", 13) + FX.text(390, 130, "i", 13);
+    for (k = -1; k <= 3; k++) if (k) g += FX.line(400 + 50 * k, 172, 400 + 50 * k, 178, "line-muted", 1);
+    for (k = -1; k <= 2; k++) if (k) g += FX.line(397, 175 - 50 * k, 403, 175 - 50 * k, "line-muted", 1);
+    $("quo-svg").innerHTML = g;
+    $("quo-t-out").textContent = d + "°";
+    $("quo-r-out").textContent = r.toFixed(2);
+    $("quo-verdict").textContent = "差の商は " + FX.cpx(v) + "。" + (q.d ? "|h| を小さくすると、どの向きからでも f′(z₀) = " + FX.cpx(q.d) + "（黒い点）に近づく。" : "向きを変えると値が変わり、|h| を小さくしても 1 点に縮まない。");
+  }
+  ["quo-t", "quo-r"].forEach(function (i) { $(i).addEventListener("input", draw); });
+  $("quo-f").addEventListener("change", draw);
+  draw();
+})();
+
+/* ---- 図 2.2: 小さな正方形の行き先 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  /* J は z0 でのヤコビ行列 [ux, uy, vx, vy] */
+  var F = {
+    A: { f: function (x, y) { return [x * x - y * y, 2 * x * y]; }, J: function (x, y) { return [2 * x, -2 * y, 2 * y, 2 * x]; }, u: 38 },
+    B: { f: function (x, y) { var r = Math.exp(x); return [r * Math.cos(y), r * Math.sin(y)]; }, J: function (x, y) { var r = Math.exp(x), c = r * Math.cos(y), s = r * Math.sin(y); return [c, -s, s, c]; }, u: 24 },
+    C: { f: function (x, y) { var n = x * x + y * y; return [x / n, -y / n]; }, J: function (x, y) { var n = (x * x + y * y) * (x * x + y * y), a = (y * y - x * x) / n, b = 2 * x * y / n; return [a, -b, b, a]; }, u: 70 },
+    D: { f: function (x, y) { return [x, -y]; }, J: function () { return [1, 0, 0, -1]; }, u: 62, t: "大きさは変わらないが、裏返しになる。回る向きが逆になり、正則でない。" },
+    E: { f: function (x, y) { return [2 * x, y]; }, J: function () { return [2, 0, 0, 1]; }, u: 42, t: "横だけ 2 倍に伸び、斜めの角が変わる。正則でない。" }
+  };
+  var X = function (p) { return [140 + 62 * p[0], 145 - 62 * p[1]]; };
+  function draw() {
+    var k = $("sq-f").value, q = F[k], a = 2 * Math.PI * $("sq-t").value / 100, x = 1.3 * Math.cos(a), y = 1.3 * Math.sin(a), s = $("sq-s").value / 20, J = q.J(x, y), w = q.f(x, y), g, P = [], i, m, c;
+    var Y = function (p) { return [440 + q.u * p[0], 145 - q.u * p[1]]; };
+    var L = function (p) { return [w[0] + J[0] * (p[0] - x) + J[1] * (p[1] - y), w[1] + J[2] * (p[0] - x) + J[3] * (p[1] - y)]; };
+    var C = [[x - s / 2, y - s / 2], [x + s / 2, y - s / 2], [x + s / 2, y + s / 2], [x - s / 2, y + s / 2]];
+    for (i = 0; i < 4; i++) for (m = 0; m < 16; m++) P.push([C[i][0] + (C[(i + 1) % 4][0] - C[i][0]) * m / 16, C[i][1] + (C[(i + 1) % 4][1] - C[i][1]) * m / 16]);
+    g = FX.axes(20, 20, 240, 250, 140, 145) + FX.axes(300, 20, 280, 250, 440, 145);
+    g += '<circle class="line-muted" cx="140" cy="145" r="' + 62 * 1.3 + '" stroke-width="0.9" stroke-dasharray="3 5"/>';
+    g += '<path class="c1" stroke-width="2.2" style="fill:var(--shade)" d="' + FX.path(P.map(X), true) + '"/>';
+    g += '<path class="c2" stroke-width="2.2" style="fill:var(--shade-2)" d="' + FX.path(P.map(function (p) { return Y(q.f(p[0], p[1])); }), true) + '"/>';
+    g += '<path class="line" fill="none" stroke-width="1.3" stroke-dasharray="4 4" d="' + FX.path(C.map(function (p) { return Y(L(p)); }), true) + '"/>';
+    c = [x + s / 2, y]; i = [x, y + s / 2];
+    g += FX.dot(X(c), "f1", 5) + '<circle class="c1" cx="' + X(i)[0].toFixed(1) + '" cy="' + X(i)[1].toFixed(1) + '" r="4.5" stroke-width="2" style="fill:var(--bg)"/>';
+    c = Y(q.f(c[0], c[1])); i = Y(q.f(i[0], i[1]));
+    g += FX.dot(c, "f2", 5) + '<circle class="c2" cx="' + i[0].toFixed(1) + '" cy="' + i[1].toFixed(1) + '" r="4.5" stroke-width="2" style="fill:var(--bg)"/>';
+    g += FX.text(140, 291, "z", 15) + FX.text(440, 291, "f(z)", 15);
+    $("sq-svg").innerHTML = g;
+    $("sq-t-out").textContent = FX.cpx([x, y]);
+    $("sq-s-out").textContent = s.toFixed(2);
+    m = Math.round(Math.atan2(J[2], J[0]) * 180 / Math.PI); if (m === -180) m = 180;
+    $("sq-verdict").textContent = q.t || "f′(z₀) = " + FX.cpx([J[0], J[2]]) + "。およそ " + Math.sqrt(J[0] * J[0] + J[2] * J[2]).toFixed(2) + " 倍になり、" + (m === 0 ? "ほとんど回らない。" : (m > 0 ? "左" : "右") + "に約 " + Math.abs(m) + "° 回る。");
+  }
+  ["sq-t", "sq-s"].forEach(function (i) { $(i).addEventListener("input", draw); });
+  $("sq-f").addEventListener("change", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
