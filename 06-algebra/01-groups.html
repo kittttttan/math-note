@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1章 群 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="正三角形を自分自身に重ねる動きは、6 つある。2 つの動きを続けて行うと、また 6 つのどれかになる。この「続けて行う」ことを掛け算とみなすと、図形の対称性が計算の対象になる。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/01-groups.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第1章 群 | 数学ノート">
+<meta property="og:description" content="正三角形を自分自身に重ねる動きは、6 つある。2 つの動きを続けて行うと、また 6 つのどれかになる。この「続けて行う」ことを掛け算とみなすと、図形の対称性が計算の対象になる。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/01-groups.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #tri-svg,
+  #star-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #star label {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #star input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  .cayley th,
+  .cayley td {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--rule);
+  }
+  .cayley .rot { background: var(--def-bg); }
+  .cayley .ref { background: var(--ex-bg); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 動きを続けると、何になるか</a></li>
+  <li><a href="#history">2 歴史: 方程式の根を入れ替える</a></li>
+  <li><a href="#group">3 群の定義</a></li>
+  <li><a href="#symmetry">4 並べ替えの群と、図形の群</a></li>
+  <li><a href="#subgroup">5 部分群</a></li>
+  <li><a href="#cyclic">6 位数と巡回群</a></li>
+  <li><a href="#iso">7 「同じ群」とは何か</a></li>
+  <li><a href="#pitfalls">8 よくある誤解と反例</a></li>
+  <li><a href="#exercises">9 演習</a></li>
+  <li><a href="#summary">10 まとめ</a></li>
+  <li><a href="#refs">11 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 1 章</p>
+  <h1>群</h1>
+  <p class="subtitle">対称性を、掛け算として計算する</p>
+  <p class="lead">
+    正三角形を自分自身に重ねる動きは、6 つある。2 つの動きを続けて行うと、また 6 つのどれかになる。この「続けて行う」ことを掛け算とみなすと、図形の対称性が計算の対象になる。整数の足し算も、文字の並べ替えも、正則行列の掛け算も、同じ規則に従っている。この章では、その規則を取り出して群を定義し、規則だけから分かることを調べる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>集合と演算が群であるかどうかを、公理に照らして判定できる</li>
+      <li>置換を巡回置換の積に分け、積と位数を計算できる</li>
+      <li>部分集合が部分群であるかどうかを判定できる</li>
+      <li>互除法で最大公約数を求め、$ax + by = d$ の整数解を作れる</li>
+      <li>巡回群の要素の位数と部分群を、すべて求められる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 動きを続けると、何になるか</h2>
+
+<p>
+  机の上に、正三角形の紙がある。目をつぶっているあいだに、誰かが紙を動かし、もとの場所にぴったり重ねて置いた。目を開けても、動かされたかどうかは分からない。図形の対称性とは、このような「気づかれない動き」があることである。</p>
+<p>
+  気づかれない動きを数えてみよう。何もしない、120° 回す、240° 回す、そして 3 本の対称軸のどれかで裏返す。全部で 6 つある。では、120° 回してから裏返すと、どうなるだろうか。結果も気づかれない動きだから、6 つのどれかのはずである。裏返してから 120° 回したときと、同じ結果になるだろうか。</p>
+
+<div class="widget" id="tri">
+  <p class="widget-title"><span class="tag">図 1.1 操作できます</span>正三角形を動かす</p>
+  <p class="note">紙の角に A、B、C と書いておく。位置の番号 1、2、3 は机に書いてあり、動かない。$r$ は左回りに 120° 回す動き、$s$ は縦の点線で裏返す動きである。</p>
+  <div class="row">
+    <button type="button" class="primary" id="tri-r">r: 回す</button>
+    <button type="button" class="primary" id="tri-s">s: 裏返す</button>
+    <button type="button" id="tri-rs">s のあとに r</button>
+    <button type="button" id="tri-sr">r のあとに s</button>
+    <button type="button" id="tri-0">はじめに戻す</button>
+  </div>
+  <svg id="tri-svg" viewBox="0 0 600 260" role="img" aria-label="左に、いまの三角形。右に、6 つの動きの一覧"></svg>
+  <p class="verdict" id="tri-verdict" role="status"></p>
+</div>
+
+<p>
+  順序を変えると、結果が変わる。動きを続けることは掛け算に似ているが、$ab = ba$ は成り立たない。それでも、どんなに長く動きを続けても、結果は 6 つの中に収まる。どの動きにも、それを打ち消す動きがある。</p>
+<p>
+  このような世界を、私たちはすでにいくつも見てきた。整数の足し算では、足した結果は整数で、$n$ を足すことは $-n$ を足すことで打ち消せる。正則行列の積や、全単射の合成もそうだった。「集合と写像」第 1 章の問 8 では、集合の対称差にも、打ち消しができることを確かめた。別々に見えるこれらの計算を、<strong>まとめて 1 度で調べることはできないだろうか。</strong></p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 方程式の根を入れ替える</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1770 年</time>
+    ラグランジュが、方程式の根を入れ替えたときに式の値がいくつに分かれるかを調べる。入れ替えを続けて行うこと、つまり積は、まだ考えていない。</li>
+  <li>
+    <time>1815 年、1844 年から</time>
+    コーシーが、置換の論文を発表する。のちに、置換の積、累乗、位数を調べ、置換の理論を独立した分野にする。</li>
+  <li>
+    <time>1832 年</time>
+    ガロアが、置換の集まりが「群」であることの意味を書き残す。出版されるのは、リウヴィルが遺稿を公表した 1846 年である。</li>
+  <li>
+    <time>1854 年</time>
+    ケイリーが、置換に限らない抽象的な記号の群を定義しようと試み、演算を表で示す。</li>
+  <li>
+    <time>1882 年</time>
+    ウェーバーが、有限集合の上の群を、結合法則と、両辺から同じものを消せるという法則で定義する（問 7）。</li>
+  <li>
+    <time>1895 年、1897 年</time>
+    ウェーバーが教科書で、無限の場合には逆元の存在を別に仮定する必要があると述べる。バーンサイドも『有限位数の群の理論』で、積、結合法則、逆元による定義を与える。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>決闘の前夜の書きこみ</p>
+  <p>
+    1831 年 1 月、19 歳のガロアは、方程式の解法についての論文をパリの科学アカデミーに提出した。査読したポアソンは、論証が明確でも十分でもなく、厳密かどうかを判断できないとして、退けた。論文には「群」という言葉が何度も現れるが、その意味は説明されていなかった。</p>
+  <p>
+    翌 1832 年 5 月 29 日、決闘の前夜に、ガロアは原稿を読み返して書きこみをした。その 1 つが、群の説明である。「このような群に置換 S と T があれば、置換 ST もある」。ガロアは翌日の決闘で撃たれ、31 日に 20 歳で死んだ。一晩で理論のすべてを書き上げたという伝説は、誇張である。しかし、群とは何かを述べた言葉は、この夜の書きこみに残った。</p>
+  <p>
+    ガロアの定義には、結合法則も、単位元も、逆元も出てこない。有限個の置換を考えるかぎり、どれもひとりでに成り立つからである（定理 1.10）。公理がそろうまでには、さらに半世紀以上かかった。ガロアが群を使って何をしたのかは、第 12 章と第 13 章で見る。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="group"><span class="sec-no">3</span>群の定義</h2>
+
+<p>三角形の動き、整数の足し算、正則行列の積に共通する性質を並べると、次の定義になる。</p>
+
+<div class="box def" id="def-group">
+  <p class="box-title"><span class="box-kind">定義 1.1</span>群</p>
+  <p>集合 $G$ の 2 つの要素 $a, b$ の組に、$G$ の要素 $ab$ を対応させる写像 $G \times G \to G$ が定まっていて、次の 3 つを満たすとき、$G$ を<span class="term">群</span>という。</p>
+  <ul>
+    <li>(1) <strong>結合法則。</strong>すべての $a, b, c \in G$ について、$(ab)c = a(bc)$</li>
+    <li>(2) <strong>単位元の存在。</strong>ある $e \in G$ があって、すべての $a \in G$ について、$ea = ae = a$</li>
+    <li>(3) <strong>逆元の存在。</strong>どの $a \in G$ についても、$ab = ba = e$ となる $b \in G$ がある。</li>
+  </ul>
+  <p>$e$ を<span class="term">単位元</span>、(3) の $b$ を $a$ の<span class="term">逆元</span>という。$ab$ を $a$ と $b$ の<span class="term">積</span>という。さらに、すべての $a, b$ について $ab = ba$ が成り立つとき、$G$ を<span class="term">可換群</span>、または<span class="term">アーベル群</span>という。$G$ の要素の個数を $G$ の<span class="term">位数</span>といい、$|G|$ と書く。</p>
+</div>
+
+<p>
+  「$G \times G \to G$ の写像」という部分にも、条件が隠れている。<strong>積は、いつも $G$ の中に収まらなければならない</strong>。このことを、$G$ は積について閉じている、という。</p>
+<p>
+  積の記号は何でもよい。足し算を演算とする群では、$ab$ の代わりに $a + b$ と書き、単位元を $0$、逆元を $-a$ と書く。この書き方は、可換群にだけ使うのが習慣である。</p>
+
+<div class="box ex" id="ex-numbers">
+  <p class="box-title"><span class="box-kind">例 1.2</span>おなじみの群</p>
+  <ul>
+    <li><strong>数の足し算。</strong>$\mathbb{Z}$, $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ は、足し算について可換群である。ベクトル空間も、足し算だけに注目すれば可換群である。</li>
+    <li><strong>数の掛け算。</strong>0 を除いた $\mathbb{Q}^\times = \mathbb{Q} \setminus \{0\}$ は、掛け算について可換群である。$\mathbb{R}^\times$, $\mathbb{C}^\times$ も同じように定める。</li>
+    <li><strong>余りの足し算。</strong>$\mathbb{Z}/n\mathbb{Z}$ は、足し算について位数 $n$ の可換群である。単位元は $[0]$、$[a]$ の逆元は $[-a]$ である。</li>
+    <li><strong>正則行列の掛け算。</strong>実数を成分とする $n \times n$ の正則行列の全体を $GL_n(\mathbb{R})$ と書く。行列の積について群である。正則行列の積は正則で、単位元は $I$、逆元は逆行列である。$n \ge 2$ なら可換でない。</li>
+  </ul>
+</div>
+
+<div class="box ex" id="ex-not">
+  <p class="box-title"><span class="box-kind">例 1.3</span>群でないもの</p>
+  <ul>
+    <li>$\mathbb{N}$ は、足し算について群でない。この教材では $\mathbb{N}$ は 1 から始まるので単位元がない。0 を加えても、1 の逆元がない。</li>
+    <li>$\mathbb{Z}$ は、掛け算について群でない。2 の逆元がない。$\mathbb{R}$ も、0 の逆元がないので群でない。</li>
+    <li>$\mathbb{Z}$ は、引き算について群でない。$(5 - 3) - 1 = 1$ だが $5 - (3 - 1) = 3$ なので、結合法則が成り立たない。</li>
+    <li>$n \times n$ の実数行列の全体は、掛け算について群でない。正則でない行列に逆元がない。</li>
+  </ul>
+</div>
+
+<p>公理は 3 つしかない。しかし、ふだんの計算で使う多くの性質が、この 3 つから導ける。</p>
+
+<div class="box thm" id="thm-basic">
+  <p class="box-title"><span class="box-kind">定理 1.4</span>公理から分かること</p>
+  <p>$G$ を群とし、$a, b, c \in G$ とする。</p>
+  <ul>
+    <li>(1) 単位元は 1 つしかない。$a$ の逆元も 1 つしかない。そこで、$a$ の逆元を $a^{-1}$ と書く。</li>
+    <li>(2) $ab = ac$ なら $b = c$ である。$ba = ca$ なら $b = c$ である（消去法則）。</li>
+    <li>(3) $ax = b$ となる $x$ と、$ya = b$ となる $y$ は、それぞれただ 1 つある。</li>
+    <li>(4) $(a^{-1})^{-1} = a$ であり、$(ab)^{-1} = b^{-1}a^{-1}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 2 つあるとして、両方を含む積を 2 通りに計算する。残りは、逆元を左か右から掛ければよい。可換とは限らないので、左から掛けたか右から掛けたかを区別する。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $e$ と $e'$ がどちらも単位元なら、$e$ が単位元なので $ee' = e'$、$e'$ が単位元なので $ee' = e$ である。よって $e = e'$ である。$b$ と $b'$ がどちらも $a$ の逆元なら、$b = be = b(ab') = (ba)b' = eb' = b'$ である。</p>
+  <p>
+    (2) $ab = ac$ の両辺に、左から $a^{-1}$ を掛けると、$(a^{-1}a)b = (a^{-1}a)c$、つまり $b = c$ となる。もう一方は、右から $a^{-1}$ を掛ける。</p>
+  <p>
+    (3) $x = a^{-1}b$ とすると、$ax = (aa^{-1})b = b$ である。解が 1 つしかないことは、(2) から分かる。$y$ については、$y = ba^{-1}$ とすればよい。</p>
+  <p>
+    (4) $aa^{-1} = a^{-1}a = e$ は、$a$ が $a^{-1}$ の逆元であることも示している。また、$(ab)(b^{-1}a^{-1}) = a(bb^{-1})a^{-1} = aa^{-1} = e$ であり、$(b^{-1}a^{-1})(ab) = e$ も同じように分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (4) で順序が逆になるのは、靴下と靴と同じである。靴下をはいてから靴をはいたなら、脱ぐときは靴が先になる。(3) は、有限群の演算を表に書いたとき、<strong>どの行にも、どの列にも、各要素がちょうど 1 回ずつ現れる</strong>ことを意味する。正三角形の動きで確かめてみよう。</p>
+
+<figure class="fig">
+  <div class="scroll">
+  <table class="cayley">
+    <thead><tr><th scope="col">$a \backslash b$</th><th scope="col">$e$</th><th scope="col">$r$</th><th scope="col">$r^2$</th><th scope="col">$s$</th><th scope="col">$rs$</th><th scope="col">$r^2s$</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">$e$</th><td class="rot">$e$</td><td class="rot">$r$</td><td class="rot">$r^2$</td><td class="ref">$s$</td><td class="ref">$rs$</td><td class="ref">$r^2s$</td></tr>
+    <tr><th scope="row">$r$</th><td class="rot">$r$</td><td class="rot">$r^2$</td><td class="rot">$e$</td><td class="ref">$rs$</td><td class="ref">$r^2s$</td><td class="ref">$s$</td></tr>
+    <tr><th scope="row">$r^2$</th><td class="rot">$r^2$</td><td class="rot">$e$</td><td class="rot">$r$</td><td class="ref">$r^2s$</td><td class="ref">$s$</td><td class="ref">$rs$</td></tr>
+    <tr><th scope="row">$s$</th><td class="ref">$s$</td><td class="ref">$r^2s$</td><td class="ref">$rs$</td><td class="rot">$e$</td><td class="rot">$r^2$</td><td class="rot">$r$</td></tr>
+    <tr><th scope="row">$rs$</th><td class="ref">$rs$</td><td class="ref">$s$</td><td class="ref">$r^2s$</td><td class="rot">$r$</td><td class="rot">$e$</td><td class="rot">$r^2$</td></tr>
+    <tr><th scope="row">$r^2s$</th><td class="ref">$r^2s$</td><td class="ref">$rs$</td><td class="ref">$s$</td><td class="rot">$r^2$</td><td class="rot">$r$</td><td class="rot">$e$</td></tr>
+    </tbody></table>
+  </div>
+  <figcaption>
+    <b>図 1.2</b>正三角形の 6 つの動きの演算表。行の見出しが $a$、列の見出しが $b$ で、ます目に $ab$（$b$ のあとに $a$）を書いた。青は回転、黄は裏返しである。対角線について対称でないので、この群は可換でない。</figcaption>
+</figure>
+
+<p>
+  表が青と黄の 4 つのかたまりに分かれていることにも注目してほしい。回転どうしの積も、裏返しどうしの積も回転になり、回転と裏返しの積は裏返しになる。この模様の意味は、第 3 章で明らかになる。</p>
+
+<h3>かっこと累乗</h3>
+
+<p>
+  結合法則は 3 つの要素の積についての約束だが、<strong>いくつの要素の積でも、かっこの付け方によらない</strong>。$a_1a_2 \cdots a_n$ にどのようにかっこを付けても、左から順に掛けた積に等しいことを、$n$ についての強い帰納法で示せる。最後に行う掛け算を $PQ$ とする。$Q$ は後ろの何個かの積で、$Q = a_n$ なら、$P$ に帰納法の仮定を使えば終わる。そうでなければ、帰納法の仮定により $Q = Q'a_n$ と書け、$P(Q'a_n) = (PQ')a_n$ となる。$PQ'$ は $n - 1$ 個の積なので、左から順に掛けた積に等しい。</p>
+<p>
+  そこで、かっこを省いて $abc$ のように書く。$n$ を自然数として、$a$ を $n$ 個掛けたものを $a^n$ と書き、$a^0 = e$, $a^{-n} = (a^{-1})^n$ と定める。すると、すべての整数 $m, n$ について、次の指数法則が成り立つ。</p>
+$$a^{m+n} = a^m a^n, \qquad (a^m)^n = a^{mn}$$
+<p>
+  並んだ $a$ と $a^{-1}$ が打ち消し合うことを数えればよい。足し算で書く群では、$a^n$ の代わりに $na$ と書く。ただし、$(ab)^n = a^nb^n$ は、可換でなければ成り立つとは限らない。</p>
+
+<!-- ================================================================ -->
+<h2 id="symmetry"><span class="sec-no">4</span>並べ替えの群と、図形の群</h2>
+
+<p>群の歴史は、置換から始まった。いまでも、置換は有限群の最もよい例である。</p>
+
+<div class="box def" id="def-sym">
+  <p class="box-title"><span class="box-kind">定義 1.5</span>対称群、巡回置換</p>
+  <p>集合 $X$ から $X$ への全単射の全体は、合成について群である。これを $X$ の<span class="term">対称群</span>という。$X = \{1, 2, \dots, n\}$ のとき、$S_n$ と書く。$|S_n| = n!$ である。</p>
+  <p>$X$ の違う要素 $i_1, i_2, \dots, i_k$ について、$i_1 \mapsto i_2 \mapsto \dots \mapsto i_k \mapsto i_1$ と移し、ほかを動かさない置換を、長さ $k$ の<span class="term">巡回置換</span>といい、$(i_1\ i_2\ \dots\ i_k)$ と書く。長さ 2 の巡回置換を<span class="term">互換</span>という。</p>
+</div>
+
+<p>
+  群になることは、写像の性質から分かる。結合法則は「集合と写像」の定理 2.8、逆元の存在は定理 2.13 である。単位元は、どの要素も動かさない恒等写像である。</p>
+<p>
+  積 $\sigma\tau$ は、写像の合成 $\sigma \circ \tau$ のことである。つまり、<strong>右にある $\tau$ を先に行う</strong>。本によっては逆の約束をするので、注意がいる。また、「線形代数」第 7 章では、$\sigma(1), \sigma(2), \dots$ の値をコンマで区切って $(2, 3, 1)$ のように並べた。コンマのない $(1\ 2\ 3)$ は、それとは別の、移る順を表す書き方である。</p>
+
+<div class="box thm" id="thm-cycle">
+  <p class="box-title"><span class="box-kind">定理 1.6</span>置換は、巡回置換に分かれる</p>
+  <p>$S_n$ のどの要素も、共通の文字をもたない巡回置換の積で表せる。この表し方は、掛ける順序と、長さ 1 の巡回置換を書くかどうかを除いて、1 通りである。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 1 つの文字から出発して、$\sigma$ の行き先をたどっていくと、いつか出発点に戻る。文字の全体が、このような輪に分かれる。</p>
+  <p>
+    <span class="proof-head">証明</span>$\sigma \in S_n$ とする。ある整数 $k$ について $j = \sigma^k(i)$ となるとき、$i \sim j$ とする。$\sigma^0(i) = i$、$i = \sigma^{-k}(j)$、$\sigma^l(\sigma^k(i)) = \sigma^{k+l}(i)$ なので、これは同値関係である。よって、文字の全体は同値類に分かれる（「集合と写像」の定理 3.8）。</p>
+  <p>
+    $i$ の同値類を調べる。$i, \sigma(i), \sigma^2(i), \dots$ は有限集合の中を動くので、ある $a \lt b$ について $\sigma^a(i) = \sigma^b(i)$ となり、$\sigma^{b-a}(i) = i$ である。$\sigma^m(i) = i$ となる最小の自然数 $m$ をとる。$i, \sigma(i), \dots, \sigma^{m-1}(i)$ はすべて違う。もし $0 \le a \lt b \lt m$ で $\sigma^a(i) = \sigma^b(i)$ なら、$\sigma^{b-a}(i) = i$ となり、$m$ の最小性に反するからである。$\sigma^m(i) = i$ なので、この $m$ 個は $\sigma$ でも $\sigma^{-1}$ でもこの中に移り、同値類はこの $m$ 個からなる。この上で、$\sigma$ は巡回置換 $(i\ \sigma(i)\ \dots\ \sigma^{m-1}(i))$ と同じ動きをする。</p>
+  <p>
+    それぞれの同値類からできる巡回置換をすべて掛けると、各文字を動かすのはそのうち 1 つだけなので、積は $\sigma$ に等しい。逆に、$\sigma$ がこのような積で表されたとすると、それぞれの巡回置換の文字の集まりは $\sim$ の同値類であり、その上の動きは $\sigma$ で決まっている。よって、表し方は 1 通りである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>共通の文字をもたない巡回置換どうしは、どちらを先に行っても結果が同じなので、<strong>交換できる</strong>。共通の文字があるときは、そうとは限らない。</p>
+
+<div class="box ex" id="ex-shuffle">
+  <p class="box-title"><span class="box-kind">例 1.7</span>完全なシャッフルは、何回で元に戻るか</p>
+  <p>
+    8 枚のカードを上から 4 枚ずつの 2 つの山に分け、上の山から先に、1 枚ずつ交互に重ねる。上から 0, 1, …, 7 と位置に番号をつけると、上の山の位置 $i$（$0 \le i \le 3$）のカードは位置 $2i$ に移り、下の山の位置 $4, 5, 6, 7$ のカードは位置 $1, 3, 5, 7$ に移る。巡回置換の積で書くと、次のようになる。</p>
+  $$\sigma = (1\ 2\ 4)(3\ 6\ 5)$$
+  <p>0 と 7 は動かない。長さ 3 の輪が 2 つだけなので、$\sigma^3$ は恒等置換である。このシャッフルを 3 回行うと、カードは元の順に戻る。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 190" width="600" role="img" aria-label="置換の巡回。1 から 2、4、1 へ。3 から 6、5、3 へ。0 と 7 は動かない"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs><rect class="panel" x="10" y="10" width="580" height="170" stroke-width="1"/><path class="c1" fill="none" stroke-width="2" marker-end="url(#ah)" style="fill:none" d="M65.0 97.0C41.0 54.0 109.0 54.0 86.0 95.0"/><circle class="c1" cx="75.0" cy="112.0" r="17" stroke-width="2" style="fill:var(--surface)"/><text x="75.0" y="117.5" font-size="16" text-anchor="middle">0</text><line class="c1" stroke-width="2" marker-end="url(#ah)" x1="224.5" y1="72.5" x2="250.0" y2="116.7"/><line class="c1" stroke-width="2" marker-end="url(#ah)" x1="241.0" y1="134.0" x2="190.0" y2="134.0"/><line class="c1" stroke-width="2" marker-end="url(#ah)" x1="179.5" y1="117.5" x2="205.0" y2="73.3"/><circle class="c1" cx="215.0" cy="56.0" r="17" stroke-width="2" style="fill:var(--surface)"/><text x="215.0" y="61.5" font-size="16" text-anchor="middle">1</text><circle class="c1" cx="260.0" cy="134.0" r="17" stroke-width="2" style="fill:var(--surface)"/><text x="260.0" y="139.5" font-size="16" text-anchor="middle">2</text><circle class="c1" cx="170.0" cy="134.0" r="17" stroke-width="2" style="fill:var(--surface)"/><text x="170.0" y="139.5" font-size="16" text-anchor="middle">4</text><line class="c1" stroke-width="2" marker-end="url(#ah)" x1="394.5" y1="72.5" x2="420.0" y2="116.7"/><line class="c1" stroke-width="2" marker-end="url(#ah)" x1="411.0" y1="134.0" x2="360.0" y2="134.0"/><line class="c1" stroke-width="2" marker-end="url(#ah)" x1="349.5" y1="117.5" x2="375.0" y2="73.3"/><circle class="c1" cx="385.0" cy="56.0" r="17" stroke-width="2" style="fill:var(--surface)"/><text x="385.0" y="61.5" font-size="16" text-anchor="middle">3</text><circle class="c1" cx="430.0" cy="134.0" r="17" stroke-width="2" style="fill:var(--surface)"/><text x="430.0" y="139.5" font-size="16" text-anchor="middle">6</text><circle class="c1" cx="340.0" cy="134.0" r="17" stroke-width="2" style="fill:var(--surface)"/><text x="340.0" y="139.5" font-size="16" text-anchor="middle">5</text><path class="c1" fill="none" stroke-width="2" marker-end="url(#ah)" style="fill:none" d="M515.0 97.0C491.0 54.0 559.0 54.0 536.0 95.0"/><circle class="c1" cx="525.0" cy="112.0" r="17" stroke-width="2" style="fill:var(--surface)"/><text x="525.0" y="117.5" font-size="16" text-anchor="middle">7</text></svg></div>
+  <figcaption>
+    <b>図 1.3</b>8 枚の完全なシャッフルで、位置がどう移るか。文字の全体が 4 つの輪に分かれる。</figcaption>
+</figure>
+
+<h3>正多角形の群</h3>
+
+<p>次は、図形の対称性である。平面の図形を、中心が原点にくるように置く。</p>
+
+<div class="box ex" id="ex-dihedral">
+  <p class="box-title"><span class="box-kind">例 1.8</span>二面体群</p>
+  <p>
+    $n \ge 3$ とし、頂点が $v_k = \left(\cos\frac{2\pi k}{n}, \sin\frac{2\pi k}{n}\right)$ である正 $n$ 角形を考える（番号 $k$ は $n$ を法として考える）。頂点の集合を自分自身に移す直交行列の全体を $D_n$ と書く。直交行列の積と逆行列は直交行列なので（「線形代数」第 9 章）、$D_n$ は群である。これを<span class="term">二面体群</span>という。</p>
+  <p>
+    $r$ を角 $\frac{2\pi}{n}$ の回転、$s$ を $x$ 軸についての対称移動とする。$r(v_k) = v_{k+1}$, $s(v_k) = v_{-k}$ なので、どちらも $D_n$ に属する。</p>
+  <p>
+    $D_n$ の要素は、これらの積で尽くされる。$T \in D_n$ が $v_0$ を $v_i$ に移すとする。$T$ は長さを保つので、$v_0$ の隣の $v_1$ は、$v_i$ の隣の $v_{i+1}$ か $v_{i-1}$ に移る。$v_0$ と $v_1$ は線形独立なので、この 2 つの行き先で $T$ は決まる。前者は $r^i$、後者は $r^is$ である。よって、次が成り立つ。</p>
+  $$\begin{gathered} D_n = \{e, r, \dots, r^{n-1}, s, rs, \dots, r^{n-1}s\}, \quad |D_n| = 2n \\ r^n = e, \quad s^2 = e, \quad sr = r^{-1}s \end{gathered}$$
+  <p>
+    最後の式は、どちらも $v_k$ を $v_{-k-1}$ に移すことから分かる。この 3 つの式があれば、どんな長い積も計算できる。たとえば、$(rs)(rs) = r(sr)s = r(r^{-1}s)s = s^2 = e$ である。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 240" width="600" role="img" aria-label="正三角形、正方形、正五角形と、それぞれの対称軸"><rect class="panel" x="10" y="10" width="580" height="220" stroke-width="1"/><polygon class="c1" stroke-width="2.4" style="fill:var(--shade)" points="110.0,40.0 47.6,148.0 172.4,148.0"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="110.0" y1="18.0" x2="110.0" y2="206.0"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="28.6" y1="65.0" x2="191.4" y2="159.0"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="28.6" y1="159.0" x2="191.4" y2="65.0"/><circle cx="110" cy="112" r="4" style="fill:var(--text)"/><text x="110" y="220" font-size="13.5" text-anchor="middle">正三角形: 3 + 3 = 6 個</text><polygon class="c1" stroke-width="2.4" style="fill:var(--shade)" points="300.0,40.0 228.0,112.0 300.0,184.0 372.0,112.0"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="300.0" y1="18.0" x2="300.0" y2="206.0"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="233.5" y1="45.5" x2="366.5" y2="178.5"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="206.0" y1="112.0" x2="394.0" y2="112.0"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="233.5" y1="178.5" x2="366.5" y2="45.5"/><circle cx="300" cy="112" r="4" style="fill:var(--text)"/><text x="300" y="220" font-size="13.5" text-anchor="middle">正方形: 4 + 4 = 8 個</text><polygon class="c1" stroke-width="2.4" style="fill:var(--shade)" points="490.0,40.0 421.5,89.8 447.7,170.2 532.3,170.2 558.5,89.8"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="490.0" y1="18.0" x2="490.0" y2="206.0"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="434.7" y1="36.0" x2="545.3" y2="188.0"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="400.6" y1="83.0" x2="579.4" y2="141.0"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="400.6" y1="141.0" x2="579.4" y2="83.0"/><line class="c2" stroke-width="1.6" stroke-dasharray="6 4" x1="434.7" y1="188.0" x2="545.3" y2="36.0"/><circle cx="490" cy="112" r="4" style="fill:var(--text)"/><text x="490" y="220" font-size="13.5" text-anchor="middle">正五角形: 5 + 5 = 10 個</text></svg></div>
+  <figcaption>
+    <b>図 1.4</b>正多角形の対称軸。正 $n$ 角形には、$n$ 個の回転（何もしない動きを含む）と、$n$ 本の軸での裏返しがある。$n$ が奇数なら、どの軸も頂点と向かいの辺の中点を通る。$n$ が偶数なら、軸は 2 種類ある。</figcaption>
+</figure>
+
+<p>
+  $D_n$ の記号は、本によって違う。位数が $2n$ であることから、同じ群を $D_{2n}$ と書く本もある。正三角形の図 1.1 は、向きを変えて置いた $D_3$ である。位置の番号を見ると、$r = (1\ 2\ 3)$, $s = (2\ 3)$ となっている。3 つの文字の置換は 6 個しかないので、$D_3$ の 6 つの動きは、$S_3$ の置換のすべてにあたる。</p>
+
+<!-- ================================================================ -->
+<h2 id="subgroup"><span class="sec-no">5</span>部分群</h2>
+
+<p>正三角形の動きのうち、回転の 3 つだけを集めても、積と逆元について閉じている。大きな群の中に、小さな群が入っている。</p>
+
+<div class="box def" id="def-subgroup">
+  <p class="box-title"><span class="box-kind">定義 1.9</span>部分群</p>
+  <p>群 $G$ の部分集合 $H$ が次の 3 つを満たすとき、$H$ を $G$ の<span class="term">部分群</span>という。</p>
+  <ul>
+    <li>(1) $e \in H$</li>
+    <li>(2) $a, b \in H$ なら $ab \in H$</li>
+    <li>(3) $a \in H$ なら $a^{-1} \in H$</li>
+  </ul>
+</div>
+
+<p>部分群は、$G$ と同じ演算についてそれ自身が群である。結合法則は、$G$ で成り立っているので、確かめなくてよい。$\{e\}$ と $G$ は、いつも部分群である。</p>
+
+<div class="box thm" id="thm-subgroup">
+  <p class="box-title"><span class="box-kind">定理 1.10</span>部分群の判定</p>
+  <p>$H$ を群 $G$ の空でない部分集合とする。</p>
+  <ul>
+    <li>(1) $a, b \in H$ ならいつも $ab^{-1} \in H$ となるとき、$H$ は部分群である。</li>
+    <li>(2) $H$ が有限集合なら、積について閉じているだけで部分群である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $a \in H$ を 1 つとる。$e = aa^{-1} \in H$ である。$b \in H$ なら $b^{-1} = eb^{-1} \in H$ である。$a, b \in H$ なら、$b^{-1} \in H$ なので、$ab = a(b^{-1})^{-1} \in H$ である。</p>
+  <p>
+    (2) $a \in H$ とする。$a, a^2, a^3, \dots$ はすべて有限集合 $H$ に属するので、ある $i \lt j$ について $a^i = a^j$ となる。$a^i$ を消去すると、$a^{j-i} = e$ である。よって $e \in H$ である。$j - i = 1$ なら $a = e$ なので、$a^{-1} = e \in H$ である。$j - i \ge 2$ なら、$a^{-1} = a^{j-i-1} \in H$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>ガロアが「S と T があれば ST もある」とだけ書いて済んだのは、(2) のおかげである。</p>
+
+<div class="box ex" id="ex-subgroup">
+  <p class="box-title"><span class="box-kind">例 1.11</span>いろいろな部分群</p>
+  <ul>
+    <li><strong>交代群。</strong>$S_n$ の偶置換の全体を $A_n$ と書き、<span class="term">交代群</span>という。$\operatorname{sgn}(\sigma\tau) = \operatorname{sgn}\sigma\operatorname{sgn}\tau$（「線形代数」の定理 7.5）なので、積について閉じている。$n \ge 2$ なら、$\sigma \mapsto (1\ 2)\sigma$ が偶置換と奇置換を 1 対 1 に対応させるので、$|A_n| = \frac{n!}{2}$ である。</li>
+    <li><strong>行列の群。</strong>$GL_n(\mathbb{R})$ の中で、行列式が 1 の行列の全体 $SL_n(\mathbb{R})$ と、直交行列の全体 $O(n)$ は、部分群である。両方に属する $SO(n) = O(n) \cap SL_n(\mathbb{R})$ も部分群で、$n = 2$ なら平面の回転の全体である。</li>
+    <li><strong>1 の累乗根。</strong>$z^n = 1$ となる複素数の全体 $\mu_n$ は、$\mathbb{C}^\times$ の部分群である。$z^n = w^n = 1$ なら $(zw^{-1})^n = 1$ だからである。複素数平面では、単位円に内接する正 $n$ 角形の頂点になる（$n \ge 3$）。</li>
+  </ul>
+</div>
+
+<h3>整数の部分群と、最大公約数</h3>
+
+<p>
+  最も基本的な群 $\mathbb{Z}$ の部分群を、すべて求めよう。自然数 $m$ か 0 について、$m$ の倍数の全体を $m\mathbb{Z}$ と書く。これは $\mathbb{Z}$ の部分群である。</p>
+
+<div class="box thm" id="thm-z">
+  <p class="box-title"><span class="box-kind">定理 1.12</span>$\mathbb{Z}$ の部分群</p>
+  <p>$\mathbb{Z}$ の部分群は、$m\mathbb{Z}$（$m \ge 0$）だけである。$m$ は、部分群からただ 1 つに決まる。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 部分群に含まれる最小の自然数を $m$ とし、ほかの要素を $m$ で割る。余りは、$m$ より小さいのに部分群に属するので、0 でなければならない。</p>
+  <p>
+    <span class="proof-head">証明</span>$H$ を部分群とする。$H = \{0\}$ なら、$m = 0$ である。そうでなければ、$H$ は 0 でない $a$ と、その逆元 $-a$ を含むので、自然数を含む。その中で最小のものを $m$ とする（最小元の原理、「論理と証明」の定理 4.9）。$H$ は足し算と逆元について閉じているので、$m\mathbb{Z} \subset H$ である。</p>
+  <p>
+    逆に $a \in H$ とする。$a = qm + r$, $0 \le r \lt m$ と割り算をする（同じく定理 4.11）。$r = a - qm \in H$ であり、$m$ は $H$ に属する最小の自然数なので、$r = 0$ である。よって $a \in m\mathbb{Z}$ である。$m \gt 0$ のとき、$m$ は $m\mathbb{Z}$ の最小の自然数なので、部分群から決まる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>この定理を 2 つの整数に使うと、高校以来の最大公約数が、新しい姿で現れる。</p>
+
+<div class="box thm" id="thm-gcd">
+  <p class="box-title"><span class="box-kind">定理 1.13</span>最大公約数</p>
+  <p>$a, b$ を、少なくとも一方が 0 でない整数とし、最大公約数を $d = \gcd(a, b)$ とする。</p>
+  <ul>
+    <li>(1) $\{ax + by \mid x, y \in \mathbb{Z}\} = d\mathbb{Z}$ である。とくに、$ax + by = d$ となる整数 $x, y$ がある。</li>
+    <li>(2) $a$ と $b$ の公約数は、すべて $d$ の約数である。</li>
+    <li>(3) $a$ と $n$ の最大公約数が 1 で、$n$ が $ab$ を割り切るなら、$n$ は $b$ を割り切る。とくに、素数 $p$ が積 $ab$ を割り切るなら、$p$ は $a$ か $b$ を割り切る。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 左辺の集合を $H$ とする。$(ax + by) - (ax' + by') = a(x - x') + b(y - y')$ なので、定理 1.10 により、$H$ は $\mathbb{Z}$ の部分群である。$H \ne \{0\}$ なので、定理 1.12 により、ある自然数 $c$ について $H = c\mathbb{Z}$ である。$a, b \in H$ なので、$c$ は $a$ と $b$ の公約数である。また、$c \in H$ なので、$c = ax_0 + by_0$ と書ける。$a$ と $b$ の公約数は、右辺を割り切るので、$c$ の約数である。したがって、$c$ は最大の公約数 $d$ に等しい。いま示したことから、(2) も分かる。</p>
+  <p>
+    (3) (1) により、$ax + ny = 1$ となる $x, y$ がある。両辺に $b$ を掛けると、$abx + nby = b$ である。左辺は $n$ で割り切れるので、$b$ も割り切れる。$p$ が素数で、$a$ を割り切らないなら、$a$ と $p$ の最大公約数は 1 なので、$p$ は $b$ を割り切る。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (3) は、「集合と写像」第 3 章の問 9 で、証明なしに使った事実である。これで証明ができた。この性質は、素因数分解が 1 通りであることの鍵でもあり、第 7 章で主役になる。</p>
+
+<div class="box ex" id="ex-euclid">
+  <p class="box-title"><span class="box-kind">例 1.14</span>互除法と、余りの掛け算の群</p>
+  <p>
+    $ax + by = d$ の解は、<span class="term">ユークリッドの互除法</span>で作れる。$a = qb + r$ なら、$a, b$ の公約数と $b, r$ の公約数は一致するので、$\gcd(a, b) = \gcd(b, r)$ である。これを繰り返す。$a = 26$, $b = 7$ なら、次のようになる。</p>
+  $$26 = 3 \cdot 7 + 5, \quad 7 = 1 \cdot 5 + 2, \quad 5 = 2 \cdot 2 + 1$$
+  <p>最大公約数は 1 である。逆にたどると、次の式が得られる。</p>
+  $$1 = 5 - 2 \cdot 2 = 5 - 2(7 - 5) = 3 \cdot 5 - 2 \cdot 7 = 3(26 - 3 \cdot 7) - 2 \cdot 7 = 3 \cdot 26 - 11 \cdot 7$$
+  <p>
+    これは、26 を法とすると $(-11) \cdot 7 \equiv 1$ であること、つまり、$\mathbb{Z}/26\mathbb{Z}$ の掛け算で $[7]$ の逆元が $[-11] = [15]$ であることも示している。</p>
+  <p>
+    一般に、$[a]$ が $\mathbb{Z}/n\mathbb{Z}$ の掛け算で逆元をもつことは、$ax + ny = 1$ となる $x, y$ があること、つまり $\gcd(a, n) = 1$ と同値である。このような $[a]$ の全体は、掛け算について可換群になる。これを $(\mathbb{Z}/n\mathbb{Z})^\times$ と書く。たとえば、$(\mathbb{Z}/8\mathbb{Z})^\times = \{[1], [3], [5], [7]\}$ である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="cyclic"><span class="sec-no">6</span>位数と巡回群</h2>
+
+<p>1 つの要素だけから、どんな部分群ができるだろうか。$a$ を含む部分群は、$a$ の累乗をすべて含む。そして、累乗の全体は、指数法則により部分群になっている。</p>
+
+<div class="box def" id="def-order">
+  <p class="box-title"><span class="box-kind">定義 1.15</span>生成する部分群、位数、巡回群</p>
+  <p>$G$ を群、$a \in G$ とする。</p>
+  <ul>
+    <li>(1) $\langle a \rangle = \{a^k \mid k \in \mathbb{Z}\}$ を、$a$ の<span class="term">生成する部分群</span>という。</li>
+    <li>(2) $a^n = e$ となる自然数 $n$ があるとき、その最小のものを $a$ の<span class="term">位数</span>という。そのような $n$ がないとき、$a$ の位数は無限であるという。</li>
+    <li>(3) ある $a \in G$ について $G = \langle a \rangle$ となるとき、$G$ を<span class="term">巡回群</span>といい、$a$ をその<span class="term">生成元</span>という。</li>
+  </ul>
+</div>
+
+<p>「位数」という言葉が、群と要素の両方に使われている。この 2 つは、次の定理でつながる。</p>
+
+<div class="box thm" id="thm-order">
+  <p class="box-title"><span class="box-kind">定理 1.16</span>要素の位数と、生成する部分群</p>
+  <ul>
+    <li>(1) $a$ の位数が有限で $n$ のとき、$a^k = e$ であることは、$k$ が $n$ の倍数であることと同値である。また、$\langle a \rangle = \{e, a, \dots, a^{n-1}\}$ で、この $n$ 個はすべて違う。よって $|\langle a \rangle| = n$ である。</li>
+    <li>(2) $a$ の位数が無限のとき、$a^k$（$k \in \mathbb{Z}$）はすべて違う。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$H = \{k \in \mathbb{Z} \mid a^k = e\}$ とする。$k, l \in H$ なら $a^{k-l} = a^k(a^l)^{-1} = e$ なので、$H$ は $\mathbb{Z}$ の部分群である。また、$a^k = a^l$ は、$k - l \in H$ と同値である。</p>
+  <p>
+    (1) 位数の定義により、$H$ に属する最小の自然数は $n$ である。よって、定理 1.12 とその証明により、$H = n\mathbb{Z}$ である。$a^k = a^l$ は、$k \equiv l \pmod n$ と同値になる。だから、$e, a, \dots, a^{n-1}$ はすべて違い、どの $a^k$ も、$k$ を $n$ で割った余りを指数とするものに等しい。</p>
+  <p>(2) $H$ は自然数を含まないので、$H = \{0\}$ である。よって、$a^k = a^l$ なら $k = l$ である。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex" id="ex-order">
+  <p class="box-title"><span class="box-kind">例 1.17</span>位数を求める</p>
+  <ul>
+    <li><strong>巡回置換。</strong>長さ $k$ の巡回置換の位数は $k$ である。</li>
+    <li><strong>置換。</strong>共通の文字をもたない巡回置換の積 $\sigma = c_1c_2 \cdots c_t$ では、$c_i$ どうしが交換できるので、$\sigma^k = c_1^k c_2^k \cdots c_t^k$ である。これが $e$ になるのは、$k$ がすべての長さの倍数のときである。よって、$\sigma$ の位数は、<strong>輪の長さの最小公倍数</strong>である。$S_5$ の $(1\ 2)(3\ 4\ 5)$ の位数は 6 である。</li>
+    <li><strong>複素数。</strong>$\mathbb{C}^\times$ で、$i$ の位数は 4、2 の位数は無限である。</li>
+    <li><strong>余り。</strong>$\mathbb{Z}/n\mathbb{Z}$ は、$[1]$ で生成される位数 $n$ の巡回群である。$\mathbb{Z}$ は、1 で生成される無限巡回群である。</li>
+  </ul>
+</div>
+
+<p>
+  時計の文字盤で考えよう。12 個の目盛りの上を、毎回 5 つずつ進むと、12 個すべてを回ってから 0 に戻る。毎回 4 つずつ進むと、3 回で 0 に戻ってしまう。歩幅と、訪れる目盛りの個数には、どんな関係があるだろうか。</p>
+
+<div class="widget" id="star">
+  <p class="widget-title"><span class="tag">図 1.5 操作できます</span>円周の目盛りを、同じ歩幅で進む</p>
+  <p class="note">$\mathbb{Z}/n\mathbb{Z}$ の中で、$[k]$ を足し続ける。線でつながった点が、$[k]$ の生成する部分群である。</p>
+  <div class="row">
+    <label>目盛りの数 n <input type="range" id="star-n" min="3" max="24" value="12"><b id="star-nv">12</b></label>
+    <label>歩幅 k <input type="range" id="star-k" min="1" max="23" value="5"><b id="star-kv">5</b></label>
+  </div>
+  <svg id="star-svg" viewBox="0 0 600 300" role="img" aria-label="円周の上の点と、同じ歩幅で進む道すじ"></svg>
+  <p class="verdict" id="star-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-power">
+  <p class="box-title"><span class="box-kind">定理 1.18</span>累乗の位数</p>
+  <p>$a$ の位数を $n$ とする。$a^k$ の位数は $\dfrac{n}{\gcd(n, k)}$ である。とくに、$a^k$ が $\langle a \rangle$ の生成元であることは、$\gcd(n, k) = 1$ と同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$d = \gcd(n, k)$ とし、$n = dn'$, $k = dk'$ とおく。$nx + ky = d$ となる $x, y$ があるので、両辺を $d$ で割ると $n'x + k'y = 1$ となり、$\gcd(n', k') = 1$ である。$(a^k)^m = e$ は、定理 1.16 により、$n$ が $km$ を割り切ること、つまり $n'$ が $k'm$ を割り切ることと同値である。定理 1.13 (3) により、これは $n'$ が $m$ を割り切ることと同値である。よって、$a^k$ の位数は $n'$ である。</p>
+  <p>$\langle a^k \rangle \subset \langle a \rangle$ なので、$a^k$ が生成元であることは、$|\langle a^k \rangle| = n$、つまり $d = 1$ と同値である。<span class="qed">∎</span></p>
+</div>
+
+<div class="box thm" id="thm-cyclic-sub">
+  <p class="box-title"><span class="box-kind">定理 1.19</span>巡回群の部分群</p>
+  <p>巡回群の部分群は、巡回群である。また、位数 $n$ の巡回群 $G = \langle a \rangle$ の部分群の位数は $n$ の約数であり、$n$ の正の約数 $m$ のそれぞれについて、位数 $m$ の部分群は $\langle a^{n/m} \rangle$ ただ 1 つである。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 指数の集合を見ると、$\mathbb{Z}$ の部分群の話に帰着する。</p>
+  <p>
+    <span class="proof-head">証明</span>$G = \langle a \rangle$ とし、$H$ をその部分群とする。$S = \{k \in \mathbb{Z} \mid a^k \in H\}$ は $\mathbb{Z}$ の部分群なので、定理 1.12 により、ある $c \ge 0$ について $S = c\mathbb{Z}$ である。$H$ の要素はすべて $a^k$ の形なので、$H = \langle a^c \rangle$ となり、巡回群である。</p>
+  <p>
+    $a$ の位数が $n$ のとき、$a^n = e \in H$ なので $n \in S$ であり、$c$ は $n$ の約数である。定理 1.18 により、$|H| = \frac{n}{c}$ で、これは $n$ の約数である。$|H| = m$ なら、$c = \frac{n}{m}$ と決まるので、$H = \langle a^{n/m} \rangle$ しかない。逆に、$m$ が $n$ の約数なら、$\langle a^{n/m} \rangle$ の位数は $m$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  時計の例では、$\mathbb{Z}/12\mathbb{Z}$ の部分群は、12 の約数 1, 2, 3, 4, 6, 12 に 1 つずつ対応して、6 個ある（問 3）。「部分群の位数は、全体の位数の約数である」という部分は、実は、巡回群に限らず、どんな有限群でも成り立つ。それが次の章の主題である。</p>
+
+<!-- ================================================================ -->
+<h2 id="iso"><span class="sec-no">7</span>「同じ群」とは何か</h2>
+
+<p>
+  正三角形の動き $D_3$ と、3 文字の置換 $S_3$ は、要素は違うのに、計算のしかたがまったく同じだった。要素の名前を付け替えれば、演算表が一致する。「線形代数」で、計算の同じベクトル空間を「同型」と呼んだのにならって、次のように定める。</p>
+
+<div class="box def" id="def-iso">
+  <p class="box-title"><span class="box-kind">定義 1.20</span>群の同型</p>
+  <p>$G, G'$ を群とする。全単射 $f : G \to G'$ が、すべての $a, b \in G$ について $f(ab) = f(a)f(b)$ を満たすとき、$f$ を<span class="term">同型写像</span>という。同型写像があるとき、$G$ と $G'$ は<span class="term">同型</span>であるといい、$G \cong G'$ と書く。</p>
+</div>
+
+<p>
+  同型写像は、単位元を単位元に移す。$f(e)f(e) = f(ee) = f(e)$ なので、$f(e)$ を消去すると、$f(e)$ が $G'$ の単位元だと分かる。すると $f(a^k) = f(a)^k$ も成り立ち、$f$ は単射なので、<strong>$a$ と $f(a)$ の位数は等しい</strong>。位数は、2 つの群が同型でないことを示す、便利な道具になる。</p>
+
+<div class="box thm" id="thm-cyclic">
+  <p class="box-title"><span class="box-kind">定理 1.21</span>巡回群の分類</p>
+  <p>無限巡回群は $\mathbb{Z}$ と同型である。位数 $n$ の巡回群は $\mathbb{Z}/n\mathbb{Z}$ と同型である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$G = \langle a \rangle$ とする。$a$ の位数が無限なら、$f(k) = a^k$ で定まる $f : \mathbb{Z} \to G$ は全射で、定理 1.16 (2) により単射である。$f(k + l) = a^{k+l} = f(k)f(l)$ なので、同型写像である。</p>
+  <p>
+    $a$ の位数が $n$ なら、$f([k]) = a^k$ で $f : \mathbb{Z}/n\mathbb{Z} \to G$ を定める。$a^k = a^l$ は $k \equiv l \pmod n$ と同値だったので、$f$ は代表元の選び方によらずに定まり、単射でもある。全射であることと、$f([k] + [l]) = f([k])f([l])$ であることは、すぐに分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>巡回群は、要素の個数だけで決まってしまう。しかし、一般の群では、個数が同じでも、構造が同じとは限らない。</p>
+
+<div class="box ex" id="ex-iso">
+  <p class="box-title"><span class="box-kind">例 1.22</span>同型な群、同型でない群</p>
+  <ul>
+    <li><strong>足し算と掛け算。</strong>$\exp(x + y) = \exp(x)\exp(y)$ で、$\exp : \mathbb{R} \to (0, \infty)$ は全単射である（「解析 I」の定理 9.12）。よって、足し算の群 $\mathbb{R}$ と、正の実数の掛け算の群は同型である。掛け算を足し算に直す対数表や計算尺は、この同型写像の逆写像を使っている。</li>
+    <li><strong>位数 4 の 2 つの群。</strong>正方形でない長方形の対称性は、何もしない $e$、左右の裏返し $h$、上下の裏返し $v$、180° の回転 $r$ の 4 つである。$h^2 = v^2 = r^2 = e$ なので、位数 4 の要素がない。$\mathbb{Z}/4\mathbb{Z}$ には位数 4 の要素 $[1]$ があるので、この 2 つは同型でない。長方形の群と同型な群を、<span class="term">クラインの四元群</span>という。</li>
+    <li><strong>位数 6 の 2 つの群。</strong>$\mathbb{Z}/6\mathbb{Z}$ は可換だが、$S_3$ は可換でない。同型なら一方だけが可換であることはないので、この 2 つは同型でない。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 240" width="600" role="img" aria-label="要素が 4 個の 2 つの群の演算表"><rect class="panel" x="10" y="10" width="580" height="220" stroke-width="1"/><text x="160" y="34" font-size="14" text-anchor="middle">4 を法とする足し算</text><text x="120" y="70" font-size="15" text-anchor="middle" class="muted">0</text><text x="160" y="70" font-size="15" text-anchor="middle" class="muted">1</text><text x="200" y="70" font-size="15" text-anchor="middle" class="muted">2</text><text x="240" y="70" font-size="15" text-anchor="middle" class="muted">3</text><text x="80" y="104" font-size="15" text-anchor="middle" class="muted">0</text><rect x="100" y="82" width="40" height="34" style="fill:var(--shade);fill-opacity:0;stroke:var(--rule)"/><text x="120" y="104" font-size="15" text-anchor="middle">0</text><rect x="140" y="82" width="40" height="34" style="fill:var(--shade);fill-opacity:0.3;stroke:var(--rule)"/><text x="160" y="104" font-size="15" text-anchor="middle">1</text><rect x="180" y="82" width="40" height="34" style="fill:var(--shade);fill-opacity:0.6;stroke:var(--rule)"/><text x="200" y="104" font-size="15" text-anchor="middle">2</text><rect x="220" y="82" width="40" height="34" style="fill:var(--shade);fill-opacity:0.9;stroke:var(--rule)"/><text x="240" y="104" font-size="15" text-anchor="middle">3</text><text x="80" y="138" font-size="15" text-anchor="middle" class="muted">1</text><rect x="100" y="116" width="40" height="34" style="fill:var(--shade);fill-opacity:0.3;stroke:var(--rule)"/><text x="120" y="138" font-size="15" text-anchor="middle">1</text><rect x="140" y="116" width="40" height="34" style="fill:var(--shade);fill-opacity:0.6;stroke:var(--rule)"/><text x="160" y="138" font-size="15" text-anchor="middle">2</text><rect x="180" y="116" width="40" height="34" style="fill:var(--shade);fill-opacity:0.9;stroke:var(--rule)"/><text x="200" y="138" font-size="15" text-anchor="middle">3</text><rect x="220" y="116" width="40" height="34" style="fill:var(--shade);fill-opacity:0;stroke:var(--rule)"/><text x="240" y="138" font-size="15" text-anchor="middle">0</text><text x="80" y="172" font-size="15" text-anchor="middle" class="muted">2</text><rect x="100" y="150" width="40" height="34" style="fill:var(--shade);fill-opacity:0.6;stroke:var(--rule)"/><text x="120" y="172" font-size="15" text-anchor="middle">2</text><rect x="140" y="150" width="40" height="34" style="fill:var(--shade);fill-opacity:0.9;stroke:var(--rule)"/><text x="160" y="172" font-size="15" text-anchor="middle">3</text><rect x="180" y="150" width="40" height="34" style="fill:var(--shade);fill-opacity:0;stroke:var(--rule)"/><text x="200" y="172" font-size="15" text-anchor="middle">0</text><rect x="220" y="150" width="40" height="34" style="fill:var(--shade);fill-opacity:0.3;stroke:var(--rule)"/><text x="240" y="172" font-size="15" text-anchor="middle">1</text><text x="80" y="206" font-size="15" text-anchor="middle" class="muted">3</text><rect x="100" y="184" width="40" height="34" style="fill:var(--shade);fill-opacity:0.9;stroke:var(--rule)"/><text x="120" y="206" font-size="15" text-anchor="middle">3</text><rect x="140" y="184" width="40" height="34" style="fill:var(--shade);fill-opacity:0;stroke:var(--rule)"/><text x="160" y="206" font-size="15" text-anchor="middle">0</text><rect x="180" y="184" width="40" height="34" style="fill:var(--shade);fill-opacity:0.3;stroke:var(--rule)"/><text x="200" y="206" font-size="15" text-anchor="middle">1</text><rect x="220" y="184" width="40" height="34" style="fill:var(--shade);fill-opacity:0.6;stroke:var(--rule)"/><text x="240" y="206" font-size="15" text-anchor="middle">2</text><text x="440" y="34" font-size="14" text-anchor="middle">長方形の対称性</text><text x="400" y="70" font-size="15" text-anchor="middle" class="muted">e</text><text x="440" y="70" font-size="15" text-anchor="middle" class="muted">h</text><text x="480" y="70" font-size="15" text-anchor="middle" class="muted">v</text><text x="520" y="70" font-size="15" text-anchor="middle" class="muted">r</text><text x="360" y="104" font-size="15" text-anchor="middle" class="muted">e</text><rect x="380" y="82" width="40" height="34" style="fill:var(--shade);fill-opacity:0;stroke:var(--rule)"/><text x="400" y="104" font-size="15" text-anchor="middle">e</text><rect x="420" y="82" width="40" height="34" style="fill:var(--shade);fill-opacity:0.3;stroke:var(--rule)"/><text x="440" y="104" font-size="15" text-anchor="middle">h</text><rect x="460" y="82" width="40" height="34" style="fill:var(--shade);fill-opacity:0.6;stroke:var(--rule)"/><text x="480" y="104" font-size="15" text-anchor="middle">v</text><rect x="500" y="82" width="40" height="34" style="fill:var(--shade);fill-opacity:0.9;stroke:var(--rule)"/><text x="520" y="104" font-size="15" text-anchor="middle">r</text><text x="360" y="138" font-size="15" text-anchor="middle" class="muted">h</text><rect x="380" y="116" width="40" height="34" style="fill:var(--shade);fill-opacity:0.3;stroke:var(--rule)"/><text x="400" y="138" font-size="15" text-anchor="middle">h</text><rect x="420" y="116" width="40" height="34" style="fill:var(--shade);fill-opacity:0;stroke:var(--rule)"/><text x="440" y="138" font-size="15" text-anchor="middle">e</text><rect x="460" y="116" width="40" height="34" style="fill:var(--shade);fill-opacity:0.9;stroke:var(--rule)"/><text x="480" y="138" font-size="15" text-anchor="middle">r</text><rect x="500" y="116" width="40" height="34" style="fill:var(--shade);fill-opacity:0.6;stroke:var(--rule)"/><text x="520" y="138" font-size="15" text-anchor="middle">v</text><text x="360" y="172" font-size="15" text-anchor="middle" class="muted">v</text><rect x="380" y="150" width="40" height="34" style="fill:var(--shade);fill-opacity:0.6;stroke:var(--rule)"/><text x="400" y="172" font-size="15" text-anchor="middle">v</text><rect x="420" y="150" width="40" height="34" style="fill:var(--shade);fill-opacity:0.9;stroke:var(--rule)"/><text x="440" y="172" font-size="15" text-anchor="middle">r</text><rect x="460" y="150" width="40" height="34" style="fill:var(--shade);fill-opacity:0;stroke:var(--rule)"/><text x="480" y="172" font-size="15" text-anchor="middle">e</text><rect x="500" y="150" width="40" height="34" style="fill:var(--shade);fill-opacity:0.3;stroke:var(--rule)"/><text x="520" y="172" font-size="15" text-anchor="middle">h</text><text x="360" y="206" font-size="15" text-anchor="middle" class="muted">r</text><rect x="380" y="184" width="40" height="34" style="fill:var(--shade);fill-opacity:0.9;stroke:var(--rule)"/><text x="400" y="206" font-size="15" text-anchor="middle">r</text><rect x="420" y="184" width="40" height="34" style="fill:var(--shade);fill-opacity:0.6;stroke:var(--rule)"/><text x="440" y="206" font-size="15" text-anchor="middle">v</text><rect x="460" y="184" width="40" height="34" style="fill:var(--shade);fill-opacity:0.3;stroke:var(--rule)"/><text x="480" y="206" font-size="15" text-anchor="middle">h</text><rect x="500" y="184" width="40" height="34" style="fill:var(--shade);fill-opacity:0;stroke:var(--rule)"/><text x="520" y="206" font-size="15" text-anchor="middle">e</text></svg></div>
+  <figcaption>
+    <b>図 1.6</b>位数 4 の 2 つの群の演算表。同じ要素を同じ濃さで塗った。左では、斜めの帯ができる。右では、対角線がすべて単位元 $e$ である。どう並べ替えても、左を右に変えることはできない。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>$(ab)^2 = a^2b^2$ は、どの群でも成り立つ</p>
+  <p>
+    正しくない。$(ab)^2 = abab$ である。これが $a^2b^2 = aabb$ に等しければ、左から $a$ を、右から $b$ を消去して $ba = ab$ となる。つまり、この式が成り立つのは、$a$ と $b$ が交換できるときだけである。$D_3$ では、$(rs)^2 = e$ だが、$r^2s^2 = r^2$ である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>積について閉じていれば、部分群である</p>
+  <p>
+    有限集合なら正しいが（定理 1.10）、無限集合では正しくない。$\mathbb{N}$ は $\mathbb{Z}$ の中で足し算について閉じているが、部分群ではない。$-1$ が入っていないからである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>どの要素の位数も有限なら、群は有限である</p>
+  <p>
+    正しくない。何乗かすると 1 になる複素数の全体、つまり $\mu_1, \mu_2, \mu_3, \dots$ の和集合を考える。$z^m = 1$, $w^n = 1$ なら $(zw^{-1})^{mn} = 1$ なので、$\mathbb{C}^\times$ の部分群である。どの要素の位数も有限だが、要素は無限個ある。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>位数が有限の要素どうしの積は、位数も有限である</p>
+  <p>
+    正しくない。数直線を 0 で折り返す $a(x) = -x$ と、$\frac{1}{2}$ で折り返す $b(x) = 1 - x$ は、どちらも位数 2 である。ところが、$(ba)(x) = b(-x) = 1 + x$ は平行移動で、何回続けても元に戻らない。向かい合わせの 2 枚の鏡に、像が無限に並ぶのと同じである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の集合と演算は群か。群なら単位元と逆元を答え、群でなければ、成り立たない条件を述べよ。</p>
+  <ol type="a">
+    <li>奇数の全体と、足し算</li>
+    <li>$\{1, -1, i, -i\}$ と、掛け算</li>
+    <li>$\mathbb{R}$ と、$a * b = a + b + 1$</li>
+    <li>$\mathbb{N}$ と、$a * b = \max\{a, b\}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 群でない。奇数と奇数の和は偶数なので、演算について閉じていない。</p>
+      <p>(b) 群である。4 乗すると 1 になる複素数の全体 $\mu_4$ である。単位元は 1 で、1 と $-1$ の逆元は自分自身、$i$ と $-i$ は互いに逆元である。</p>
+      <p>(c) 群である。$(a * b) * c$ も $a * (b * c)$ も $a + b + c + 2$ なので、結合法則が成り立つ。$a + e + 1 = a$ から、単位元は $-1$ である。$a + b + 1 = -1$ から、$a$ の逆元は $-a - 2$ である。</p>
+      <p>(d) 群でない。結合法則は成り立ち、単位元は 1 だが、$\max\{2, b\} = 1$ となる $b$ はないので、2 の逆元がない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$S_5$ で、$\sigma = (1\ 3\ 5)$, $\tau = (1\ 2)(3\ 4)$ とする。</p>
+  <ol type="a">
+    <li>$\sigma\tau$ と $\tau\sigma$ を、共通の文字をもたない巡回置換の積で表せ。</li>
+    <li>$\sigma$, $\tau$, $\sigma\tau$ の位数を求めよ。</li>
+    <li>$(\sigma\tau)^{-1}$ を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $\sigma\tau$ では、先に $\tau$ を行う。$1 \mapsto 2 \mapsto 2$, $2 \mapsto 1 \mapsto 3$, $3 \mapsto 4 \mapsto 4$, $4 \mapsto 3 \mapsto 5$, $5 \mapsto 5 \mapsto 1$ なので、$\sigma\tau = (1\ 2\ 3\ 4\ 5)$ である。$\tau\sigma$ では、先に $\sigma$ を行う。$1 \mapsto 3 \mapsto 4$, $4 \mapsto 4 \mapsto 3$, $3 \mapsto 5 \mapsto 5$, $5 \mapsto 1 \mapsto 2$, $2 \mapsto 2 \mapsto 1$ なので、$\tau\sigma = (1\ 4\ 3\ 5\ 2)$ である。</p>
+      <p>(b) 輪の長さの最小公倍数を求めて、順に 3, 2, 5 である。位数 3 と 2 の要素から、位数 5 の要素ができた。</p>
+      <p>(c) 輪を逆にたどればよい。$(5\ 4\ 3\ 2\ 1)$ で、$(1\ 5\ 4\ 3\ 2)$ と書いても同じである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$\mathbb{Z}/12\mathbb{Z}$ について答えよ。</p>
+  <ol type="a">
+    <li>各要素の位数を求めよ。</li>
+    <li>生成元をすべて挙げよ。</li>
+    <li>部分群をすべて挙げよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $[k] = k[1]$ なので、位数は $\frac{12}{\gcd(12, k)}$ である。$[0]$ は 1、$[6]$ は 2、$[4], [8]$ は 3、$[3], [9]$ は 4、$[2], [10]$ は 6、$[1], [5], [7], [11]$ は 12 である。</p>
+      <p>(b) 位数が 12 の $[1], [5], [7], [11]$ である。</p>
+      <p>(c) 12 の約数ごとに 1 つずつある。位数 1 は $\{[0]\}$、位数 2 は $\langle [6] \rangle$、位数 3 は $\langle [4] \rangle$、位数 4 は $\langle [3] \rangle$、位数 6 は $\langle [2] \rangle$、位数 12 は全体である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>互除法を使って、次に答えよ。</p>
+  <ol type="a">
+    <li>$47x + 30y = 1$ となる整数 $x, y$ を 1 組求めよ。</li>
+    <li>$(\mathbb{Z}/47\mathbb{Z})^\times$ での $[30]$ の逆元を求めよ。</li>
+    <li>$30z \equiv 4 \pmod{47}$ を満たす整数 $z$ をすべて求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $47 = 30 + 17$, $30 = 17 + 13$, $17 = 13 + 4$, $13 = 3 \cdot 4 + 1$ である。逆にたどる。</p>
+      $$\begin{aligned} 1 &= 13 - 3 \cdot 4 = 13 - 3(17 - 13) = 4 \cdot 13 - 3 \cdot 17 \\ &= 4(30 - 17) - 3 \cdot 17 = 4 \cdot 30 - 7 \cdot 17 \\ &= 4 \cdot 30 - 7(47 - 30) = 11 \cdot 30 - 7 \cdot 47 \end{aligned}$$
+      <p>よって、$x = -7$, $y = 11$ である。</p>
+      <p>(b) (a) により $11 \cdot 30 \equiv 1 \pmod{47}$ なので、$[11]$ である。</p>
+      <p>(c) 両辺に 11 を掛けると、$z \equiv 44 \pmod{47}$ となる。逆に、これに 30 を掛ければ元の式に戻る。よって、$z = 44 + 47m$（$m$ は整数）である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$G$ を群とし、すべての $a \in G$ について $a^2 = e$ であるとする。</p>
+  <ol type="a">
+    <li>$G$ は可換であることを示せ。</li>
+    <li>集合 $X$ のべき集合 $\mathcal{P}(X)$ は、対称差 $A \mathbin{\triangle} B$ を演算として、このような群になることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $a^2 = e$ は、$a^{-1} = a$ ということである。$a, b \in G$ とする。$ab \in G$ なので、$ab = (ab)^{-1} = b^{-1}a^{-1} = ba$ である。</p>
+      <p>
+        (b) $A \mathbin{\triangle} B$ は $X$ の部分集合なので、演算は閉じている。結合法則は、「集合と写像」第 1 章の問 8 で示した。$\emptyset \mathbin{\triangle} A = A \mathbin{\triangle} \emptyset = A$ なので、$\emptyset$ が単位元である。$A \mathbin{\triangle} A = \emptyset$ なので、$A$ の逆元は $A$ 自身であり、どの要素も 2 乗すると単位元になる。<span class="qed">∎</span>
+      </p>
+      <p>$X$ が 2 つの要素からなるとき、この群の位数は 4 で、位数 4 の要素がない。クラインの四元群と同型である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$H, K$ を群 $G$ の部分群とする。</p>
+  <ol type="a">
+    <li>$H \cap K$ は部分群であることを示せ。</li>
+    <li>$H \cup K$ が部分群になるのは、$H \subset K$ か $K \subset H$ のときに限ることを示せ。</li>
+    <li>$G = \mathbb{Z}$ のとき、$4\mathbb{Z} \cap 6\mathbb{Z}$ を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $e$ は両方に属する。$a, b \in H \cap K$ なら、$ab^{-1}$ は $H$ にも $K$ にも属する。定理 1.10 により、部分群である。</p>
+      <p>
+        (b) $H \subset K$ なら $H \cup K = K$ で、部分群である。逆の場合も同じである。どちらでもないとする。$h \in H \setminus K$ と $k \in K \setminus H$ をとる。$H \cup K$ が部分群なら、$hk \in H \cup K$ である。$hk \in H$ なら、$k = h^{-1}(hk) \in H$ となり、矛盾する。$hk \in K$ なら、$h = (hk)k^{-1} \in K$ となり、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>(c) 4 の倍数でも 6 の倍数でもある整数の全体なので、$12\mathbb{Z}$ である。一般に、$a\mathbb{Z} \cap b\mathbb{Z}$ は、最小公倍数の倍数の全体になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（ウェーバーの定義）空でない集合 $G$ に、結合法則を満たす積が定まっていて、消去法則「$ab = ac$ なら $b = c$」「$ba = ca$ なら $b = c$」が成り立つとする。</p>
+  <ol type="a">
+    <li>$G$ が有限集合なら、$G$ は群であることを示せ。</li>
+    <li>$G$ が無限集合なら、群とは限らないことを例で示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $a \in G$ とする。消去法則により、$x \mapsto ax$ は $G$ から $G$ への単射である。$G$ は有限集合なので、全射でもある（「集合と写像」の定理 2.16）。$x \mapsto xa$ も同じである。つまり、どの $a, b$ についても、$ax = b$ と $ya = b$ に解がある。</p>
+      <p>
+        $a$ を 1 つ固定し、$ae = a$ となる $e$ をとる。どの $b \in G$ も $b = ya$ と書けるので、$be = yae = ya = b$ である。同じように、$e'a = a$ となる $e'$ をとると、どの $b$ についても $e'b = b$ である。$e' = e'e = e$ なので、$e$ は単位元である。</p>
+      <p>
+        $b \in G$ に対して、$bx = e$, $yb = e$ となる $x, y$ をとる。$y = ye = y(bx) = (yb)x = ex = x$ なので、これが $b$ の逆元である。<span class="qed">∎</span>
+      </p>
+      <p>(b) $\mathbb{N}$ の足し算は、結合法則と消去法則を満たすが、群でない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>52 枚のトランプを、例 1.7 と同じように、上から 26 枚ずつの 2 つの山に分け、上の山から先に 1 枚ずつ交互に重ねる。</p>
+  <ol type="a">
+    <li>位置 $i$（$0 \le i \le 50$）のカードは、$2i$ を 51 で割った余りの位置に移ることを示せ。位置 51 のカードは動かない。</li>
+    <li>何回繰り返すと、はじめて元の順に戻るか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 上の山の位置 $i$（$0 \le i \le 25$）のカードは、位置 $2i$ に移る。$2i \le 50$ なので、余りをとっても同じである。下の山の位置 $26 + j$（$0 \le j \le 25$）のカードは、位置 $2j + 1$ に移る。$j \le 24$ なら、$2(26 + j) = 51 + (2j + 1)$ で、$2j + 1 \le 49$ なので、$2(26 + j)$ を 51 で割った余りは $2j + 1$ である。$j = 25$ のカードは、位置 51 のまま動かない。</p>
+      <p>(b) $k$ 回繰り返すと、位置 $i$ は $2^ki$ を 51 で割った余りに移る。$i = 1$ のカードが戻るのは $2^k \equiv 1 \pmod{51}$ のときで、このとき、すべてのカードが戻る。つまり、求める回数は、$(\mathbb{Z}/51\mathbb{Z})^\times$ での $[2]$ の位数である。51 で割った余りは、$2, 4, 8, 16, 32, 13, 26, 1$ と移るので、<strong>8 回</strong>である。</p>
+      <p>下の山から先に重ねると、いちばん上のカードも動き、元に戻るまで 52 回かかる。重ね始めの 1 枚の違いだけで、位数は大きく変わる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（積の位数）群 $G$ の要素 $a, b$ の位数を、それぞれ $m, n$ とする。$ab = ba$ であり、$\gcd(m, n) = 1$ であるとする。</p>
+  <ol type="a">
+    <li>$\langle a \rangle \cap \langle b \rangle = \{e\}$ であることを示せ。</li>
+    <li>$ab$ の位数は $mn$ であることを示せ。</li>
+    <li>$\gcd(m, n) = 1$ を仮定しないと、$ab$ の位数は $m$ と $n$ の最小公倍数とも限らない。例を挙げよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $c$ が両方に属するとする。$c$ は $a$ の累乗なので $c^m = e$、$b$ の累乗なので $c^n = e$ である。$mx + ny = 1$ となる整数 $x, y$ をとると、$c = c^{mx+ny} = (c^m)^x(c^n)^y = e$ である。</p>
+      <p>
+        (b) $a$ と $b$ は交換できるので、$(ab)^k = a^kb^k$ である。$(ab)^{mn} = (a^m)^n(b^n)^m = e$ となる。逆に $(ab)^k = e$ なら、$a^k = b^{-k}$ で、これは $\langle a \rangle \cap \langle b \rangle$ に属するので、(a) により $a^k = b^k = e$ である。よって、$k$ は $m$ でも $n$ でも割り切れる。$k = mk'$ とすると、$n$ は $mk'$ を割り切り、$\gcd(m, n) = 1$ なので、定理 1.13 (3) により $k'$ を割り切る。したがって、$k$ は $mn$ の倍数である。<span class="qed">∎</span>
+      </p>
+      <p>(c) 位数 2 以上の要素 $a$ と、$b = a^{-1}$ をとる。$a$ と $b$ の位数は等しく、交換もできるが、$ab = e$ の位数は 1 である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（平面の有限な対称性）$G$ を、$O(2)$ の有限部分群とする。$O(2)$ の要素は、原点のまわりの回転か、原点を通る直線についての対称移動である（「線形代数」の例 9.17）。</p>
+  <ol type="a">
+    <li>$G$ に属する回転の全体 $H$ は、巡回群であることを示せ。</li>
+    <li>$G$ が対称移動 $s$ を含むとき、$G$ は $H$ の要素と、$hs$（$h \in H$）だけからなることを示せ。</li>
+    <li>(b) の場合に、$|H| = n \ge 3$ なら、$G$ は $D_n$ と同型であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $H = G \cap SO(2)$ なので、$H$ は部分群である。$H = \{I\}$ なら、巡回群である。そうでないとき、$H$ の回転の角を $0 \le \theta \lt 2\pi$ で表し、0 でない最小の角を $\alpha$ とする。$H$ は有限なので、最小の角がある。その回転を $r$ とする。角 $\theta$ の回転が $H$ に属するとする。$q\alpha \le \theta \lt (q + 1)\alpha$ となる整数 $q \ge 0$ をとると、角 $\theta - q\alpha$ の回転も $H$ に属する。$0 \le \theta - q\alpha \lt \alpha$ なので、$\alpha$ の最小性により $\theta = q\alpha$ である。よって、$H = \langle r \rangle$ である。</p>
+      <p>
+        (b) $g \in G$ が回転でないとする。$g$ も $s$ も行列式が $-1$ なので、$gs^{-1}$ の行列式は 1 である。よって $h = gs^{-1}$ は回転で、$G$ に属するので、$h \in H$ である。$g = hs$ となる。</p>
+      <p>
+        (c) $r$ の位数は $n$ である。$2\pi$ が $\alpha$ の倍数でないとすると、上と同じ議論で、$\alpha$ より小さい正の角の回転が $H$ に属してしまう。よって、$2\pi = n\alpha$ であり、$r$ は角 $\frac{2\pi}{n}$ の回転である。$s$ の軸の上に 1 つの頂点をもち、原点を中心とする正 $n$ 角形をとる。$r$ と $s$ はこの正 $n$ 角形を自分自身に移すので、$G$ はその対称性の群に含まれる。この群は、軸が $x$ 軸に重なるように座標をとり直せば、例 1.8 の $D_n$ であり、位数は $2n$ である。(b) により $|G| = 2n$ なので、両者は一致する。<span class="qed">∎</span>
+      </p>
+      <p>1 点を動かさない平面の有限な対称性は、風車のように回転だけのもの（巡回群）と、雪の結晶のように裏返しもあるもの（二面体群など）しかない。では、壁紙のように、平面を埋めつくす繰り返し模様の対称性はどうか。これも群で分類でき、ちょうど 17 種類である。フェドロフが 1891 年に証明し、ポリアが 1924 年に独立に導いた。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>群とは、結合法則を満たし、単位元と逆元をもつ積の定まった集合である。単位元と逆元は 1 つに決まり、両辺から同じものを消去できる。</li>
+    <li>全単射の全体や、図形を自分自身に重ねる動きの全体は群になる。どの置換も、共通の文字をもたない巡回置換の積に、ただ 1 通りに分かれる。</li>
+    <li>部分群とは、単位元を含み、積と逆元について閉じた部分集合である。$\mathbb{Z}$ の部分群は $m\mathbb{Z}$ だけで、ここから最大公約数の性質が導かれる。</li>
+    <li>$a$ の位数が $n$ なら、$a^k = e$ は $k$ が $n$ の倍数であることと同値で、$a^k$ の位数は $\frac{n}{\gcd(n, k)}$ である。</li>
+    <li>巡回群は $\mathbb{Z}$ か $\mathbb{Z}/n\mathbb{Z}$ と同型で、部分群もすべて巡回群である。</li>
+  </ul>
+</div>
+
+<p>
+  正三角形の群の位数は 6 で、部分群の位数は 1, 2, 3, 6 のどれかである。位数 4 や 5 の部分群は見つからない。$S_5$ の位数は 120 だが、位数 7 の要素はない。これは偶然ではない。部分群は、群全体を同じ大きさに切り分ける。次の章では、この切り分けからラグランジュの定理を導き、フェルマーの小定理と、現代の暗号のしくみにたどり着く。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "The development of group theory", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Development_group_theory/">mathshistory.st-andrews.ac.uk</a><span class="supports">ラグランジュ 1770 年（置換の積を考えていないこと）、コーシー 1815 年と 1844 年、ケイリー 1854 年の抽象的な群と演算の表、バーンサイド 1897 年の著書。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "The abstract group concept", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Abstract_groups/">mathshistory.st-andrews.ac.uk</a><span class="supports">ガロアが 1832 年 5 月 29 日に書きこんだ群の説明と 1846 年の出版、ケイリーの定義の試み、ウェーバー 1882 年（有限集合、結合法則、消去法則）と 1895 年（無限の場合の逆元）、バーンサイド 1897 年の定義。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Évariste Galois", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Galois/">mathshistory.st-andrews.ac.uk</a><span class="supports">生年月日、1831 年 1 月の論文の提出、ポアソンの査読の内容、決闘と死去の日付、一晩で理論を書き上げたという伝説が誇張であること。</span></li>
+  <li>"Wallpaper group", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Wallpaper_group">en.wikipedia.org</a><span class="supports">壁紙模様の群が 17 種類であることの、フェドロフ（1891 年）とポリア（1924 年）による証明。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の科目</small>
+    <a href="../05-topology/09-functions.html">位相空間 第 9 章 関数の空間</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 2 章 剰余類とラグランジュの定理（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 1.1: 正三角形の 6 つの動き ---- */
+(function () {
+  var svg = document.getElementById("tri-svg"), verdict = document.getElementById("tri-verdict");
+  /* g[i] は、位置 i + 1 にあったものの行き先 */
+  var EL = [["e", [1, 2, 3]], ["r", [2, 3, 1]], ["r²", [3, 1, 2]],
+            ["s", [1, 3, 2]], ["rs", [2, 1, 3]], ["r²s", [3, 2, 1]]];
+  var WORD = ["何もしない動き", "左回りに 120° の回転", "左回りに 240° の回転",
+              "位置 1 を通る軸での裏返し", "位置 3 を通る軸での裏返し", "位置 2 を通る軸での裏返し"];
+  var R = EL[1][1], S = EL[3][1];
+  var cur = [1, 2, 3], hist = [];
+
+  function pos(cx, cy, rad, k) {             /* 位置 k: 1 が上、左回りに 2、3 */
+    var a = -Math.PI / 2 - 2 * Math.PI * (k - 1) / 3;
+    return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+  }
+  function index(g) {
+    for (var i = 0; i < 6; i++) if (EL[i][1].join() === g.join()) return i;
+  }
+  function tri(cx, cy, rad, g, on, fs) {
+    var flipped = index(g) >= 3, pts = [1, 2, 3].map(function (k) { return pos(cx, cy, rad, k).map(function (v) { return v.toFixed(1); }).join(","); });
+    var out = '<polygon class="' + (flipped ? "c2" : "c1") + '" stroke-width="' + (on ? 3 : 1.6) + '" stroke-linejoin="round" points="' + pts.join(" ") +
+      '" style="fill:' + (flipped ? "var(--shade-2)" : "var(--shade)") + '"/>';
+    for (var i = 0; i < 3; i++) {
+      var p = pos(cx, cy, rad * 0.58, g[i]);
+      out += '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + fs * 0.35).toFixed(1) + '" font-size="' + fs + '" font-weight="700" text-anchor="middle">' + "ABC"[i] + "</text>";
+    }
+    return out;
+  }
+  function draw() {
+    var i, p, k = index(cur), out = '<rect class="panel" x="1" y="1" width="598" height="258" stroke-width="1"/>';
+    out += '<line class="line-muted" x1="140" y1="14" x2="140" y2="232" stroke-width="1.4" stroke-dasharray="5 5"/>';
+    out += tri(140, 146, 96, cur, true, 24);
+    for (i = 1; i <= 3; i++) {
+      p = pos(140, 146, 116, i);
+      out += '<text class="muted" x="' + (p[0] + (i === 1 ? 12 : 0)).toFixed(1) + '" y="' + (p[1] + 8).toFixed(1) + '" font-size="16" text-anchor="middle">' + i + "</text>";
+    }
+    for (i = 0; i < 6; i++) {
+      var x = 325 + 100 * (i % 3), y = 72 + 122 * Math.floor(i / 3);
+      if (i === k) out += '<rect x="' + (x - 46) + '" y="' + (y - 54) + '" width="92" height="114" rx="8" style="fill:var(--def-bg);stroke:var(--accent);stroke-width:1.5"/>';
+      out += tri(x, y, 42, EL[i][1], i === k, 13);
+      out += '<text x="' + x + '" y="' + (y + 46) + '" font-size="16" text-anchor="middle" style="font-style:italic">' + EL[i][0] + "</text>";
+    }
+    svg.innerHTML = out;
+    if (!hist.length) {
+      verdict.textContent = "まだ何もしていない。動きを選ぶと、右の一覧のどれになったかを示す。";
+      return;
+    }
+    var shown = hist.slice(-12).reverse().join("·") + (hist.length > 12 ? "·…" : "");
+    verdict.textContent = "積は " + shown + " = " + EL[k][0] + "（右にあるものを先に行う）。全体では、" + WORD[k] + "と同じである。";
+  }
+  function act(g, name) {
+    cur = cur.map(function (v) { return g[v - 1]; });
+    hist.push(name);
+  }
+  function on(id, f) {
+    document.getElementById(id).addEventListener("click", function () { f(); draw(); });
+  }
+  function reset() { cur = [1, 2, 3]; hist = []; }
+  on("tri-r", function () { act(R, "r"); });
+  on("tri-s", function () { act(S, "s"); });
+  on("tri-rs", function () { reset(); act(S, "s"); act(R, "r"); });
+  on("tri-sr", function () { reset(); act(R, "r"); act(S, "s"); });
+  on("tri-0", reset);
+  draw();
+})();
+
+/* ---- 図 1.5: 円周の目盛りを同じ歩幅で進む ---- */
+(function () {
+  var svg = document.getElementById("star-svg"), verdict = document.getElementById("star-verdict");
+  var sn = document.getElementById("star-n"), sk = document.getElementById("star-k");
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function draw() {
+    var n = +sn.value;
+    sk.max = n - 1;
+    var k = +sk.value, d = gcd(n, k), m = n / d, i, p, seen = {}, path = [];
+    document.getElementById("star-nv").textContent = n;
+    document.getElementById("star-kv").textContent = k;
+    function pt(j, rad) {
+      var a = -Math.PI / 2 + 2 * Math.PI * j / n;
+      return [300 + rad * Math.cos(a), 150 + rad * Math.sin(a)];
+    }
+    for (i = 0; i < m; i++) {
+      var j = i * k % n;
+      seen[j] = true;
+      path.push(pt(j, 108).map(function (v) { return v.toFixed(1); }).join(","));
+    }
+    var out = '<rect class="panel" x="1" y="1" width="598" height="298" stroke-width="1"/>';
+    out += '<circle class="line-muted" cx="300" cy="150" r="108" stroke-width="1"/>';
+    out += '<polygon class="c1" stroke-width="2.2" stroke-linejoin="round" points="' + path.join(" ") + '" style="fill:none"/>';
+    for (i = 0; i < n; i++) {
+      p = pt(i, 108);
+      out += '<circle class="c1" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5.5" stroke-width="1.6" style="fill:' + (seen[i] ? "var(--accent)" : "var(--surface)") + '"/>';
+      p = pt(i, 129);
+      out += '<text' + (seen[i] ? "" : ' class="muted"') + ' x="' + p[0].toFixed(1) + '" y="' + (p[1] + 5).toFixed(1) + '" font-size="14" text-anchor="middle"' + (seen[i] ? ' font-weight="700"' : "") + ">" + i + "</text>";
+    }
+    svg.innerHTML = out;
+    verdict.textContent = n + " と " + k + " の最大公約数は " + d + "。" + n + " ÷ " + d + " = " + m + " なので、" + m + " 歩で 0 に戻り、" +
+      (d === 1 ? "すべての目盛りを訪れる。[" + k + "] は生成元である。" : m + " 個の目盛りだけを訪れる。[" + k + "] の位数は " + m + " で、生成元ではない。");
+  }
+  sn.addEventListener("input", draw);
+  sk.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>

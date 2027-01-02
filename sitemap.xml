@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://math.kittttttan.info/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://math.kittttttan.info/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://math.kittttttan.info/about.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://math.kittttttan.info/00-logic/01-propositions.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://math.kittttttan.info/00-logic/02-quantifiers.html</loc><lastmod>2027-01-01</lastmod></url>
@@ -48,5 +48,6 @@
   <url><loc>https://math.kittttttan.info/05-topology/06-compact.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://math.kittttttan.info/05-topology/07-connected.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://math.kittttttan.info/05-topology/08-complete.html</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://math.kittttttan.info/05-topology/09-functions.html</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://math.kittttttan.info/05-topology/09-functions.html</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://math.kittttttan.info/06-algebra/01-groups.html</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>
