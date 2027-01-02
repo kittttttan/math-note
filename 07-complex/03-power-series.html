@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3章 べき級数と初等関数 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="べき級数は、正則関数を作る最も強力な道具である。複素数の世界では、収束する範囲が円になる。この章では、円の中で項ごとに微分できることを証明し、三角関数を複素数に広げる。そのあとで、対数と累乗に取り組む。">
+<link rel="canonical" href="https://math.kittttttan.info/07-complex/03-power-series.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第3章 べき級数と初等関数 | 数学ノート">
+<meta property="og:description" content="べき級数は、正則関数を作る最も強力な道具である。複素数の世界では、収束する範囲が円になる。この章では、円の中で項ごとに微分できることを証明し、三角関数を複素数に広げる。そのあとで、対数と累乗に取り組む。">
+<meta property="og:url" content="https://math.kittttttan.info/07-complex/03-power-series.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #mono-svg,
+  #ser-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #mono label,
+  #ser label {
+    min-width: 6rem;
+  }
+  #mono input,
+  #ser input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #mono output,
+  #ser output {
+    min-width: 3.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">複素解析</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 負の数の対数は、いくつか</a></li>
+  <li><a href="#history">2 歴史: 負の数の対数をめぐる論争</a></li>
+  <li><a href="#radius">3 収束半径: 円の中と外</a></li>
+  <li><a href="#termwise">4 べき級数は、正則関数である</a></li>
+  <li><a href="#trig">5 複素数の三角関数</a></li>
+  <li><a href="#log">6 対数と、その枝</a></li>
+  <li><a href="#power">7 累乗と二項級数</a></li>
+  <li><a href="#pitfalls">8 よくある誤解と反例</a></li>
+  <li><a href="#exercises">9 演習</a></li>
+  <li><a href="#summary">10 まとめ</a></li>
+  <li><a href="#refs">11 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">複素解析 第 3 章</p>
+  <h1>べき級数と初等関数</h1>
+  <p class="subtitle">関数を円の中で作り、値が 1 つに決まらない関数を飼いならす</p>
+  <p class="lead">
+    べき級数は、正則関数を作る最も強力な道具である。複素数の世界では、収束する範囲が円になる。この章では、円の中で項ごとに微分できることを証明し、三角関数を複素数に広げる。そのあとで、対数と累乗に取り組む。この 2 つは、複素数では値が 1 つに決まらない。原点のまわりを 1 周すると、値がずれるからである。どうすれば関数として扱えるかを考えよう。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>べき級数の収束半径を求め、収束する円を描ける</li>
+      <li>べき級数を項ごとに微分し、正則関数の展開を作れる</li>
+      <li>複素数の三角関数を実部と虚部に分け、方程式を解ける</li>
+      <li>対数と累乗のすべての値を求め、主値と区別できる</li>
+      <li>対数の枝がとれる領域と、とれない領域を区別できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 負の数の対数は、いくつか</h2>
+
+<p>$\log(-1)$ の値を決めたい。ふつうの対数の規則を使うと、次の計算ができる。</p>
+$$2\log(-1) = \log\bigl((-1)^2\bigr) = \log 1 = 0$$
+<p>
+  よって、$\log(-1) = 0$ のはずである。ところが、第 1 章で見たように $e^{\pi i} = -1$ だから、対数を指数関数の逆と考えるなら、$\log(-1) = \pi i$ のはずである。どちらが正しいのだろうか。$e^{3\pi i}$ も $e^{-\pi i}$ も $-1$ なので、答えの候補はほかにもある。</p>
+<p>
+  平方根でも、同じことが起こる。$z = 1$ の平方根として 1 を選び、$z$ を単位円に沿って動かしながら、平方根も<strong>とぎれないように</strong>選び続けてみよう。</p>
+
+<div class="widget" id="mono">
+  <p class="widget-title"><span class="tag">図 3.1 操作できます</span>0 のまわりを回ると、値がずれる</p>
+  <p class="note">左の点 $z$ が、1 から出発して、単位円の上を左回りに進む。右は、$w$ の値を、とぎれないように選び続けたものである。薄い点は、同じ $z$ に対するほかの候補を表す。左の道は、重ならないように少しずつずらして描いてある。</p>
+  <div class="row">
+    <label for="mono-f">関数</label>
+    <select id="mono-f">
+      <option value="A">A: 平方根</option>
+      <option value="B">B: 3 乗根</option>
+      <option value="C">C: 対数</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="mono-t">回った角</label><input type="range" id="mono-t" min="0" max="1080" step="15" value="300"><output id="mono-t-out" for="mono-t"></output>
+  </div>
+  <svg id="mono-svg" viewBox="0 0 600 300" role="img" aria-label="左に単位円の上を動く点、右にその平方根、3 乗根、または対数"></svg>
+  <p class="verdict" id="mono-verdict" role="status"></p>
+</div>
+
+<p>
+  1 周すると、平方根は 1 から $-1$ に変わっている。2 周すると、もとに戻る。3 乗根は 3 周で戻る。対数は、何周しても戻らず、1 周ごとに $2\pi i$ ずつ増えていく。つまり、0 のまわりでは、<strong>値をとぎれなく、しかも 1 通りに決めることができない</strong>ように見える。</p>
+<p>この章では、次の問いに答える。</p>
+<ul>
+  <li>多項式や指数関数のほかに、どんな正則関数があるのか。組織的に作る方法はあるか。</li>
+  <li>対数や累乗を、正則関数として扱うには、どうすればよいか。</li>
+</ul>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 負の数の対数をめぐる論争</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1712〜1713 年</time>
+    ライプニッツとヨハン・ベルヌーイが、負の数の対数について、手紙で議論を交わす。</li>
+  <li>
+    <time>1747 年</time>
+    オイラーが、この論争を取り上げた論文を書く。対数は無限に多くの値をもつ、という答えを示す。論文は 1751 年に出版された。</li>
+  <li>
+    <time>1757 年</time>
+    リッカティが、双曲線関数を導入する。1760 年代に、ランベルトがそれを整理し、いまの形に近い略号を使う。</li>
+  <li>
+    <time>1821 年</time>
+    コーシーが、係数の $n$ 乗根から収束半径を求める公式を発表する。</li>
+  <li>
+    <time>1826 年</time>
+    アーベルが、二項級数の論文で、収束の問題を厳密に論じる。</li>
+  <li>
+    <time>1888 年、1892 年</time>
+    あまり知られていなかったコーシーの公式を、アダマールが再発見する。1892 年の学位論文では、テイラー級数で定められた関数を調べ、特異点の一般論を始める。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>2 人とも、半分だけ正しかった</p>
+  <p>
+    1712 年、ライプニッツは、負の数には対数がないと主張した。もし $\log(-1)$ があれば、その半分は $\log\sqrt{-1}$ になるはずで、それは不合理だと考えたからである。ベルヌーイは反対した。$\frac{dx}{x} = \frac{-dx}{-x}$ なので、両辺を積分すれば $\log x = \log(-x)$ となる、というのがその理由である。この考えでは、$\log(-1) = 0$ になる。2 人は翌年の夏まで 12 通の手紙を交わしたが、決着はつかなかった。</p>
+  <p>
+    この手紙は 1745 年に出版され、関心を集めた。ベルヌーイの弟子だったオイラーの答えは、どちらとも違っていた。1 つの数には、対数が<strong>無限に多く</strong>ある。$-1$ の対数は $\pm\pi i, \pm 3\pi i, \dots$ で、その中に 0 はない。負の数にも対数はあるが、実数ではない。ベルヌーイの積分からも、$\log x$ と $\log(-x)$ の導関数が等しいことしか分からない。正の数の側と負の数の側はつながっていないので、2 つの差が 0 である理由は、どこにもなかったのである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="radius"><span class="sec-no">3</span>収束半径: 円の中と外</h2>
+
+<div class="box def" id="def-power">
+  <p class="box-title"><span class="box-kind">定義 3.1</span>べき級数、収束半径</p>
+  <p>複素数 $a$ と、複素数の列 $c_0, c_1, c_2, \dots$ について、</p>
+  $$\sum_{n=0}^{\infty} c_n(z - a)^n = c_0 + c_1(z - a) + c_2(z - a)^2 + \cdots$$
+  <p>
+    を、$a$ を中心とする<span class="term">べき級数</span>という。$r \ge 0$ のうち、$\sum |c_n|r^n$ が収束するものの上限を $R$ とする（上に有界でないときは $R = \infty$）。$R$ を<span class="term">収束半径</span>という。</p>
+</div>
+
+<div class="box thm" id="thm-disk">
+  <p class="box-title"><span class="box-kind">定理 3.2</span>収束円</p>
+  <p>$\sum c_n(z - a)^n$ の収束半径を $R$ とする。</p>
+  <ul>
+    <li>(1) $|z - a| \lt R$ なら、絶対収束する。$0 \lt r \lt R$ なら、閉円板 $|z - a| \le r$ の上で一様収束する。</li>
+    <li>(2) $|z - a| \gt R$ なら、発散する。項 $c_n(z - a)^n$ は有界でさえない。</li>
+  </ul>
+  <p>$0 \lt R \lt \infty$ のとき、円 $|z - a| = R$ を<span class="term">収束円</span>という。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $|z - a| \lt R$ とする。上限の定義により、$|z - a| \lt s$ で $\sum |c_n|s^n$ が収束する $s$ がある。$|c_n(z - a)^n| \le |c_n|s^n$ なので、絶対収束する。また、$|z - a| \le r \lt R$ では、項の絶対値が、$z$ によらない $|c_n|r^n$ で押さえられ、$\sum |c_n|r^n$ は収束する。「解析 II」の定理 1.10（ワイエルシュトラスの判定法）の証明は、値が複素数でもそのまま通用するので、一様収束する。</p>
+  <p>
+    (2) $\rho = |z - a| \gt R$ とし、$|c_n|\rho^n \le M$ がすべての $n$ で成り立つとする。$R \lt s \lt \rho$ となる $s$ をとると、$|c_n|s^n \le M\left(\frac{s}{\rho}\right)^n$ なので、$\sum |c_n|s^n$ は収束する。これは $R$ の定め方に反する。よって項は有界でない。とくに 0 に収束しないので、級数は発散する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  実数のべき級数では、収束する範囲は区間だった。なぜ、中心から左右に同じだけ広がるのか、不思議に思ったかもしれない。複素数で見れば、それは円の切り口である。収束半径を決めるのは $|c_n|$ だけなので、計算の方法は実数のときと変わらない。</p>
+
+<div class="box thm" id="thm-radius">
+  <p class="box-title"><span class="box-kind">定理 3.3</span>収束半径の求め方</p>
+  <p>$\frac{1}{0} = \infty$, $\frac{1}{\infty} = 0$ と約束する。</p>
+  <ul>
+    <li>(1) （コーシー・アダマールの公式）$R = \dfrac{1}{\displaystyle\limsup_{n\to\infty} \sqrt[n]{|c_n|}}$ である。</li>
+    <li>(2) $\displaystyle\lim_{n\to\infty} \left|\frac{c_{n+1}}{c_n}\right| = \ell$（$\infty$ でもよい）なら、$R = \dfrac{1}{\ell}$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$R$ は、実数のべき級数 $\sum |c_n|x^n$ の収束半径に等しい。「解析 I」の定理 9.4 を使えばよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-radius">
+  <p class="box-title"><span class="box-kind">例 3.4</span>見えない壁</p>
+  <ul>
+    <li><strong>$1 - z^2 + z^4 - z^6 + \cdots$。</strong>$|z| \lt 1$ で $\frac{1}{1 + z^2}$ に等しい。実数だけを見ていると、$\frac{1}{1 + x^2}$ はどこでもなめらかなのに、なぜ級数が $|x| \lt 1$ でしか収束しないのか、理由が見えない。複素平面では、円 $|z| = 1$ の上の $\pm i$ で、分母が 0 になる。級数がこの 2 点を越えて収束することはない。もし収束半径が 1 より大きければ、和は $i$ の近くで有界のはずだが、$\frac{1}{1 + z^2}$ は有界でないからである。</li>
+    <li><strong>$\sum z^n$, $\sum \frac{z^n}{n}$, $\sum \frac{z^n}{n^2}$。</strong>収束半径は、どれも 1 である。円 $|z| = 1$ の上でのようすは違う。1 つめは、項が 0 に収束しないので、すべての点で発散する。3 つめは、すべての点で絶対収束する。2 つめは、$z = 1$ でだけ発散し、残りのすべての点で収束する（問 9）。</li>
+  </ul>
+</div>
+
+<div class="widget" id="ser">
+  <p class="widget-title"><span class="tag">図 3.2 操作できます</span>部分和の足どり</p>
+  <p class="note">$z = re^{i\theta}$ での級数の項を順につなぐ。$r$ を 1 の前後で動かして、足どりが 1 点に落ち着くかどうかを見よう。</p>
+  <div class="row">
+    <label for="ser-f">級数</label>
+    <select id="ser-f">
+      <option value="0">A: z^n の和</option>
+      <option value="1">B: z^n / n の和</option>
+      <option value="2">C: z^n / n^2 の和</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="ser-r">$r$</label><input type="range" id="ser-r" min="50" max="106" step="2" value="96"><output id="ser-r-out" for="ser-r"></output>
+  </div>
+  <div class="row">
+    <label for="ser-t">$\theta$</label><input type="range" id="ser-t" min="10" max="180" step="5" value="50"><output id="ser-t-out" for="ser-t"></output>
+  </div>
+  <svg id="ser-svg" viewBox="0 0 600 320" role="img" aria-label="級数の部分和を結ぶ折れ線"></svg>
+  <p class="verdict" id="ser-verdict" role="status"></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="termwise"><span class="sec-no">4</span>べき級数は、正則関数である</h2>
+
+<div class="box thm" id="thm-termwise">
+  <p class="box-title"><span class="box-kind">定理 3.5</span>項別微分</p>
+  <p>$\sum c_n(z - a)^n$ の収束半径 $R$ が正であるとし、$|z - a| \lt R$ での和を $f(z)$ とする。</p>
+  <ul>
+    <li>(1) $f$ は $|z - a| \lt R$ で正則で、$f'(z) = \displaystyle\sum_{n=1}^{\infty} nc_n(z - a)^{n-1}$ である。右辺の収束半径も $R$ である。</li>
+    <li>(2) $f$ は何回でも複素微分可能で、$c_n = \dfrac{f^{(n)}(a)}{n!}$ である。とくに、係数は $f$ からただ 1 通りに決まる。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 差の商と、項ごとに微分した級数との差を、絶対値の級数で直接に押さえる。</p>
+  <p>
+    <span class="proof-head">証明</span>$a = 0$ として示せばよい。「解析 I」の補題 9.6 を $\sum |c_n|x^n$ に 2 回使うと、$\sum n|c_n|x^{n-1}$ と $\sum n(n - 1)|c_n|x^{n-2}$ の収束半径も $R$ である。$|z| \lt R$ とし、$|z| \lt \rho \lt R$ となる $\rho$ をとる。$h \ne 0$ は、$|z| + |h| \le \rho$ となるように小さくとる。二項定理により、$n \ge 2$ のとき</p>
+  $$\frac{(z + h)^n - z^n}{h} - nz^{n-1} = h\sum_{k=2}^{n} \binom{n}{k}z^{n-k}h^{k-2}$$
+  <p>
+    である。$k \ge 2$ なら $\binom{n}{k} = \frac{n(n-1)}{k(k-1)}\binom{n-2}{k-2} \le n(n - 1)\binom{n-2}{k-2}$ なので、右辺の絶対値は、次の値以下である。</p>
+  $$|h|\,n(n - 1)\sum_{k=2}^{n} \binom{n-2}{k-2}|z|^{n-k}|h|^{k-2} = |h|\,n(n - 1)(|z| + |h|)^{n-2} \le |h|\,n(n - 1)\rho^{n-2}$$
+  <p>$c_n$ を掛けて足すと、</p>
+  $$\left|\frac{f(z + h) - f(z)}{h} - \sum_{n=1}^{\infty} nc_nz^{n-1}\right| \le |h|\sum_{n=2}^{\infty} n(n - 1)|c_n|\rho^{n-2}$$
+  <p>となる。右辺の和は $h$ によらない有限の値なので、$h \to 0$ のとき、右辺は 0 に収束する。</p>
+  <p>
+    (2) (1) を繰り返し使うと、$f$ は何回でも微分できる。$f^{(n)}$ の級数の定数項は $n!\,c_n$ なので、$f^{(n)}(a) = n!\,c_n$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  べき級数で表せれば正則である。驚くべきことに、<strong>逆も正しい</strong>。正則関数は、どの点のまわりでも、必ずべき級数で表せる。「1 回微分できる」だけで「何回でも微分でき、テイラー級数に一致する」ことが出てくるのである。これは第 6 章で証明する。</p>
+
+<div class="box ex" id="ex-logseries">
+  <p class="box-title"><span class="box-kind">例 3.6</span>対数の級数</p>
+  <p>$|z| \lt 1$ で、次が成り立つ。$\operatorname{Log}(1 + z) = \log|1 + z| + i\operatorname{Arg}(1 + z)$ とする。</p>
+  $$\operatorname{Log}(1 + z) = z - \frac{z^2}{2} + \frac{z^3}{3} - \frac{z^4}{4} + \cdots$$
+  <p>
+    右辺を $g(z)$ とすると、収束半径は 1 で、$g'(z) = 1 - z + z^2 - \cdots = \frac{1}{1 + z}$ である。$|z| \lt 1$ なら $1 + z$ の実部は正なので、第 2 章の問 5 により、左辺も正則で、導関数は $\frac{1}{1 + z}$ である。差の導関数は 0 なので、定理 2.10 により差は定数で、$z = 0$ での値は 0 である。<span class="qed">∎</span>
+  </p>
+  <p>$z = iy$（$0 \lt y \lt 1$）として虚部を比べると、$\arctan y = y - \frac{y^3}{3} + \frac{y^5}{5} - \cdots$ となる。2 つの級数は、1 つの級数の 2 つの切り口だった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="trig"><span class="sec-no">5</span>複素数の三角関数</h2>
+
+<p>$\cos x$ と $\sin x$ を、級数はそのままにして、複素数に広げる。例 1.14 の式も、そのまま成り立つ。</p>
+
+<div class="box def" id="def-trig">
+  <p class="box-title"><span class="box-kind">定義 3.7</span>三角関数と双曲線関数</p>
+  <p>すべての $z \in \mathbb{C}$ に対して、次のように定める。</p>
+  $$\begin{aligned} \cos z &= \frac{e^{iz} + e^{-iz}}{2} = 1 - \frac{z^2}{2!} + \frac{z^4}{4!} - \cdots \\ \sin z &= \frac{e^{iz} - e^{-iz}}{2i} = z - \frac{z^3}{3!} + \frac{z^5}{5!} - \cdots \end{aligned}$$
+  <p>また、$\cosh z = \dfrac{e^z + e^{-z}}{2}$, $\sinh z = \dfrac{e^z - e^{-z}}{2}$ とし、<span class="term">双曲線関数</span>という。</p>
+</div>
+
+<p>定義から、$\cos(iz) = \cosh z$, $\sin(iz) = i\sinh z$ である。三角関数と双曲線関数は、変数を 90° 回しただけの違いしかない。</p>
+
+<div class="box thm" id="thm-trig">
+  <p class="box-title"><span class="box-kind">定理 3.8</span>三角関数の性質</p>
+  <ul>
+    <li>(1) $\sin z$ と $\cos z$ は整関数で、$(\sin z)' = \cos z$, $(\cos z)' = -\sin z$ である。</li>
+    <li>(2) $\cos^2 z + \sin^2 z = 1$ である。加法定理も、複素数のままで成り立つ。どちらも周期 $2\pi$ をもつ。</li>
+    <li>(3) $x, y$ を実数とする。$$\begin{aligned} \sin(x + yi) &= \sin x\cosh y + i\cos x\sinh y, & |\sin(x + yi)|^2 &= \sin^2 x + \sinh^2 y \\ \cos(x + yi) &= \cos x\cosh y - i\sin x\sinh y, & |\cos(x + yi)|^2 &= \cos^2 x + \sinh^2 y \end{aligned}$$</li>
+    <li>(4) $\sin z = 0$ となるのは $z = n\pi$ のときだけ、$\cos z = 0$ となるのは $z = \left(n + \frac{1}{2}\right)\pi$ のときだけである（$n$ は整数）。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $(e^{iz})' = ie^{iz}$ から分かる。(2) $\cos z + i\sin z = e^{iz}$, $\cos z - i\sin z = e^{-iz}$ である。掛け合わせれば 1 つめの式になる。$e^{i(z+w)} = e^{iz}e^{iw}$ と、$z$, $w$ の符号を変えた式とを、足したり引いたりすれば、加法定理が得られる。周期は、$e^{iz}$ が周期 $2\pi$ をもつことによる。</p>
+  <p>
+    (3) 加法定理で $\cos(iy) = \cosh y$, $\sin(iy) = i\sinh y$ とすれば、左の 2 式になる。$\cosh^2 y = 1 + \sinh^2 y$ なので、</p>
+  $$|\sin(x + yi)|^2 = \sin^2 x\,(1 + \sinh^2 y) + \cos^2 x\sinh^2 y = \sin^2 x + \sinh^2 y$$
+  <p>である。$\cos$ も同じである。</p>
+  <p>
+    (4) (3) により、$\sin z = 0$ は、$\sin x = 0$ かつ $\sinh y = 0$ と同値である。$\sinh y = 0$ は $y = 0$ のときだけである。$\cos$ も同じである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  複素数に広げても、新しい零点は現れない。一方、大きさについては、実数のときとまったく違う。(3) により $|\sin(x + yi)| \ge |\sinh y|$ なので、虚軸の方向に遠ざかると、$\sin z$ は指数関数と同じ速さで大きくなる。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 615 295" width="615" role="img" aria-label="縦の帯の格子が、楕円と双曲線の格子に移る"><line class="line-muted" x1="15" y1="150" x2="225" y2="150" stroke-width="1"/><line class="line-muted" x1="120" y1="45" x2="120" y2="255" stroke-width="1"/><rect x="28.9" y="64.2" width="182.2" height="171.6" style="fill:var(--shade);opacity:.4"/><path class="c1" fill="none" stroke-width="2" d="M28.9 235.8L28.9 64.2"/><path class="c1" fill="none" stroke-width="2" d="M306 150L313.2 150L319.9 150L326.1 150L331.8 150L337 150L341.8 150L346.2 150L350.2 150L353.9 150L357.1 150L360 150L362.6 150L364.8 150L366.8 150L368.4 150L369.7 150L370.7 150L371.4 150L371.9 150L372 150L371.9 150L371.4 150L370.7 150L369.7 150L368.4 150L366.8 150L364.8 150L362.6 150L360 150L357.1 150L353.9 150L350.2 150L346.2 150L341.8 150L337 150L331.8 150L326.1 150L319.9 150L313.2 150L306 150"/><path class="c1" fill="none" stroke-width="2" d="M51.7 235.8L51.7 64.2"/><path class="c1" fill="none" stroke-width="2" d="M316.2 194.2L322.9 191L329 187.9L334.8 185L340 182.2L344.9 179.6L349.3 177.1L353.4 174.7L357.1 172.4L360.4 170.2L363.4 168.1L366.1 166.1L368.5 164.1L370.6 162.3L372.3 160.4L373.8 158.6L375 156.8L376 155.1L376.6 153.4L377 151.7L377.2 150L377 148.3L376.6 146.6L376 144.9L375 143.2L373.8 141.4L372.3 139.6L370.6 137.7L368.5 135.9L366.1 133.9L363.4 131.9L360.4 129.8L357.1 127.6L353.4 125.3L349.3 122.9L344.9 120.4L340 117.8L334.8 115L329 112.1L322.9 109L316.2 105.8"/><path class="c1" fill="none" stroke-width="2" d="M74.4 235.8L74.4 64.2"/><path class="c1" fill="none" stroke-width="2" d="M345.2 231.7L350.3 225.7L355.1 220L359.5 214.6L363.5 209.5L367.2 204.7L370.6 200L373.7 195.6L376.5 191.4L379.1 187.4L381.4 183.5L383.5 179.8L385.3 176.1L386.9 172.6L388.2 169.2L389.4 165.9L390.3 162.6L391 159.4L391.5 156.3L391.8 153.1L391.9 150L391.8 146.9L391.5 143.7L391 140.6L390.3 137.4L389.4 134.1L388.2 130.8L386.9 127.4L385.3 123.9L383.5 120.2L381.4 116.5L379.1 112.6L376.5 108.6L373.7 104.4L370.6 100L367.2 95.3L363.5 90.5L359.5 85.4L355.1 80L350.3 74.3L345.2 68.3"/><path class="c1" fill="none" stroke-width="2" d="M97.2 235.8L97.2 64.2"/><path class="c1" fill="none" stroke-width="2" d="M388.7 256.7L391.5 248.9L394 241.5L396.4 234.4L398.6 227.8L400.6 221.4L402.4 215.4L404.1 209.6L405.7 204.1L407 198.8L408.3 193.8L409.4 188.9L410.4 184.2L411.2 179.6L412 175.1L412.6 170.8L413.1 166.5L413.5 162.3L413.8 158.2L413.9 154.1L414 150L413.9 145.9L413.8 141.8L413.5 137.7L413.1 133.5L412.6 129.2L412 124.9L411.2 120.4L410.4 115.8L409.4 111.1L408.3 106.2L407 101.2L405.7 95.9L404.1 90.4L402.4 84.6L400.6 78.6L398.6 72.2L396.4 65.6L394 58.5L391.5 51.1L388.7 43.3"/><path class="c1" fill="none" stroke-width="2" d="M120 235.8L120 64.2"/><path class="c1" fill="none" stroke-width="2" d="M440 265.5L440 257L440 249L440 241.4L440 234.2L440 227.3L440 220.8L440 214.5L440 208.6L440 202.9L440 197.4L440 192.1L440 187L440 182L440 177.2L440 172.5L440 167.9L440 163.3L440 158.9L440 154.4L440 150L440 145.6L440 141.1L440 136.7L440 132.1L440 127.5L440 122.8L440 118L440 113L440 107.9L440 102.6L440 97.1L440 91.4L440 85.5L440 79.2L440 72.7L440 65.8L440 58.6L440 51L440 43L440 34.5"/><path class="c1" fill="none" stroke-width="2" d="M142.8 235.8L142.8 64.2"/><path class="c1" fill="none" stroke-width="2" d="M491.3 256.7L488.5 248.9L486 241.5L483.6 234.4L481.4 227.8L479.4 221.4L477.6 215.4L475.9 209.6L474.3 204.1L473 198.8L471.7 193.8L470.6 188.9L469.6 184.2L468.8 179.6L468 175.1L467.4 170.8L466.9 166.5L466.5 162.3L466.2 158.2L466.1 154.1L466 150L466.1 145.9L466.2 141.8L466.5 137.7L466.9 133.5L467.4 129.2L468 124.9L468.8 120.4L469.6 115.8L470.6 111.1L471.7 106.2L473 101.2L474.3 95.9L475.9 90.4L477.6 84.6L479.4 78.6L481.4 72.2L483.6 65.6L486 58.5L488.5 51.1L491.3 43.3"/><path class="c1" fill="none" stroke-width="2" d="M165.6 235.8L165.6 64.2"/><path class="c1" fill="none" stroke-width="2" d="M534.8 231.7L529.7 225.7L524.9 220L520.5 214.6L516.5 209.5L512.8 204.7L509.4 200L506.3 195.6L503.5 191.4L500.9 187.4L498.6 183.5L496.5 179.8L494.7 176.1L493.1 172.6L491.8 169.2L490.6 165.9L489.7 162.6L489 159.4L488.5 156.3L488.2 153.1L488.1 150L488.2 146.9L488.5 143.7L489 140.6L489.7 137.4L490.6 134.1L491.8 130.8L493.1 127.4L494.7 123.9L496.5 120.2L498.6 116.5L500.9 112.6L503.5 108.6L506.3 104.4L509.4 100L512.8 95.3L516.5 90.5L520.5 85.4L524.9 80L529.7 74.3L534.8 68.3"/><path class="c1" fill="none" stroke-width="2" d="M188.3 235.8L188.3 64.2"/><path class="c1" fill="none" stroke-width="2" d="M563.8 194.2L557.1 191L551 187.9L545.2 185L540 182.2L535.1 179.6L530.7 177.1L526.6 174.7L522.9 172.4L519.6 170.2L516.6 168.1L513.9 166.1L511.5 164.1L509.4 162.3L507.7 160.4L506.2 158.6L505 156.8L504 155.1L503.4 153.4L503 151.7L502.8 150L503 148.3L503.4 146.6L504 144.9L505 143.2L506.2 141.4L507.7 139.6L509.4 137.7L511.5 135.9L513.9 133.9L516.6 131.9L519.6 129.8L522.9 127.6L526.6 125.3L530.7 122.9L535.1 120.4L540 117.8L545.2 115L551 112.1L557.1 109L563.8 105.8"/><path class="c1" fill="none" stroke-width="2" d="M211.1 235.8L211.1 64.2"/><path class="c1" fill="none" stroke-width="2" d="M574 150L566.8 150L560.1 150L553.9 150L548.2 150L543 150L538.2 150L533.8 150L529.8 150L526.1 150L522.9 150L520 150L517.4 150L515.2 150L513.2 150L511.6 150L510.3 150L509.3 150L508.6 150L508.1 150L508 150L508.1 150L508.6 150L509.3 150L510.3 150L511.6 150L513.2 150L515.2 150L517.4 150L520 150L522.9 150L526.1 150L529.8 150L533.8 150L538.2 150L543 150L548.2 150L553.9 150L560.1 150L566.8 150L574 150"/><path class="c2" fill="none" stroke-width="1.7" d="M28.9 235.8L211.1 235.8"/><path class="c2" fill="none" stroke-width="1.7" d="M306 150L306.2 156L306.7 162.1L307.6 168.1L308.9 174L310.5 179.9L312.5 185.7L314.9 191.4L317.6 197L320.6 202.4L323.9 207.7L327.6 212.9L331.6 217.9L335.8 222.7L340.4 227.3L345.2 231.7L350.3 235.8L355.7 239.8L361.2 243.4L367 246.9L373 250L379.2 252.9L385.5 255.5L392 257.8L398.6 259.8L405.3 261.6L412.1 263L419 264.1L426 264.9L433 265.3L440 265.5L447 265.3L454 264.9L461 264.1L467.9 263L474.7 261.6L481.4 259.8L488 257.8L494.5 255.5L500.8 252.9L507 250L513 246.9L518.8 243.4L524.3 239.8L529.7 235.8L534.8 231.7L539.6 227.3L544.2 222.7L548.4 217.9L552.4 212.9L556.1 207.7L559.4 202.4L562.4 197L565.1 191.4L567.5 185.7L569.5 179.9L571.1 174L572.4 168.1L573.3 162.1L573.8 156L574 150"/><path class="c2" fill="none" stroke-width="1.7" d="M28.9 214.4L211.1 214.4"/><path class="c2" fill="none" stroke-width="1.7" d="M337 150L337.2 154L337.6 158.1L338.3 162.1L339.3 166.1L340.5 170L342.1 173.9L343.9 177.7L345.9 181.4L348.3 185.1L350.8 188.7L353.6 192.1L356.7 195.4L360 198.7L363.5 201.7L367.2 204.7L371.1 207.5L375.2 210.1L379.5 212.5L383.9 214.8L388.5 217L393.3 218.9L398.1 220.6L403.1 222.2L408.2 223.5L413.4 224.7L418.6 225.6L423.9 226.4L429.2 226.9L434.6 227.2L440 227.3L445.4 227.2L450.8 226.9L456.1 226.4L461.4 225.6L466.6 224.7L471.8 223.5L476.9 222.2L481.9 220.6L486.7 218.9L491.5 217L496.1 214.8L500.5 212.5L504.8 210.1L508.9 207.5L512.8 204.7L516.5 201.7L520 198.7L523.3 195.4L526.4 192.1L529.2 188.7L531.7 185.1L534.1 181.4L536.1 177.7L537.9 173.9L539.5 170L540.7 166.1L541.7 162.1L542.4 158.1L542.8 154L543 150"/><path class="c2" fill="none" stroke-width="1.7" d="M28.9 192.9L211.1 192.9"/><path class="c2" fill="none" stroke-width="1.7" d="M357.1 150L357.2 152.5L357.6 155L358.1 157.4L358.9 159.9L359.9 162.3L361.2 164.6L362.6 167L364.3 169.3L366.2 171.5L368.2 173.7L370.5 175.8L373 177.8L375.6 179.8L378.4 181.7L381.4 183.5L384.5 185.2L387.8 186.8L391.3 188.3L394.9 189.7L398.6 191L402.4 192.2L406.3 193.3L410.3 194.2L414.4 195.1L418.5 195.8L422.8 196.3L427 196.8L431.3 197.1L435.7 197.3L440 197.4L444.3 197.3L448.7 197.1L453 196.8L457.2 196.3L461.5 195.8L465.6 195.1L469.7 194.2L473.7 193.3L477.6 192.2L481.4 191L485.1 189.7L488.7 188.3L492.2 186.8L495.5 185.2L498.6 183.5L501.6 181.7L504.4 179.8L507 177.8L509.5 175.8L511.8 173.7L513.8 171.5L515.7 169.3L517.4 167L518.8 164.6L520.1 162.3L521.1 159.9L521.9 157.4L522.4 155L522.8 152.5L522.9 150"/><path class="c2" fill="none" stroke-width="1.7" d="M28.9 171.4L211.1 171.4"/><path class="c2" fill="none" stroke-width="1.7" d="M368.4 150L368.5 151.2L368.8 152.4L369.3 153.5L369.9 154.7L370.8 155.8L371.9 157L373.1 158.1L374.6 159.1L376.2 160.2L378 161.2L379.9 162.2L382.1 163.2L384.3 164.2L386.8 165L389.4 165.9L392.1 166.7L394.9 167.5L397.9 168.2L401 168.9L404.2 169.5L407.5 170L410.9 170.5L414.3 171L417.9 171.4L421.5 171.7L425.1 172L428.8 172.2L432.5 172.4L436.3 172.5L440 172.5L443.7 172.5L447.5 172.4L451.2 172.2L454.9 172L458.5 171.7L462.1 171.4L465.7 171L469.1 170.5L472.5 170L475.8 169.5L479 168.9L482.1 168.2L485.1 167.5L487.9 166.7L490.6 165.9L493.2 165L495.7 164.2L497.9 163.2L500.1 162.2L502 161.2L503.8 160.2L505.4 159.1L506.9 158.1L508.1 157L509.2 155.8L510.1 154.7L510.7 153.5L511.2 152.4L511.5 151.2L511.6 150"/><path class="c2" fill="none" stroke-width="1.7" d="M28.9 150L211.1 150"/><path class="c2" fill="none" stroke-width="1.7" d="M372 150L372.1 150L372.4 150L372.8 150L373.5 150L374.3 150L375.3 150L376.5 150L377.9 150L379.4 150L381.1 150L383 150L385 150L387.2 150L389.5 150L391.9 150L394.5 150L397.2 150L400 150L403 150L406 150L409.1 150L412.3 150L415.6 150L419 150L422.4 150L425.9 150L429.4 150L432.9 150L436.4 150L440 150L443.6 150L447.1 150L450.6 150L454.1 150L457.6 150L461 150L464.4 150L467.7 150L470.9 150L474 150L477 150L480 150L482.8 150L485.5 150L488.1 150L490.5 150L492.8 150L495 150L497 150L498.9 150L500.6 150L502.1 150L503.5 150L504.7 150L505.7 150L506.5 150L507.2 150L507.6 150L507.9 150L508 150"/><path class="c2" fill="none" stroke-width="1.7" d="M28.9 128.6L211.1 128.6"/><path class="c2" fill="none" stroke-width="1.7" d="M368.4 150L368.5 148.8L368.8 147.6L369.3 146.5L369.9 145.3L370.8 144.2L371.9 143L373.1 141.9L374.6 140.9L376.2 139.8L378 138.8L379.9 137.8L382.1 136.8L384.3 135.8L386.8 135L389.4 134.1L392.1 133.3L394.9 132.5L397.9 131.8L401 131.1L404.2 130.5L407.5 130L410.9 129.5L414.3 129L417.9 128.6L421.5 128.3L425.1 128L428.8 127.8L432.5 127.6L436.3 127.5L440 127.5L443.7 127.5L447.5 127.6L451.2 127.8L454.9 128L458.5 128.3L462.1 128.6L465.7 129L469.1 129.5L472.5 130L475.8 130.5L479 131.1L482.1 131.8L485.1 132.5L487.9 133.3L490.6 134.1L493.2 135L495.7 135.8L497.9 136.8L500.1 137.8L502 138.8L503.8 139.8L505.4 140.9L506.9 141.9L508.1 143L509.2 144.2L510.1 145.3L510.7 146.5L511.2 147.6L511.5 148.8L511.6 150"/><path class="c2" fill="none" stroke-width="1.7" d="M28.9 107.1L211.1 107.1"/><path class="c2" fill="none" stroke-width="1.7" d="M357.1 150L357.2 147.5L357.6 145L358.1 142.6L358.9 140.1L359.9 137.7L361.2 135.4L362.6 133L364.3 130.7L366.2 128.5L368.2 126.3L370.5 124.2L373 122.2L375.6 120.2L378.4 118.3L381.4 116.5L384.5 114.8L387.8 113.2L391.3 111.7L394.9 110.3L398.6 109L402.4 107.8L406.3 106.7L410.3 105.8L414.4 104.9L418.5 104.2L422.8 103.7L427 103.2L431.3 102.9L435.7 102.7L440 102.6L444.3 102.7L448.7 102.9L453 103.2L457.2 103.7L461.5 104.2L465.6 104.9L469.7 105.8L473.7 106.7L477.6 107.8L481.4 109L485.1 110.3L488.7 111.7L492.2 113.2L495.5 114.8L498.6 116.5L501.6 118.3L504.4 120.2L507 122.2L509.5 124.2L511.8 126.3L513.8 128.5L515.7 130.7L517.4 133L518.8 135.4L520.1 137.7L521.1 140.1L521.9 142.6L522.4 145L522.8 147.5L522.9 150"/><path class="c2" fill="none" stroke-width="1.7" d="M28.9 85.7L211.1 85.7"/><path class="c2" fill="none" stroke-width="1.7" d="M337 150L337.2 146L337.6 141.9L338.3 137.9L339.3 133.9L340.5 130L342.1 126.1L343.9 122.3L345.9 118.6L348.3 114.9L350.8 111.3L353.6 107.9L356.7 104.6L360 101.3L363.5 98.3L367.2 95.3L371.1 92.5L375.2 89.9L379.5 87.5L383.9 85.2L388.5 83L393.3 81.1L398.1 79.4L403.1 77.8L408.2 76.5L413.4 75.3L418.6 74.4L423.9 73.6L429.2 73.1L434.6 72.8L440 72.7L445.4 72.8L450.8 73.1L456.1 73.6L461.4 74.4L466.6 75.3L471.8 76.5L476.9 77.8L481.9 79.4L486.7 81.1L491.5 83L496.1 85.2L500.5 87.5L504.8 89.9L508.9 92.5L512.8 95.3L516.5 98.3L520 101.3L523.3 104.6L526.4 107.9L529.2 111.3L531.7 114.9L534.1 118.6L536.1 122.3L537.9 126.1L539.5 130L540.7 133.9L541.7 137.9L542.4 141.9L542.8 146L543 150"/><path class="c2" fill="none" stroke-width="1.7" d="M28.9 64.2L211.1 64.2"/><path class="c2" fill="none" stroke-width="1.7" d="M306 150L306.2 144L306.7 137.9L307.6 131.9L308.9 126L310.5 120.1L312.5 114.3L314.9 108.6L317.6 103L320.6 97.6L323.9 92.3L327.6 87.1L331.6 82.1L335.8 77.3L340.4 72.7L345.2 68.3L350.3 64.2L355.7 60.2L361.2 56.6L367 53.1L373 50L379.2 47.1L385.5 44.5L392 42.2L398.6 40.2L405.3 38.4L412.1 37L419 35.9L426 35.1L433 34.7L440 34.5L447 34.7L454 35.1L461 35.9L467.9 37L474.7 38.4L481.4 40.2L488 42.2L494.5 44.5L500.8 47.1L507 50L513 53.1L518.8 56.6L524.3 60.2L529.7 64.2L534.8 68.3L539.6 72.7L544.2 77.3L548.4 82.1L552.4 87.1L556.1 92.3L559.4 97.6L562.4 103L565.1 108.6L567.5 114.3L569.5 120.1L571.1 126L572.4 131.9L573.3 137.9L573.8 144L574 150"/><line class="line" x1="240" y1="140" x2="287" y2="140" stroke-width="2"/><path d="M295 140l-11 -6v12Z" style="fill:var(--text)"/><text x="267.5" y="128" font-size="16" text-anchor="middle">sin z</text><line class="line-muted" x1="300" y1="150" x2="600" y2="150" stroke-width="1"/><line class="line-muted" x1="440" y1="20" x2="440" y2="280" stroke-width="1"/><circle cx="28.9" cy="150" r="4.5" style="fill:var(--text)"/><circle cx="372" cy="150" r="4.5" style="fill:var(--text)"/><circle cx="211.1" cy="150" r="4.5" style="fill:var(--text)"/><circle cx="508" cy="150" r="4.5" style="fill:var(--text)"/><text x="28.9" y="250" font-size="14" text-anchor="middle">−π/2</text><text x="211.1" y="250" font-size="14" text-anchor="middle">π/2</text><text style="paint-order:stroke;stroke:var(--bg);stroke-width:4px" x="370" y="173" font-size="14" text-anchor="middle">−1</text><text style="paint-order:stroke;stroke:var(--bg);stroke-width:4px" x="510" y="173" font-size="14" text-anchor="middle">1</text></svg></div>
+  <figcaption>
+    <b>図 3.3</b>$z \mapsto \sin z$ は、幅 $\pi$ の縦の帯を平面に広げる。横線は楕円に、縦線は双曲線に移り、どれも $\pm 1$ を焦点にもつ。丸印をつけた $\pm\frac{\pi}{2}$ は導関数が 0 になる点で、$\pm 1$ に移り、角が 2 倍に開く。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-sin2">
+  <p class="box-title"><span class="box-kind">例 3.9</span>$\sin z = 2$ を解く</p>
+  <p>$w = e^{iz}$ とおくと、$w - \frac{1}{w} = 4i$、つまり $w^2 - 4iw - 1 = 0$ である。解の公式により $w = 2i \pm \sqrt{-4 + 1} = (2 \pm \sqrt{3})i$ となる。よって、</p>
+  $$iz = \log(2 \pm \sqrt{3}) + \left(\frac{\pi}{2} + 2\pi n\right)i$$
+  <p>
+    である。$\log(2 - \sqrt{3}) = -\log(2 + \sqrt{3})$ に注意して $i$ で割ると、$z = \frac{\pi}{2} + 2\pi n \pm i\log(2 + \sqrt{3})$（$n$ は整数）となる。高校で「解なし」だった方程式に、無限に多くの解がある。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="log"><span class="sec-no">6</span>対数と、その枝</h2>
+
+<p>
+  対数を、指数関数の逆として定める。定理 1.13 (5) により、$w \ne 0$ なら $e^z = w$ の解は無限に多くある。そこで、まず、すべての解を集めたものを考える。</p>
+
+<div class="box def" id="def-log">
+  <p class="box-title"><span class="box-kind">定義 3.10</span>対数、主値、枝</p>
+  <ul>
+    <li>(1) $z \ne 0$ に対して、$e^w = z$ となる $w$ の全体を $\log z$ と書く。$$\log z = \{\log|z| + i\theta \mid \theta \text{ は } z \text{ の偏角}\}$$
+      右辺の $\log|z|$ は、実数の対数である。$\log z$ の要素は、$2\pi i$ の整数倍ずつ離れて並ぶ。</li>
+    <li>(2) $\operatorname{Log} z = \log|z| + i\operatorname{Arg} z$ を、対数の<span class="term">主値</span>という。$-\pi \lt \operatorname{Im}\operatorname{Log} z \le \pi$ である。</li>
+    <li>(3) 0 を含まない領域 $D$ の上の<strong>連続</strong>関数 $g$ が、すべての $z \in D$ で $e^{g(z)} = z$ を満たすとき、$g$ を $D$ の上の対数の<span class="term">枝</span>という。</li>
+  </ul>
+</div>
+
+<p>
+  たとえば、$\log(-1)$ は $\{\dots, -\pi i, \pi i, 3\pi i, \dots\}$ という集合で、$\operatorname{Log}(-1) = \pi i$ である。$x$ が正の実数なら $\operatorname{Log} x$ は実数の対数に一致するので、これからは、実数の対数も $\log x$ と書く。集合を表すのか、数を表すのかは、文脈で区別する。</p>
+
+<div class="box thm" id="thm-Log">
+  <p class="box-title"><span class="box-kind">定理 3.11</span>主値の正則性</p>
+  <p>$\mathbb{C}$ から 0 以下の実数を除いた領域を $D_0$ とする。$\operatorname{Log}$ は $D_0$ で正則で、$(\operatorname{Log} z)' = \dfrac{1}{z}$ である。0 以下の実数の上では、連続でない（0 では定義されない）。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>前半は、第 2 章の問 5 (b) である。$x \lt 0$ とする。$x$ に上の側から近づくと $\operatorname{Arg} z \to \pi$、下の側から近づくと $\operatorname{Arg} z \to -\pi$ なので、$\operatorname{Log} z$ の極限は、近づき方によって $2\pi i$ だけ違う。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  負の実軸での飛びは、$\operatorname{Arg}$ の範囲を $(-\pi, \pi]$ と決めたことから来ている。別の範囲を選べば、飛ぶ場所も変わる。$0 \lt \theta \lt 2\pi$ とすれば、正の実軸を除いた領域の枝になる。平面にこのような切り込みを入れて、0 のまわりを 1 周できないようにすれば、対数は正則関数になる。</p>
+
+<div class="box thm" id="thm-branch">
+  <p class="box-title"><span class="box-kind">定理 3.12</span>枝の性質</p>
+  <p>$g$ を、領域 $D$ の上の対数の枝とする。</p>
+  <ul>
+    <li>(1) $g$ は正則で、$g'(z) = \dfrac{1}{z}$ である。</li>
+    <li>(2) $D$ の上の対数の枝は、$g(z) + 2\pi ni$（$n$ は整数）ですべてである。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 2 つの枝の差は、$2\pi i$ の整数倍の値しかとらない連続関数である。連結な集合の上では、定数になるしかない。</p>
+  <p>
+    <span class="proof-head">証明</span>(2) $g_1$ も枝とすると、$e^{g_1(z) - g(z)} = 1$ なので、$\frac{g_1(z) - g(z)}{2\pi i}$ は整数の値をとる連続関数である。$D$ は連結なので、「位相空間」の定理 7.5 により像も連結で、整数 1 つだけになる。逆に、$g + 2\pi ni$ は明らかに枝である。</p>
+  <p>
+    (1) $z_0 \in D$ とし、$D$ に含まれる開円板 $B = D(z_0, r)$ をとる。$0 \notin B$ なので $r \le |z_0|$ である。$z \in B$ なら $\left|\frac{z}{z_0} - 1\right| \lt 1$ で、$\frac{z}{z_0}$ の実部は正である。よって、$g_1(z) = g(z_0) + \operatorname{Log}\frac{z}{z_0}$ は $B$ で正則で、$e^{g_1(z)} = z_0 \cdot \frac{z}{z_0} = z$ なので、$B$ の上の枝である。$g_1(z_0) = g(z_0)$ なので、(2) により $B$ の上で $g = g_1$ である。よって $g$ は $z_0$ で正則で、$g'(z) = \frac{1}{z_0} \cdot \frac{z_0}{z} = \frac{1}{z}$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-nobranch">
+  <p class="box-title"><span class="box-kind">定理 3.13</span>0 のまわりには、枝がない</p>
+  <p>領域 $D$ が、0 を中心とするある円を含むなら、$D$ の上の対数の枝は存在しない。とくに、$\mathbb{C} \setminus \{0\}$ の上には、対数の枝がない。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>円 $|z| = r$ が $D$ に含まれ、枝 $g$ があるとする。$0 \le t \le 2\pi$ に対して、$p(t) = \frac{g(re^{it}) - \log r - it}{2\pi i}$ とおく。$e^{2\pi ip(t)} = \frac{re^{it}}{re^{it}} = 1$ なので、$p$ は整数の値をとる連続関数で、定数である。ところが、$re^{2\pi i} = re^0$ なので、$p(2\pi) - p(0) = \frac{-2\pi i}{2\pi i} = -1$ となり、矛盾する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  図 3.1 で見た「1 周すると $2\pi i$ 増える」ことが、枝の存在を妨げている。これは、「解析 II」第 9 章で見た、角の場がポテンシャルをもたないことと、同じ現象である。切り込みを入れる代わりに、1 周するごとに 1 つ上の階に移る、らせん階段のような面を考えることもできる。その上では、対数は 1 つの連続な関数になる。この面は、<span class="term">リーマン面</span>の最初の例である。第 14 章でもう一度触れる。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 480 395" width="480" role="img" aria-label="らせん状の面と、1 つの z の真上に並ぶ 3 つの点"><polygon points="200,269.9 200,241.7 167.6,239.4 196.1,266.6" style="fill:var(--surface)"/><polygon class="line-muted" points="200,269.9 200,241.7 167.6,239.4 196.1,266.6" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="200" y1="241.7" x2="167.6" y2="239.4" stroke-width="2.4"/><polygon points="203.9,273.4 232.4,246.2 200,241.7 200,269.9" style="fill:var(--surface)"/><polygon class="line-muted" points="203.9,273.4 232.4,246.2 200,241.7 200,269.9" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="232.4" y1="246.2" x2="200" y2="241.7" stroke-width="2.4"/><polygon points="196.1,266.6 167.6,239.4 137.5,239.2 192.5,263.6" style="fill:var(--surface)"/><polygon class="line-muted" points="196.1,266.6 167.6,239.4 137.5,239.2 192.5,263.6" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="167.6" y1="239.4" x2="137.5" y2="239.2" stroke-width="2.4"/><polygon points="207.5,277.2 262.5,252.8 232.4,246.2 203.9,273.4" style="fill:var(--surface)"/><polygon class="line-muted" points="207.5,277.2 262.5,252.8 232.4,246.2 203.9,273.4" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="262.5" y1="252.8" x2="232.4" y2="246.2" stroke-width="2.4"/><polygon points="192.5,263.6 137.5,239.2 111.6,240.9 189.4,260.8" style="fill:var(--surface)"/><polygon class="line-muted" points="192.5,263.6 137.5,239.2 111.6,240.9 189.4,260.8" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="137.5" y1="239.2" x2="111.6" y2="240.9" stroke-width="2.4"/><polygon points="210.6,281.2 288.4,261.3 262.5,252.8 207.5,277.2" style="fill:var(--surface)"/><polygon class="line-muted" points="210.6,281.2 288.4,261.3 262.5,252.8 207.5,277.2" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="288.4" y1="261.3" x2="262.5" y2="252.8" stroke-width="2.4"/><polygon points="213,285.4 308.3,271.4 288.4,261.3 210.6,281.2" style="fill:var(--surface)"/><polygon class="line-muted" points="213,285.4 308.3,271.4 288.4,261.3 210.6,281.2" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="308.3" y1="271.4" x2="288.4" y2="261.3" stroke-width="2.4"/><polygon points="189.4,260.8 111.6,240.9 91.7,244.1 187,258.2" style="fill:var(--surface)"/><polygon class="line-muted" points="189.4,260.8 111.6,240.9 91.7,244.1 187,258.2" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="111.6" y1="240.9" x2="91.7" y2="244.1" stroke-width="2.4"/><polygon points="214.5,289.8 320.7,282.5 308.3,271.4 213,285.4" style="fill:var(--surface)"/><polygon class="line-muted" points="214.5,289.8 320.7,282.5 308.3,271.4 213,285.4" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="320.7" y1="282.5" x2="308.3" y2="271.4" stroke-width="2.4"/><polygon points="187,258.2 91.7,244.1 79.3,248.4 185.5,255.7" style="fill:var(--surface)"/><polygon class="line-muted" points="187,258.2 91.7,244.1 79.3,248.4 185.5,255.7" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="91.7" y1="244.1" x2="79.3" y2="248.4" stroke-width="2.4"/><polygon points="185.5,255.7 79.3,248.4 75,253.3 185,253.3" style="fill:var(--surface)"/><polygon class="line-muted" points="185.5,255.7 79.3,248.4 75,253.3 185,253.3" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="79.3" y1="248.4" x2="75" y2="253.3" stroke-width="2.4"/><polygon points="215,294.2 325,294.2 320.7,282.5 214.5,289.8" style="fill:var(--surface)"/><polygon class="line-muted" points="215,294.2 325,294.2 320.7,282.5 214.5,289.8" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="325" y1="294.2" x2="320.7" y2="282.5" stroke-width="2.4"/><polygon points="214.5,298.6 320.7,305.8 325,294.2 215,294.2" style="fill:var(--surface)"/><polygon class="line-muted" points="214.5,298.6 320.7,305.8 325,294.2 215,294.2" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="320.7" y1="305.8" x2="325" y2="294.2" stroke-width="2.4"/><polygon points="185,335 75,335 79.3,339.9 185.5,332.6" style="fill:var(--surface)"/><polygon class="line-muted" points="185,335 75,335 79.3,339.9 185.5,332.6" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="75" y1="335" x2="79.3" y2="339.9" stroke-width="2.4"/><polygon points="213,302.9 308.3,317 320.7,305.8 214.5,298.6" style="fill:var(--surface)"/><polygon class="line-muted" points="213,302.9 308.3,317 320.7,305.8 214.5,298.6" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="308.3" y1="317" x2="320.7" y2="305.8" stroke-width="2.4"/><polygon points="185.5,332.6 79.3,339.9 91.7,344.2 187,330.1" style="fill:var(--surface)"/><polygon class="line-muted" points="185.5,332.6 79.3,339.9 91.7,344.2 187,330.1" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="79.3" y1="339.9" x2="91.7" y2="344.2" stroke-width="2.4"/><polygon points="210.6,307.1 288.4,327 308.3,317 213,302.9" style="fill:var(--surface)"/><polygon class="line-muted" points="210.6,307.1 288.4,327 308.3,317 213,302.9" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="288.4" y1="327" x2="308.3" y2="317" stroke-width="2.4"/><polygon points="187,330.1 91.7,344.2 111.6,347.4 189.4,327.5" style="fill:var(--surface)"/><polygon class="line-muted" points="187,330.1 91.7,344.2 111.6,347.4 189.4,327.5" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="91.7" y1="344.2" x2="111.6" y2="347.4" stroke-width="2.4"/><polygon points="189.4,327.5 111.6,347.4 137.5,349.1 192.5,324.7" style="fill:var(--surface)"/><polygon class="line-muted" points="189.4,327.5 111.6,347.4 137.5,349.1 192.5,324.7" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="111.6" y1="347.4" x2="137.5" y2="349.1" stroke-width="2.4"/><polygon points="207.5,311.1 262.5,335.5 288.4,327 210.6,307.1" style="fill:var(--surface)"/><polygon class="line-muted" points="207.5,311.1 262.5,335.5 288.4,327 210.6,307.1" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="262.5" y1="335.5" x2="288.4" y2="327" stroke-width="2.4"/><polygon points="192.5,324.7 137.5,349.1 167.6,348.9 196.1,321.7" style="fill:var(--surface)"/><polygon class="line-muted" points="192.5,324.7 137.5,349.1 167.6,348.9 196.1,321.7" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="137.5" y1="349.1" x2="167.6" y2="348.9" stroke-width="2.4"/><polygon points="203.9,314.9 232.4,342.1 262.5,335.5 207.5,311.1" style="fill:var(--surface)"/><polygon class="line-muted" points="203.9,314.9 232.4,342.1 262.5,335.5 207.5,311.1" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="232.4" y1="342.1" x2="262.5" y2="335.5" stroke-width="2.4"/><polygon points="196.1,321.7 167.6,348.9 200,346.6 200,318.4" style="fill:var(--surface)"/><polygon class="line-muted" points="196.1,321.7 167.6,348.9 200,346.6 200,318.4" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="167.6" y1="348.9" x2="200" y2="346.6" stroke-width="2.4"/><polygon points="200,318.4 200,346.6 232.4,342.1 203.9,314.9" style="fill:var(--surface)"/><polygon class="line-muted" points="200,318.4 200,346.6 232.4,342.1 203.9,314.9" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="200" y1="346.6" x2="232.4" y2="342.1" stroke-width="2.4"/><polygon points="200,188.2 200,160.1 167.6,157.7 196.1,184.9" style="fill:var(--surface)"/><polygon class="line-muted" points="200,188.2 200,160.1 167.6,157.7 196.1,184.9" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="200" y1="160.1" x2="167.6" y2="157.7" stroke-width="2.4"/><polygon points="203.9,191.8 232.4,164.6 200,160.1 200,188.2" style="fill:var(--surface)"/><polygon class="line-muted" points="203.9,191.8 232.4,164.6 200,160.1 200,188.2" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="232.4" y1="164.6" x2="200" y2="160.1" stroke-width="2.4"/><polygon points="196.1,184.9 167.6,157.7 137.5,157.5 192.5,181.9" style="fill:var(--surface)"/><polygon class="line-muted" points="196.1,184.9 167.6,157.7 137.5,157.5 192.5,181.9" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="167.6" y1="157.7" x2="137.5" y2="157.5" stroke-width="2.4"/><polygon points="207.5,195.5 262.5,171.2 232.4,164.6 203.9,191.8" style="fill:var(--surface)"/><polygon class="line-muted" points="207.5,195.5 262.5,171.2 232.4,164.6 203.9,191.8" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="262.5" y1="171.2" x2="232.4" y2="164.6" stroke-width="2.4"/><polygon points="192.5,181.9 137.5,157.5 111.6,159.2 189.4,179.1" style="fill:var(--surface)"/><polygon class="line-muted" points="192.5,181.9 137.5,157.5 111.6,159.2 189.4,179.1" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="137.5" y1="157.5" x2="111.6" y2="159.2" stroke-width="2.4"/><polygon points="210.6,199.6 288.4,179.6 262.5,171.2 207.5,195.5" style="fill:var(--surface)"/><polygon class="line-muted" points="210.6,199.6 288.4,179.6 262.5,171.2 207.5,195.5" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="288.4" y1="179.6" x2="262.5" y2="171.2" stroke-width="2.4"/><polygon points="189.4,179.1 111.6,159.2 91.7,162.4 187,176.5" style="fill:var(--surface)"/><polygon class="line-muted" points="189.4,179.1 111.6,159.2 91.7,162.4 187,176.5" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="111.6" y1="159.2" x2="91.7" y2="162.4" stroke-width="2.4"/><polygon points="213,203.8 308.3,189.7 288.4,179.6 210.6,199.6" style="fill:var(--surface)"/><polygon class="line-muted" points="213,203.8 308.3,189.7 288.4,179.6 210.6,199.6" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="308.3" y1="189.7" x2="288.4" y2="179.6" stroke-width="2.4"/><polygon points="187,176.5 91.7,162.4 79.3,166.8 185.5,174" style="fill:var(--surface)"/><polygon class="line-muted" points="187,176.5 91.7,162.4 79.3,166.8 185.5,174" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="91.7" y1="162.4" x2="79.3" y2="166.8" stroke-width="2.4"/><polygon points="214.5,208.1 320.7,200.8 308.3,189.7 213,203.8" style="fill:var(--surface)"/><polygon class="line-muted" points="214.5,208.1 320.7,200.8 308.3,189.7 213,203.8" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="320.7" y1="200.8" x2="308.3" y2="189.7" stroke-width="2.4"/><polygon points="185.5,174 79.3,166.8 75,171.6 185,171.6" style="fill:var(--surface)"/><polygon class="line-muted" points="185.5,174 79.3,166.8 75,171.6 185,171.6" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="79.3" y1="166.8" x2="75" y2="171.6" stroke-width="2.4"/><polygon points="215,212.5 325,212.5 320.7,200.8 214.5,208.1" style="fill:var(--surface)"/><polygon class="line-muted" points="215,212.5 325,212.5 320.7,200.8 214.5,208.1" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="325" y1="212.5" x2="320.7" y2="200.8" stroke-width="2.4"/><polygon points="185,253.3 75,253.3 79.3,258.2 185.5,250.9" style="fill:var(--surface)"/><polygon class="line-muted" points="185,253.3 75,253.3 79.3,258.2 185.5,250.9" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="75" y1="253.3" x2="79.3" y2="258.2" stroke-width="2.4"/><polygon points="214.5,216.9 320.7,224.2 325,212.5 215,212.5" style="fill:var(--surface)"/><polygon class="line-muted" points="214.5,216.9 320.7,224.2 325,212.5 215,212.5" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="320.7" y1="224.2" x2="325" y2="212.5" stroke-width="2.4"/><polygon points="185.5,250.9 79.3,258.2 91.7,262.5 187,248.4" style="fill:var(--surface)"/><polygon class="line-muted" points="185.5,250.9 79.3,258.2 91.7,262.5 187,248.4" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="79.3" y1="258.2" x2="91.7" y2="262.5" stroke-width="2.4"/><polygon points="213,221.2 308.3,235.3 320.7,224.2 214.5,216.9" style="fill:var(--surface)"/><polygon class="line-muted" points="213,221.2 308.3,235.3 320.7,224.2 214.5,216.9" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="308.3" y1="235.3" x2="320.7" y2="224.2" stroke-width="2.4"/><polygon points="210.6,225.4 288.4,245.3 308.3,235.3 213,221.2" style="fill:var(--surface)"/><polygon class="line-muted" points="210.6,225.4 288.4,245.3 308.3,235.3 213,221.2" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="288.4" y1="245.3" x2="308.3" y2="235.3" stroke-width="2.4"/><polygon points="187,248.4 91.7,262.5 111.6,265.7 189.4,245.8" style="fill:var(--surface)"/><polygon class="line-muted" points="187,248.4 91.7,262.5 111.6,265.7 189.4,245.8" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="91.7" y1="262.5" x2="111.6" y2="265.7" stroke-width="2.4"/><polygon points="189.4,245.8 111.6,265.7 137.5,267.4 192.5,243" style="fill:var(--surface)"/><polygon class="line-muted" points="189.4,245.8 111.6,265.7 137.5,267.4 192.5,243" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="111.6" y1="265.7" x2="137.5" y2="267.4" stroke-width="2.4"/><polygon points="207.5,229.4 262.5,253.8 288.4,245.3 210.6,225.4" style="fill:var(--surface)"/><polygon class="line-muted" points="207.5,229.4 262.5,253.8 288.4,245.3 210.6,225.4" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="262.5" y1="253.8" x2="288.4" y2="245.3" stroke-width="2.4"/><polygon points="192.5,243 137.5,267.4 167.6,267.2 196.1,240" style="fill:var(--surface)"/><polygon class="line-muted" points="192.5,243 137.5,267.4 167.6,267.2 196.1,240" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="137.5" y1="267.4" x2="167.6" y2="267.2" stroke-width="2.4"/><polygon points="203.9,233.2 232.4,260.4 262.5,253.8 207.5,229.4" style="fill:var(--surface)"/><polygon class="line-muted" points="203.9,233.2 232.4,260.4 262.5,253.8 207.5,229.4" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="232.4" y1="260.4" x2="262.5" y2="253.8" stroke-width="2.4"/><polygon points="196.1,240 167.6,267.2 200,264.9 200,236.7" style="fill:var(--surface)"/><polygon class="line-muted" points="196.1,240 167.6,267.2 200,264.9 200,236.7" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="167.6" y1="267.2" x2="200" y2="264.9" stroke-width="2.4"/><polygon points="200,236.7 200,264.9 232.4,260.4 203.9,233.2" style="fill:var(--surface)"/><polygon class="line-muted" points="200,236.7 200,264.9 232.4,260.4 203.9,233.2" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="200" y1="264.9" x2="232.4" y2="260.4" stroke-width="2.4"/><polygon points="203.9,110.1 232.4,82.9 200,78.4 200,106.5" style="fill:var(--surface)"/><polygon class="line-muted" points="203.9,110.1 232.4,82.9 200,78.4 200,106.5" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="232.4" y1="82.9" x2="200" y2="78.4" stroke-width="2.4"/><polygon points="200,106.5 200,78.4 167.6,76.1 196.1,103.3" style="fill:var(--surface)"/><polygon class="line-muted" points="200,106.5 200,78.4 167.6,76.1 196.1,103.3" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="200" y1="78.4" x2="167.6" y2="76.1" stroke-width="2.4"/><polygon points="196.1,103.3 167.6,76.1 137.5,75.9 192.5,100.2" style="fill:var(--surface)"/><polygon class="line-muted" points="196.1,103.3 167.6,76.1 137.5,75.9 192.5,100.2" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="167.6" y1="76.1" x2="137.5" y2="75.9" stroke-width="2.4"/><polygon points="207.5,113.9 262.5,89.5 232.4,82.9 203.9,110.1" style="fill:var(--surface)"/><polygon class="line-muted" points="207.5,113.9 262.5,89.5 232.4,82.9 203.9,110.1" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="262.5" y1="89.5" x2="232.4" y2="82.9" stroke-width="2.4"/><polygon points="192.5,100.2 137.5,75.9 111.6,77.5 189.4,97.5" style="fill:var(--surface)"/><polygon class="line-muted" points="192.5,100.2 137.5,75.9 111.6,77.5 189.4,97.5" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="137.5" y1="75.9" x2="111.6" y2="77.5" stroke-width="2.4"/><polygon points="210.6,117.9 288.4,98 262.5,89.5 207.5,113.9" style="fill:var(--surface)"/><polygon class="line-muted" points="210.6,117.9 288.4,98 262.5,89.5 207.5,113.9" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="288.4" y1="98" x2="262.5" y2="89.5" stroke-width="2.4"/><polygon points="189.4,97.5 111.6,77.5 91.7,80.8 187,94.8" style="fill:var(--surface)"/><polygon class="line-muted" points="189.4,97.5 111.6,77.5 91.7,80.8 187,94.8" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="111.6" y1="77.5" x2="91.7" y2="80.8" stroke-width="2.4"/><polygon points="213,122.1 308.3,108 288.4,98 210.6,117.9" style="fill:var(--surface)"/><polygon class="line-muted" points="213,122.1 308.3,108 288.4,98 210.6,117.9" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="308.3" y1="108" x2="288.4" y2="98" stroke-width="2.4"/><polygon points="187,94.8 91.7,80.8 79.3,85.1 185.5,92.4" style="fill:var(--surface)"/><polygon class="line-muted" points="187,94.8 91.7,80.8 79.3,85.1 185.5,92.4" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="91.7" y1="80.8" x2="79.3" y2="85.1" stroke-width="2.4"/><polygon points="214.5,126.4 320.7,119.1 308.3,108 213,122.1" style="fill:var(--surface)"/><polygon class="line-muted" points="214.5,126.4 320.7,119.1 308.3,108 213,122.1" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="320.7" y1="119.1" x2="308.3" y2="108" stroke-width="2.4"/><polygon points="185.5,92.4 79.3,85.1 75,90 185,90" style="fill:var(--surface)"/><polygon class="line-muted" points="185.5,92.4 79.3,85.1 75,90 185,90" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="79.3" y1="85.1" x2="75" y2="90" stroke-width="2.4"/><polygon points="215,130.8 325,130.8 320.7,119.1 214.5,126.4" style="fill:var(--surface)"/><polygon class="line-muted" points="215,130.8 325,130.8 320.7,119.1 214.5,126.4" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="325" y1="130.8" x2="320.7" y2="119.1" stroke-width="2.4"/><polygon points="214.5,135.2 320.7,142.5 325,130.8 215,130.8" style="fill:var(--surface)"/><polygon class="line-muted" points="214.5,135.2 320.7,142.5 325,130.8 215,130.8" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="320.7" y1="142.5" x2="325" y2="130.8" stroke-width="2.4"/><polygon points="185,171.6 75,171.6 79.3,176.5 185.5,169.2" style="fill:var(--surface)"/><polygon class="line-muted" points="185,171.6 75,171.6 79.3,176.5 185.5,169.2" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="75" y1="171.6" x2="79.3" y2="176.5" stroke-width="2.4"/><polygon points="213,139.5 308.3,153.6 320.7,142.5 214.5,135.2" style="fill:var(--surface)"/><polygon class="line-muted" points="213,139.5 308.3,153.6 320.7,142.5 214.5,135.2" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="308.3" y1="153.6" x2="320.7" y2="142.5" stroke-width="2.4"/><polygon points="185.5,169.2 79.3,176.5 91.7,180.8 187,166.8" style="fill:var(--surface)"/><polygon class="line-muted" points="185.5,169.2 79.3,176.5 91.7,180.8 187,166.8" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="79.3" y1="176.5" x2="91.7" y2="180.8" stroke-width="2.4"/><polygon points="187,166.8 91.7,180.8 111.6,184.1 189.4,164.1" style="fill:var(--surface)"/><polygon class="line-muted" points="187,166.8 91.7,180.8 111.6,184.1 189.4,164.1" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="91.7" y1="180.8" x2="111.6" y2="184.1" stroke-width="2.4"/><polygon points="210.6,143.7 288.4,163.6 308.3,153.6 213,139.5" style="fill:var(--surface)"/><polygon class="line-muted" points="210.6,143.7 288.4,163.6 308.3,153.6 213,139.5" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="288.4" y1="163.6" x2="308.3" y2="153.6" stroke-width="2.4"/><polygon points="189.4,164.1 111.6,184.1 137.5,185.7 192.5,161.3" style="fill:var(--surface)"/><polygon class="line-muted" points="189.4,164.1 111.6,184.1 137.5,185.7 192.5,161.3" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="111.6" y1="184.1" x2="137.5" y2="185.7" stroke-width="2.4"/><polygon points="207.5,147.7 262.5,172.1 288.4,163.6 210.6,143.7" style="fill:var(--surface)"/><polygon class="line-muted" points="207.5,147.7 262.5,172.1 288.4,163.6 210.6,143.7" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="262.5" y1="172.1" x2="288.4" y2="163.6" stroke-width="2.4"/><polygon points="192.5,161.3 137.5,185.7 167.6,185.5 196.1,158.3" style="fill:var(--surface)"/><polygon class="line-muted" points="192.5,161.3 137.5,185.7 167.6,185.5 196.1,158.3" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="137.5" y1="185.7" x2="167.6" y2="185.5" stroke-width="2.4"/><polygon points="203.9,151.5 232.4,178.7 262.5,172.1 207.5,147.7" style="fill:var(--surface)"/><polygon class="line-muted" points="203.9,151.5 232.4,178.7 262.5,172.1 207.5,147.7" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="232.4" y1="178.7" x2="262.5" y2="172.1" stroke-width="2.4"/><polygon points="196.1,158.3 167.6,185.5 200,183.2 200,155.1" style="fill:var(--surface)"/><polygon class="line-muted" points="196.1,158.3 167.6,185.5 200,183.2 200,155.1" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="167.6" y1="185.5" x2="200" y2="183.2" stroke-width="2.4"/><polygon points="200,155.1 200,183.2 232.4,178.7 203.9,151.5" style="fill:var(--surface)"/><polygon class="line-muted" points="200,155.1 200,183.2 232.4,178.7 203.9,151.5" stroke-width="0.6" style="fill:var(--shade)"/><line class="c1" x1="200" y1="183.2" x2="232.4" y2="178.7" stroke-width="2.4"/><line class="c2" x1="280.9" y1="382" x2="280.9" y2="136" stroke-width="1.8" stroke-dasharray="5 4"/><circle class="f2" cx="280.9" cy="317.4" r="5.5"/><text x="360" y="322.4" font-size="14" text-anchor="start">Arg z</text><line class="line-muted" x1="288.9" y1="317.4" x2="354" y2="317.4" stroke-width="0.8"/><circle class="f2" cx="280.9" cy="235.7" r="5.5"/><text x="360" y="240.7" font-size="14" text-anchor="start">Arg z + 2π</text><line class="line-muted" x1="288.9" y1="235.7" x2="354" y2="235.7" stroke-width="0.8"/><circle class="f2" cx="280.9" cy="154" r="5.5"/><text x="360" y="159" font-size="14" text-anchor="start">Arg z + 4π</text><line class="line-muted" x1="288.9" y1="154" x2="354" y2="154" stroke-width="0.8"/><circle class="f2" cx="280.9" cy="382" r="4"/><text x="292.9" y="387" font-size="15" text-anchor="start">z</text></svg></div>
+  <figcaption>
+    <b>図 3.4</b>$z$ の真上の高さ $\arg z$ のところに点を置くと、らせん状の面ができる。茶色の線は 1 つの $z$ の上に並ぶ点で、その高さが、$z$ のすべての偏角を表す。1 周すると、$2\pi$ だけ上の階に出る。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="power"><span class="sec-no">7</span>累乗と二項級数</h2>
+
+<p>「解析 I」では、正の数 $a$ の実数乗を $a^x = e^{x\log a}$ と定めた。同じ式を使う。</p>
+
+<div class="box def" id="def-cpower">
+  <p class="box-title"><span class="box-kind">定義 3.14</span>複素数乗</p>
+  <p>$z \ne 0$ と $\alpha \in \mathbb{C}$ に対して、$z^\alpha = e^{\alpha\log z}$ とする。つまり、$z^\alpha$ は、次の値の全体である。</p>
+  $$e^{\alpha\operatorname{Log} z} \cdot e^{2\pi i\alpha n} \quad (n \text{ は整数})$$
+  <p>
+    $e^{\alpha\operatorname{Log} z}$ を<span class="term">主値</span>という。領域 $D$ の上の対数の枝 $g$ を 1 つ選んだとき、正則関数 $e^{\alpha g(z)}$ を、$D$ の上の $z^\alpha$ の枝という。その導関数は $\alpha e^{\alpha g(z)} \cdot \frac{1}{z}$、つまり、同じ枝で表した $\alpha z^{\alpha - 1}$ である。</p>
+</div>
+
+<p>
+  値の個数は、$e^{2\pi i\alpha n}$ が何通りの値をとるかで決まる。$\alpha$ が整数なら 1 通りで、ふつうの累乗に一致する。$\alpha = \frac{p}{q}$（既約分数、$q \ge 1$）なら $q$ 通りで、$q$ 乗根が $q$ 個あることに対応する。$\alpha$ が有理数でなければ、$e^{2\pi i\alpha n} = e^{2\pi i\alpha m}$ から $\alpha(n - m)$ が整数、したがって $n = m$ となるので、無限に多くの値がある。</p>
+
+<div class="box ex" id="ex-ii">
+  <p class="box-title"><span class="box-kind">例 3.15</span>$i^i$ は実数である</p>
+  <p>
+    $\log i = \left\{\left(\frac{\pi}{2} + 2\pi n\right)i\right\}$ なので、$i^i$ の値は $e^{i \cdot \left(\frac{\pi}{2} + 2\pi n\right)i} = e^{-\frac{\pi}{2} - 2\pi n}$（$n$ は整数）である。どれも正の実数で、主値は $e^{-\frac{\pi}{2}} = 0.2078\cdots$ である。</p>
+  <p>
+    なお、$e^z$ という記号は、これからも定義 1.12 の級数の値を表し、$e$ の複素数乗としての多くの値のことは考えない。</p>
+</div>
+
+<p>$1 + z$ の累乗の主値は、べき級数で表せる。実数の範囲では、「解析 I」第 9 章の問 9 で示した。複素数でも、証明は同じくらい短い。</p>
+
+<div class="box thm" id="thm-binomial">
+  <p class="box-title"><span class="box-kind">定理 3.16</span>二項級数</p>
+  <p>$\alpha \in \mathbb{C}$ とし、$\dbinom{\alpha}{0} = 1$, $\dbinom{\alpha}{n} = \dfrac{\alpha(\alpha - 1)\cdots(\alpha - n + 1)}{n!}$ とする。$|z| \lt 1$ のとき、左辺を主値として、次が成り立つ。</p>
+  $$(1 + z)^\alpha = \sum_{n=0}^{\infty} \binom{\alpha}{n}z^n$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>係数を $c_n$ とする。$\alpha$ が 0 以上の整数なら、$n \gt \alpha$ で $c_n = 0$ となり、ふつうの二項定理である。そうでなければ、$\left|\frac{c_{n+1}}{c_n}\right| = \left|\frac{\alpha - n}{n + 1}\right| \to 1$ なので、収束半径は 1 である。右辺の和を $f(z)$ とする。$(n + 1)c_{n+1} + nc_n = \alpha c_n$ なので、$(1 + z)f'(z)$ と $\alpha f(z)$ の係数は一致し、$(1 + z)f'(z) = \alpha f(z)$ である。よって、</p>
+  $$\left(f(z)e^{-\alpha\operatorname{Log}(1+z)}\right)' = \left(f'(z) - \frac{\alpha f(z)}{1 + z}\right)e^{-\alpha\operatorname{Log}(1+z)} = 0$$
+  <p>となる。定理 2.10 により、かっこの中は定数で、$z = 0$ での値は 1 である。<span class="qed">∎</span></p>
+</div>
+
+<p>$\alpha = \frac{1}{2}$ とすれば、$\sqrt{1 + z} = 1 + \frac{z}{2} - \frac{z^2}{8} + \frac{z^3}{16} - \cdots$ となる。収束半径が 1 である理由も、複素平面で見れば納得がいく。$z = -1$ のまわりでは、平方根を 1 つに決められないのである。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>$2\log z = \log z^2$ である</p>
+  <p>
+    集合としては、正しくない。$z = -1$ なら、左辺は $2 \times (2k + 1)\pi i$ の全体、右辺は $2k\pi i$ の全体で、左辺は右辺の一部でしかない。第 1 節の計算では、右辺の要素 0 が、左辺にも属すると思いこんでいた。一方、$\log(zw) = \log z + \log w$ は、右辺を「それぞれから 1 つずつ選んで足した値の全体」とみれば、正しい。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>主値については、$\operatorname{Log}(zw) = \operatorname{Log} z + \operatorname{Log} w$ である</p>
+  <p>
+    正しくない。$z = w = -1$ なら、左辺は 0、右辺は $2\pi i$ である。成り立つのは、$\operatorname{Arg} z + \operatorname{Arg} w$ が $(-\pi, \pi]$ に入るときで、たとえば $z$ と $w$ の実部がどちらも正なら正しい。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$|\sin z| \le 1$ である</p>
+  <p>
+    実数でしか正しくない。$\sin(10i) = i\sinh 10$ の絶対値は、1 万を超える。$\cos^2 z + \sin^2 z = 1$ は複素数でも正しいが、2 乗の値が正の実数とは限らないので、大きさの制限にはならない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>対数は、負の実数の上では微分できない</p>
+  <p>
+    微分できないのは、$\operatorname{Log}$ という 1 つの枝である。正の実軸に切り込みを入れた枝なら、負の実数の上でも正則である。対数に本当の問題があるのは 0 だけで、切り込みの場所は、私たちの都合で決めたものにすぎない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次のべき級数の収束半径を求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\sum \frac{n^2}{(2i)^n}z^n$</li>
+    <li>$\displaystyle\sum \frac{z^{2n}}{3^n}$</li>
+    <li>$\displaystyle\sum \bigl(3 + (-1)^n\bigr)^nz^n$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 係数の比の絶対値は $\frac{(n+1)^2}{n^2} \cdot \frac{1}{2} \to \frac{1}{2}$ なので、2 である。</p>
+      <p>(b) $w = z^2$ の等比級数で、$|w| \lt 3$ のとき、またそのときに限り収束する。よって $\sqrt{3}$ である。</p>
+      <p>(c) $\sqrt[n]{|c_n|}$ は、4 と 2 を交互にとる。上極限は 4 なので、$\frac{1}{4}$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の値をすべて求め、主値を答えよ。</p>
+  <ol type="a">
+    <li>$\log(-1 - i)$</li>
+    <li>$(-8)^{\frac{1}{3}}$</li>
+    <li>$(1 + i)^i$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$n$ は整数とする。</p>
+      <p>(a) $\frac{1}{2}\log 2 + \left(-\frac{3\pi}{4} + 2\pi n\right)i$ である。主値は $n = 0$ の $\frac{1}{2}\log 2 - \frac{3\pi}{4}i$ である。</p>
+      <p>(b) $e^{\frac{1}{3}(\log 8 + (\pi + 2\pi n)i)} = 2e^{\frac{\pi + 2\pi n}{3}i}$ なので、$1 + \sqrt{3}\,i$, $-2$, $1 - \sqrt{3}\,i$ の 3 つである。主値は $1 + \sqrt{3}\,i$ で、実数の 3 乗根 $-2$ ではない。</p>
+      <p>(c) $i\log(1 + i)$ の要素は $-\left(\frac{\pi}{4} + 2\pi n\right) + \frac{i}{2}\log 2$ なので、値は次のとおりである。</p>
+      $$e^{-\frac{\pi}{4} - 2\pi n}\left(\cos\frac{\log 2}{2} + i\sin\frac{\log 2}{2}\right)$$
+      <p>主値は $n = 0$ のときである。偏角はすべて同じで、絶対値だけが違う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$\cos z = 3$ の解をすべて求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$w = e^{iz}$ とおくと $w + \frac{1}{w} = 6$ なので、$w = 3 \pm 2\sqrt{2}$ である。この 2 つの積は 1 なので、$\log(3 - 2\sqrt{2}) = -\log(3 + 2\sqrt{2})$ である。$iz = \pm\log(3 + 2\sqrt{2}) + 2\pi ni$ から、$z = 2\pi n \pm i\log(3 + 2\sqrt{2})$（$n$ は整数）となる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$f(z) = \dfrac{1}{(1 - z)(2 - z)}$ とする。</p>
+  <ol type="a">
+    <li>$f$ を、0 を中心とするべき級数で表し、収束半径を求めよ。</li>
+    <li>$f$ を、$i$ を中心とするべき級数で表すと、収束半径はいくらか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $f(z) = \frac{1}{1 - z} - \frac{1}{2 - z}$ である。$\frac{1}{2 - z} = \frac{1}{2} \cdot \frac{1}{1 - \frac{z}{2}}$ なので、</p>
+      $$f(z) = \sum_{n=0}^{\infty} \left(1 - \frac{1}{2^{n+1}}\right)z^n$$
+      <p>となる。係数は 1 に収束するので、収束半径は 1 である。</p>
+      <p>
+        (b) $\frac{1}{1 - z} = \frac{1}{(1 - i) - (z - i)}$ は、公比 $\frac{z - i}{1 - i}$ の等比級数になり、収束半径は $|1 - i| = \sqrt{2}$ である。もう一方は、同じように $|2 - i| = \sqrt{5}$ である。$\sqrt{2} \lt |z - i| \lt \sqrt{5}$ では、一方だけが発散するので、差は発散する。よって $\sqrt{2}$ である。どちらも、中心から、分母が 0 になる最も近い点までの距離である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$z = x + yi$ とする。</p>
+  <ol type="a">
+    <li>$|\sinh y| \le |\sin z| \le \cosh y$ を示せ。</li>
+    <li>$\sin z$ が実数になる $z$ の全体を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $|\sin z|^2 = \sin^2 x + \sinh^2 y$ で、$0 \le \sin^2 x \le 1$, $1 + \sinh^2 y = \cosh^2 y$ による。<span class="qed">∎</span>
+      </p>
+      <p>(b) 虚部 $\cos x\sinh y$ が 0 になるのは、$y = 0$ か、$x = \left(n + \frac{1}{2}\right)\pi$（$n$ は整数）のときである。実軸と、無限に多くの縦の直線の和集合である。縦の直線の上では $\sin z = (-1)^n\cosh y$ で、絶対値 1 以上の実数をすべてとる。例 3.9 の解は、この直線の上にある。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$0 \le r \lt 1$ とし、$\theta$ を実数とする。次を示せ。</p>
+  $$\sum_{n=1}^{\infty} \frac{r^n}{n}\cos n\theta = -\frac{1}{2}\log(1 - 2r\cos\theta + r^2), \quad \sum_{n=1}^{\infty} \frac{r^n}{n}\sin n\theta = \arctan\frac{r\sin\theta}{1 - r\cos\theta}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$z = re^{i\theta}$ とする。例 3.6 で $z$ を $-z$ に変えると、$\sum_{n=1}^{\infty} \frac{z^n}{n} = -\operatorname{Log}(1 - z)$ である。左辺の実部と虚部が、求める 2 つの和である。$|1 - z|^2 = 1 - 2r\cos\theta + r^2$ なので、実部は $-\log|1 - z|$ で、1 つめの式になる。$1 - z = (1 - r\cos\theta) - ir\sin\theta$ の実部は正なので、$\operatorname{Arg}(1 - z) = -\arctan\frac{r\sin\theta}{1 - r\cos\theta}$ である。符号を変えて、2 つめの式になる。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（平方根の枝）</p>
+  <ol type="a">
+    <li>円 $|z| = r$ の上の連続関数 $s$ で、$s(z)^2 = z$ を満たすものはないことを示せ。</li>
+    <li>$\mathbb{C}$ から実軸の区間 $[-1, 1]$ を除いた領域では、$g(z)^2 = z^2 - 1$ となる正則関数 $g$ があることを示せ。（ヒント: $z^2 - 1 = z^2\left(1 - \frac{1}{z^2}\right)$）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) あるとする。$q(t) = \frac{s(re^{it})}{\sqrt{r}\,e^{\frac{it}{2}}}$（$0 \le t \le 2\pi$）は連続で、$q(t)^2 = 1$ なので、値は 1 か $-1$ である。よって定数である。ところが、$q(0) = \frac{s(r)}{\sqrt{r}}$, $q(2\pi) = \frac{s(r)}{-\sqrt{r}} = -q(0) \ne q(0)$ となり、矛盾する。</p>
+      <p>
+        (b) $1 - \frac{1}{z^2}$ が 0 以下の実数になるのは、$\frac{1}{z^2}$ が 1 以上の実数のとき、つまり $0 \lt z^2 \le 1$ のときで、このとき $z$ は $[-1, 1]$ に属する。よって、この領域で $\operatorname{Log}\left(1 - \frac{1}{z^2}\right)$ は正則である。$g(z) = z\,e^{\frac{1}{2}\operatorname{Log}\left(1 - \frac{1}{z^2}\right)}$ とすればよい。<span class="qed">∎</span>
+      </p>
+      <p>$z^2 - 1 = (z - 1)(z + 1)$ では、1 と $-1$ の両方を囲んで 1 周すると、2 つの因数の平方根がどちらも符号を変え、打ち消し合う。だから、2 点をつなぐ切り込みだけで足りる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（フィボナッチ数と収束半径）$F_1 = F_2 = 1$, $F_{n+2} = F_{n+1} + F_n$ とし、$f(z) = \displaystyle\sum_{n=1}^{\infty} F_nz^n$ とする。</p>
+  <ol type="a">
+    <li>収束半径は $\frac{1}{2}$ 以上であることを示し、その範囲で $f(z) = \dfrac{z}{1 - z - z^2}$ であることを示せ。</li>
+    <li>$\varphi = \frac{1 + \sqrt{5}}{2}$, $\psi = \frac{1 - \sqrt{5}}{2}$ とする。$F_n = \dfrac{\varphi^n - \psi^n}{\sqrt{5}}$ を示し、収束半径を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 帰納法により $F_n \le 2^n$ である。よって、$|z| \lt \frac{1}{2}$ で絶対収束する。$(1 - z - z^2)f(z)$ を計算すると、$z^n$ の係数は、$n = 1$ で 1、$n = 2$ で $F_2 - F_1 = 0$、$n \ge 3$ で $F_n - F_{n-1} - F_{n-2} = 0$ となる。よって、$(1 - z - z^2)f(z) = z$ である。</p>
+      <p>(b) $\varphi + \psi = 1$, $\varphi\psi = -1$ なので、$1 - z - z^2 = (1 - \varphi z)(1 - \psi z)$ である。部分分数に分けると、</p>
+      $$\frac{z}{1 - z - z^2} = \frac{1}{\sqrt{5}}\left(\frac{1}{1 - \varphi z} - \frac{1}{1 - \psi z}\right) = \sum_{n=0}^{\infty} \frac{\varphi^n - \psi^n}{\sqrt{5}}z^n$$
+      <p>
+        となる。べき級数の係数は 1 通りに決まる（定理 3.5 (2)）ので、係数は等しい。$|\psi| \lt 1 \lt \varphi$ なので、$\frac{F_{n+1}}{F_n} \to \varphi$ となり、収束半径は $\frac{1}{\varphi} = \frac{\sqrt{5} - 1}{2}$ である。<span class="qed">∎</span>
+      </p>
+      <p>収束半径は、分母の根のうち 0 に最も近いものまでの距離である。数列の増える速さが、関数の「壊れる点」の位置から読みとれる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（収束円の上での収束）$|z| = 1$, $z \ne 1$ とする。</p>
+  <ol type="a">
+    <li>$S_n = z + z^2 + \dots + z^n$ は、$|S_n| \le \dfrac{2}{|1 - z|}$ を満たすことを示せ。</li>
+    <li>$\displaystyle\sum_{n=1}^{\infty} \frac{z^n}{n}$ は収束することを示せ。</li>
+    <li>$\displaystyle\sum_{n=1}^{\infty} \frac{\sin n\theta}{n}$ は、すべての実数 $\theta$ で収束することを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $S_n = \frac{z(1 - z^n)}{1 - z}$ で、$|z(1 - z^n)| \le 2$ である。</p>
+      <p>(b) $M = \frac{2}{|1 - z|}$ とする。$z^k = S_k - S_{k-1}$ を代入して、項をまとめ直すと、$m \lt n$ のとき、</p>
+      $$\sum_{k=m+1}^{n} \frac{z^k}{k} = \frac{S_n}{n} - \frac{S_m}{m + 1} + \sum_{k=m+1}^{n-1} S_k\left(\frac{1}{k} - \frac{1}{k + 1}\right)$$
+      <p>となる。$\frac{1}{k} - \frac{1}{k+1} \gt 0$ なので、右辺の絶対値は、次の値以下である。</p>
+      $$M\left(\frac{1}{n} + \frac{1}{m + 1} + \frac{1}{m + 1} - \frac{1}{n}\right) = \frac{2M}{m + 1}$$
+      <p>$m \to \infty$ のとき 0 に収束するので、部分和はコーシー列である。定理 1.9 (3) により、収束する。</p>
+      <p>
+        (c) $\theta$ が $2\pi$ の整数倍なら、すべての項が 0 である。そうでなければ、$z = e^{i\theta}$ として (b) を使い、虚部をとればよい。<span class="qed">∎</span>
+      </p>
+      <p>和を求めるには、「収束円の上の点で収束するなら、和は、円の内側から半径に沿って近づいた極限に等しい」というアーベルの定理を使う。問 6 で $r \to 1$ とすると、$0 \lt \theta \lt 2\pi$ のとき、(c) の和は $\frac{\pi - \theta}{2}$ になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（越えられない円）$f(z) = \displaystyle\sum_{n=0}^{\infty} z^{2^n} = z + z^2 + z^4 + z^8 + \cdots$ とする。</p>
+  <ol type="a">
+    <li>収束半径は 1 であることを示せ。</li>
+    <li>$r$ が 1 より小さい実数の範囲で 1 に近づくとき、$f(r) \to \infty$ であることを示せ。</li>
+    <li>$\zeta^{2^k} = 1$ となる自然数 $k$ があるとき、$r \to 1$（$r \lt 1$）で $|f(r\zeta)| \to \infty$ であることを示せ。</li>
+    <li>単位円の上のどの点についても、$f$ をその点を含む開集合まで連続に広げることはできないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 係数は 0 か 1 で、1 が無限に多く現れるので、$\limsup \sqrt[n]{|c_n|} = 1$ である。</p>
+      <p>
+        (b) $0 \lt r \lt 1$ では、項はすべて正である。どの自然数 $N$ についても $f(r) \ge \sum_{n=0}^{N} r^{2^n}$ で、右辺は $r \to 1$ のとき $N + 1$ に収束する。よって、$r$ が 1 に十分近ければ $f(r) \ge N$ である。</p>
+      <p>
+        (c) $n \ge k$ なら $\zeta^{2^n} = 1$ なので、$f(r\zeta) = \sum_{n=0}^{k-1} (r\zeta)^{2^n} + \sum_{n=k}^{\infty} r^{2^n}$ である。1 つめの和の絶対値は $k$ 以下である。2 つめの和は $f(r^{2^k})$ に等しく、(b) により $\infty$ に発散する。</p>
+      <p>
+        (d) (c) の $\zeta$ は、円周を $2^k$ 等分する点である。$k$ を大きくすれば、いくらでも細かくなるので、円周の上のどの点の近くにも、このような $\zeta$ がある。連続に広げられたなら、$\zeta$ の近くで有界になるはずで、(c) に反する。<span class="qed">∎</span>
+      </p>
+      <p>$\frac{1}{1 - z}$ の級数では、問題のある点は 1 だけで、円の外にも正則関数として広げられた。この $f$ では、円周全体が壁になっている。関数を広げることについては、第 14 章で考える。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>べき級数は、収束円の内側で絶対収束し、外側で発散する。収束半径は、$|c_n|$ だけから決まる。</li>
+    <li>べき級数の和は、収束円の内側で正則で、項ごとに何回でも微分できる。係数は $\frac{f^{(n)}(a)}{n!}$ である。</li>
+    <li>$\sin z$ と $\cos z$ は整関数である。恒等式と零点は実数のときと同じだが、虚軸の方向に限りなく大きくなる。</li>
+    <li>$\log z$ は無限に多くの値をもつ。0 のまわりを回れない領域で枝を選べば正則で、導関数は $\frac{1}{z}$ である。0 を囲む円を含む領域には、枝がない。</li>
+    <li>$z^\alpha = e^{\alpha\log z}$ の値は、$\alpha$ が整数なら 1 個、既約分数 $\frac{p}{q}$ なら $q$ 個、それ以外では無限個ある。</li>
+  </ul>
+</div>
+
+<p>
+  $\frac{1}{z}$ は、$\mathbb{C} \setminus \{0\}$ で正則なのに、そこには、微分して $\frac{1}{z}$ になる関数がない（定理 3.13 と定理 3.12 から分かる）。実数の連続関数は、積分すれば、必ず原始関数が得られた。複素数では、何が起きているのだろうか。次の章では、平面の曲線に沿う積分を定義し、原始関数があることと、積分が道によらないことの関係を調べる。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>D. Bal, "Leibniz, Bernoulli and the Logarithms of Negative Numbers". <a href="https://msuweb.montclair.edu/~bald/files/LeibBernLogs.pdf">msuweb.montclair.edu</a><span class="supports">1712 年 3 月から 1713 年 7 月までの 12 通の手紙、2 人の主張とその根拠、1745 年の出版。</span></li>
+  <li>L. Euler, "De la controverse entre Mrs. Leibnitz et Bernoulli sur les logarithmes des nombres negatifs et imaginaires" (E168), Euler Archive, University of the Pacific. <a href="https://scholarlycommons.pacific.edu/euler-works/168">scholarlycommons.pacific.edu</a><span class="supports">論文が 1747 年に書かれ、1751 年に出版されたこと。</span></li>
+  <li>"Hyperbolic functions", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Hyperbolic_functions">en.wikipedia.org</a><span class="supports">リッカティの 1757 年の導入と、1760 年代のランベルトによる整理と略号。</span></li>
+  <li>"Cauchy–Hadamard theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Cauchy%E2%80%93Hadamard_theorem">en.wikipedia.org</a><span class="supports">コーシーの 1821 年の発表、アダマールの 1888 年の再発見と 1892 年の学位論文。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Jacques Salomon Hadamard", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Hadamard/">mathshistory.st-andrews.ac.uk</a><span class="supports">1892 年の学位論文が、テイラー級数で定められた関数と特異点の一般論を扱うこと。</span></li>
+  <li>"Binomial series", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Binomial_series">en.wikipedia.org</a><span class="supports">アーベルの 1826 年の論文が収束の問題を論じたこと。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="02-derivative.html">第 2 章 複素微分</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 4 章 複素線積分（準備中）</span>
+  </div>
+</nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return (Math.round(v * 100) / 100 || 0).toFixed(2).replace("-", "−"); },
+  cpx: function (p) { var t = Math.round(p[1] * 100) / 100 || 0; return FX.num(p[0]) + (t < 0 ? " − " : " + ") + Math.abs(t).toFixed(2) + "i"; },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"/>'; },
+  dot: function (p, cls, r, extra) { return '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '"' + (extra || "") + "/>"; },
+  path: function (P) { return P.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(""); },
+  axes: function (x, y, w, h, cx, cy) { return '<rect class="panel" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" stroke-width="1"/>' + FX.line(x, cy, x + w, cy, "line-muted", 0.9) + FX.line(cx, y, cx, y + h, "line-muted", 0.9); }
+};
+
+/* ---- 図 3.1: 0 のまわりを回る ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, PI = Math.PI;
+  function draw() {
+    var k = $("mono-f").value, d = +$("mono-t").value, t = d * PI / 180, m = k === "A" ? 2 : 3, g, i, P = [], Q = [], n = Math.max(1, Math.round(d / 5)), f, a, v, turns = d / 360;
+    var X = function (r, a) { return [140 + 88 * r * Math.cos(a), 145 - 88 * r * Math.sin(a)]; };
+    if (k === "C") f = function (a) { return [440, 255 - 11.5 * a]; };
+    else f = function (a) { return [440 + 88 * Math.cos(a / m), 145 - 88 * Math.sin(a / m)]; };
+    g = FX.axes(20, 25, 240, 240, 140, 145) + FX.axes(320, 25, 240, 240, 440, k === "C" ? 255 : 145);
+    g += '<circle class="line-muted" cx="140" cy="145" r="88" stroke-width="1" stroke-dasharray="3 4"/>';
+    if (k !== "C") g += '<circle class="line-muted" cx="440" cy="145" r="88" stroke-width="1" stroke-dasharray="3 4"/>';
+    for (i = 0; i <= n; i++) { a = t * i / n; P.push(X(1 + 0.055 * (a - t) / PI, a)); Q.push(f(a)); }
+    g += '<path class="c1" fill="none" stroke-width="2.4" d="' + FX.path(P) + '"/><path class="c2" fill="none" stroke-width="3" d="' + FX.path(Q) + '"/>';
+    if (k === "C") {
+      for (i = 0; i <= 3; i++) g += FX.line(434, 255 - 23 * PI * i, 446, 255 - 23 * PI * i, "line-muted", 1.2) + FX.text(425, 260 - 23 * PI * i, i ? (2 * i) + "πi" : "0", 13, "end");
+      for (i = -3; i <= 3; i++) if (i && t + 2 * PI * i >= -0.5 && t + 2 * PI * i <= 6.3 * PI) g += FX.dot(f(t + 2 * PI * i), "f2", 4.5, ' style="opacity:.35"');
+    } else for (i = 1; i < m; i++) g += FX.dot(f(t + 2 * PI * i), "f2", 5, ' style="opacity:.35"');
+    g += FX.dot(X(1, t), "f1", 6) + FX.dot(f(t), "f2", 6.5) + FX.dot([140, 145], "line", 3, ' style="fill:var(--bg)"');
+    if (k !== "C") g += FX.text(536, 162, "1", 13) + FX.text(340, 162, "−1", 13);
+    g += FX.text(238, 162, "1", 13) + FX.text(140, 288, "z", 15) + FX.text(440, 288, k === "A" ? "w（2 乗すると z）" : k === "B" ? "w（3 乗すると z）" : "w（exp w = z）", 14);
+    $("mono-svg").innerHTML = g;
+    $("mono-t-out").textContent = d + "°";
+    v = k === "C" ? [0, t] : [Math.cos(t / m), Math.sin(t / m)];
+    a = "z = " + FX.cpx([Math.cos(t), Math.sin(t)]) + "、w = " + FX.cpx(v) + "。";
+    if (d && d % 360 === 0) a = turns + " 周して、z は 1 に戻った。w = " + FX.cpx(v) + " で、" + (k !== "C" && turns % m === 0 ? "w も出発点の 1 に戻っている。" : k === "C" ? "出発点の 0 には戻らない。" : "出発点の 1 には戻らない。");
+    $("mono-verdict").textContent = a;
+  }
+  $("mono-f").addEventListener("change", draw);
+  $("mono-t").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 3.2: 級数の部分和 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, N = 400, U = 62;
+  function draw() {
+    var q = +$("ser-f").value, r = $("ser-r").value / 100, d = +$("ser-t").value, t = d * Math.PI / 180, x = q ? 0 : 1, y = 0, P = [[0, 0]], k, m, g, msg;
+    var X = function (p) { return [240 + U * p[0], 190 - U * p[1]]; };
+    if (!q) P.push([1, 0]);
+    for (k = 1; k <= N; k++) {
+      m = Math.pow(r, k) / Math.pow(k, q);
+      x += m * Math.cos(k * t); y += m * Math.sin(k * t);
+      P.push([x, y]);
+      if (Math.abs(x) > 50 || Math.abs(y) > 50) break;
+    }
+    g = FX.axes(20, 10, 560, 300, 240, 190);
+    /* 枠の外は、入れ子の svg で切り取る */
+    g += '<svg x="20" y="10" width="560" height="300" viewBox="20 10 560 300"><path class="c1" fill="none" stroke-width="1.6" stroke-linejoin="round" d="' + FX.path(P.map(X)) + '"/>';
+    for (k = 1; k < Math.min(P.length, 26); k++) g += FX.dot(X(P[k]), "f1", 2.6);
+    if (r < 1 || (r === 1 && q)) g += FX.dot(X(P[P.length - 1]), "f2", 5.5);
+    g += "</svg>" + FX.text(229, 206, "0", 13) + FX.text(240 + U, 207, "1", 13) + FX.line(240 + U, 186, 240 + U, 194, "line-muted", 1.2);
+    $("ser-svg").innerHTML = g;
+    $("ser-r-out").textContent = r.toFixed(2);
+    $("ser-t-out").textContent = d + "°";
+    if (r > 1) msg = "r が 1 より大きいので、項が限りなく大きくなり、発散する。";
+    else if (r < 1) msg = "絶対収束する。茶色の点は、" + N + " 番目の項までの和 " + FX.cpx([x, y]) + " である。";
+    else msg = q === 0 ? "収束円の上では、歩幅がいつも 1 なので、発散する。" : q === 1 ? "収束円の上の点である。歩幅は 0 に近づき、向きを変えながら、ゆっくり収束する。絶対収束はしない。" : "収束円の上の点だが、絶対収束する。";
+    $("ser-verdict").textContent = msg;
+  }
+  $("ser-f").addEventListener("change", draw);
+  ["ser-r", "ser-t"].forEach(function (i) { $(i).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -698,7 +698,7 @@ $$f(z_0 + h) = f(z_0) + \frac{\partial f}{\partial z}h + \frac{\partial f}{\part
   </div>
   <div class="next">
     <small>次の章</small>
-    <span class="pending">第 3 章 べき級数と初等関数（準備中）</span>
+    <a href="03-power-series.html">第 3 章 べき級数と初等関数</a>
   </div>
 </nav>
 <!-- site:footer (tools/site.py が生成。手で編集しない) -->
@@ -755,7 +755,7 @@ var FX = {
     $("quo-svg").innerHTML = g;
     $("quo-t-out").textContent = d + "°";
     $("quo-r-out").textContent = r.toFixed(2);
-    $("quo-verdict").textContent = "差の商は " + FX.cpx(v) + "。" + (q.d ? "|h| を小さくすると、どの向きからでも f′(z₀) = " + FX.cpx(q.d) + "（黒い点）に近づく。" : "向きを変えると値が変わり、|h| を小さくしても 1 点に縮まない。");
+    $("quo-verdict").textContent = "差の商は " + FX.cpx(v) + "。" + (q.d ? "|h| を小さくすると、どの向きからでも f′(z₀) = " + FX.cpx(q.d) + "（小さい点）に近づく。" : "向きを変えると値が変わり、|h| を小さくしても 1 点に縮まない。");
   }
   ["quo-t", "quo-r"].forEach(function (i) { $(i).addEventListener("input", draw); });
   $("quo-f").addEventListener("change", draw);
