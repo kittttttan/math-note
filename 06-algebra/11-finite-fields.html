@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第11章 分解体と有限体 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="要素がちょうど 8 個の体はある。9 個の体もある。しかし、6 個の体も 10 個の体もない。では、何個ならあるのか。同じ個数の体は、何種類あるのか。答えは驚くほど簡単で、しかも完全である。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/11-finite-fields.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第11章 分解体と有限体 | 数学ノート">
+<meta property="og:description" content="要素がちょうど 8 個の体はある。9 個の体もある。しかし、6 個の体も 10 個の体もない。では、何個ならあるのか。同じ個数の体は、何種類あるのか。答えは驚くほど簡単で、しかも完全である。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/11-finite-fields.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #size-svg,
+  #aut-svg,
+  #orb-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  .widget .slide {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .widget .slide input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 要素が何個の体があるか</a></li>
+  <li><a href="#history">2 歴史: 有限の体の発見と分類</a></li>
+  <li><a href="#splitting">3 分解体</a></li>
+  <li><a href="#extend">4 同型写像を延ばす</a></li>
+  <li><a href="#separable">5 標数と重根</a></li>
+  <li><a href="#finite">6 有限体の分類</a></li>
+  <li><a href="#frobenius">7 フロベニウス写像と既約多項式</a></li>
+  <li><a href="#pitfalls">8 よくある誤解と反例</a></li>
+  <li><a href="#exercises">9 演習</a></li>
+  <li><a href="#summary">10 まとめ</a></li>
+  <li><a href="#refs">11 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 11 章</p>
+  <h1>分解体と有限体</h1>
+  <p class="subtitle">根がすべてそろう体を作り、有限の体を数え上げる</p>
+  <p class="lead">
+    要素がちょうど 8 個の体はある。9 個の体もある。しかし、6 個の体も 10 個の体もない。では、何個ならあるのか。同じ個数の体は、何種類あるのか。答えは驚くほど簡単で、しかも完全である。鍵になるのは、多項式の根をすべて含む最小の体、分解体である。分解体を調べると、同じ多項式の根どうしは、もとの体からは区別がつかないことも分かる。この見方が、次の章のガロア理論の出発点になる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>分解体の意味を説明し、簡単な多項式の分解体とその次数を求められる</li>
+      <li>共役な根を移し合う同型写像を作り、分解体がただ 1 つに決まることを証明できる</li>
+      <li>形式的な微分を使って、重根があるかどうかを判定できる</li>
+      <li>要素が有限個の体をすべて挙げ、その部分体を求められる</li>
+      <li>フロベニウス写像を使って、有限体の要素の最小多項式を求められる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 要素が何個の体があるか</h2>
+
+<p>
+  素数 $p$ について、$\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$ は要素が $p$ 個の体である。第 8 章では、既約多項式で割った余りを使って、4 個、8 個、9 個の体を作った。一方、$\mathbb{Z}/6\mathbb{Z}$ は体でない。別の方法なら、6 個の要素に、体になるような足し算と掛け算を決められるだろうか。</p>
+
+<div class="widget" id="size">
+  <p class="widget-title"><span class="tag">図 11.1 操作できます</span>体になれる個数</p>
+  <p class="note">色のついた数が、体の要素の個数になれる数である。数を選んで、素因数分解と見比べよう。</p>
+  <div class="row">
+    <label class="slide">個数 <input type="range" id="size-n" min="1" max="64" value="8"><b id="size-nv">8</b></label>
+  </div>
+  <svg id="size-svg" viewBox="0 0 600 170" role="img" aria-label="1 から 64 までの数のうち、体の要素の個数になれるもの"></svg>
+  <p class="verdict" id="size-verdict" role="status"></p>
+</div>
+
+<p>
+  色がつくのは、素数の累乗だけのようである。素数の累乗でない個数の体がないことは、第 10 章の「体をベクトル空間とみる」考えから、すぐに分かる（定理 11.9）。難しいのは、残りの 2 つの問いである。</p>
+<ul>
+  <li><strong>どの素数の累乗についても、体はあるのか。</strong>32 個の体を作るには、$\mathbb{F}_2$ の上の 5 次の既約多項式がいる。どの次数にも既約多項式があると、なぜいえるのか。</li>
+  <li><strong>同じ個数の体は、どれも同型なのか。</strong>$x^3 + x + 1$ と $x^3 + x^2 + 1$ は、どちらも $\mathbb{F}_2$ の上で既約である。この 2 つから作った 8 個の体は、同じものなのか。</li>
+</ul>
+<p>どちらの問いも、ある 1 つの多項式の根をすべて集めることで解決する。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 有限の体の発見と分類</h2>
+
+<ol class="timeline">
+  <li>
+    <time>18 世紀末</time>
+    ガウスが、のちにガロアが発表する有限体の結果を、すでに見つけていた。しかし発表せず、その仕事が知られたのは、没後のことだった。</li>
+  <li>
+    <time>1830 年</time>
+    ガロアが、整数論の論文で、有限体の考えを初めて述べる。有限体は、彼にちなんで<strong>ガロア体</strong>とも呼ばれる。</li>
+  <li>
+    <time>1893 年</time>
+    ムーアが、有限体の分類定理を初めて証明する。要素の個数は素数の累乗で、個数が同じ有限体はすべて同型である。</li>
+  <li>
+    <time>1910 年</time>
+    シュタイニッツが、『体の代数的理論』を発表する。素体や、分離的な要素の考えを導入し、どの体も、代数的に閉じた体に含まれることを証明した。</li>
+  <li>
+    <time>2001 年</time>
+    アメリカの標準の暗号方式として、AES が採用される。その計算の大部分は、要素が 256 個の体で行われる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>1830 年のガロア</p>
+  <p>
+    1830 年は、ガロアにとって実りの多い年だった。2 月には、方程式が累乗根で解ける条件についての論文をフランスの科学アカデミーに提出し、この年のうちに 3 つの論文を発表した。有限体は、そのうちの 1 つに現れる。体という言葉も、抽象的な体の定義も、まだなかった時代のことである。</p>
+  <p>
+    ガロアは 2 年後の 1832 年 5 月 31 日に亡くなった。方程式についての論文は、1846 年になって、リウヴィルの雑誌で発表された。ムーアが有限体の分類を示したのは、有限体の考えが生まれてから、60 年あまりあとのことである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="splitting"><span class="sec-no">3</span>分解体</h2>
+
+<p>定理 8.21 により、どんな多項式も、体を大きくすれば 1 次式の積に分解できる。その中で、むだのない体に名前をつける。</p>
+
+<div class="box def" id="def-splitting">
+  <p class="box-title"><span class="box-kind">定義 11.1</span>分解体</p>
+  <p>$K$ を体、$f \in K[x]$ を 1 次以上の多項式とする。$K$ の拡大体 $L$ が次の 2 つを満たすとき、$L$ を $f$ の $K$ の上の<span class="term">分解体</span>という。</p>
+  <ul>
+    <li>$f$ は、$L[x]$ で 1 次式の積 $c(x - \alpha_1)\cdots(x - \alpha_n)$ に分解される。</li>
+    <li>$L = K(\alpha_1, \dots, \alpha_n)$ である。</li>
+  </ul>
+</div>
+
+<div class="box ex" id="ex-splitting">
+  <p class="box-title"><span class="box-kind">例 11.2</span>$\mathbb{Q}$ の上の分解体</p>
+  <ul>
+    <li>$x^2 - 2$ の分解体は $\mathbb{Q}(\sqrt{2})$ である。根の 1 つを加えると、もう 1 つの根 $-\sqrt{2}$ もついてくる。</li>
+    <li>$x^3 - 2$ の根は、$\omega = \frac{-1 + \sqrt{3}i}{2}$ として、$\sqrt[3]{2}, \omega\sqrt[3]{2}, \omega^2\sqrt[3]{2}$ である。$\mathbb{Q}(\sqrt[3]{2})$ は実数しか含まないので、分解体ではない。分解体は $\mathbb{Q}(\sqrt[3]{2}, \omega)$ である。$\omega$ は $\mathbb{Q}(\sqrt[3]{2})$ に属さず、$x^2 + x + 1$ の根なので、次数は $3 \cdot 2 = 6$ である。</li>
+    <li>$x^n - 1$ の分解体は、$\zeta_n = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$ として、$\mathbb{Q}(\zeta_n)$ である。ほかの根は、すべて $\zeta_n$ の累乗である。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 640 310" width="640" role="img" aria-label="x の 3 乗 − 2 の分解体の中にある体の図"><rect class="panel" x="1" y="1" width="638" height="308" stroke-width="1"/><line class="line" x1="320" y1="272" x2="95" y2="190" stroke-width="1.6"/><line class="line" x1="95" y1="190" x2="320" y2="40" stroke-width="1.6"/><text x="195" y="250" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><text x="190" y="112" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">3</text><line class="line" x1="320" y1="272" x2="292" y2="130" stroke-width="1.6"/><line class="line" x1="292" y1="130" x2="320" y2="40" stroke-width="1.6"/><line class="line" x1="320" y1="272" x2="422" y2="130" stroke-width="1.6"/><line class="line" x1="422" y1="130" x2="320" y2="40" stroke-width="1.6"/><line class="line" x1="320" y1="272" x2="552" y2="130" stroke-width="1.6"/><line class="line" x1="552" y1="130" x2="320" y2="40" stroke-width="1.6"/><text x="290" y="206" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">3</text><text x="386" y="206" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">3</text><text x="462" y="206" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">3</text><text x="294" y="88" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><text x="386" y="92" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><text x="462" y="88" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><rect x="255" y="22" width="130" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="255" y="22" width="130" height="36" rx="8" stroke-width="1.8" style="fill:var(--shade)"/><text x="320" y="46" font-size="16" text-anchor="middle">ℚ(∛2, ω)</text><rect x="290" y="254" width="60" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="290" y="254" width="60" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="320" y="278" font-size="16" text-anchor="middle">ℚ</text><rect x="53" y="172" width="84" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="53" y="172" width="84" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="95" y="196" font-size="16" text-anchor="middle">ℚ(ω)</text><rect x="237" y="112" width="110" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="237" y="112" width="110" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="292" y="136" font-size="16" text-anchor="middle">ℚ(∛2)</text><rect x="367" y="112" width="110" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="367" y="112" width="110" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="422" y="136" font-size="16" text-anchor="middle">ℚ(ω∛2)</text><rect x="497" y="112" width="110" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="497" y="112" width="110" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="552" y="136" font-size="16" text-anchor="middle">ℚ(ω²∛2)</text></svg></div>
+  <figcaption>
+    <b>図 11.2</b>$x^3 - 2$ の分解体と、その中にある体。線の横の数は次数である。根を 1 つだけ加えた 3 つの体は、互いに同型だが、$\mathbb{C}$ の部分集合としては異なる。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-exist">
+  <p class="box-title"><span class="box-kind">定理 11.3</span>分解体の存在</p>
+  <p>$K$ を体とし、$f \in K[x]$ の次数を $n \ge 1$ とする。$f$ の $K$ の上の分解体 $L$ があり、$[L : K] \le n!$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定理 8.21 の体の中で、$K$ に $f$ の根をすべて添加すればよい。次数は、根を 1 つずつ加えて数える。$\alpha_1$ の最小多項式は $f$ の約数なので、$[K(\alpha_1) : K] \le n$ である。$K(\alpha_1)[x]$ で $f = (x - \alpha_1)g$ と書けて、残りの根は $n - 1$ 次の多項式 $g$ の根である。したがって、次の根を加えたときの次数は $n - 1$ 以下である。これを続けて、連鎖律を使えば、$[L : K] \le n(n-1)\cdots 1 = n!$ となる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="extend"><span class="sec-no">4</span>同型写像を延ばす</h2>
+
+<p>
+  分解体は、作り方によって違うものになるのだろうか。根を加える順序や、途中で選ぶ既約因子は、いろいろある。それでも結果は同じになる。そのことを示すために、小さい体の同型写像を、大きい体に 1 段ずつ延ばしていく。</p>
+<p>
+  体の同型写像 $\sigma : K \to K'$ と $f = \sum a_ix^i \in K[x]$ について、係数を $\sigma$ で移した多項式 $\sum \sigma(a_i)x^i \in K'[x]$ を $f^\sigma$ と書く。$f \mapsto f^\sigma$ は環の同型写像 $K[x] \to K'[x]$ なので、因数分解も既約性も、そのまま移る。$K \subset L$, $K' \subset L'$ で、同型写像 $\tau : L \to L'$ が $K$ の上で $\sigma$ に一致するとき、$\tau$ は $\sigma$ の<span class="term">延長</span>であるという。</p>
+
+<div class="box thm" id="thm-step">
+  <p class="box-title"><span class="box-kind">定理 11.4</span>1 段の延長</p>
+  <p>$\sigma : K \to K'$ を体の同型写像、$p \in K[x]$ を既約多項式とする。$\alpha$ を、$K$ のある拡大体の中の $p$ の根、$\alpha'$ を、$K'$ のある拡大体の中の $p^\sigma$ の根とする。このとき、$\sigma$ の延長 $K(\alpha) \to K'(\alpha')$ で、$\alpha$ を $\alpha'$ に移すものが、ただ 1 つある。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定数倍は結果に影響しないので、$p$ はモニックとしてよい。$p$ は $\alpha$ の、$p^\sigma$ は $\alpha'$ の最小多項式である。同型写像 $K[x] \to K'[x]$ は、イデアル $(p)$ を $(p^\sigma)$ に移すので、定理 10.3 (3) により、次の同型写像がつながる。</p>
+  $$K(\alpha) \cong K[x]/(p) \cong K'[x]/(p^\sigma) \cong K'(\alpha')$$
+  <p>
+    $\alpha$ は $[x]$ を経て $\alpha'$ に移り、$K$ の要素は $\sigma$ で移る。$K(\alpha)$ の要素は、$K$ の係数の $\alpha$ の多項式なので、延長はこれだけである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>$K = K'$ で、$\sigma$ が恒等写像のときが、とくに大切である。既約多項式 $p$ の 2 つの根 $\alpha, \beta$ について、$K(\alpha) \cong K(\beta)$ となる。<strong>$K$ の係数の式だけを使っている限り、$\alpha$ と $\beta$ は区別がつかない。</strong></p>
+
+<div class="box thm" id="thm-unique">
+  <p class="box-title"><span class="box-kind">定理 11.5</span>分解体の一意性</p>
+  <p>$\sigma : K \to K'$ を体の同型写像とし、$L$ を $f \in K[x]$ の $K$ の上の分解体、$L'$ を $f^\sigma$ の $K'$ の上の分解体とする。このとき、$\sigma$ の延長となる同型写像 $L \to L'$ がある。とくに、$f$ の $K$ の上の分解体は、$K$ の要素を動かさない同型を除いて、ただ 1 つである。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$[L : K]$ についての帰納法で示す。$f$ が $K[x]$ で 1 次式の積に分解されるなら、$f^\sigma$ も $K'[x]$ で分解されるので、$L = K$, $L' = K'$ で、$\sigma$ 自身が求めるものである。$[L : K] = 1$ の場合は、これにあたる。</p>
+  <p>
+    そうでないとき、$f$ は 2 次以上の既約因子 $p$ をもつ。$f$ は $L$ で分解されるので、$L$ は $p$ の根 $\alpha$ を含む。同じように、$L'$ は $p^\sigma$ の根 $\alpha'$ を含む。定理 11.4 により、$\sigma$ の延長 $\sigma_1 : K(\alpha) \to K'(\alpha')$ がある。$L$ は $K(\alpha)$ の上でも $f$ の分解体で、$L'$ は $K'(\alpha')$ の上でも $f^\sigma$ の分解体である。$[L : K(\alpha)] \lt [L : K]$ なので、帰納法の仮定により、$\sigma_1$ は $L \to L'$ に延びる。最後の主張は、$\sigma$ を恒等写像にとればよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $L$ からそれ自身への体の同型写像を、$L$ の<span class="term">自己同型写像</span>という。今の定理から、分解体のもつ 2 つの重要な性質が出てくる。</p>
+
+<div class="box thm" id="thm-normal">
+  <p class="box-title"><span class="box-kind">定理 11.6</span>分解体と共役な根</p>
+  <p>$L$ を、ある $f \in K[x]$ の $K$ の上の分解体とし、$p \in K[x]$ を既約多項式とする。</p>
+  <ul>
+    <li>(1) $\alpha, \beta \in L$ がどちらも $p$ の根なら、$K$ の要素を動かさない $L$ の自己同型写像で、$\alpha$ を $\beta$ に移すものがある。</li>
+    <li>(2) $L$ が $p$ の根を 1 つでも含めば、$p$ は $L[x]$ で 1 次式の積に分解される。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 定理 11.4 により、$K$ を動かさない同型写像 $K(\alpha) \to K(\beta)$ で、$\alpha$ を $\beta$ に移すものがある。$L$ は、$K(\alpha)$ の上でも $K(\beta)$ の上でも $f$ の分解体なので、定理 11.5 により、これは $L \to L$ に延びる。</p>
+  <p>
+    (2) $\alpha \in L$ を $p$ の根とし、$L$ を含む体で $p$ が分解されるものをとって、その中の $p$ の根を $\beta$ とする。$\beta \in L$ を示せばよい。同型写像 $K(\alpha) \to K(\beta)$ を考える。$L$ は $K(\alpha)$ の上の $f$ の分解体で、$L(\beta)$ は $K(\beta)$ の上の $f$ の分解体である。よって、同型写像 $L \to L(\beta)$ に延び、$[L : K(\alpha)] = [L(\beta) : K(\beta)]$ である。$[K(\alpha) : K] = [K(\beta) : K]$ なので、連鎖律により、$[L : K] = [L(\beta) : K]$ である。$L \subset L(\beta)$ なので、$L(\beta) = L$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  同じ既約多項式の根どうしを、$K$ の上で<span class="term">共役</span>であるという。$a + bi$ と $a - bi$ の関係を、一般の多項式に広げたものである。(2) は、分解体が、共役な要素を「全部含むか、1 つも含まないか」のどちらかであることをいう。$\mathbb{Q}(\sqrt[3]{2})$ は $x^3 - 2$ の根を 1 つだけ含むので、どんな多項式の分解体でもない。</p>
+
+<div class="box ex" id="ex-auto">
+  <p class="box-title"><span class="box-kind">例 11.7</span>$\mathbb{Q}(\sqrt[3]{2}, \omega)$ の自己同型写像</p>
+  <p>
+    $L = \mathbb{Q}(\sqrt[3]{2}, \omega)$ とする。$L$ の自己同型写像は 1 を動かさないので、$\mathbb{Q}$ の要素も動かさない。$\sqrt[3]{2}$ の行き先は $x^3 - 2$ の 3 つの根のどれか、$\omega$ の行き先は $x^2 + x + 1$ の根 $\omega, \omega^2$ のどちらかである。$3 \times 2 = 6$ 通りの組み合わせは、どれも実現する。まず $\sqrt[3]{2}$ の行き先を決めて定理 11.4 を使い、次に、$\mathbb{Q}(\sqrt[3]{2})$ の上で既約な $x^2 + x + 1$ について、もう一度使えばよい。6 つの自己同型写像は、3 つの根の $3! = 6$ 通りの並べ替えを、すべて引き起こす。</p>
+</div>
+
+<div class="widget" id="aut">
+  <p class="widget-title"><span class="tag">図 11.3 操作できます</span>根の入れ替え</p>
+  <p class="note">$\sqrt[3]{2}$ と $\omega$ の行き先を選ぶと、$x^3 - 2$ の 3 つの根の移り方が決まる。</p>
+  <div class="row">
+    <label for="aut-a">∛2 の行き先</label>
+    <select id="aut-a">
+      <option value="0">∛2</option>
+      <option value="1" selected>ω∛2</option>
+      <option value="2">ω²∛2</option>
+    </select>
+    <label for="aut-w">ω の行き先</label>
+    <select id="aut-w">
+      <option value="1">ω</option>
+      <option value="-1">ω²</option>
+    </select>
+  </div>
+  <svg id="aut-svg" viewBox="0 0 600 320" role="img" aria-label="3 つの根を頂点とする正三角形と、根の移り方を表す矢印"></svg>
+  <p class="verdict" id="aut-verdict" role="status"></p>
+</div>
+
+<p>
+  120° の回転のように見えるものもあるが、平面の回転がそのまま体の写像になるわけではない。たとえば、$\omega$ を掛ける写像は 1 を動かすので、体の自己同型写像ではない。移り合うのは、あくまで根の間の関係式である。</p>
+
+<p>第 10 章の問 9 では、$x^4 + x + 1$ の根のうち、少なくとも 1 つは作図できないことを示した。共役な根が区別できないことを使うと、結論を強められる。</p>
+
+<div class="box thm" id="thm-conj-construct">
+  <p class="box-title"><span class="box-kind">定理 11.8</span>作図と共役</p>
+  <p>$\alpha, \beta \in \mathbb{C}$ が、$\mathbb{Q}$ の上の同じ既約多項式の根であるとする。$\alpha$ が作図できれば、$\beta$ も作図できる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定理 10.10 により、$\mathbb{Q} = K_0 \subset K_1 \subset \dots \subset K_m$ で、$[K_{i+1} : K_i] = 2$, $\alpha \in K_m$ となるものがある。$K_{i+1}$ は $K_i$ に 1 つの要素 $c_{i+1}$ を加えた体なので、$K_m = \mathbb{Q}(c_1, \dots, c_m)$ である。$\alpha, c_1, \dots, c_m$ の最小多項式の積を $f$ とし、$f$ の $\mathbb{C}$ の中の分解体を $L$ とすると、$L$ は $K_m$ と $\beta$ を含む。定理 11.6 (1) により、$L$ の自己同型写像 $\sigma$ で、$\sigma(\alpha) = \beta$ となるものがある。体の列 $\mathbb{Q} = \sigma(K_0) \subset \sigma(K_1) \subset \dots \subset \sigma(K_m)$ の次数もすべて 2 で、$\beta \in \sigma(K_m)$ である。よって、$\beta$ は作図できる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>したがって、$x^4 + x + 1$ の 4 つの根は、どれも作図できない。</p>
+
+<!-- ================================================================ -->
+<h2 id="separable"><span class="sec-no">5</span>標数と重根</h2>
+
+<p>有限体に進むために、体の中で 1 を繰り返し足すと何が起こるかを調べておく。</p>
+
+<div class="box thm" id="thm-char">
+  <p class="box-title"><span class="box-kind">定理と定義 11.9</span>標数、素体</p>
+  <p>$K$ を体とし、環の準同型写像 $\mathbb{Z} \to K$, $n \mapsto n \cdot 1$ の核を $(m)$（$m \ge 0$）とする。</p>
+  <ul>
+    <li>(1) $m$ は 0 か素数である。$m$ を $K$ の<span class="term">標数</span>という。</li>
+    <li>(2) $K$ は、標数が 0 なら $\mathbb{Q}$ と同型な部分体を、素数 $p$ なら $\mathbb{F}_p$ と同型な部分体を含む。これは $K$ の最小の部分体で、<span class="term">素体</span>という。</li>
+    <li>(3) $K$ の要素が有限個なら、標数は素数 $p$ で、要素の個数は $p^n$（$n = [K : \mathbb{F}_p]$）である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $\mathbb{Z}/(m)$ は $K$ の部分環と同型なので、整域である。よって $(m)$ は素イデアルで、$m$ は 0 か素数である。(2) $m = p$ なら、像が $\mathbb{F}_p$ と同型な体である。$m = 0$ なら、$K$ は $\mathbb{Z}$ を含むので、その分数の全体 $\mathbb{Q}$ も含む。どの部分体も 1 を含むので、これらを含む。(3) 有限なら $\mathbb{Q}$ を含まないので、標数は素数 $p$ である。$K$ は $\mathbb{F}_p$ 上の有限次元のベクトル空間で、基底の $n$ 個の係数の選び方は $p^n$ 通りである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>これで、要素が 6 個や 10 個の体がないことが分かった。標数 $p$ の体では、高校で「してはいけない」と教わる計算が、正しくなる。</p>
+
+<div class="box thm" id="thm-frob">
+  <p class="box-title"><span class="box-kind">定理と定義 11.10</span>フロベニウス写像</p>
+  <p>$K$ を標数 $p \gt 0$ の体とする。$\varphi(a) = a^p$ で決まる写像 $\varphi : K \to K$ は、単射な準同型写像である。とくに $(a + b)^p = a^p + b^p$ が成り立つ。$K$ が有限体なら、$\varphi$ は $K$ の自己同型写像である。$\varphi$ を<span class="term">フロベニウス写像</span>という。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$(ab)^p = a^pb^p$ と $1^p = 1$ は明らかである。二項係数 $\binom{p}{k} = \frac{p!}{k!(p-k)!}$ は、$1 \le k \le p - 1$ のとき、分子だけが $p$ で割り切れるので、$p$ の倍数である。よって、$(a + b)^p$ の展開の途中の項は、$K$ ではすべて 0 になる。体からの準同型写像は単射で、有限集合からそれ自身への単射は全射である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>次に、重根の問題を扱う。微分積分では、グラフが $x$ 軸に接する点で $f = f' = 0$ になる。極限のない体でも、微分の公式だけを借りてくれば、同じことができる。</p>
+
+<div class="box def" id="def-separable">
+  <p class="box-title"><span class="box-kind">定義 11.11</span>形式的な微分、分離的</p>
+  <ul>
+    <li>$f = \sum_{i=0}^{n} a_ix^i \in K[x]$ に対して、$f' = \sum_{i=1}^{n} ia_ix^{i-1}$ を、$f$ の<span class="term">形式的な微分</span>という。$(f + g)' = f' + g'$, $(fg)' = f'g + fg'$ が成り立つ。</li>
+    <li>$f$ が分解体の中で重根をもたないとき、$f$ は<span class="term">分離的</span>であるという。</li>
+    <li>$K$ の上で代数的な要素の最小多項式が分離的であるとき、その要素は $K$ の上で分離的であるという。有限次拡大 $L/K$ のすべての要素が分離的であるとき、$L/K$ を<span class="term">分離拡大</span>という。</li>
+  </ul>
+</div>
+
+<p>積の公式は、両辺が $f$ についても $g$ についても和を保つので、$f = x^i$, $g = x^j$ の場合だけ確かめればよい。</p>
+
+<div class="box thm" id="thm-multiple">
+  <p class="box-title"><span class="box-kind">定理 11.12</span>重根の判定</p>
+  <p>$f \in K[x]$ を 1 次以上の多項式とする。$f$ が分離的であることは、$K[x]$ で $f$ と $f'$ の最大公約元が 1 であることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>分解体で、$\alpha$ を $f$ の根とし、$f = (x - \alpha)g$ と書く。$f' = g + (x - \alpha)g'$ なので、$f'(\alpha) = g(\alpha)$ である。よって、$\alpha$ が重根であることは、$f'(\alpha) = 0$ と同値である。つまり、重根とは、$f$ と $f'$ の共通の根のことである。最大公約元が 1 なら、$uf + vf' = 1$ となる $u, v \in K[x]$ があるので、共通の根はない。最大公約元 $d$ が 1 次以上なら、$d$ は $f$ の約数なので分解体の中に根をもち、それは $f$ と $f'$ の共通の根である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>最大公約元は、互除法で求められる。<strong>根を 1 つも求めずに、重根があるかどうかが分かる</strong>のである。</p>
+
+<div class="box thm" id="thm-perfect">
+  <p class="box-title"><span class="box-kind">定理 11.13</span>既約多項式の重根</p>
+  <ul>
+    <li>(1) 既約多項式 $p \in K[x]$ が分離的でないことは、$p' = 0$ と同値である。</li>
+    <li>(2) $K$ の標数が 0 であるか、$K$ が有限体なら、$K$ の上の既約多項式はすべて分離的である。したがって、$K$ の有限次拡大は、すべて分離拡大である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $p$ は既約なので、$p$ と $p'$ の最大公約元は、1 か（定数倍を除いて）$p$ である。$p' \ne 0$ なら、$p'$ の次数は $p$ より小さいので、$p$ で割り切れない。よって最大公約元は 1 である。$p' = 0$ なら、最大公約元は $p$ である。</p>
+  <p>
+    (2) $p$ の次数を $n \ge 1$、最高次の係数を $a \ne 0$ とする。標数が 0 なら、$p'$ の $n - 1$ 次の係数 $na$ は 0 でないので、$p' \ne 0$ である。$K$ が標数 $\ell$ の有限体で、$p' = 0$ だとする。$p = \sum a_ix^i$ で $ia_i = 0$ なので、$\ell$ で割り切れない $i$ について $a_i = 0$ である。よって、$p = \sum_j b_jx^{\ell j}$ と書ける。有限体のフロベニウス写像は全射なので、$b_j = c_j^{\ell}$ となる $c_j \in K$ がある。すると、$p = \sum_j (c_jx^j)^{\ell} = \left(\sum_j c_jx^j\right)^{\ell}$ となり、$p$ が既約であることに反する。最後の等号は、標数 $\ell$ の環 $K[x]$ でも、定理 11.10 と同じ計算ができることによる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-insep">
+  <p class="box-title"><span class="box-kind">例 11.14</span>分離的でない既約多項式</p>
+  <p>
+    $s$ を文字とし、$K = \mathbb{F}_p(s)$ とする。標数 $p$ の、無限個の要素をもつ体である。$f = x^p - s$ の、分解体の中の根の 1 つを $r$ とすると、$r^p = s$ なので、次のようになる。</p>
+  $$x^p - s = x^p - r^p = (x - r)^p$$
+  <p>
+    $r$ は $K$ に属さない。$r = \frac{g}{h}$（$g, h \in \mathbb{F}_p[s]$）だとすると $g^p = sh^p$ だが、$s$ についての次数は、左辺が $p$ の倍数、右辺が $p$ の倍数に 1 を足したもので、一致しない。$f$ が可約なら、モニックな約数 $(x - r)^k$（$1 \le k \le p - 1$）が $K[x]$ に属する。その $x^{k-1}$ の係数 $-kr$ は $K$ に属し、$k$ は $K$ で 0 でないので、$r \in K$ となって矛盾する。よって、$f$ は既約である。$p$ 次の既約多項式なのに、根は 1 つしかない。$f' = px^{p-1} = 0$ である。</p>
+</div>
+
+<p>
+  第 12 章以降で使うのは、標数 0 の体と有限体がほとんどなので、分離的でない場合の心配は、ほぼいらない。分離性が効いてくるのは、次の数え上げである。</p>
+
+<div class="box thm" id="thm-count">
+  <p class="box-title"><span class="box-kind">定理 11.15</span>延長の個数</p>
+  <p>定理 11.5 の状況で、$\sigma$ の延長となる同型写像 $L \to L'$ の個数は、$[L : K]$ 以下である。$f$ が分離的なら、ちょうど $[L : K]$ 個である。とくに、$L$ が分離的な多項式の $K$ の上の分解体なら、$K$ の要素を動かさない $L$ の自己同型写像は、ちょうど $[L : K]$ 個である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$[L : K]$ についての帰納法で示す。$L = K$ なら、延長は $\sigma$ だけである。$L \ne K$ とし、$f$ の 2 次以上の既約因子 $p$ と、その根 $\alpha \in L$ をとる。$d = \deg p = [K(\alpha) : K]$ とする。$\tau$ が $\sigma$ の延長なら、$\tau(\alpha)$ は $p^\sigma$ の根である。定理 11.4 により、$\tau$ を $K(\alpha)$ に制限したものは、$L'$ の中の $p^\sigma$ の異なる根と、1 対 1 に対応する。根は $d$ 個以下である。その 1 つ 1 つについて、$L$ への延長の個数は、帰納法の仮定により $[L : K(\alpha)]$ 以下である。よって、全部で $d \cdot [L : K(\alpha)] = [L : K]$ 個以下である。</p>
+  <p>
+    $f$ が分離的なら、定理 11.12 の条件は $\sigma$ で移しても変わらないので、$f^\sigma$ も、その約数 $p^\sigma$ も分離的である。よって、根はちょうど $d$ 個で、帰納法の仮定でも等号が成り立つ。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>例 11.7 で、次数 6 の分解体に 6 つの自己同型写像があったのは、偶然ではなかった。もう 1 つ、例 10.6 で見た $\mathbb{Q}(\sqrt{2}, \sqrt{3}) = \mathbb{Q}(\sqrt{2} + \sqrt{3})$ も、一般に成り立つ。</p>
+
+<div class="box thm" id="thm-primitive">
+  <p class="box-title"><span class="box-kind">定理 11.16</span>原始元定理</p>
+  <p>$L/K$ が有限次の分離拡大なら、$L = K(\theta)$ となる $\theta \in L$ がある。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 2 つの要素 α, β を、α + cβ の 1 つにまとめる。都合の悪い c は有限個しかない。</p>
+  <p>
+    <span class="proof-head">証明</span>$K$ が有限体なら、$L$ も有限体で、乗法群 $L^\times$ は巡回群である（定理 8.6）。その生成元を $\theta$ とすればよい。$K$ の要素が無限個とする。$L$ は有限個の要素を添加して得られるので、$L = K(\alpha, \beta)$ の場合に示せば、繰り返し使って一般の場合が出る。</p>
+  <p>
+    $\alpha, \beta$ の最小多項式を $f, g$ とし、$L$ を含む体の中で、$fg$ が分解されるものをとる。$f$ の根を $\alpha = \alpha_1, \dots, \alpha_m$、$g$ の根を $\beta = \beta_1, \dots, \beta_n$ とする。$g$ は分離的なので、$\beta_j$ は互いに異なる。$j \ne 1$ のとき、$\alpha_i + c\beta_j = \alpha + c\beta$ となる $c$ は、組 $(i, j)$ ごとに 1 つ以下である。$K$ は無限個の要素をもつので、どの $i$ と $j \ne 1$ についても $\alpha_i + c\beta_j \ne \alpha + c\beta$ となる $c \in K$ がある。$\theta = \alpha + c\beta$ とする。</p>
+  <p>
+    $h(x) = f(\theta - cx) \in K(\theta)[x]$ とする。$h(\beta) = f(\alpha) = 0$ である。$j \ne 1$ なら、$\theta - c\beta_j$ はどの $\alpha_i$ とも異なるので、$h(\beta_j) \ne 0$ である。よって、$g$ と $h$ の共通の根は $\beta$ だけで、$\beta$ は $g$ の重根でない。したがって、$g$ と $h$ の $K(\theta)[x]$ でのモニックな最大公約元は $x - \beta$ である。その係数は $K(\theta)$ に属するので、$\beta \in K(\theta)$ で、$\alpha = \theta - c\beta \in K(\theta)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="finite"><span class="sec-no">6</span>有限体の分類</h2>
+
+<p>準備が整った。最初の 2 つの問いに答えよう。</p>
+
+<div class="box thm" id="thm-finite">
+  <p class="box-title"><span class="box-kind">定理 11.17</span>有限体の存在と一意性</p>
+  <p>$p$ を素数、$n$ を自然数とし、$q = p^n$ とする。</p>
+  <ul>
+    <li>(1) $x^q - x$ の $\mathbb{F}_p$ の上の分解体は、要素がちょうど $q$ 個の体である。</li>
+    <li>(2) 要素が $q$ 個の体は、すべて同型である。これを $\mathbb{F}_q$ と書く。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $f = x^q - x$ とする。$q$ は $\mathbb{F}_p$ で 0 なので、$f' = qx^{q-1} - 1 = -1$ である。よって、$f$ は分離的で、分解体 $L$ の中に、異なる $q$ 個の根をもつ。根の全体を $F$ とする。$\varphi$ をフロベニウス写像とすると、$a \in F$ は $\varphi^n(a) = a^{p^n} = a$ と同値である。$\varphi^n$ は体の準同型写像なので、$F$ は、和、差、積と、0 でない要素の逆数で閉じている。つまり、$F$ は体である。$F$ は $\mathbb{F}_p$ と $f$ の根をすべて含むので、$L = F$ であり、要素は $q$ 個である。</p>
+  <p>
+    (2) $F$ を要素が $q$ 個の体とする。標数は $q$ の素因数 $p$ なので、$\mathbb{F}_p \subset F$ とみてよい。$F^\times$ は位数 $q - 1$ の群なので、$a \ne 0$ なら $a^{q-1} = 1$ で、$a^q = a$ となる。$a = 0$ でも成り立つ。よって、$F$ の $q$ 個の要素はすべて $x^q - x$ の根で、$F[x]$ で $x^q - x = \prod_{a \in F}(x - a)$ となる。$F$ は $x^q - x$ の $\mathbb{F}_p$ の上の分解体なので、定理 11.5 により、同型を除いて 1 つに決まる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>例 8.5 の $x^p - x$ の因数分解が、そのまま一般の有限体に広がっている。<strong>有限体とは、$x^q - x$ の根の集まりのことである。</strong></p>
+
+<div class="box ex" id="ex-two-models">
+  <p class="box-title"><span class="box-kind">例 11.18</span>2 通りに作った $\mathbb{F}_8$</p>
+  <p>
+    $\mathbb{F}_2[x]/(x^3 + x + 1)$ の $[x]$ を $t$ とし、$\mathbb{F}_2[x]/(x^3 + x^2 + 1)$ の $[x]$ を $u$ とする。どちらも 8 個の体なので、同型である。同型写像を具体的に作るには、$x^3 + x^2 + 1$ の根を、1 つ目の体の中に見つければよい。$t + 1$ を代入すると、次のようになる。</p>
+  $$(t + 1)^3 + (t + 1)^2 + 1 = (t^3 + t^2 + t + 1) + (t^2 + 1) + 1 = t^3 + t + 1 = 0$$
+  <p>よって、$u \mapsto t + 1$ が、求める同型写像を決める。</p>
+</div>
+
+<div class="box thm" id="thm-subfields">
+  <p class="box-title"><span class="box-kind">定理 11.19</span>有限体の部分体</p>
+  <p>$\mathbb{F}_{p^n}$ の部分体の要素の個数は、$n$ の約数 $m$ によって $p^m$ と書ける。逆に、$n$ の約数 $m$ ごとに、要素が $p^m$ 個の部分体が、ちょうど 1 つある。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>部分体 $M$ の標数は $p$ なので、要素は $p^m$ 個で、$m = [M : \mathbb{F}_p]$ は、連鎖律により $n$ の約数である。$M$ の要素は $x^{p^m} - x$ の根で、根は $p^m$ 個以下なので、$M$ は $\mathbb{F}_{p^n}$ の中のこの多項式の根の全体に一致する。よって、$m$ ごとに 1 つ以下である。</p>
+  <p>
+    $m$ が $n$ の約数とする。$n = mk$ とし、$a$ を、$\mathbb{F}_{p^n}$ を含む体の中の $x^{p^m} - x$ の根とする。$p^m$ 乗を $k$ 回繰り返しても $a$ は変わらないので、$a^{p^n} = a$ となり、$a \in \mathbb{F}_{p^n}$ である。よって、$x^{p^m} - x$ の異なる $p^m$ 個の根は、すべて $\mathbb{F}_{p^n}$ の中にある。定理 11.17 (1) の証明と同じようにして、根の全体は体になる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 520 330" width="520" role="img" aria-label="4096 個の体の部分体の図"><rect class="panel" x="1" y="1" width="518" height="328" stroke-width="1"/><line class="line" x1="150" y1="120" x2="260" y2="38" stroke-width="1.6"/><line class="line" x1="340" y1="120" x2="260" y2="38" stroke-width="1.6"/><line class="line" x1="260" y1="205" x2="150" y2="120" stroke-width="1.6"/><line class="line" x1="260" y1="205" x2="340" y2="120" stroke-width="1.6"/><line class="line" x1="420" y1="205" x2="340" y2="120" stroke-width="1.6"/><line class="line" x1="340" y1="290" x2="260" y2="205" stroke-width="1.6"/><line class="line" x1="340" y1="290" x2="420" y2="205" stroke-width="1.6"/><rect x="216" y="20" width="88" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="216" y="20" width="88" height="36" rx="8" stroke-width="1.8" style="fill:var(--shade)"/><text x="260" y="44" font-size="16" text-anchor="middle">𝔽₄₀₉₆</text><rect x="106" y="102" width="88" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="106" y="102" width="88" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="150" y="126" font-size="16" text-anchor="middle">𝔽₁₆</text><rect x="296" y="102" width="88" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="296" y="102" width="88" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="340" y="126" font-size="16" text-anchor="middle">𝔽₆₄</text><rect x="216" y="187" width="88" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="216" y="187" width="88" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="260" y="211" font-size="16" text-anchor="middle">𝔽₄</text><rect x="376" y="187" width="88" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="376" y="187" width="88" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="420" y="211" font-size="16" text-anchor="middle">𝔽₈</text><rect x="296" y="272" width="88" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="296" y="272" width="88" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="340" y="296" font-size="16" text-anchor="middle">𝔽₂</text></svg></div>
+  <figcaption>
+    <b>図 11.4</b>要素が $4096 = 2^{12}$ 個の体の、すべての部分体。12 の約数 1, 2, 3, 4, 6, 12 に対応し、線は含まれる関係を表す。$\mathbb{F}_4$ は $\mathbb{F}_8$ に含まれない。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="frobenius"><span class="sec-no">7</span>フロベニウス写像と既約多項式</h2>
+
+<p>$\mathbb{C}$ の中で $a + bi$ の共役を求めるには、符号を変えればよい。有限体で共役を求める方法は、それと同じくらい簡単である。$p$ 乗を繰り返せばよい。</p>
+
+<div class="box thm" id="thm-orbit">
+  <p class="box-title"><span class="box-kind">定理 11.20</span>共役は $p$ 乗で求まる</p>
+  <ul>
+    <li>(1) $\alpha \in \mathbb{F}_{p^n}$ とし、$d = [\mathbb{F}_p(\alpha) : \mathbb{F}_p]$ とする。$\alpha, \alpha^p, \alpha^{p^2}, \dots, \alpha^{p^{d-1}}$ は互いに異なり、$\alpha$ の最小多項式は次のようになる。$$(x - \alpha)(x - \alpha^p)\cdots(x - \alpha^{p^{d-1}})$$</li>
+    <li>(2) $\mathbb{F}_{p^n}$ の自己同型写像の全体は、フロベニウス写像 $\varphi$ で生成される、位数 $n$ の巡回群である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $g$ を最小多項式とする。$\varphi$ は $\mathbb{F}_p$ の要素を動かさないので、$g(\alpha^p) = g(\alpha)^p = 0$ である。繰り返して、$\alpha^{p^i}$ はどれも $g$ の根である。$g$ の次数は $d$ なので、$i = 0, \dots, d - 1$ の $d$ 個が互いに異なることを示せば、上の等式が得られる。$\alpha^{p^i} = \alpha^{p^j}$（$0 \le i \lt j \le d - 1$）とする。$\varphi^i$ は単射なので、$e = j - i$ として $\alpha = \alpha^{p^e}$ である。$\varphi^e$ は $\mathbb{F}_p$ と $\alpha$ を動かさないので、$\mathbb{F}_p(\alpha)$ の $p^d$ 個の要素をすべて動かさない。しかし、$\varphi^e(a) = a$ となる $a$ は、$x^{p^e} - x$ の根なので $p^e$ 個以下で、$p^e \lt p^d$ に反する。</p>
+  <p>
+    (2) 自己同型写像は 1 を動かさないので、$\mathbb{F}_p$ の要素を動かさない。$\mathbb{F}_{p^n}$ は分離的な $x^{p^n} - x$ の分解体なので、定理 11.15 により、自己同型写像はちょうど $n$ 個である。$\mathbb{F}_{p^n}^\times$ の生成元 $\alpha$ をとると、$\mathbb{F}_p(\alpha) = \mathbb{F}_{p^n}$ なので、(1) により、$\mathrm{id}, \varphi, \dots, \varphi^{n-1}$ は $\alpha$ の行き先が異なる。よって、この $n$ 個がすべてである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="widget" id="orb">
+  <p class="widget-title"><span class="tag">図 11.5 操作できます</span>p 乗でめぐる共役</p>
+  <p class="note">円の上の数 $k$ は、乗法群の生成元 $t$ の累乗 $t^k$ を表す。$p$ 乗は、$k$ を $p$ 倍することにあたる。選んだ要素の共役が、矢印でつながる。</p>
+  <div class="row">
+    <label for="orb-f">体</label>
+    <select id="orb-f">
+      <option value="0">4 個の体</option>
+      <option value="1">8 個の体</option>
+      <option value="2" selected>16 個の体</option>
+      <option value="3">9 個の体</option>
+      <option value="4">27 個の体</option>
+    </select>
+    <label class="slide">k <input type="range" id="orb-k" min="0" max="14" value="1"><b id="orb-kv">1</b></label>
+  </div>
+  <svg id="orb-svg" viewBox="0 0 600 340" role="img" aria-label="有限体の要素を円に並べ、p 乗による移り方を矢印で表した図"></svg>
+  <p class="verdict" id="orb-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-product">
+  <p class="box-title"><span class="box-kind">定理 11.21</span>$x^{p^n} - x$ の因数分解</p>
+  <p>$\mathbb{F}_p[x]$ で、$x^{p^n} - x$ は、次数が $n$ の約数であるモニックな既約多項式すべての、1 つずつの積に等しい。とくに、$d$ 次のモニックな既約多項式の個数を $N_d$ とすると、次が成り立つ。</p>
+  $$p^n = \sum_{d \mid n} dN_d$$
+  <p>また、どの $n$ についても $N_n \ge 1$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f = x^{p^n} - x$ は重根をもたないので、同じ既約因子は 2 回現れない。$g$ を $f$ の $d$ 次の既約因子とすると、$g$ は $\mathbb{F}_{p^n}$ の中に根 $\alpha$ をもち、$d = [\mathbb{F}_p(\alpha) : \mathbb{F}_p]$ は $n$ の約数である。逆に、$g$ を、次数 $d$ が $n$ の約数である既約多項式とし、$\alpha$ を分解体の中の根とする。$\mathbb{F}_p(\alpha)$ の要素は $p^d$ 個なので、$\alpha^{p^d} = \alpha$ で、$\alpha^{p^n} = \alpha$ となる。$\alpha$ は $f$ の根なので、最小多項式 $g$ は $f$ を割り切る。個数の等式は、両辺の次数を比べればよい。最後に、$\mathbb{F}_{p^n}^\times$ の生成元の最小多項式は、$n$ 次の既約多項式である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $\mathbb{F}_2$ の上では、$N_1 = 2$, $N_2 = 1$ である。$2^3 = N_1 + 3N_3$ から $N_3 = 2$、$2^4 = N_1 + 2N_2 + 4N_4$ から $N_4 = 3$ となり、例 8.9 で数えた結果と合う。$2^5 = N_1 + 5N_5$ から $N_5 = 6$ なので、32 個の体を作る 5 次の既約多項式は、6 つある。どれを使っても、できる体は同じである。</p>
+
+<div class="box ex" id="ex-aes">
+  <p class="box-title"><span class="box-kind">例 11.22</span>1 バイトを体の要素とみる</p>
+  <p>
+    コンピュータの 1 バイトは、0 と 1 が 8 個並んだもので、256 通りある。これを $\mathbb{F}_2$ の上の 7 次以下の多項式の係数とみて、8 次の既約多項式で割った余りで計算すれば、1 バイトが $\mathbb{F}_{256}$ の要素になる。暗号方式 AES は、$x^8 + x^4 + x^3 + x + 1$ を使っている。足し算は桁ごとの計算で済み、0 でないどのバイトでも割り算ができる。$\mathbb{Z}/256\mathbb{Z}$ では、偶数で割ることができない。$2^8 = N_1 + 2N_2 + 4N_4 + 8N_8$ から $N_8 = 30$ なので、選べる多項式は 30 個あるが、できる体はどれも同型である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>$\mathbb{F}_4$ は $\mathbb{F}_8$ の部分体である</p>
+  <p>
+    正しくない。$4 \le 8$ でも、$4$ が $8$ の約数でも、関係がない。$4 = 2^2$, $8 = 2^3$ で、2 は 3 の約数でないので、含まれない。$\mathbb{F}_8^\times$ の位数は 7 なので、位数 3 の群 $\mathbb{F}_4^\times$ を含めないことからも分かる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$n$ 次の既約多項式の分解体の次数は、$n$ である</p>
+  <p>
+    正しくない。根を 1 つ加えた体の次数は $n$ だが、分解体は、それより大きいことがある。$x^3 - 2$ の分解体の次数は 6 である。一般には、$n$ の倍数で、$n!$ 以下であることしかいえない。有限体の上では、共役が $p$ 乗で求まるので、いつも $n$ になる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>既約多項式は、重根をもたない</p>
+  <p>
+    標数 0 の体と有限体では正しいが、一般には正しくない。例 11.14 の $x^p - s$ は、既約なのに、根が 1 つしかない。標数 $p$ の体では、$f' = 0$ であっても、$f$ が定数とは限らない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$K(\alpha)$ と $K(\beta)$ が同型なら、$K(\alpha) = K(\beta)$ である</p>
+  <p>
+    正しくない。$\mathbb{Q}(\sqrt[3]{2})$ と $\mathbb{Q}(\omega\sqrt[3]{2})$ は同型だが、前者は実数だけからなり、後者は虚数を含む。ただし、有限体の中では、要素の個数が同じ部分体は 1 つしかないので、同型な部分体は等しい。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の多項式の $\mathbb{Q}$ の上の分解体と、その次数を求めよ。</p>
+  <ol type="a">
+    <li>$x^4 - 5x^2 + 6$</li>
+    <li>$x^4 - 2$</li>
+    <li>$x^6 - 1$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $(x^2 - 2)(x^2 - 3)$ なので、$\mathbb{Q}(\sqrt{2}, \sqrt{3})$ で、次数は 4 である。</p>
+      <p>(b) 根は $\pm\sqrt[4]{2}, \pm i\sqrt[4]{2}$ なので、$\mathbb{Q}(\sqrt[4]{2}, i)$ である。$[\mathbb{Q}(\sqrt[4]{2}) : \mathbb{Q}] = 4$ で、$i$ は実数でないので、次数は $4 \cdot 2 = 8$ である。</p>
+      <p>(c) 根は $\pm 1, \pm\omega, \pm\omega^2$ なので、$\mathbb{Q}(\omega)$ で、次数は 2 である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$p$ を素数とする。</p>
+  <ol type="a">
+    <li>$x^n - 1$ が $\mathbb{F}_p$ の上で分離的であることは、$n$ が $p$ で割り切れないことと同値であることを示せ。</li>
+    <li>$x^2 + x + 1$ が $\mathbb{F}_p$ の分解体の中で重根をもつ素数 $p$ を、すべて求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 微分は $nx^{n-1}$ である。$p \nmid n$ なら、その根は 0 だけ（$n = 1$ なら根がない）で、0 は $x^n - 1$ の根でない。よって、共通の根はなく、分離的である。$p \mid n$ なら、微分は 0 で、最大公約元は $x^n - 1$ になるので、分離的でない。<span class="qed">∎</span>
+      </p>
+      <p>(b) $f = x^2 + x + 1$, $f' = 2x + 1$ である。$4f = (2x + 1)^2 + 3$ なので、共通の根があれば $3 = 0$ で、$p = 3$ である。$p = 3$ のとき、$x^2 + x + 1 = (x - 1)^2$ なので、実際に重根をもつ。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の問いに答えよ。</p>
+  <ol type="a">
+    <li>要素の個数が 65 以上 130 以下の体の、要素の個数をすべて挙げよ。合成数のものだけでよい。</li>
+    <li>$\mathbb{F}_{64}$ の部分体をすべて求めよ。</li>
+    <li>$\mathbb{F}_{64} = \mathbb{F}_2(\alpha)$ となる $\alpha$ は、いくつあるか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $81 = 3^4$, $121 = 11^2$, $125 = 5^3$, $128 = 2^7$ である。</p>
+      <p>(b) $64 = 2^6$ で、6 の約数は 1, 2, 3, 6 なので、$\mathbb{F}_2, \mathbb{F}_4, \mathbb{F}_8, \mathbb{F}_{64}$ である。</p>
+      <p>(c) $\mathbb{F}_4$ にも $\mathbb{F}_8$ にも属さない要素を数えればよい。$\mathbb{F}_4 \cap \mathbb{F}_8 = \mathbb{F}_2$ なので、$64 - (4 + 8 - 2) = 54$ 個である。6 次の既約多項式は $54 \div 6 = 9$ 個ある。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$\mathbb{F}_8 = \mathbb{F}_2[x]/(x^3 + x + 1)$, $t = [x]$ とする。</p>
+  <ol type="a">
+    <li>$x^3 + x + 1$ の 3 つの根を、$a + bt + ct^2$ の形で書け。</li>
+    <li>$t + 1$ の共役をすべて求めよ。</li>
+    <li>$\mathbb{F}_2$ の上で、$x^8 - x$ を既約多項式の積に分解せよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $t$, $t^2$, $t^4 = t \cdot t^3 = t(t + 1) = t^2 + t$ である。和は 0 で、$x^2$ の係数と合う。</p>
+      <p>(b) $t + 1$, $(t + 1)^2 = t^2 + 1$, $(t + 1)^4 = t^4 + 1 = t^2 + t + 1$ である。</p>
+      <p>(c) 1 次と 3 次の既約多項式の積で、$x(x + 1)(x^3 + x + 1)(x^3 + x^2 + 1)$ である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>次の問いに答えよ。</p>
+  <ol type="a">
+    <li>$\mathbb{F}_3$ の上の、モニックな 4 次の既約多項式の個数を求めよ。</li>
+    <li>$\ell$ を素数とするとき、$\mathbb{F}_p$ の上のモニックな $\ell$ 次の既約多項式の個数を求めよ。その結果から、フェルマーの小定理を導け。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $N_1 = 3$ で、$3^2 = N_1 + 2N_2$ から $N_2 = 3$ である。$3^4 = N_1 + 2N_2 + 4N_4 = 9 + 4N_4$ から、$N_4 = 18$ である。</p>
+      <p>(b) $p^\ell = N_1 + \ell N_\ell$, $N_1 = p$ なので、$N_\ell = \frac{p^\ell - p}{\ell}$ である。個数は整数なので、$p^\ell - p$ は $\ell$ で割り切れる。$p$ が $\ell$ と異なる素数のときの、フェルマーの小定理である（$a^\ell$ と $a$ が $\ell$ を法として等しいという性質は、積で保たれるので、どの自然数 $a$ にも広がる）。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$q \gt 2$ とし、$\mathbb{F}_q$ のすべての要素の和と、0 でない要素すべての積を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        $x^q - x = \prod_{a \in \mathbb{F}_q}(x - a)$ の、$x^{q-1}$ の係数を比べる。$q \gt 2$ なので、左辺の係数は 0 で、右辺の係数は $-\sum a$ である。よって、和は 0 である。次に、両辺を $x$ で割ると $x^{q-1} - 1 = \prod_{a \ne 0}(x - a)$ で、$x = 0$ を代入すると、$-1 = (-1)^{q-1}\prod_{a \ne 0} a$ となる。$q$ が奇数なら $(-1)^{q-1} = 1$、偶数なら標数が 2 で $-1 = 1$ なので、どちらの場合も、積は $-1$ である。$q = p$ の場合が、ウィルソンの定理である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（体を広げたときの分解）$f \in \mathbb{F}_p[x]$ を $n$ 次の既約多項式とし、$m$ を自然数、$g$ を $m$ と $n$ の最大公約数とする。</p>
+  <ol type="a">
+    <li>$f$ は、$\mathbb{F}_{p^m}$ の上で、$\frac{n}{g}$ 次の既約多項式 $g$ 個の積に分解されることを示せ。</li>
+    <li>$\mathbb{F}_4 = \{0, 1, t, t + 1\}$ の上で、$x^4 + x + 1$ を分解せよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f$ はモニックとしてよい。$f$ の根 $\alpha$ と $\mathbb{F}_{p^m}$ を含む有限体の中で考える。$f$ の根は $\alpha_i = \alpha^{p^i}$ で、$i$ は $n$ を法として決まる。$\mathbb{F}_{p^m}$ の上の $\alpha_i$ の最小多項式を $h$ とする。$\psi = \varphi^m$ は $\mathbb{F}_{p^m}$ の要素を動かさないので、$\psi$ を繰り返して得られる $\alpha_i, \alpha_{i+m}, \alpha_{i+2m}, \dots$ は、すべて $h$ の根である。この中の異なるものは、$\mathbb{Z}/n\mathbb{Z}$ での $m$ の位数と同じ、$\frac{n}{g}$ 個である。</p>
+      <p>
+        逆に、これらを根とする多項式 $\prod(x - \alpha_{i+jm})$ は、係数が $\psi$ で変わらない。$\psi(a) = a$ は $a^{p^m} = a$ のことなので、係数は $\mathbb{F}_{p^m}$ に属する。よって、この積が $h$ である。$f$ の $n$ 個の根は、$\frac{n}{g}$ 個ずつの組に分かれるので、$f$ は $g$ 個の既約多項式の積になる。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $n = 4$, $m = 2$ なので、2 次式 2 つの積になる。$v = x^2 + x$ とすると、$v^2 + v + 1 = x^4 + x^2 + x^2 + x + 1 = x^4 + x + 1$ で、$v^2 + v + 1 = (v + t)(v + t + 1)$ なので、$x^4 + x + 1 = (x^2 + x + t)(x^2 + x + t + 1)$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>次のことを示せ。</p>
+  <ol type="a">
+    <li>$\mathbb{Q}(\sqrt{2})$ と $\mathbb{Q}(\sqrt{3})$ は、体として同型でない。</li>
+    <li>$\mathbb{Q}(\sqrt[3]{2})$ の自己同型写像は、恒等写像だけである。</li>
+    <li>$\mathbb{R}$ の自己同型写像は、恒等写像だけである。（ヒント: 正の数は平方である。）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>体の同型写像は 1 を 1 に移すので、有理数を動かさない。(a) 同型写像 $\sigma : \mathbb{Q}(\sqrt{2}) \to \mathbb{Q}(\sqrt{3})$ があれば、$\sigma(\sqrt{2})^2 = \sigma(2) = 2$ なので、$\sqrt{2} \in \mathbb{Q}(\sqrt{3})$ となる。両者の次数はどちらも 2 なので $\mathbb{Q}(\sqrt{2}) = \mathbb{Q}(\sqrt{3})$ となり、例 10.6 に反する。(b) $\sqrt[3]{2}$ は $x^3 - 2$ の根に移るが、$\mathbb{Q}(\sqrt[3]{2})$ に含まれる根は $\sqrt[3]{2}$ だけである。よって、$\sqrt[3]{2}$ も、それと有理数で作られる要素も、動かない。</p>
+      <p>
+        (c) $\sigma$ を自己同型写像とする。$a \gt 0$ なら $a = b^2$（$b \ne 0$）と書けて、$\sigma(a) = \sigma(b)^2 \gt 0$ である。よって、$a \lt b$ なら $\sigma(a) \lt \sigma(b)$ である。$\sigma(a) \ne a$ となる $a$ があれば、$a$ と $\sigma(a)$ の間に有理数 $r$ がある。$a \lt r \lt \sigma(a)$ なら、$\sigma(a) \lt \sigma(r) = r$ となり矛盾する。$\sigma(a) \lt r \lt a$ の場合も同じである。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（1 つの要素で生成できない拡大）$s, u$ を文字とし、$K = \mathbb{F}_p(s, u)$ とする。$S^p = s$, $U^p = u$ となる $S, U$ を加えた体を $L = K(S, U)$ とする。</p>
+  <ol type="a">
+    <li>$[L : K] = p^2$ であることを示せ。</li>
+    <li>どの $\theta \in L$ についても $\theta^p \in K$ であることを示し、$L = K(\theta)$ となる $\theta$ がないことを示せ。</li>
+    <li>$K \subset M \subset L$ となる体 $M$ は、無限個あることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $K$ は $k = \mathbb{F}_p(u)$ の上の有理関数の体 $k(s)$ である。例 11.14 の既約性の証明は、$\mathbb{F}_p$ をほかの標数 $p$ の体に取り替えても通用するので、$x^p - s$ は $K$ の上で既約で、$[K(S) : K] = p$ である。$K(S) = \mathbb{F}_p(S, u)$ は、体 $\mathbb{F}_p(S)$ の上の、文字 $u$ の有理関数の体なので、同じように $x^p - u$ は $K(S)$ の上で既約である。よって、$[L : K] = p \cdot p = p^2$ である。</p>
+      <p>
+        (b) $\theta$ は $\sum_{i,j} a_{ij}S^iU^j$（$a_{ij} \in K$）と書ける。$p$ 乗は和を保つので、$\theta^p = \sum a_{ij}^ps^iu^j \in K$ である。$\theta$ は $x^p - \theta^p \in K[x]$ の根なので、$[K(\theta) : K] \le p \lt p^2$ である。</p>
+      <p>
+        (c) $c \in K$ について、$M_c = K(S + cU)$ とする。$c \ne c'$ で $M_c = M_{c'}$ だとすると、$M_c$ は差 $(c - c')U$ を含むので $U$ を含み、$S$ も含む。すると $M_c = L$ となり、(b) に反する。$K$ は無限個の要素をもつので、$M_c$ は無限個ある。<span class="qed">∎</span>
+      </p>
+      <p>原始元定理に「分離的」という仮定が必要なことが分かる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（$x^p - x - a$）$p$ を素数とし、$a \in \mathbb{F}_p$, $a \ne 0$ とする。</p>
+  <ol type="a">
+    <li>$f = x^p - x - a$ の、分解体の中の根の 1 つを $\alpha$ とする。$\alpha^p$ を $\alpha$ の 1 次式で表せ。</li>
+    <li>$f$ は $\mathbb{F}_p$ の上で既約であることを示せ。</li>
+    <li>$x^5 - x - 1$ は $\mathbb{Q}$ の上で既約であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f(\alpha) = 0$ から $\alpha^p = \alpha + a$ である。(b) $\varphi(\alpha) = \alpha + a$ で、$\varphi(a) = a$ なので、$\varphi^i(\alpha) = \alpha + ia$ である。$a \ne 0$ なので、$i = 0, 1, \dots, p - 1$ の $p$ 個は互いに異なる。これらは、すべて $\alpha$ の最小多項式の根なので、最小多項式の次数は $p$ 以上である。最小多項式は $p$ 次の多項式 $f$ の約数なので、$f$ に一致する。よって、$f$ は既約である。(c) $p = 5$, $a = 1$ とすれば、$\mathbb{F}_5$ の上で既約である。モニックなので、定理 8.14 により、$\mathbb{Q}$ の上でも既約である。<span class="qed">∎</span>
+      </p>
+      <p>この $x^5 - x - 1$ には、第 13 章で、もう一度会う。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>$f$ の分解体は、$f$ の根をすべて加えた体である。必ずあり、同型を除いて 1 つに決まる。</li>
+    <li>同じ既約多項式の根（共役な根）は、分解体の自己同型写像で移り合う。分解体は、既約多項式の根を 1 つ含めば、すべて含む。</li>
+    <li>$f$ が重根をもたないことは、$f$ と $f'$ の最大公約元が 1 であることと同値である。標数 0 の体と有限体では、既約多項式は重根をもたない。</li>
+    <li>分離的な多項式の分解体 $L/K$ には、$K$ を動かさない自己同型写像が、ちょうど $[L : K]$ 個ある。有限次の分離拡大は、1 つの要素で生成される。</li>
+    <li>有限体の要素の個数は素数の累乗 $q = p^n$ で、$q$ ごとにただ 1 つの体 $\mathbb{F}_q$ がある。それは $x^q - x$ の根の全体である。部分体は、$n$ の約数に対応する。</li>
+    <li>有限体の自己同型写像は、フロベニウス写像 $a \mapsto a^p$ の累乗だけである。</li>
+  </ul>
+</div>
+
+<p>
+  $\mathbb{F}_{p^n}$ では、部分体は $n$ の約数に対応し、自己同型写像の全体は位数 $n$ の巡回群だった。位数 $n$ の巡回群の部分群も、$n$ の約数に対応する（定理 1.19）。部分体と部分群が、同じ形に並んでいる。これは偶然だろうか。次の章では、分解体の自己同型写像の群を調べ、この対応がいつでも成り立つことを証明する。ガロア理論の基本定理である。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>"Évariste Galois", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/%C3%89variste_Galois">en.wikipedia.org</a><span class="supports">1830 年の 3 つの論文と、そのうちの整数論の論文で有限体の考えが初めて述べられたこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Évariste Galois", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Galois/">mathshistory.st-andrews.ac.uk</a><span class="supports">1830 年 2 月の論文の提出、没年月日、1846 年のリウヴィルによる発表。</span></li>
+  <li>"Corps fini", Wikipédia (français). <a href="https://fr.wikipedia.org/wiki/Corps_fini">fr.wikipedia.org</a><span class="supports">1830 年のガロアの論文が有限体の理論の始まりであること、ガウスが先に見つけていたが発表しなかったこと。</span></li>
+  <li>"Finite field", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Finite_field">en.wikipedia.org</a><span class="supports">ガロア体という名前、1893 年のムーアによる分類定理の証明。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Eliakim Hastings Moore", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Moore_Eliakim/">mathshistory.st-andrews.ac.uk</a><span class="supports">1893 年のムーアの結果。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Ernst Steinitz", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Steinitz/">mathshistory.st-andrews.ac.uk</a><span class="supports">1910 年の論文の題と、素体、分離的な要素、代数的に閉じた拡大体の定理。</span></li>
+  <li>"Field (mathematics)", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Field_(mathematics)">en.wikipedia.org</a><span class="supports">体という言葉が 1871 年のデデキントに、抽象的な体の明確な定義が 1893 年のウェーバーに始まること（ガロアの時代には、まだなかったこと）。</span></li>
+  <li>"Advanced Encryption Standard", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Advanced_Encryption_Standard">en.wikipedia.org</a><span class="supports">2001 年の採用、有限体の上の計算、使われている既約多項式。</span></li>
+</ul>
+
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="10-extensions.html">第 10 章 体の拡大と作図</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 12 章 ガロア理論の基本定理（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+function sup(n) { return String(n).split("").map(function (c) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]; }).join(""); }
+/* p から q への矢印。両端を r だけ空け、bend だけ曲げる。 */
+function arrow(p, q, r, bend) {
+  var dx = q[0] - p[0], dy = q[1] - p[1], d = Math.sqrt(dx * dx + dy * dy), mx = (p[0] + q[0]) / 2 - dy / d * bend, my = (p[1] + q[1]) / 2 + dx / d * bend;
+  function toward(a) { var x = mx - a[0], y = my - a[1], l = Math.sqrt(x * x + y * y); return [a[0] + x / l * r, a[1] + y / l * r, x / l, y / l]; }
+  var s = toward(p), e = toward(q), ux = e[2], uy = e[3];
+  function f(x) { return x.toFixed(1); }
+  return '<path d="M' + f(s[0]) + " " + f(s[1]) + "Q" + f(mx) + " " + f(my) + " " + f(e[0] + ux * 7) + " " + f(e[1] + uy * 7) + '" style="fill:none;stroke:var(--accent-2);stroke-width:2.2"/>' +
+    '<path d="M' + f(e[0]) + " " + f(e[1]) + "L" + f(e[0] + ux * 11 - uy * 5) + " " + f(e[1] + uy * 11 + ux * 5) + "L" + f(e[0] + ux * 11 + uy * 5) + " " + f(e[1] + uy * 11 - ux * 5) + 'z" style="fill:var(--accent-2)"/>';
+}
+
+/* ---- 図 11.1: 体の要素の個数になれる数 ---- */
+(function () {
+  var svg = document.getElementById("size-svg"), N = document.getElementById("size-n"), verdict = document.getElementById("size-verdict");
+  function factor(n) { var f = [], p, e; for (p = 2; n > 1; p++) { e = 0; while (n % p === 0) { n /= p; e++; } if (e) f.push([p, e]); } return f; }
+  function draw() {
+    var n = +N.value, i, out = '<rect class="panel" x="1" y="1" width="598" height="168" stroke-width="1"/>';
+    for (i = 1; i <= 64; i++) {
+      var x = 12 + (i - 1) % 16 * 36, y = 12 + Math.floor((i - 1) / 16) * 37, ok = factor(i).length === 1;
+      out += '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="32" height="32" rx="6" style="fill:var(' + (ok ? "--shade" : "--surface") + ");stroke:var(" + (i === n ? "--accent-2" : ok ? "--accent" : "--rule") + ");stroke-width:" + (i === n ? 3.5 : 1.2) + '"/>' +
+        '<text x="' + (x + 18) + '" y="' + (y + 23) + '" font-size="15" text-anchor="middle"' + (ok ? ' font-weight="700"' : ' class="muted"') + ">" + i + "</text>";
+    }
+    svg.innerHTML = out;
+    document.getElementById("size-nv").textContent = n;
+    var f = factor(n), t = f.map(function (a) { return a[0] + (a[1] > 1 ? sup(a[1]) : ""); }).join(" × ");
+    verdict.className = "verdict" + (f.length === 1 ? " ok" : "");
+    verdict.textContent = n === 1 ? "要素が 1 個の環では 1 = 0 となるので、体ではない。"
+      : f.length > 1 ? n + " = " + t + " は素数の累乗でないので、" + n + " 個の体はない。"
+      : f[0][1] === 1 ? n + " は素数なので、" + n + " で割った余りの全体が体になる。"
+      : n + " = " + t + " なので、" + n + " 個の体がある。" + f[0][0] + " で割った余りの体の上の、" + f[0][1] + " 次の既約多項式から作れる。";
+  }
+  N.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 11.3: x³ − 2 の根の入れ替え ---- */
+(function () {
+  var svg = document.getElementById("aut-svg"), A = document.getElementById("aut-a"), W = document.getElementById("aut-w"), verdict = document.getElementById("aut-verdict");
+  var NAME = ["∛2", "ω∛2", "ω²∛2"], cx = 285, cy = 160, R = 115;
+  var P = [0, 1, 2].map(function (k) { var a = k * 2 * Math.PI / 3; return [cx + R * Math.cos(a), cy - R * Math.sin(a)]; });
+  function draw() {
+    var k = +A.value, e = +W.value, to = [0, 1, 2].map(function (j) { return ((k + e * j) % 3 + 3) % 3; }), out = '<rect class="panel" x="1" y="1" width="598" height="318" stroke-width="1"/>';
+    out += '<line class="line-muted" x1="110" y1="160" x2="490" y2="160" stroke-width="1.2"/><line class="line-muted" x1="285" y1="15" x2="285" y2="305" stroke-width="1.2"/>';
+    out += '<polygon points="' + P.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '" style="fill:var(--shade);stroke:var(--accent);stroke-width:1.5"/>';
+    to.forEach(function (t, j) { if (t !== j) out += arrow(P[j], P[t], 12, to[t] === j ? 18 : 26); });
+    P.forEach(function (p, j) {
+      if (to[j] === j) out += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="13" style="fill:none;stroke:var(--accent-2);stroke-width:2.2"/>';
+      out += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="6.5" style="fill:var(--accent)"/><text x="' + (p[0] + (j ? -48 : 45)).toFixed(1) + '" y="' + (p[1] + (j ? (j === 1 ? -4 : 14) : -12)).toFixed(1) + '" font-size="17" text-anchor="middle">' + NAME[j] + "</text>";
+    });
+    svg.innerHTML = out;
+    var fixed = to.filter(function (t, j) { return t === j; }).length;
+    verdict.textContent = NAME.map(function (n, j) { return n + " → " + NAME[to[j]]; }).join("、 ") + "。" +
+      (fixed === 3 ? "恒等写像である。" : fixed === 1 ? (k === 0 ? "複素共役で、" : "") + "2 つの根を入れ替える。2 回繰り返すと、もとに戻る。" : "3 つの根を順にめぐらせる。ω は動かない。3 回繰り返すと、もとに戻る。");
+  }
+  A.addEventListener("change", draw);
+  W.addEventListener("change", draw);
+  draw();
+})();
+
+/* ---- 図 11.5: フロベニウス写像の軌道 ---- */
+(function () {
+  var svg = document.getElementById("orb-svg"), S = document.getElementById("orb-f"), K = document.getElementById("orb-k"), verdict = document.getElementById("orb-verdict");
+  /* r: tⁿ を低い次数で表したもの。どれも t が乗法群の生成元になる */
+  var DATA = [{ p: 2, r: [1, 1] }, { p: 2, r: [1, 1, 0] }, { p: 2, r: [1, 1, 0, 0] }, { p: 3, r: [1, 1] }, { p: 3, r: [2, 1, 0] }];
+  function text(a, v) {
+    var out = "", i;
+    for (i = a.length - 1; i >= 0; i--) if (a[i]) out += (out ? " + " : "") + (a[i] > 1 || !i ? a[i] : "") + (i ? v + (i > 1 ? sup(i) : "") : "");
+    return out || "0";
+  }
+  function mul(a, b, F) {
+    var n = F.r.length, c = [], i, j;
+    for (i = 0; i < 2 * n - 1; i++) c[i] = 0;
+    for (i = 0; i < n; i++) for (j = 0; j < n; j++) c[i + j] += a[i] * b[j];
+    for (i = 2 * n - 2; i >= n; i--) for (j = 0; j < n; j++) c[i - n + j] += c[i] * F.r[j];
+    return c.slice(0, n).map(function (x) { return x % F.p; });
+  }
+  function draw() {
+    var F = DATA[+S.value], n = F.r.length, m = Math.pow(F.p, n) - 1, pow = [], i, j;
+    K.max = m - 1;
+    var k = +K.value, one = F.r.map(function (_, i) { return i ? 0 : 1; }), t = F.r.map(function (_, i) { return i === 1 ? 1 : 0; });
+    for (i = 0, j = one; i < m; i++) { pow.push(j); j = mul(j, t, F); }
+    var orbit = [k];
+    while (orbit[orbit.length - 1] * F.p % m !== k) orbit.push(orbit[orbit.length - 1] * F.p % m);
+    var P = pow.map(function (_, i) { var a = Math.PI / 2 - 2 * Math.PI * i / m; return [300 + 140 * Math.cos(a), 170 - 140 * Math.sin(a)]; });
+    var out = '<rect class="panel" x="1" y="1" width="598" height="338" stroke-width="1"/><circle class="line-muted" cx="300" cy="170" r="140" fill="none" stroke-width="1.2"/>';
+    if (orbit.length > 1) orbit.forEach(function (a, i) { var b = orbit[(i + 1) % orbit.length]; out += arrow(P[a], P[b], 15, orbit.length === 2 ? 16 : 10); });
+    P.forEach(function (p, i) {
+      var on = orbit.indexOf(i) >= 0;
+      out += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="13" style="fill:var(--surface)"/><circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="13" style="fill:var(' + (on ? "--shade" : "--surface") + ");stroke:var(" + (i === k ? "--accent-2" : on ? "--accent" : "--rule") + ");stroke-width:" + (i === k ? 3.2 : 1.6) + '"/>' +
+        '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 5).toFixed(1) + '" font-size="14" text-anchor="middle"' + (on ? ' font-weight="700"' : "") + ">" + i + "</text>";
+    });
+    svg.innerHTML = out;
+    document.getElementById("orb-kv").textContent = k;
+    /* 最小多項式 = Π (x − t^j)。係数は体の要素 */
+    var g = [one], zero = one.map(function () { return 0; });
+    orbit.forEach(function (a) {
+      var h = g.map(function () { return zero; }).concat([zero]);
+      g.forEach(function (c, i) {
+        var d = mul(c, pow[a], F);
+        h[i + 1] = h[i + 1].map(function (x, s) { return (x + c[s]) % F.p; });
+        h[i] = h[i].map(function (x, s) { return (x + F.p - d[s]) % F.p; });
+      });
+      g = h;
+    });
+    verdict.textContent = "tⁿ = ".replace("ⁿ", sup(n)) + text(F.r, "t") + " とする。t" + sup(k) + " = " + text(pow[k], "t") + " の共役は " +
+      orbit.map(function (a) { return "t" + sup(a); }).join(", ") + " の " + orbit.length + " 個で、最小多項式は " + text(g.map(function (c) { return c[0]; }), "x") + " である。" +
+      (orbit.length < n ? "要素が " + Math.pow(F.p, orbit.length) + " 個の部分体に属する。" : "");
+  }
+  S.addEventListener("change", function () { K.max = 99; K.value = 1; draw(); });
+  K.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
