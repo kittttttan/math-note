@@ -165,7 +165,7 @@
   <p>
     リーマンが数論について発表した論文は、1859 年の「与えられた数より小さい素数の個数について」だけである。わずか 9 ページだが、のちの研究の進む道を決めた。オイラーは、ゼータ関数を実数の変数で調べていた。リーマンは、変数を複素数にして、級数が収束しない範囲にまで関数をのばした。素数の情報は、級数の収束する範囲ではなく、<strong>のばした先にある零点</strong>に隠れていた。</p>
   <p>
-    この論文でリーマンが予想した、零点の位置についての主張（リーマン予想）は、いまも証明されていない。</p>
+    この論文でリーマンが予想した、零点の位置についての主張（リーマン予想）は、150 年以上、証明されなかった。2026 年 11 月、AI を使った証明が、証明支援系 Lean のコードとして公開された。Lean の開発者らは、検査のうえで、正しいと認めた。ただし、証明は非常に長く、数学者がその内容を理解する作業は、まだ続いている（2027 年 1 月時点）。</p>
 </div>
 
 <!-- ================================================================ -->
@@ -378,7 +378,7 @@ $$\frac{x}{e^x - 1} = \sum_{k=0}^{\infty} b_kx^k = 1 - \frac{x}{2} + \frac{x^2}{
 <p>この節では、証明なしで、この先の景色を紹介する。リーマンは、$s$ と $1 - s$ での値を結ぶ、次の<span class="term">関数等式</span>を示した。</p>
 $$\zeta(s) = 2^s\pi^{s-1}\sin\frac{\pi s}{2}\,\Gamma(1 - s)\,\zeta(1 - s)$$
 <p>
-  $\operatorname{Re} s \lt 0$ では $\operatorname{Re}(1 - s) \gt 1$ なので、$\zeta(1 - s) \ne 0$ である。したがって、左の半平面での零点は、$\sin$ からくる $-2, -4, -6, \dots$ だけである。残りの零点は、すべて、$0 \le \operatorname{Re} s \le 1$ の帯の中にある。これらの零点の実部はすべて $\frac{1}{2}$ である、というのが<span class="term">リーマン予想</span>である。計算機で、虚部の絶対値が約 $3 \times 10^{12}$ 以下の範囲では正しいことが確かめられているが、証明はない。</p>
+  $\operatorname{Re} s \lt 0$ では $\operatorname{Re}(1 - s) \gt 1$ なので、$\zeta(1 - s) \ne 0$ である。したがって、左の半平面での零点は、$\sin$ からくる $-2, -4, -6, \dots$ だけである。残りの零点は、すべて、$0 \le \operatorname{Re} s \le 1$ の帯の中にある。これらの零点の実部はすべて $\frac{1}{2}$ である、というのが<span class="term">リーマン予想</span>である。計算機で、虚部の絶対値が約 $3 \times 10^{12}$ 以下の範囲では正しいことが、以前から確かめられていた。すべての零点についての証明は、2026 年に発表された。その現状は、第 2 節の「背景」で述べた。</p>
 
 <div class="widget" id="crit">
   <p class="widget-title"><span class="tag">図 14.4 操作できます</span>実部が 2 分の 1 の直線の上を歩く</p>
@@ -639,7 +639,10 @@ $$\lim_{x \to \infty} \frac{\pi(x)}{x / \log x} = 1$$
   <li>"Basel problem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Basel_problem">en.wikipedia.org</a><span class="supports">平方数の逆数の和の結果が、1735 年 12 月にアカデミーで読まれたこと。</span></li>
   <li>"Riemann zeta function", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Riemann_zeta_function">en.wikipedia.org</a><span class="supports">オイラーが実数の変数で調べたこと、リーマンの 1859 年の論文での解析接続と関数等式。</span></li>
   <li>"On the Number of Primes Less Than a Given Magnitude", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/On_the_Number_of_Primes_Less_Than_a_Given_Magnitude">en.wikipedia.org</a><span class="supports">論文が 9 ページで、リーマンが数論について発表した唯一の論文であること。</span></li>
-  <li>"Riemann hypothesis", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Riemann_hypothesis">en.wikipedia.org</a><span class="supports">予想がまだ証明されていないことと、プラットとトラジアンによる計算で確かめられた範囲。</span></li>
+  <li>"Riemann hypothesis", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Riemann_hypothesis">en.wikipedia.org</a><span class="supports">2026 年 11 月に形式的な証明が発表されたことと、プラットとトラジアンによる計算で確かめられた範囲。</span></li>
+  <li>Lean FRO and Mathlib Initiative, "Lean verification of the Riemann Hypothesis", Lean Community Blog, 2026 年 11 月 21 日. <a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/">leanprover-community.github.io</a><span class="supports">Lean の開発者らが、命題と証明の両方を検査し、正しいと認めたこと。コードが約 1,700 万行であること。</span></li>
+  <li>"Millennium Prize Problems", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Millennium_Prize_Problems">en.wikipedia.org</a><span class="supports">リーマン予想の証明が、AI（Claude）の助けを借りたものであること。</span></li>
+  <li>Clay Mathematics Institute, "Millennium Prize Problems Update", 2026 年 12 月 23 日. <a href="https://www.claymath.org/news/millennium-prize-problems-update/">claymath.org</a><span class="supports">証明の発表と、人間による厳密な理解がこれからの課題であること。</span></li>
   <li>"Prime number theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Prime_number_theorem">en.wikipedia.org</a><span class="supports">1896 年の 2 つの独立な証明と、実部が 1 の直線の上に零点がないことの役割。</span></li>
   <li>"Ostrowski–Hadamard gap theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Ostrowski%E2%80%93Hadamard_gap_theorem">en.wikipedia.org</a><span class="supports">指数の間隔が急に広がる級数についての、アダマールの 1892 年の学位論文の定理。</span></li>
   <li>"Jacques Salomon Hadamard", MacTutor History of Mathematics, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Hadamard/">mathshistory.st-andrews.ac.uk</a><span class="supports">1892 年の学位論文が、テイラー級数で定まる関数と特異点を扱ったこと。1896 年の素数定理。</span></li>
