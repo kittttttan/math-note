@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第7章 素因数分解の一意性 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="どんな整数も、素数の積にただ 1 通りに分かれる。小学校以来、疑わずに使ってきたこの事実は、証明のいる定理である。しかも、整数を少し広げた世界では、崩れることがある。この章では、素因数分解が 1 通りになる仕組みを突き止める。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/07-factorization.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第7章 素因数分解の一意性 | 数学ノート">
+<meta property="og:description" content="どんな整数も、素数の積にただ 1 通りに分かれる。小学校以来、疑わずに使ってきたこの事実は、証明のいる定理である。しかも、整数を少し広げた世界では、崩れることがある。この章では、素因数分解が 1 通りになる仕組みを突き止める。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/07-factorization.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #circle-svg,
+  #div-svg,
+  #gp-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #circle .slide {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #circle .slide input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 2 つの平方数の和で書ける素数</a></li>
+  <li><a href="#history">2 歴史: クリスマスの手紙</a></li>
+  <li><a href="#irreducible">3 既約元と素元</a></li>
+  <li><a href="#ufd">4 一意分解整域</a></li>
+  <li><a href="#euclid">5 割り算があれば、分解は 1 通り</a></li>
+  <li><a href="#two-squares">6 2 つの平方数の定理</a></li>
+  <li><a href="#ideals">7 一意性の崩れと、イデアルによる修復</a></li>
+  <li><a href="#pitfalls">8 よくある誤解と反例</a></li>
+  <li><a href="#exercises">9 演習</a></li>
+  <li><a href="#summary">10 まとめ</a></li>
+  <li><a href="#refs">11 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 7 章</p>
+  <h1>素因数分解の一意性</h1>
+  <p class="subtitle">あたりまえに見えることが、あたりまえでなくなる場所へ</p>
+  <p class="lead">
+    どんな整数も、素数の積にただ 1 通りに分かれる。小学校以来、疑わずに使ってきたこの事実は、証明のいる定理である。しかも、整数を少し広げた世界では、崩れることがある。この章では、素因数分解が 1 通りになる仕組みを突き止める。そして、その仕組みが働くガウス整数の世界を使って、どんな素数が 2 つの平方数の和で書けるかという、フェルマーの残した問いに答える。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>既約元と素元の違いを、例を挙げて説明できる</li>
+      <li>割り算の原理から、素因数分解の一意性を証明できる</li>
+      <li>ガウス整数で割り算と互除法を行い、素元に分解できる</li>
+      <li>自然数が 2 つの平方数の和で書けるかどうかを、素因数分解から判定できる</li>
+      <li>素因数分解が 1 通りでない環の例を示し、イデアルがそれをどう救うかを説明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 2 つの平方数の和で書ける素数</h2>
+
+<p>素数を小さい順に並べて、2 つの平方数の和で書けるかどうかを調べてみよう。</p>
+
+<div class="scroll">
+<table>
+  <tbody>
+    <tr><th>素数</th><td>2</td><td>3</td><td>5</td><td>7</td><td>11</td><td>13</td><td>17</td><td>19</td><td>23</td><td>29</td></tr>
+    <tr><th>平方数の和</th><td>1 + 1</td><td>×</td><td>1 + 4</td><td>×</td><td>×</td><td>4 + 9</td><td>1 + 16</td><td>×</td><td>×</td><td>4 + 25</td></tr>
+    <tr><th>4 で割った余り</th><td>2</td><td>3</td><td>1</td><td>3</td><td>3</td><td>1</td><td>1</td><td>3</td><td>3</td><td>1</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  規則は、すぐに見える。4 で割ると 1 余る素数は書け、3 余る素数は書けない。書けないことのほうは、やさしい。平方数を 4 で割った余りは 0 か 1 なので、和の余りは 3 にならない（「論理と証明」第 3 章の問 7）。では、<strong>1 余る素数が必ず書けるのは、なぜだろうか。</strong></p>
+
+<div class="widget" id="circle">
+  <p class="widget-title"><span class="tag">図 7.1 操作できます</span>円の上の格子点</p>
+  <p class="note">$a^2 + b^2 = n$ となる整数の組 $(a, b)$ は、原点を中心とする半径 $\sqrt{n}$ の円の上にある格子点である。$n$ を変えて、点が現れる $n$ の素因数分解を見比べてみよう。</p>
+  <div class="row">
+    <label class="slide">n <input type="range" id="circle-n" min="1" max="100" value="65"><b id="circle-nv">65</b></label>
+  </div>
+  <svg id="circle-svg" viewBox="0 0 600 340" role="img" aria-label="原点を中心とする円と、その上の格子点"></svg>
+  <p class="verdict" id="circle-verdict" role="status"></p>
+</div>
+
+<p>
+  鍵は、$a^2 + b^2 = (a + bi)(a - bi)$ という因数分解にある。「平方数の和で書ける」ことは、ガウス整数の世界で「積に分かれる」ことなのである。$5 = (2 + i)(2 - i)$ は、ガウス整数の世界では、もう素数ではない。一方、3 は、そこでも分かれない。</p>
+<p>そこで、ガウス整数の世界で、素因数分解の理論を作り直すことになる。まず、整数の素因数分解がなぜ 1 通りなのかを、調べ直そう。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: クリスマスの手紙</h2>
+
+<ol class="timeline">
+  <li>
+    <time>古代ギリシャ</time>
+    ユークリッドの『原論』第 7 巻に、「積が素数で割り切れれば、どちらかがその素数で割り切れる」という命題が載る。第 9 巻には、素因数分解の一意性に近い命題もある。</li>
+  <li>
+    <time>1625 年</time>
+    ジラールの注釈のついたステヴィンの本が出版される。その中でジラールは、どんな数が 2 つの平方数の和になるかを述べている。</li>
+  <li>
+    <time>1640 年</time>
+    フェルマーが、12 月 25 日付のメルセンヌへの手紙で、4 で割ると 1 余る素数が 2 つの平方数の和で書けることを述べる。</li>
+  <li>
+    <time>1749 年</time>
+    オイラーが、この定理の証明に成功し、ゴールドバッハへの手紙で知らせる。</li>
+  <li>
+    <time>1801 年</time>
+    ガウスが『整数論研究』で、素因数分解の一意性を証明する。一意性の部分の証明としては、初めてのものとみられている。</li>
+  <li>
+    <time>1832 年</time>
+    ガウスが、4 乗の余りについての論文で、ガウス整数を導入する。</li>
+  <li>
+    <time>1877 年、1894 年</time>
+    デデキントが、ガウス整数を使った、2 つの平方数の定理の証明を発表する。</li>
+  <li>
+    <time>1952〜1967 年</time>
+    ヘーグナー、ベイカー、スタークの仕事により、負の整数の平方根を加えた数の世界のうち、素因数分解が 1 通りになるものが、ちょうど 9 個であると分かる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>証明を書かない法律家</p>
+  <p>
+    フェルマーは、フランスの法律家で、役人でもあった。数学の研究は、主に手紙で知人たちに伝えた。自分の仕事を、出版できる形に整えようとはしなかった。</p>
+  <p>
+    2 つの平方数の定理は、手紙の日付から「フェルマーのクリスマスの定理」ともよばれる。オイラーが証明に成功したのは、100 年以上あとだった。それからも、ラグランジュ、ガウス、デデキントらが、次々に新しい証明を見つけた。1990 年には、ザギエが「一文の証明」を発表している。新しい理論が現れるたびに、この定理は、その理論の切れ味を試す場になってきた。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="irreducible"><span class="sec-no">3</span>既約元と素元</h2>
+
+<p>この章の環は、すべて整域とする。整数の言葉を、整域に移すところから始める。</p>
+
+<div class="box def" id="def-divide">
+  <p class="box-title"><span class="box-kind">定義 7.1</span>約元、同伴</p>
+  <p>$R$ を整域とし、$a, b \in R$ とする。$b = ac$ となる $c \in R$ があるとき、$a$ は $b$ を<span class="term">割り切る</span>といい、$a \mid b$ と書く。単元 $u$ によって $b = ua$ と書けるとき、$a$ と $b$ は<span class="term">同伴</span>であるという。</p>
+</div>
+
+<p>
+  $a \mid b$ は、$(b) \subset (a)$ と同じことである。$a$ と $b$ が同伴であることは、$(a) = (b)$ と同じである。実際、$(a) = (b)$ なら $b = ua$, $a = vb$ と書けて、$a = vua$ となる。$a \ne 0$ なら、約分して $vu = 1$ である。$\mathbb{Z}$ では、5 と $-5$ が同伴である。同伴なものは、割り切るかどうかを考えるときには区別しなくてよい。</p>
+<p>素数には、2 つの顔がある。「これ以上分けられない」という顔と、「積を割り切れば、どちらかを割り切る」という顔である。一般の整域では、この 2 つは別のものになる。</p>
+
+<div class="box def" id="def-irreducible">
+  <p class="box-title"><span class="box-kind">定義 7.2</span>既約元、素元</p>
+  <p>$R$ を整域とし、$p \in R$ を、0 でも単元でもない要素とする。</p>
+  <ul>
+    <li>$p = ab$ なら $a$ か $b$ が単元であるとき、$p$ を<span class="term">既約元</span>という。</li>
+    <li>$p \mid ab$ なら $p \mid a$ または $p \mid b$ であるとき、$p$ を<span class="term">素元</span>という。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-prime-irr">
+  <p class="box-title"><span class="box-kind">定理 7.3</span>素元は既約元である</p>
+  <ul>
+    <li>(1) 整域の素元は、既約元である。</li>
+    <li>(2) $p \ne 0$ が素元であることは、$(p)$ が素イデアルであることと同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $p$ を素元とし、$p = ab$ とする。$p \mid ab$ なので、$p \mid a$ か $p \mid b$ である。$p \mid a$ なら、$a = pc$ と書けて、$p = pcb$ となる。約分して $cb = 1$ なので、$b$ は単元である。$p \mid b$ なら、同じようにして $a$ が単元である。(2) $x \in (p)$ は $p \mid x$ と同じことである。また、$(p) \ne R$ は、$p$ が単元でないことと同じである。よって、2 つの条件は、同じことを言い換えたものである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>逆は、成り立たない。</p>
+
+<div class="box ex" id="ex-five">
+  <p class="box-title"><span class="box-kind">例 7.4</span>$\mathbb{Z}[\sqrt{-5}]$ では、分解が 1 通りでない</p>
+  <p>$\alpha = a + b\sqrt{-5}$ について、$N(\alpha) = \alpha\overline{\alpha} = a^2 + 5b^2$ とおく。$N(\alpha\beta) = N(\alpha)N(\beta)$ である。$N(\alpha)$ は 0 以上の整数で、$\alpha$ が単元であることは、$N(\alpha) = 1$、つまり $\alpha = \pm 1$ と同値である。この環では、次の 2 つの分解がある。</p>
+  $$6 = 2 \cdot 3 = (1 + \sqrt{-5})(1 - \sqrt{-5})$$
+  <p>
+    4 つの因子は、どれも既約元である。$N(2) = 4$, $N(3) = 9$, $N(1 \pm \sqrt{-5}) = 6$ なので、単元でない 2 つの積に分かれるなら、$N$ の値が 2 か 3 の因子が現れる。しかし、$a^2 + 5b^2 = 2, 3$ となる整数 $a, b$ はない。単元は $\pm 1$ だけなので、2 や 3 は、$1 \pm \sqrt{-5}$ と同伴でない。6 は、本当に 2 通りに分解されている。</p>
+  <p>
+    とくに、2 は既約元だが、素元でない。$2 \mid (1 + \sqrt{-5})(1 - \sqrt{-5})$ だが、$\frac{1 \pm \sqrt{-5}}{2}$ は $\mathbb{Z}[\sqrt{-5}]$ に属さないからである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="ufd"><span class="sec-no">4</span>一意分解整域</h2>
+
+<div class="box def" id="def-ufd">
+  <p class="box-title"><span class="box-kind">定義 7.5</span>一意分解整域</p>
+  <p>整域 $R$ が次を満たすとき、$R$ を<span class="term">一意分解整域</span>（UFD）という。</p>
+  <ul>
+    <li>(1) 0 でも単元でもない要素は、有限個の既約元の積に書ける。</li>
+    <li>(2) その書き方は、順序と同伴を除いて 1 通りである。つまり、$p_1 \cdots p_m = q_1 \cdots q_n$（$p_i, q_j$ は既約元）なら、$m = n$ であり、番号を付け替えると、すべての $i$ について $p_i$ と $q_i$ は同伴になる。</li>
+  </ul>
+</div>
+
+<p>(1) は、たいていの環で成り立つ。難しいのは (2) である。そして、(2) の正体は、2 つの顔が一致することである。</p>
+
+<div class="box thm" id="thm-ufd">
+  <p class="box-title"><span class="box-kind">定理 7.6</span>一意性の正体</p>
+  <p>整域 $R$ が定義 7.5 の (1) を満たすとする。$R$ が一意分解整域であることは、$R$ のすべての既約元が素元であることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>既約元がすべて素元であるとする。$p_1 \cdots p_m = q_1 \cdots q_n$ とし、$m$ についての帰納法で示す。$m = 0$（左辺が 1）なら、右辺に既約元があると、それが単元になってしまうので、$n = 0$ である。$m \ge 1$ とする。$p_m$ は素元で、右辺を割り切るので、ある $q_j$ を割り切る。番号を付け替えて、$q_n = up_m$ とする。$q_n$ は既約元で、$p_m$ は単元でないので、$u$ は単元である。$p_m$ で約分すると、$p_1 \cdots p_{m-1} = (uq_1)q_2 \cdots q_{n-1}$ となる（$n = 1$ なら、右辺は $u$ で、$m = 1$ でなければならない）。$uq_1$ も既約元で、$q_1$ と同伴なので、帰納法の仮定を使えばよい。</p>
+  <p>
+    逆に、$R$ が一意分解整域であるとする。$p$ を既約元とし、$p \mid ab$ とする。$ab = pc$ と書く。$a$ か $b$ が 0 なら、$p$ はそれを割り切る。$a$ が単元なら、$b = pca^{-1}$ なので $p \mid b$ である。$b$ が単元のときも同じである。どれでもないとき、$a$ と $b$ を既約元の積に分解して並べると、$ab$ の分解になる。$c$ を分解して $p$ と並べたもの（$c$ が単元なら $pc$ 自身）も、$ab$ の分解である。一意性により、$p$ は、$a$ か $b$ の分解に現れる既約元の 1 つと同伴である。よって、$p \mid a$ か $p \mid b$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $\mathbb{Z}$ では、「素数が積 $ab$ を割り切れば、$a$ か $b$ を割り切る」ことを、定理 1.13 (3) で証明した。素因数分解の存在は、「論理と証明」第 4 章で示してある。したがって、<strong>整数の素因数分解は、順序を除いてただ 1 通りである。</strong>これまで約束として使ってきた事実に、ここで証明がついた。</p>
+
+<p>一意分解整域では、整数と同じように、分解を見比べて最大公約数を求められる。</p>
+
+<div class="box def" id="def-gcd">
+  <p class="box-title"><span class="box-kind">定義 7.7</span>最大公約元</p>
+  <p>$a, b \in R$ を、少なくとも一方が 0 でない要素とする。$d$ が $a$ と $b$ を割り切り、$a$ と $b$ の公約元がすべて $d$ を割り切るとき、$d$ を $a$ と $b$ の<span class="term">最大公約元</span>という。単元だけが公約元であるとき、$a$ と $b$ は<span class="term">互いに素</span>であるという。</p>
+</div>
+
+<p>
+  最大公約元は、あれば、同伴を除いて 1 つに決まる。一意分解整域で、$a = up_1^{e_1} \cdots p_k^{e_k}$, $b = vp_1^{f_1} \cdots p_k^{f_k}$（$u, v$ は単元、$p_i$ は互いに同伴でない既約元、$e_i, f_i \ge 0$）なら、$p_1^{\min(e_1, f_1)} \cdots p_k^{\min(e_k, f_k)}$ が最大公約元である。</p>
+
+<!-- ================================================================ -->
+<h2 id="euclid"><span class="sec-no">5</span>割り算があれば、分解は 1 通り</h2>
+
+<p>定理 1.13 の証明をさかのぼると、余りのある割り算に行き着く。この原理を取り出す。</p>
+
+<div class="box def" id="def-euclid">
+  <p class="box-title"><span class="box-kind">定義 7.8</span>ユークリッド整域、単項イデアル整域</p>
+  <ul>
+    <li>整域 $R$ に、0 でない要素に 0 以上の整数を対応させる関数 $\delta$ があり、どんな $a, b \in R$（$b \ne 0$）についても、$a = qb + r$ で、$r = 0$ または $\delta(r) \lt \delta(b)$ となる $q, r \in R$ があるとき、$R$ を<span class="term">ユークリッド整域</span>という。</li>
+    <li>すべてのイデアルが単項イデアルである整域を、<span class="term">単項イデアル整域</span>（PID）という。</li>
+  </ul>
+</div>
+
+<div class="box ex" id="ex-euclid">
+  <p class="box-title"><span class="box-kind">例 7.9</span>ユークリッド整域の例</p>
+  <ul>
+    <li>$\mathbb{Z}$ は、$\delta(a) = |a|$ によってユークリッド整域である。</li>
+    <li>体 $K$ を係数とする多項式の環 $K[x]$ は、$\delta(f) = \deg f$ によってユークリッド整域である。多項式の割り算ができるからである。最高次の係数で割るので、係数が体であることが必要になる。</li>
+    <li>ガウス整数の環 $\mathbb{Z}[i]$ は、$\delta(\alpha) = N(\alpha) = a^2 + b^2$ によってユークリッド整域である。$\beta \ne 0$ とし、複素数 $\frac{\alpha}{\beta} = x + yi$ を考える。$x, y$ に最も近い整数を $m, n$ とし、$q = m + ni$, $r = \alpha - q\beta$ とおくと、次のようになる。$$N(r) = N(\beta)\left|\frac{\alpha}{\beta} - q\right|^2 = N(\beta)\left((x - m)^2 + (y - n)^2\right) \le N(\beta)\left(\frac{1}{4} + \frac{1}{4}\right) \lt N(\beta)$$</li>
+  </ul>
+</div>
+
+<p>ガウス整数の割り算を、図で見てみよう。$\beta$ の倍数の全体は、$\beta$ と $i\beta$ を 2 辺とする正方形の網目の頂点である。$\alpha$ に最も近い頂点を選べば、残りの長さは、正方形の対角線の半分以下になる。</p>
+
+<div class="widget" id="div">
+  <p class="widget-title"><span class="tag">図 7.2 操作できます</span>ガウス整数の互除法</p>
+  <p class="note">網目の頂点が $\beta$ の倍数、青い点が $\alpha$、矢印が余り $r$ である。段を進めると、$\alpha, \beta$ が $\beta, r$ に替わり、網目が細かくなる。</p>
+  <div class="row">
+    <label for="div-p">初めの数</label>
+    <select id="div-p">
+      <option value="11,3,1,8">α = 11 + 3i, β = 1 + 8i</option>
+      <option value="12,5,4,7">α = 12 + 5i, β = 4 + 7i</option>
+      <option value="10,0,7,1">α = 10, β = 7 + i</option>
+      <option value="9,8,5,5">α = 9 + 8i, β = 5 + 5i</option>
+    </select>
+    <button type="button" id="div-next" class="primary">次の段へ</button>
+    <button type="button" id="div-reset">初めから</button>
+  </div>
+  <svg id="div-svg" viewBox="0 0 600 380" role="img" aria-label="ガウス整数の割り算を、正方形の網目で表した図"></svg>
+  <p class="verdict" id="div-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-euclid-pid">
+  <p class="box-title"><span class="box-kind">定理 7.10</span>ユークリッド整域は単項イデアル整域である</p>
+  <p>ユークリッド整域のイデアルは、すべて単項イデアルである。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$I \ne (0)$ をイデアルとする。$I$ の 0 でない要素のうち、$\delta$ の値が最小のものを $b$ とする。$(b) \subset I$ である。$a \in I$ とし、$a = qb + r$ と割り算をする。$r = a - qb \in I$ なので、$r \ne 0$ なら $\delta(r) \lt \delta(b)$ となり、$b$ の選び方に反する。よって $r = 0$ で、$a \in (b)$ である。したがって、$I = (b)$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>$\mathbb{Z}$ の部分群を調べた定理 1.12 と、同じ証明である。次が、この節の目標である。</p>
+
+<div class="box thm" id="thm-pid">
+  <p class="box-title"><span class="box-kind">定理 7.11</span>単項イデアル整域は一意分解整域である</p>
+  <p>$R$ を単項イデアル整域とする。</p>
+  <ul>
+    <li>(1) $a, b \in R$ の少なくとも一方が 0 でないとき、$(a, b) = (d)$ となる $d$ は $a$ と $b$ の最大公約元で、$d = ax + by$ となる $x, y \in R$ がある。</li>
+    <li>(2) $p$ が既約元なら、$(p)$ は極大イデアルである。とくに、$p$ は素元で、$R/(p)$ は体である。</li>
+    <li>(3) $R$ は一意分解整域である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (3) の、分解が存在することは、「分け続けると、イデアルが限りなく大きくなっていく」ことから矛盾を導く。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $a, b \in (d)$ なので、$d$ は公約元である。$d \in (a, b)$ なので、$d = ax + by$ と書ける。$c$ が $a$ と $b$ を割り切れば、右辺を割り切るので、$c \mid d$ である。</p>
+  <p>
+    (2) $(p) \subset I \subsetneq R$ となるイデアル $I$ をとる。$I = (a)$ と書ける。$p \in (a)$ なので、$p = ab$ である。$I \ne R$ なので、$a$ は単元でない。$p$ は既約元なので、$b$ は単元である。よって $(a) = (p)$ である。$p$ は単元でないので $(p) \ne R$ であり、$(p)$ は極大である。定理 6.20 により、$R/(p)$ は体で、$(p)$ は素イデアルである。定理 7.3 (2) により、$p$ は素元である。</p>
+  <p>
+    (3) (2) と定理 7.6 により、0 でも単元でもない要素が、既約元の積に書けることを示せばよい。書けない要素 $a_0$ があったとする。$a_0$ は既約元でないので、$a_0 = bc$（$b, c$ は単元でない）と書ける。$b$ も $c$ も既約元の積に書ければ、$a_0$ も書けるので、少なくとも一方は書けない。それを $a_1$ とする。もう一方は単元でないので、$(a_0) \subsetneq (a_1)$ である。これを繰り返すと、限りなく続く列ができる。</p>
+  $$(a_0) \subsetneq (a_1) \subsetneq (a_2) \subsetneq \cdots$$
+  <p>
+    これらの和集合 $I$ は、定理 6.22 の証明で見たのと同じ理由で、イデアルである。よって $I = (d)$ と書ける。$d \in I$ なので、ある $n$ について $d \in (a_n)$ である。すると、$I = (d) \subset (a_n) \subsetneq (a_{n+1}) \subset I$ となり、矛盾する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>こうして、$\mathbb{Z}$, $K[x]$, $\mathbb{Z}[i]$ では、素因数分解が 1 通りであることが、まとめて証明できた。整域の種類は、次のように入れ子になっている。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 330" width="600" role="img" aria-label="体、ユークリッド整域、単項イデアル整域、一意分解整域、整域の入れ子"><rect class="panel" x="1" y="1" width="598" height="328" stroke-width="1"/><rect class="c1" x="20" y="14" width="560" height="302" rx="12" stroke-width="1.6" style="fill:var(--surface)"/><text x="36" y="44" font-size="15" font-weight="700">整域</text><text class="muted" x="564" y="44" font-size="15" text-anchor="end">ℤ[√−5]</text><rect class="c1" x="46" y="68" width="508" height="238" rx="12" stroke-width="1.6" style="fill:var(--def-bg)"/><text x="62" y="98" font-size="15" font-weight="700">一意分解整域</text><text class="muted" x="538" y="98" font-size="15" text-anchor="end">ℤ[x]</text><rect class="c1" x="72" y="122" width="456" height="174" rx="12" stroke-width="1.6" style="fill:var(--surface)"/><text x="88" y="152" font-size="15" font-weight="700">単項イデアル整域</text><text class="muted" x="512" y="152" font-size="15" text-anchor="end">ℤ[ω]</text><rect class="c1" x="98" y="176" width="404" height="110" rx="12" stroke-width="1.6" style="fill:var(--def-bg)"/><text x="114" y="206" font-size="15" font-weight="700">ユークリッド整域</text><text class="muted" x="486" y="206" font-size="15" text-anchor="end">ℤ、ℤ[i]、K[x]</text><rect class="c1" x="124" y="230" width="352" height="46" rx="12" stroke-width="1.6" style="fill:var(--surface)"/><text x="140" y="260" font-size="15" font-weight="700">体</text><text class="muted" x="460" y="260" font-size="15" text-anchor="end">ℚ、ℝ、ℂ、𝔽ₚ</text></svg></div>
+  <figcaption>
+    <b>図 7.3</b>整域の種類と、それぞれの外側にとどまる例。$\mathbb{Z}[x]$ は、$(2, x)$ が単項でないので単項イデアル整域でない（例 6.10）が、一意分解整域であることを次の章で示す。$\omega = \frac{1 + \sqrt{-19}}{2}$ を使う $\mathbb{Z}[\omega]$ が、ユークリッド整域でない単項イデアル整域であることは、モツキンによる。ここでは証明しない。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="two-squares"><span class="sec-no">6</span>2 つの平方数の定理</h2>
+
+<p>準備ができた。最初の問いに答えるには、もう 1 つ、余りの世界での事実がいる。</p>
+
+<div class="box thm" id="thm-wilson">
+  <p class="box-title"><span class="box-kind">定理 7.12</span>$-1$ が平方になる素数</p>
+  <p>$p$ を奇数の素数とする。</p>
+  <ul>
+    <li>(1) （ウィルソンの定理）$(p - 1)! \equiv -1 \pmod p$ である。</li>
+    <li>(2) $x^2 \equiv -1 \pmod p$ となる整数 $x$ があることは、$p \equiv 1 \pmod 4$ であることと同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 体 $\mathbb{F}_p$ の 0 でない要素を、すべて掛け合わせる。各要素を、その逆元と組にすると、積は 1 になる。自分自身が逆元であるものは、$x^2 = 1$、つまり $(x - 1)(x + 1) = 0$ を満たすので、$1$ と $-1$ だけである。この 2 つが残るので、積は $-1$ である。</p>
+  <p>
+    (2) $p = 4k + 1$ とし、$m = 2k = \frac{p - 1}{2}$ とする。$1$ から $p - 1$ までの積の後半で、$p - j \equiv -j$ とおくと、次のようになる。</p>
+  $$-1 \equiv (p - 1)! = m! \cdot \prod_{j=1}^{m}(p - j) \equiv m! \cdot (-1)^m m! = (m!)^2 \pmod p$$
+  <p>
+    最後の等号では、$m$ が偶数であることを使った。よって、$x = m!$ とすればよい。逆に、$x^2 \equiv -1$ とする。$-1 \not\equiv 1$ で、$x^4 \equiv 1$ なので、群 $\mathbb{F}_p^\times$ での $[x]$ の位数は 4 である。位数は群の位数 $p - 1$ の約数なので（定理 2.6）、$p \equiv 1 \pmod 4$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-fermat">
+  <p class="box-title"><span class="box-kind">定理 7.13</span>フェルマーの 2 平方の定理</p>
+  <p>奇数の素数 $p$ が $p = a^2 + b^2$（$a, b$ は整数）と書けることは、$p \equiv 1 \pmod 4$ であることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $p$ が、ガウス整数の世界では素元でなくなることを示す。</p>
+  <p>
+    <span class="proof-head">証明</span>$p = a^2 + b^2$ なら、平方数を 4 で割った余りは 0 か 1 で、$p$ は奇数なので、$p \equiv 1 \pmod 4$ である。</p>
+  <p>
+    $p \equiv 1 \pmod 4$ とする。定理 7.12 により、$p$ が $x^2 + 1$ を割り切る整数 $x$ がある。$\mathbb{Z}[i]$ では、$p \mid (x + i)(x - i)$ である。ところが、$\frac{x \pm i}{p}$ の虚部は $\pm\frac{1}{p}$ で整数でないので、$p$ は $x + i$ も $x - i$ も割り切らない。よって、$p$ は $\mathbb{Z}[i]$ の素元でない。$\mathbb{Z}[i]$ は単項イデアル整域なので、定理 7.11 により、$p$ は既約元でもない。$p = \alpha\beta$（$\alpha, \beta$ は単元でない）と書くと、$p^2 = N(p) = N(\alpha)N(\beta)$ である。$N(\alpha)$ も $N(\beta)$ も 1 でないので、$N(\alpha) = p$ である。$\alpha = a + bi$ とすれば、$a^2 + b^2 = p$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  短い証明だが、どの 1 歩も省けない。とくに、「素元でないなら既約元でない」というところで、ガウス整数の素因数分解の一意性が効いている。$\mathbb{Z}[\sqrt{-5}]$ では、ここが破れる。実際、7 は $3^2 + 5 = 14$ を割り切るのに、$7 = a^2 + 5b^2$ とは書けない。</p>
+
+<p>同じ考え方で、ガウス整数の素元がすべて分かる。</p>
+
+<div class="box thm" id="thm-gauss-prime">
+  <p class="box-title"><span class="box-kind">定理 7.14</span>ガウス整数の素元</p>
+  <p>$\mathbb{Z}[i]$ の素元は、同伴を除いて、次のものである。</p>
+  <ul>
+    <li>(1) $1 + i$。$2 = -i(1 + i)^2$ である。</li>
+    <li>(2) $p \equiv 1 \pmod 4$ となる素数 $p = a^2 + b^2$ についての、$a + bi$ と $a - bi$。この 2 つは同伴でない。</li>
+    <li>(3) $q \equiv 3 \pmod 4$ となる素数 $q$</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>まず、これらが素元であることを示す。$\mathbb{Z}[i]$ は単項イデアル整域なので、既約元であることを示せばよい。$N(\alpha)$ が素数なら、$\alpha = \beta\gamma$ とすると、$N(\beta)$ か $N(\gamma)$ が 1 なので、$\alpha$ は既約元である。(1) と (2) は、これから分かる。(3) で、$q = \beta\gamma$（$\beta, \gamma$ は単元でない）なら、$N(\beta) = q$ となり、$q$ が 2 つの平方数の和になってしまう。よって、$q$ は既約元である。</p>
+  <p>
+    (2) で、$a + bi$ が $a - bi$ と同伴なら、$a - bi$ は $a + bi$, $-a - bi$, $-b + ai$, $b - ai$ のどれかである。それぞれ、$b = 0$, $a = 0$, $a = -b$, $a = b$ となり、$p = a^2 + b^2$ が奇数の素数であることに反する。</p>
+  <p>
+    逆に、$\pi$ を素元とする。$N(\pi) = \pi\overline{\pi}$ は 2 以上の整数なので、素数の積に分かれる。$\pi$ は素元なので、そのうちの 1 つの素数 $p$ を割り切る。$p$ を (1), (2), (3) のように素元の積に書けば、分解の一意性により、$\pi$ はそこに現れる素元と同伴である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="widget" id="gp">
+  <p class="widget-title"><span class="tag">図 7.4 操作できます</span>ガウス整数の素元の地図</p>
+  <p class="note">複素数平面の、原点のまわりの素元に色をつけた。座標軸の上にある点は、色を変えてある。これが (3) の素数とその同伴である。素数を選ぶと、それを割り切る素元に丸がつく。</p>
+  <div class="row">
+    <label for="gp-p">素数</label>
+    <select id="gp-p">
+      <option>2</option><option>3</option><option>5</option><option>7</option><option>11</option><option selected>13</option><option>17</option><option>19</option><option>29</option><option>37</option><option>41</option><option>97</option>
+    </select>
+  </div>
+  <svg id="gp-svg" viewBox="0 0 600 400" role="img" aria-label="ガウス整数の素元の分布"></svg>
+  <p class="verdict" id="gp-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-sum">
+  <p class="box-title"><span class="box-kind">定理 7.15</span>2 つの平方数の和で書ける自然数</p>
+  <p>自然数 $n$ が $n = a^2 + b^2$（$a, b$ は整数で、0 でもよい）と書けることは、$n$ の素因数分解で、4 で割ると 3 余る素数の指数がすべて偶数であることと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$N(\alpha)N(\beta) = N(\alpha\beta)$ なので、2 つの平方数の和で書ける数の積は、また 2 つの平方数の和で書ける。$2 = 1^2 + 1^2$、4 で割ると 1 余る素数、そして $q^2 = q^2 + 0^2$ は書ける。よって、指数がすべて偶数なら、$n$ は書ける。</p>
+  <p>
+    逆に、$n = a^2 + b^2$ とし、$q \equiv 3 \pmod 4$ となる素数 $q$ が $n$ を割り切るとする。$q$ は $\mathbb{Z}[i]$ の素元で、$(a + bi)(a - bi)$ を割り切るので、$a + bi$ か $a - bi$ を割り切る。どちらの場合も、$q$ は $a$ と $b$ を割り切る。よって、$q^2 \mid n$ であり、$\frac{n}{q^2} = \left(\frac{a}{q}\right)^2 + \left(\frac{b}{q}\right)^2$ である。これを繰り返すと、$n$ から $q$ は 2 個ずつ取り除かれ、最後は $q$ で割り切れなくなる。よって、$q$ の指数は偶数である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-sum">
+  <p class="box-title"><span class="box-kind">例 7.16</span>2 通りに書ける数</p>
+  <p>
+    $65 = 5 \cdot 13$ は、$5 = (2 + i)(2 - i)$, $13 = (3 + 2i)(3 - 2i)$ なので、共役なものの組を 2 通りに作れる。</p>
+  $$(2 + i)(3 + 2i) = 4 + 7i, \qquad (2 + i)(3 - 2i) = 8 - i$$
+  <p>よって、$65 = 4^2 + 7^2 = 8^2 + 1^2$ である。一方、$21 = 3 \cdot 7$ は、4 で割ると 1 余るのに、3 の指数が 1 なので、書けない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="ideals"><span class="sec-no">7</span>一意性の崩れと、イデアルによる修復</h2>
+
+<p>
+  $\mathbb{Z}[\sqrt{-5}]$ で 6 が 2 通りに分解されるのは、分解が途中で止まっているからだ、とクンマーは考えた。2 や 3 や $1 \pm \sqrt{-5}$ は、まだ目に見えない「理想の数」の積なのではないか。デデキントは、その「理想の数」を、イデアルとして実際に作ってみせた。</p>
+
+<div class="box ex" id="ex-ideal-fac">
+  <p class="box-title"><span class="box-kind">例 7.17</span>イデアルの分解</p>
+  <p>$s = \sqrt{-5}$ と書き、$\mathbb{Z}[s]$ のイデアルを 3 つ考える。</p>
+  $$P = (2, 1 + s), \qquad Q = (3, 1 + s), \qquad Q' = (3, 1 - s)$$
+  <p>
+    $P^2$ は、$4$, $2(1 + s)$, $(1 + s)^2 = -4 + 2s$ で生成される。$2(1 + s) - (-4 + 2s) - 4 = 2$ なので、$2 \in P^2$ である。3 つの生成元は、どれも 2 の倍数なので、$P^2 = (2)$ である。$QQ'$ は、$9$, $3(1 + s)$, $3(1 - s)$, $6$ で生成され、$9 - 6 = 3$ を含むので、$QQ' = (3)$ である。$PQ$ は、$6$, $2(1 + s)$, $3(1 + s)$, $(1 + s)^2$ で生成され、$1 + s$ を含む。$6 = (1 + s)(1 - s)$ なので、どれも $1 + s$ の倍数で、$PQ = (1 + s)$ である。$1 - s = 2 - (1 + s)$ なので $P = (2, 1 - s)$ でもあり、同じようにして $PQ' = (1 - s)$ である。したがって、</p>
+  $$(6) = (2)(3) = P^2 \cdot QQ', \qquad (6) = (1 + s)(1 - s) = PQ \cdot PQ'$$
+  <p>となり、2 つの分解は、イデアルでは同じものになる。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 330" width="600" role="img" aria-label="6 の 2 通りの分解が、イデアルでは同じ分解になる"><rect class="panel" x="1" y="1" width="598" height="328" stroke-width="1"/><line class="line" x1="300" y1="36" x2="160" y2="98" stroke-width="1.6"/><line class="line" x1="160" y1="98" x2="90" y2="166" stroke-width="1.6"/><line class="line" x1="160" y1="98" x2="230" y2="166" stroke-width="1.6"/><line class="line" x1="300" y1="36" x2="440" y2="98" stroke-width="1.6"/><line class="line" x1="440" y1="98" x2="370" y2="166" stroke-width="1.6"/><line class="line" x1="440" y1="98" x2="510" y2="166" stroke-width="1.6"/><line x1="300" y1="296" x2="160" y2="234" style="stroke:var(--accent-2);stroke-width:1.6;stroke-dasharray:6 4"/><line x1="160" y1="234" x2="90" y2="166" style="stroke:var(--accent-2);stroke-width:1.6;stroke-dasharray:6 4"/><line x1="160" y1="234" x2="370" y2="166" style="stroke:var(--accent-2);stroke-width:1.6;stroke-dasharray:6 4"/><line x1="300" y1="296" x2="440" y2="234" style="stroke:var(--accent-2);stroke-width:1.6;stroke-dasharray:6 4"/><line x1="440" y1="234" x2="230" y2="166" style="stroke:var(--accent-2);stroke-width:1.6;stroke-dasharray:6 4"/><line x1="440" y1="234" x2="510" y2="166" style="stroke:var(--accent-2);stroke-width:1.6;stroke-dasharray:6 4"/><rect x="265" y="18" width="70" height="36" rx="7" style="fill:var(--surface)"/><rect class="c1" x="265" y="18" width="70" height="36" rx="7" stroke-width="1.8" style="fill:var(--surface)"/><text x="300" y="42" font-size="17" text-anchor="middle">6</text><rect x="265" y="278" width="70" height="36" rx="7" style="fill:var(--surface)"/><rect class="c1" x="265" y="278" width="70" height="36" rx="7" stroke-width="1.8" style="fill:var(--surface)"/><text x="300" y="302" font-size="17" text-anchor="middle">6</text><rect x="125" y="80" width="70" height="36" rx="7" style="fill:var(--surface)"/><rect class="c1" x="125" y="80" width="70" height="36" rx="7" stroke-width="1.8" style="fill:var(--surface)"/><text x="160" y="104" font-size="17" text-anchor="middle">2</text><rect x="405" y="80" width="70" height="36" rx="7" style="fill:var(--surface)"/><rect class="c1" x="405" y="80" width="70" height="36" rx="7" stroke-width="1.8" style="fill:var(--surface)"/><text x="440" y="104" font-size="17" text-anchor="middle">3</text><rect x="105" y="216" width="110" height="36" rx="7" style="fill:var(--surface)"/><rect class="c2" x="105" y="216" width="110" height="36" rx="7" stroke-width="1.8" style="fill:var(--surface)"/><text x="160" y="240" font-size="17" text-anchor="middle">1 + √−5</text><rect x="385" y="216" width="110" height="36" rx="7" style="fill:var(--surface)"/><rect class="c2" x="385" y="216" width="110" height="36" rx="7" stroke-width="1.8" style="fill:var(--surface)"/><text x="440" y="240" font-size="17" text-anchor="middle">1 − √−5</text><rect x="58" y="148" width="64" height="36" rx="7" style="fill:var(--surface)"/><rect class="c1" x="58" y="148" width="64" height="36" rx="7" stroke-width="1.8" style="fill:var(--shade)"/><text x="90" y="172" font-size="17" text-anchor="middle" font-weight="700">P</text><rect x="198" y="148" width="64" height="36" rx="7" style="fill:var(--surface)"/><rect class="c1" x="198" y="148" width="64" height="36" rx="7" stroke-width="1.8" style="fill:var(--shade)"/><text x="230" y="172" font-size="17" text-anchor="middle" font-weight="700">P</text><rect x="338" y="148" width="64" height="36" rx="7" style="fill:var(--surface)"/><rect class="c1" x="338" y="148" width="64" height="36" rx="7" stroke-width="1.8" style="fill:var(--shade)"/><text x="370" y="172" font-size="17" text-anchor="middle" font-weight="700">Q</text><rect x="478" y="148" width="64" height="36" rx="7" style="fill:var(--surface)"/><rect class="c1" x="478" y="148" width="64" height="36" rx="7" stroke-width="1.8" style="fill:var(--shade)"/><text x="510" y="172" font-size="17" text-anchor="middle" font-weight="700">Q′</text></svg></div>
+  <figcaption>
+    <b>図 7.5</b>$\mathbb{Z}[\sqrt{-5}]$ の 6 は、数としては 2 通りに分かれる。イデアルまで分けると、どちらも同じ 4 つの部品 $P, P, Q, Q'$ に行き着く。違っていたのは、部品の束ね方だけだった。</figcaption>
+</figure>
+
+<p>
+  $P, Q, Q'$ は、どれも単項イデアルでない。たとえば $P = (\alpha)$ なら、$N(\alpha)$ は $N(2) = 4$ と $N(1 + s) = 6$ の公約数なので、1 か 2 である。2 はありえない。1 なら $P$ は全体になるが、$P^2 = (2)$ は全体でない。</p>
+<p>
+  このように、「数」の分解が 1 通りでない世界でも、イデアルの分解は 1 通りになる。この定理は、代数的整数論の土台である。$d$ を平方因子をもたない負の整数とし、$\sqrt{d}$ を含む体の「整数」の環を考えると、数の分解も 1 通りになるのは、次の 9 個だけであることが知られている。</p>
+$$d = -1, -2, -3, -7, -11, -19, -43, -67, -163$$
+<p>ガウスが予想し、ヘーグナーが 1952 年に発表した証明は、初めは受け入れられなかった。1966 年にベイカーが、1967 年にスタークが、それぞれ証明を発表した。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>素因数分解が 1 通りなのは、素数がそれ以上分けられないからである</p>
+  <p>
+    正しくない。分けられないことから分かるのは、分解がいつか終わることだけである。$\mathbb{Z}[\sqrt{-5}]$ でも、2, 3, $1 \pm \sqrt{-5}$ はそれ以上分けられないが、6 の分解は 2 通りある。1 通りになるには、「積を割り切れば、どちらかを割り切る」という性質がいる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>素数は、どの環に移っても素元である</p>
+  <p>
+    正しくない。5 は $\mathbb{Z}$ の素元だが、$\mathbb{Z}[i]$ では $(2 + i)(2 - i)$ と分かれる。「素」であるかどうかは、どの環で考えるかによる。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$5 = (2 + i)(2 - i) = (1 + 2i)(1 - 2i)$ なので、ガウス整数の分解は 1 通りでない</p>
+  <p>
+    正しくない。$1 + 2i = i(2 - i)$, $1 - 2i = -i(2 + i)$ なので、2 つの分解の因子は、それぞれ同伴である。$5 = (-1) \cdot (-5)$ を $\mathbb{Z}$ の別の分解とみなさないのと、同じことである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>4 で割ると 1 余る数は、2 つの平方数の和で書ける</p>
+  <p>
+    素数なら正しいが、一般には正しくない。$21 = 3 \cdot 7$ や $33 = 3 \cdot 11$ は書けない。余りだけでなく、素因数分解を見る必要がある。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の数は、2 つの平方数の和で書けるか。書けるなら、実際に書け。</p>
+  <ol type="a">
+    <li>45</li>
+    <li>77</li>
+    <li>85（2 通り）</li>
+    <li>2026（$2026 = 2 \cdot 1013$ で、1013 は素数である）</li>
+    <li>2027（素数である）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $45 = 3^2 \cdot 5$ で、3 の指数は偶数なので書ける。$45 = 3^2(1^2 + 2^2) = 3^2 + 6^2$ である。(b) $77 = 7 \cdot 11$ で、7 の指数が奇数なので書けない。(c) $85 = 5 \cdot 17$ である。$(2 + i)(4 + i) = 7 + 6i$, $(2 + i)(4 - i) = 9 + 2i$ なので、$85 = 7^2 + 6^2 = 9^2 + 2^2$ である。</p>
+      <p>(d) $1013 = 4 \cdot 253 + 1$ なので書ける。$2026 = 45^2 + 1^2$ である。(e) $2027 = 4 \cdot 506 + 3$ は、4 で割ると 3 余る素数なので書けない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$\mathbb{Z}[i]$ で、$11 + 3i$ と $1 + 8i$ の最大公約元を、互除法で求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$\frac{11 + 3i}{1 + 8i} = \frac{35 - 85i}{65}$ なので、商を $1 - i$ とする。余りは $11 + 3i - (1 - i)(1 + 8i) = 11 + 3i - (9 + 7i) = 2 - 4i$ である。</p>
+      <p>$\frac{1 + 8i}{2 - 4i} = \frac{-30 + 20i}{20} = -\frac{3}{2} + i$ なので、商を $-1 + i$ とする。余りは $1 + 8i - (-1 + i)(2 - 4i) = 1 + 8i - (2 + 6i) = -1 + 2i$ である。</p>
+      <p>$2 - 4i = -2(-1 + 2i)$ なので、割り切れる。最大公約元は $-1 + 2i = i(2 + i)$ で、同伴なものに取り替えれば $2 + i$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次のガウス整数を、素元の積に分解せよ。</p>
+  <ol type="a">
+    <li>6</li>
+    <li>10</li>
+    <li>$7 + i$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 3 は素元なので、$6 = -i(1 + i)^2 \cdot 3$ である。(b) $10 = -i(1 + i)^2(2 + i)(2 - i)$ である。</p>
+      <p>(c) $N(7 + i) = 50 = 2 \cdot 5^2$ なので、$1 + i$ で割り切れるはずである。$\frac{7 + i}{1 + i} = 4 - 3i$ で、$N(4 - 3i) = 25$ である。$(2 + i)^2 = 3 + 4i$ で、$-i(3 + 4i) = 4 - 3i$ なので、$7 + i = -i(1 + i)(2 + i)^2$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$\mathbb{Z}[\sqrt{-5}]$ で、9 が、同伴でない 2 通りの方法で既約元の積に分解されることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$9 = 3 \cdot 3 = (2 + \sqrt{-5})(2 - \sqrt{-5})$ である。3 も $2 \pm \sqrt{-5}$ も、$N$ の値は 9 である。単元でない 2 つの積に分かれるなら、$N$ の値が 3 の要素が必要だが、$a^2 + 5b^2 = 3$ となる整数はない。よって、どれも既約元である。単元は $\pm 1$ だけなので、3 と $2 \pm \sqrt{-5}$ は同伴でない。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$N(a + b\sqrt{-2}) = a^2 + 2b^2$, $N(a + b\sqrt{-3}) = a^2 + 3b^2$ とする。</p>
+  <ol type="a">
+    <li>$\mathbb{Z}[\sqrt{-2}]$ は、ユークリッド整域であることを示せ。</li>
+    <li>同じ証明は、$\mathbb{Z}[\sqrt{-3}]$ では、どこで失敗するか。</li>
+    <li>$\mathbb{Z}[\sqrt{-3}]$ は、一意分解整域でないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\frac{\alpha}{\beta} = x + y\sqrt{-2}$（$x, y$ は有理数）とし、$x, y$ に最も近い整数を $m, n$、$q = m + n\sqrt{-2}$ とする。$r = \alpha - q\beta$ について、$N(r) = N(\beta)\left((x - m)^2 + 2(y - n)^2\right) \le N(\beta)\left(\frac{1}{4} + \frac{2}{4}\right) \lt N(\beta)$ である。</p>
+      <p>(b) $\frac{1}{4} + \frac{3}{4} = 1$ となり、$N(r) \lt N(\beta)$ といえない。$x$ と $y$ の小数部分がどちらも $\frac{1}{2}$ のときに失敗する。</p>
+      <p>
+        (c) $4 = 2 \cdot 2 = (1 + \sqrt{-3})(1 - \sqrt{-3})$ である。どの因子も $N$ の値は 4 で、$a^2 + 3b^2 = 2$ となる整数はないので、既約元である。単元は $\pm 1$ だけなので、2 と $1 \pm \sqrt{-3}$ は同伴でない。<span class="qed">∎</span>
+      </p>
+      <p>上の 9 個の表に $-3$ が入っているのは、$\mathbb{Z}[\sqrt{-3}]$ を少し広げて、$\frac{1 + \sqrt{-3}}{2}$ も「整数」に含めるからである。広げた環では、$\frac{1 + \sqrt{-3}}{2}$ が単元になり、2 つの分解は同じものになる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>素数 $p \equiv 1 \pmod 4$ を $p = a^2 + b^2$（$0 \lt a \lt b$）と書く方法は、1 通りであることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$p = a^2 + b^2 = c^2 + d^2$ とする。$a + bi$ も $c + di$ も、$N$ の値が素数 $p$ なので、素元である。$p = (a + bi)(a - bi) = (c + di)(c - di)$ と分解の一意性により、$c + di$ は、$a + bi$ か $a - bi$ と同伴である。単元は $\pm 1, \pm i$ なので、$\{|c|, |d|\} = \{|a|, |b|\}$ である。$0 \lt a \lt b$, $0 \lt c \lt d$ なら、$a = c$, $b = d$ である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（ピタゴラス数）$x, y, z$ を、$x^2 + y^2 = z^2$ を満たす自然数とし、$x$ と $y$ の最大公約数は 1 とする。</p>
+  <ol type="a">
+    <li>$z$ は奇数であることを示し、$\mathbb{Z}[i]$ で $x + yi$ と $x - yi$ が互いに素であることを示せ。</li>
+    <li>ある整数 $m, n$ と単元 $u$ について、$x + yi = u(m + ni)^2$ であることを示せ。</li>
+    <li>$x$ と $y$ を必要なら入れ替えると、$x = m^2 - n^2$, $y = 2mn$, $z = m^2 + n^2$（$m > n > 0$）と書けることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $z$ が偶数なら、$x^2 + y^2$ は 4 の倍数なので、$x$ も $y$ も偶数になり、仮定に反する。素元 $\pi$ が $x + yi$ と $x - yi$ を割り切るとする。$\pi$ は、$2x$ と $2yi$ を割り切る。$x$ と $y$ の最大公約数は 1 なので、$xs + yt = 1$ となる整数 $s, t$ があり、$\pi \mid 2$ である。よって、$\pi$ は $1 + i$ と同伴で、$N(\pi) = 2$ は $N(x + yi) = z^2$ を割り切る。これは、$z$ が奇数であることに反する。</p>
+      <p>
+        (b) $z^2 = (x + yi)(x - yi)$ である。素元 $\pi$ が $x + yi$ を割り切るとすると、$x - yi$ は割り切らないので、$x + yi$ の分解での $\pi$ の指数は、$z^2$ の分解での指数に等しく、偶数である。よって、$x + yi$ は、ある要素の平方と単元の積である。</p>
+      <p>
+        (c) $-1 = i^2$ なので、$u$ は 1 か $i$ としてよい。$(m + ni)^2 = m^2 - n^2 + 2mni$ である。$u = 1$ なら、$x = m^2 - n^2$, $y = 2mn$ である。$u = i$ なら、$x = -2mn$, $y = m^2 - n^2$ なので、$n$ の符号を変えて、$x$ と $y$ を入れ替えればよい。$z^2 = N(x + yi) = (m^2 + n^2)^2$ なので、$z = m^2 + n^2$ である。$2mn > 0$ なので、$m, n$ は同符号で、両方の符号を変えて正にできる。$m^2 - n^2 > 0$ なので、$m > n$ である。<span class="qed">∎</span>
+      </p>
+      <p>$m = 2, n = 1$ なら $(3, 4, 5)$、$m = 3, n = 2$ なら $(5, 12, 13)$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>4 で割ると 1 余る素数は、無限にあることを示せ。（ヒント: $N \ge 2$ に対して、$(N!)^2 + 1$ の素因数を考える。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$N \ge 2$ とし、$(N!)^2 + 1$ の素因数の 1 つを $p$ とする。$p \le N$ なら、$p$ は $N!$ を割り切るので、1 も割り切ることになり、矛盾する。よって $p > N$ で、とくに $p$ は奇数である。$(N!)^2 \equiv -1 \pmod p$ なので、定理 7.12 (2) により、$p \equiv 1 \pmod 4$ である。$N$ はいくらでも大きくできるので、このような素数は無限にある。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（平方数に 2 を足して立方数になる数）$x^2 + 2 = y^3$ を満たす整数の組 $(x, y)$ は、$(\pm 5, 3)$ だけであることを、次の順に示せ。</p>
+  <ol type="a">
+    <li>$x$ は奇数である。</li>
+    <li>$\mathbb{Z}[\sqrt{-2}]$ で、$x + \sqrt{-2}$ と $x - \sqrt{-2}$ は互いに素である。</li>
+    <li>$x + \sqrt{-2} = (a + b\sqrt{-2})^3$ となる整数 $a, b$ がある。これから、$x$ を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $x$ が偶数なら、$y^3$ は偶数なので、$y$ も偶数で、$y^3$ は 8 の倍数である。ところが、$x^2 + 2$ を 4 で割ると 2 余る。これは矛盾である。</p>
+      <p>
+        (b) 問 5 により、$\mathbb{Z}[\sqrt{-2}]$ は一意分解整域である。素元 $\pi$ が両方を割り切るとすると、差 $2\sqrt{-2} = -(\sqrt{-2})^3$ を割り切る。よって $\pi \mid \sqrt{-2}$ である。$N(\sqrt{-2}) = 2$ は素数なので、$N(\pi) = 2$ である。$\pi$ は $x + \sqrt{-2}$ を割り切るので、2 は $N(x + \sqrt{-2}) = x^2 + 2$ を割り切る。これは $x$ が奇数であることに反する。</p>
+      <p>
+        (c) $(x + \sqrt{-2})(x - \sqrt{-2}) = y^3$ である。(b) により、問 7 (b) と同じように、$x + \sqrt{-2}$ は立方と単元の積である。単元は $\pm 1$ で、どちらも立方なので、$x + \sqrt{-2} = (a + b\sqrt{-2})^3$ と書ける。右辺を展開すると、$a^3 - 6ab^2 + (3a^2b - 2b^3)\sqrt{-2}$ である。$\sqrt{-2}$ の係数を比べて、$1 = b(3a^2 - 2b^2)$ となるので、$b = \pm 1$ である。$b = 1$ なら $3a^2 = 3$ で、$a = \pm 1$ である。$b = -1$ なら $3a^2 = 1$ で、整数の $a$ はない。よって $x = a^3 - 6a = \mp 5$ で、$y^3 = 27$ から $y = 3$ である。<span class="qed">∎</span>
+      </p>
+      <p>26 は、平方数 25 と立方数 27 にはさまれた、ただ 1 つの整数である、ということになる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（書き方の個数）自然数 $n$ について、$a^2 + b^2 = n$ となる整数の組 $(a, b)$ の個数を $r(n)$ とする。$n = 2^k p_1^{e_1} \cdots p_s^{e_s} q_1^{f_1} \cdots q_t^{f_t}$（$p_i \equiv 1$, $q_j \equiv 3 \pmod 4$）と素因数分解する。</p>
+  <ol type="a">
+    <li>$f_1, \dots, f_t$ がすべて偶数なら、$r(n) = 4(e_1 + 1) \cdots (e_s + 1)$ であることを示せ。</li>
+    <li>$n$ の正の約数のうち、4 で割ると 1 余るものの個数を $d_1$、3 余るものの個数を $d_3$ とする。つねに $r(n) = 4(d_1 - d_3)$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $r(n)$ は、$N(\alpha) = n$ となるガウス整数 $\alpha$ の個数である。$p_i = \pi_i\overline{\pi_i}$ とする。$\alpha$ を素元に分解すると、$\alpha = u(1 + i)^{k'}\prod \pi_i^{g_i}\overline{\pi_i}^{h_i}\prod q_j^{l_j}$ と 1 通りに書ける（$u$ は単元）。$N(\alpha) = 2^{k'}\prod p_i^{g_i + h_i}\prod q_j^{2l_j}$ なので、$N(\alpha) = n$ は、$k' = k$, $g_i + h_i = e_i$, $2l_j = f_j$ と同値である。$(g_i, h_i)$ の選び方は $e_i + 1$ 通り、$u$ の選び方は 4 通りで、ほかは決まる。</p>
+      <p>
+        (b) 奇数 $d$ について、4 で割った余りが 1 なら $\chi(d) = 1$、3 なら $\chi(d) = -1$ とする。$\chi(dd') = \chi(d)\chi(d')$ である。$d_1 - d_3$ は、$n$ の奇数の約数すべてについての $\chi(d)$ の和である。約数は、各素因数の指数を選んで作られるので、この和は次の積に等しい。</p>
+      $$\prod_{i=1}^{s}(1 + 1 + \dots + 1) \cdot \prod_{j=1}^{t}(1 - 1 + 1 - \dots + (-1)^{f_j})$$
+      <p>
+        $i$ の因子は $e_i + 1$ である。$j$ の因子は、$f_j$ が偶数なら 1、奇数なら 0 である。$f_j$ がすべて偶数なら、(a) により $r(n) = 4(d_1 - d_3)$ である。奇数のものがあれば、右辺は 0 で、定理 7.15 により $r(n) = 0$ である。<span class="qed">∎</span>
+      </p>
+      <p>$n = 65$ なら、約数 1, 5, 13, 65 はすべて 4 で割ると 1 余るので、$r(65) = 16$ である。図 7.1 で確かめてみよう。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>既約元は「それ以上分けられない」要素、素元は「積を割り切れば、どちらかを割り切る」要素である。素元は既約元だが、逆は成り立つとは限らない。</li>
+    <li>既約元への分解が存在する整域で、分解が 1 通りであることは、既約元がすべて素元であることと同値である。</li>
+    <li>ユークリッド整域は単項イデアル整域であり、単項イデアル整域は一意分解整域である。$\mathbb{Z}$, $K[x]$, $\mathbb{Z}[i]$ は、どれもユークリッド整域である。</li>
+    <li>奇数の素数 $p$ が 2 つの平方数の和で書けることは、$p \equiv 1 \pmod 4$ と同値である。一般の自然数では、4 で割ると 3 余る素因数の指数がすべて偶数であることが条件になる。</li>
+    <li>$\mathbb{Z}[\sqrt{-5}]$ では、$6 = 2 \cdot 3 = (1 + \sqrt{-5})(1 - \sqrt{-5})$ と 2 通りに分解される。イデアルで考えると、分解は一致する。</li>
+  </ul>
+</div>
+
+<p>
+  整数とよく似た環が、もう 1 つある。多項式の環である。$K[x]$ が単項イデアル整域であることから、既約な多項式 $p(x)$ による剰余環 $K[x]/(p(x))$ は体になる。次の章では、多項式が既約かどうかを判定する方法を調べ、新しい体を次々に作り出す。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>"Fundamental theorem of arithmetic", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Fundamental_theorem_of_arithmetic">en.wikipedia.org</a><span class="supports">『原論』第 7 巻と第 9 巻の命題、1801 年のガウスによる一意性の証明、1832 年の論文とガウス整数。</span></li>
+  <li>"Fermat's theorem on sums of two squares", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Fermat%27s_theorem_on_sums_of_two_squares">en.wikipedia.org</a><span class="supports">1625 年のジラール、1640 年 12 月 25 日の手紙、1749 年のオイラーの証明、ラグランジュとガウスの証明、1877 年と 1894 年のデデキントの証明、1990 年のザギエの証明。</span></li>
+  <li>"Gaussian integer", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Gaussian_integer">en.wikipedia.org</a><span class="supports">ガウス整数が、4 乗の余りについての研究から生まれたこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Pierre de Fermat", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/">mathshistory.st-andrews.ac.uk</a><span class="supports">職業、手紙による交流、仕事を出版できる形に整えようとしなかったこと。</span></li>
+  <li>"Stark–Heegner theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Stark%E2%80%93Heegner_theorem">en.wikipedia.org</a><span class="supports">9 個の値、ガウスの予想、ヘーグナー、ベイカー、スタークの仕事の年。</span></li>
+  <li>"Class number problem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Class_number_problem">en.wikipedia.org</a><span class="supports">ヘーグナーの証明が、初め受け入れられなかったこと。</span></li>
+  <li>"Principal ideal domain", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Principal_ideal_domain">en.wikipedia.org</a><span class="supports">ユークリッド整域でない単項イデアル整域の例と、モツキンの名。</span></li>
+</ul>
+
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="06-rings.html">第 6 章 環とイデアル</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 8 章 多項式環（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 7.1: 円の上の格子点 ---- */
+(function () {
+  var svg = document.getElementById("circle-svg"), range = document.getElementById("circle-n"), verdict = document.getElementById("circle-verdict");
+  var S = 15, SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  function factor(n) {
+    var f = [], p, e;
+    for (p = 2; n > 1; p++) {
+      for (e = 0; n % p === 0; e++) n /= p;
+      if (e) f.push([p, e]);
+    }
+    return f;
+  }
+  function draw() {
+    var n = +range.value, out = '<rect class="panel" x="1" y="1" width="598" height="338" stroke-width="1"/>', x, y, ways = [], count = 0;
+    out += '<path class="line-muted" d="M20 170H580M300 10V330" stroke-width="1" fill="none"/>';
+    for (x = -18; x <= 18; x++) for (y = -10; y <= 10; y++) {
+      var hit = x * x + y * y === n;
+      if (hit) {
+        count++;
+        if (x >= 0 && y >= x) ways.push(x + "² + " + y + "²");
+      }
+      out += '<circle cx="' + (300 + S * x) + '" cy="' + (170 - S * y) + '" r="' + (hit ? 5.5 : 1.4) + '" style="fill:' + (hit ? "var(--accent-2)" : "var(--muted)") + '"/>';
+    }
+    out += '<circle class="c1" cx="300" cy="170" r="' + (S * Math.sqrt(n)).toFixed(2) + '" stroke-width="1.8" fill="none"/>';
+    svg.innerHTML = out;
+    document.getElementById("circle-nv").textContent = n;
+    var f = factor(n), bad = f.filter(function (t) { return t[0] % 4 === 3 && t[1] % 2; });
+    verdict.className = "verdict " + (ways.length ? "ok" : "ng");
+    verdict.textContent = n + (f.length ? " = " + f.map(function (t) { return t[0] + (t[1] > 1 ? SUP[t[1]] : ""); }).join(" × ") : "") + "。" +
+      (ways.length ? n + " = " + ways.join(" = ") + "。円の上の格子点は " + count + " 個。"
+        : "2 つの平方数の和で書けない。4 で割ると 3 余る素因数 " + bad.map(function (t) { return t[0]; }).join(", ") + " の指数が奇数である。");
+  }
+  range.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 7.2: ガウス整数の互除法 ---- */
+(function () {
+  var svg = document.getElementById("div-svg"), sel = document.getElementById("div-p"), next = document.getElementById("div-next"), verdict = document.getElementById("div-verdict");
+  var A, B, step, S = 22;
+  function name(z) {
+    var x = z[0], y = z[1], i = Math.abs(y) === 1 ? "i" : Math.abs(y) + "i";
+    if (!y) return String(x).replace("-", "−");
+    if (!x) return (y < 0 ? "−" : "") + i;
+    return String(x).replace("-", "−") + (y < 0 ? " − " : " + ") + i;
+  }
+  function mul(z, w) { return [z[0] * w[0] - z[1] * w[1], z[0] * w[1] + z[1] * w[0]]; }
+  function norm(z) { return z[0] * z[0] + z[1] * z[1]; }
+  function divide() {
+    var t = mul(A, [B[0], -B[1]]), n = norm(B), q = [Math.round(t[0] / n) + 0, Math.round(t[1] / n) + 0], m = mul(q, B);
+    return { q: q, m: m, r: [A[0] - m[0], A[1] - m[1]] };
+  }
+  function X(x) { return 270 + S * x; }
+  function Y(y) { return 200 - S * y; }
+  function draw() {
+    var d = divide(), b = B, u, out, L = 60;
+    out = '<defs><marker id="div-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent-2)"/></marker></defs>' +
+      '<rect class="panel" x="1" y="1" width="598" height="378" stroke-width="1"/><clipPath id="div-clip"><rect x="2" y="2" width="596" height="376"/></clipPath><g clip-path="url(#div-clip)">';
+    for (u = -40; u <= 40; u++) {
+      out += '<line class="line-muted" stroke-width="1" x1="' + X(u * b[0] + L * b[1]) + '" y1="' + Y(u * b[1] - L * b[0]) + '" x2="' + X(u * b[0] - L * b[1]) + '" y2="' + Y(u * b[1] + L * b[0]) + '"/>';
+      out += '<line class="line-muted" stroke-width="1" x1="' + X(-u * b[1] - L * b[0]) + '" y1="' + Y(u * b[0] - L * b[1]) + '" x2="' + X(-u * b[1] + L * b[0]) + '" y2="' + Y(u * b[0] + L * b[1]) + '"/>';
+    }
+    if (norm(d.r)) out += '<line x1="' + X(d.m[0]) + '" y1="' + Y(d.m[1]) + '" x2="' + X(A[0]) + '" y2="' + Y(A[1]) + '" style="stroke:var(--accent-2);stroke-width:3" marker-end="url(#div-ar)"/>';
+    out += '<circle cx="' + X(0) + '" cy="' + Y(0) + '" r="4" style="fill:var(--text)"/><text x="' + (X(0) - 8) + '" y="' + (Y(0) + 18) + '" font-size="14" text-anchor="end">0</text>';
+    out += '<circle cx="' + X(d.m[0]) + '" cy="' + Y(d.m[1]) + '" r="5" style="fill:var(--accent-2)"/>';
+    out += '<circle cx="' + X(A[0]) + '" cy="' + Y(A[1]) + '" r="6" style="fill:var(--accent)"/>';
+    svg.innerHTML = out + "</g>";
+    var done = !norm(d.r);
+    verdict.className = "verdict" + (done ? " ok" : "");
+    verdict.textContent = step + " 段目: " + name(A) + " = (" + name(d.q) + ")(" + name(B) + ")" + (done ? "。割り切れたので、最大公約元は " + name(B) + " である。"
+      : " + (" + name(d.r) + ")。余りの大きさ N は " + norm(d.r) + " で、割る数の " + norm(B) + " より小さい。");
+    next.disabled = done;
+  }
+  function reset() {
+    var v = sel.value.split(",").map(Number);
+    A = [v[0], v[1]]; B = [v[2], v[3]]; step = 1;
+    draw();
+  }
+  next.addEventListener("click", function () {
+    var d = divide();
+    if (!norm(d.r)) return;
+    A = B; B = d.r; step++;
+    draw();
+  });
+  document.getElementById("div-reset").addEventListener("click", reset);
+  sel.addEventListener("change", reset);
+  reset();
+})();
+
+/* ---- 図 7.4: ガウス整数の素元 ---- */
+(function () {
+  var svg = document.getElementById("gp-svg"), sel = document.getElementById("gp-p"), verdict = document.getElementById("gp-verdict"), S = 12, base = "";
+  function isPrime(n) {
+    if (n < 2) return false;
+    for (var k = 2; k * k <= n; k++) if (n % k === 0) return false;
+    return true;
+  }
+  function kind(x, y) {
+    if (x && y) return isPrime(x * x + y * y) ? 1 : 0;
+    var m = Math.abs(x + y);
+    return m % 4 === 3 && isPrime(m) ? 2 : 0;
+  }
+  function each(f) { for (var x = -24; x <= 24; x++) for (var y = -16; y <= 16; y++) f(x, y); }
+  each(function (x, y) {
+    var k = kind(x, y);
+    if (k) base += '<rect x="' + (300 + S * x - 5) + '" y="' + (200 - S * y - 5) + '" width="10" height="10" style="fill:' + (k === 1 ? "var(--accent)" : "var(--accent-2)") + '"/>';
+  });
+  function draw() {
+    var p = +sel.value, out = "", a = 0, b = 0;
+    each(function (x, y) {
+      var n = x * x + y * y;
+      if (kind(x, y) && (n === p || n === p * p && p % 4 === 3)) {
+        out += '<circle cx="' + (300 + S * x) + '" cy="' + (200 - S * y) + '" r="10" style="fill:none;stroke:var(--text);stroke-width:2.2"/>';
+        if (x >= y && y > 0) { a = x; b = y; }
+      }
+    });
+    svg.innerHTML = '<rect class="panel" x="1" y="1" width="598" height="398" stroke-width="1"/><path class="line-muted" d="M6 200H594M300 6V394" stroke-width="1" fill="none"/>' + base + out;
+    var bi = (b === 1 ? "" : b) + "i";
+    verdict.textContent = p === 2 ? "2 = −i(1 + i)²。1 + i と同伴な 4 点に丸がついている。"
+      : p % 4 === 3 ? p + " は、4 で割ると 3 余る。ガウス整数でも素元のままである。"
+      : p + " = (" + a + " + " + bi + ")(" + a + " − " + bi + ") = " + a + "² + " + b + "²。同伴なものを合わせて 8 点ある。";
+  }
+  sel.addEventListener("change", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
