@@ -551,6 +551,20 @@ $$p^2 - 2q^2 = 0$$
     計算間違いからも矛盾は出る。背理法では、矛盾に着いた瞬間に目的を果たしたように見えるので、途中の誤りに気づきにくい。直接証明なら結論がおかしいことで気づける誤りも、背理法では「うまくいった」ように見えてしまう。矛盾が、置いた仮定から本当に出ているのかを、1 行ずつ確かめる必要がある。</p>
 </div>
 
+<div class="box hist" id="column-machine">
+  <p class="box-title"><span class="box-kind">コラム</span>機械が確かめた証明と、人が理解した証明</p>
+  <p>
+    1 行ずつ確かめる仕事は、機械に任せることもできる。証明を、コンピュータが読める言葉で、推論を 1 つも省かずに書き、規則どおりかどうかをプログラムに検査させるのである。そのためのソフトウェアを<span class="term">証明支援系</span>という。</p>
+  <p>
+    人の目だけでは足りなかった例に、ケプラー予想がある。同じ大きさの球を、もっとも密に詰める方法についての予想である。ヘイルズは、大量の計算を含む証明を 1998 年に発表した。審査の責任者は 2003 年に、正しいことは「99% 確実」だが、計算のすべては保証できないと報告した。そこでヘイルズらは、証明全体を証明支援系で検査し、2014 年に完了を発表した。</p>
+  <p>
+    では、検査を通れば安心だろうか。機械が保証するのは、<strong>書かれたとおりの命題</strong>が、公理から正しく導かれることである。その命題が、証明したかったことと同じかどうかは、人が読んで確かめる。たとえば、素数が無限にあることを示したいとする。「どんな自然数 $n$ に対しても、$n$ より大きい素数が存在する」と書くべきところを、誤って「ある自然数 $n$ に対して、$n$ より大きい素数が存在する」と書いても、検査は通る。$n = 2$ と素数 3 を挙げるだけで、正しく証明できる命題だからである。しかし、それは素数が無限にあることの証明ではない。</p>
+  <p>
+    もう 1 つ、機械の検査だけでは手に入らないものがある。なぜ成り立つのか、という理解である。2026 年 11 月、素数の分布にかかわる「リーマン予想」の、AI を使った証明が、証明支援系 Lean のコードとして公開された。約 1,700 万行ある。Lean の開発者らは、命題と証明の両方を検査して、正しいと認めた。それでも、数学者がその内容を理解する作業は、まだ続いている（2027 年 1 月時点）。リーマン予想そのものは、「複素解析」の第 14 章で紹介する。</p>
+  <p>
+    定理 3.9 や定理 3.11 の証明は、数行である。自分の目で 1 行ずつ確かめることも、なぜ成り立つのかを人に説明することもできる。この章で練習しているのは、その両方である。</p>
+</div>
+
 <!-- ================================================================ -->
 <h2 id="exercises"><span class="sec-no">9</span>演習</h2>
 
@@ -750,6 +764,11 @@ $$p^2 - 2q^2 = 0$$
   <li>M. van Atten, "Luitzen Egbertus Jan Brouwer", The Stanford Encyclopedia of Philosophy (2003 年公開、2020 年改訂). <a href="https://plato.stanford.edu/entries/brouwer/">plato.stanford.edu</a><span class="supports">ブラウワーの 1908 年の論文、1920 年代の基礎論争とヒルベルト。</span></li>
   <li>G. H. Hardy, A Mathematician's Apology, Cambridge University Press, 1940 (初版 1940 年 11 月). Internet Archive の電子版。 <a href="https://archive.org/stream/AMathematiciansApology-G.h.Hardy/mathsapology-hardy_djvu.txt">archive.org</a><span class="supports">ハーディ『ある数学者の弁明』（1940 年）の 2 つの定理と背理法のたとえ。</span></li>
   <li>"Four color theorem", Wikipedia (英語版). ゴンティエについては G. Gonthier, "Formal Proof—The Four-Color Theorem", Notices of the AMS 55(11) (2008), 1382–1393 を引いている。 <a href="https://en.wikipedia.org/wiki/Four_color_theorem">en.wikipedia.org</a><span class="supports">1976 年 6 月の発表、計算機証明への異論、2005 年の Coq による形式化。</span></li>
+  <li>"Kepler conjecture", Wikipedia (英語版). <a href="https://en.wikipedia.org/wiki/Kepler_conjecture">en.wikipedia.org</a><span class="supports">1998 年の発表、2003 年の「99% 確実」という審査の報告、2014 年の形式的な証明の完了。</span></li>
+  <li>"…and the proof is checked in Lean", Xena Project, 2026 年 11 月 12 日. <a href="https://xenaproject.wordpress.com/2026/11/12/and-the-proof-is-checked-in-lean/">xenaproject.wordpress.com</a><span class="supports">検査を通った命題が、意図した命題と同じかどうかは、人が確かめる必要があること。</span></li>
+  <li>Lean FRO and Mathlib Initiative, "Lean verification of the Riemann Hypothesis", Lean Community Blog, 2026 年 11 月 21 日. <a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/">leanprover-community.github.io</a><span class="supports">リーマン予想の証明の公開と検査、約 1,700 万行という規模。</span></li>
+  <li>"Millennium Prize Problems", Wikipedia (英語版). <a href="https://en.wikipedia.org/wiki/Millennium_Prize_Problems">en.wikipedia.org</a><span class="supports">リーマン予想の証明が、AI の助けを借りたものであること。</span></li>
+  <li>Clay Mathematics Institute, "Millennium Prize Problems Update", 2026 年 12 月 23 日. <a href="https://www.claymath.org/news/millennium-prize-problems-update/">claymath.org</a><span class="supports">人間による厳密な理解が、これからの課題であること。</span></li>
   <li>D. E. Joyce, "Euclid's Elements, Book IX, Proposition 20", Clark University. <a href="https://mathcs.clarku.edu/~djoyce/java/elements/bookIX/propIX20.html">mathcs.clarku.edu</a><span class="supports">『原論』第 9 巻命題 20（素数の無限性）。</span></li>
   <li>S. Ofman, "Une nouvelle démonstration d'irrationalité de racine carrée de 2 d'après les Analytiques d'Aristote", Philosophie antique (2010), doi:10.4000/philosant.2120. arXiv:1408.2094. <a href="https://arxiv.org/pdf/1408.2094">arxiv.org</a><span class="supports">アリストテレス『分析論前書』41a26–32 の通約不可能性の証明とその再構成。</span></li>
   <li>J. J. O'Connor, E. F. Robertson, "Johann Peter Gustav Lejeune Dirichlet", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Dirichlet/">mathshistory.st-andrews.ac.uk</a><span class="supports">ディリクレの算術級数定理（1837 年）。</span></li>
