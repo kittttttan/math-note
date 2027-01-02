@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第9章 加群 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="ベクトル空間の係数を、体から環に取り替えたものを加群という。割り算ができなくなるので、基底があるとは限らない。それでも、係数の環で余りのある割り算ができれば、掃き出し法はまだ動く。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/09-modules.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第9章 加群 | 数学ノート">
+<meta property="og:description" content="ベクトル空間の係数を、体から環に取り替えたものを加群という。割り算ができなくなるので、基底があるとは限らない。それでも、係数の環で余りのある割り算ができれば、掃き出し法はまだ動く。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/09-modules.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #lat-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #abl .slide {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #abl .slide input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #abl-box table { width: auto; margin: 0.6rem auto; }
+  #snf-box table {
+    width: auto;
+    margin: 0.8rem auto;
+    border-collapse: collapse;
+    border-right: 2px solid var(--text);
+    border-left: 2px solid var(--text);
+  }
+  #snf-box td {
+    min-width: 3.2rem;
+    padding: 0.45rem;
+    border: 0;
+    font-size: 1.05rem;
+    text-align: center;
+  }
+  #snf-box td.done { background: var(--shade); font-weight: 700; }
+  #snf-box td.zero { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 関係式から、群の形を読み取る</a></li>
+  <li><a href="#history">2 歴史: 同じ定理への、いくつもの道</a></li>
+  <li><a href="#modules">3 加群</a></li>
+  <li><a href="#smith">4 スミス標準形</a></li>
+  <li><a href="#structure">5 構造定理</a></li>
+  <li><a href="#abelian">6 有限生成の可換群</a></li>
+  <li><a href="#jordan">7 線形変換の標準形</a></li>
+  <li><a href="#pitfalls">8 よくある誤解と反例</a></li>
+  <li><a href="#exercises">9 演習</a></li>
+  <li><a href="#summary">10 まとめ</a></li>
+  <li><a href="#refs">11 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 9 章</p>
+  <h1>加群</h1>
+  <p class="subtitle">可換群の分類と、行列の標準形は、同じ定理である</p>
+  <p class="lead">
+    ベクトル空間の係数を、体から環に取り替えたものを加群という。割り算ができなくなるので、基底があるとは限らない。それでも、係数の環で余りのある割り算ができれば、掃き出し法はまだ動く。この章では、行列を対角の形に直すただ 1 つの計算から、有限生成の可換群をすべて分類し、同じ定理に別の環を当てはめて、ジョルダン標準形をもう一度導く。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>可換群と、線形変換の定まったベクトル空間を、どちらも加群とみることができる</li>
+      <li>加群とベクトル空間の違いを、基底についての例で説明できる</li>
+      <li>整数の行列をスミス標準形に直し、生成元と関係式から可換群の形を求められる</li>
+      <li>与えられた位数の可換群を、すべて数え上げられる</li>
+      <li>$K[x]$ 上の加群の分解から、ジョルダン標準形の存在と一意性を導ける</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 関係式から、群の形を読み取る</h2>
+
+<p>
+  2 つの要素 $a, b$ で生成される可換群を考える。演算は足し算で書く。$a$ と $b$ の間に、次の 2 つの関係だけがあるとする。</p>
+$$4a + 2b = 0, \qquad 2a + 4b = 0$$
+<p>
+  この群の位数はいくつで、どんな形だろうか。関係がなければ、要素は $ma + nb$ で、整数の組 $(m, n)$、つまり平面の格子点と 1 対 1 に対応する。関係式は、$(4, 2)$ と $(2, 4)$ を 0 とみなせ、といっている。つまり、求める群は、商群 $\mathbb{Z}^2/\langle (4, 2), (2, 4) \rangle$ である。</p>
+
+<div class="widget" id="lat">
+  <p class="widget-title"><span class="tag">図 9.1 操作できます</span>格子を、格子で割る</p>
+  <p class="note">大きい点が、2 つのベクトルの生成する部分群 $N$ である。平行四辺形を $N$ の要素だけずらして重なる点は、$\mathbb{Z}^2/N$ で同じ要素になる。</p>
+  <div class="row">
+    <label for="lat-k">0 とみなすベクトル</label>
+    <select id="lat-k">
+      <option value="4,2,2,4">（4, 2）と（2, 4）</option>
+      <option value="3,1,1,3">（3, 1）と（1, 3）</option>
+      <option value="3,0,0,3">（3, 0）と（0, 3）</option>
+      <option value="4,0,2,3">（4, 0）と（2, 3）</option>
+      <option value="2,1,4,2">（2, 1）と（4, 2）</option>
+      <option value="2,2,-2,2">（2, 2）と（−2, 2）</option>
+      <option value="2,2,4,4">（2, 2）と（4, 4）</option>
+    </select>
+  </div>
+  <svg id="lat-svg" viewBox="0 0 600 340" role="img" aria-label="平面の格子と、2 つのベクトルの生成する部分群"></svg>
+  <p class="verdict" id="lat-verdict" role="status"></p>
+</div>
+
+<p>
+  位数は、平行四辺形の面積 12 に等しい。しかし、位数 12 の可換群には、$\mathbb{Z}/12\mathbb{Z}$ と $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/6\mathbb{Z}$ がある。どちらなのかは、面積だけでは決まらない。<strong>関係式の係数から、群の形を必ず読み取れる方法はあるだろうか。</strong></p>
+<p>
+  連立方程式なら、掃き出し法があった。ここでも係数の表を変形していきたいが、整数の世界では、割り算が自由にできない。割り算のない世界の線形代数を、作らなければならない。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 同じ定理への、いくつもの道</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1801 年</time>
+    ガウスが、2 次形式の分類の中で、有限可換群の分類にあたる事実の初期の形を示す。</li>
+  <li>
+    <time>1861 年</time>
+    スミスが、整数係数の連立一次方程式と合同式についての論文を発表する。整数の行列を対角の形に直す方法は、いま「スミス標準形」とよばれる。</li>
+  <li>
+    <time>1870 年</time>
+    クロネッカーが、有限可換群の分類を証明する。ただし、群の言葉では述べていない。</li>
+  <li>
+    <time>1878 年</time>
+    フロベニウスとシュティッケルベルガーが、この定理を、群の言葉で述べて証明する。</li>
+  <li>
+    <time>1900 年</time>
+    ポアンカレが、有限生成の可換群にまで広げた定理を証明する。</li>
+  <li>
+    <time>1926 年</time>
+    ネーターが、クロネッカーの証明を、有限生成の可換群に一般化する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>答えの出ていた懸賞問題</p>
+  <p>
+    ヘンリー・スミスは、1826 年にダブリンで生まれ、オックスフォード大学で幾何学の教授を務めた。1867 年の論文で、スミスは、整数を 5 個の平方数の和で表す問題などを扱っていた。</p>
+  <p>
+    パリの科学アカデミーは、1882 年の数学の大賞の課題に、この 5 個の平方数の問題を選んだ。答えは、スミスがすでに出していたのである。エルミートに促されて、スミスも応募したが、結果が出る前の 1883 年 2 月に亡くなった。アカデミーは、スミスともう 1 人の応募者、ミンコフスキーの両方に、大賞を満額で贈った。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="modules"><span class="sec-no">3</span>加群</h2>
+
+<p>この章の環は、すべて可換環とする。</p>
+
+<div class="box def" id="def-module">
+  <p class="box-title"><span class="box-kind">定義 9.1</span>加群</p>
+  <p>$R$ を可換環とする。和について可換群である集合 $M$ に、$a \in R$ と $m \in M$ の積 $am \in M$ が定まっていて、すべての $a, b \in R$, $m, n \in M$ について次を満たすとき、$M$ を <span class="term">$R$ 加群</span>という。</p>
+  $$a(m + n) = am + an, \quad (a + b)m = am + bm, \quad (ab)m = a(bm), \quad 1m = m$$
+</div>
+
+<p>ベクトル空間の定義で、係数の体を環に替えただけである。しかし、当てはまるものは、ずっと広くなる。</p>
+
+<div class="box ex" id="ex-module">
+  <p class="box-title"><span class="box-kind">例 9.2</span>加群の例</p>
+  <ul>
+    <li><strong>体の上の加群。</strong>$R$ が体 $K$ なら、$K$ 加群とは、$K$ 上のベクトル空間のことである。</li>
+    <li><strong>可換群。</strong>どんな可換群 $M$ も、$nm = m + m + \dots + m$（$n$ 個。負なら逆元を足す）によって、$\mathbb{Z}$ 加群になる。決め方は、これしかない。$\mathbb{Z}$ 加群と可換群は、同じものである。</li>
+    <li><strong>環とイデアル。</strong>$R$ 自身は $R$ 加群である。$R$ のイデアル $I$ も、$R/I$ も、$R$ 加群である。</li>
+    <li><strong>線形変換。</strong>$V$ を体 $K$ 上のベクトル空間とし、$T : V \to V$ を線形変換とする。多項式 $f(x) \in K[x]$ と $\boldsymbol{v} \in V$ の積を、$f(x)\boldsymbol{v} = f(T)\boldsymbol{v}$ と定めると、$V$ は $K[x]$ 加群になる。$x$ を掛けることが、$T$ を施すことである。逆に、$K[x]$ 加群は、$K$ 上のベクトル空間に、「$x$ を掛ける」という線形変換が定まったものである。</li>
+  </ul>
+</div>
+
+<p>最後の例が、この章の仕掛けである。$\mathbb{Z}$ 加群について証明したことが、$K[x]$ 加群でも成り立てば、可換群の定理が、そのまま線形変換の定理になる。</p>
+
+<div class="box def" id="def-sub">
+  <p class="box-title"><span class="box-kind">定義 9.3</span>部分加群、準同型写像、商加群、直和</p>
+  <p>$M, M'$ を $R$ 加群とする。</p>
+  <ul>
+    <li>$M$ の空でない部分集合 $N$ が、和と $R$ の要素の積で閉じているとき、$N$ を<span class="term">部分加群</span>という。</li>
+    <li>$f(m + n) = f(m) + f(n)$, $f(am) = af(m)$ を満たす写像 $f : M \to M'$ を、$R$ 加群の<span class="term">準同型写像</span>という。全単射なら同型写像という。</li>
+    <li>部分加群 $N$ による商群 $M/N$ は、$a[m] = [am]$ によって $R$ 加群になる。これを<span class="term">商加群</span>という。</li>
+    <li>組の全体 $M \oplus M' = \{(m, m')\}$ は、成分ごとの和と積で $R$ 加群になる。これを<span class="term">直和</span>という。$R$ の $n$ 個の直和を $R^n$ と書く。</li>
+  </ul>
+</div>
+
+<p>
+  商加群の積が代表元によらないのは、$m - m' \in N$ なら $am - am' = a(m - m') \in N$ だからである。$\mathbb{Z}$ 加群では、部分加群は部分群のことである。$R$ 自身の部分加群は、イデアルのことである。$K[x]$ 加群 $V$ では、部分加群は、$T$ で外に出ない部分空間（不変部分空間）のことである。</p>
+
+<div class="box thm" id="thm-hom">
+  <p class="box-title"><span class="box-kind">定理 9.4</span>加群の準同型定理</p>
+  <p>$f : M \to M'$ を $R$ 加群の準同型写像とする。核と像は部分加群で、$M/\operatorname{Ker}f \cong f(M)$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f(am) = af(m)$ なので、核と像は $R$ の要素の積で閉じている。群の準同型定理による同型 $[m] \mapsto f(m)$ は、$a[m] = [am] \mapsto f(am) = af(m)$ なので、$R$ の要素の積も保つ。<span class="qed">∎</span>
+  </p>
+</div>
+
+<h3>基底は、あるとは限らない</h3>
+
+<div class="box def" id="def-free">
+  <p class="box-title"><span class="box-kind">定義 9.5</span>有限生成、基底、自由加群</p>
+  <p>$M$ を $R$ 加群とする。</p>
+  <ul>
+    <li>$m_1, \dots, m_n \in M$ があって、$M$ のすべての要素が $a_1m_1 + \dots + a_nm_n$（$a_i \in R$）と書けるとき、$M$ は<span class="term">有限生成</span>であるという。</li>
+    <li>さらに、この書き方がただ 1 通りであるとき、$m_1, \dots, m_n$ を $M$ の<span class="term">基底</span>という。このとき $M \cong R^n$ である。このような $M$ を、（有限生成の）<span class="term">自由加群</span>という。</li>
+  </ul>
+</div>
+
+<div class="box ex" id="ex-nobasis">
+  <p class="box-title"><span class="box-kind">例 9.6</span>ベクトル空間と違うところ</p>
+  <ul>
+    <li><strong>基底のない加群がある。</strong>$\mathbb{Z}/6\mathbb{Z}$ は、$[1]$ で生成されるが、$6[1] = 0[1]$ なので、書き方が 1 通りにならない。どの要素も 6 倍すると 0 になるので、$\mathbb{Z}$ 加群としての基底は決して作れない。</li>
+    <li><strong>無駄のない生成系が、基底とは限らない。</strong>$\mathbb{Z}$ は、2 と 3 で生成される。どちらを除いても生成できないのに、$3 \cdot 2 - 2 \cdot 3 = 0$ という関係がある。</li>
+    <li><strong>基底に延ばせないものがある。</strong>$\mathbb{Z}$ で、2 は 1 つだけなら関係をもたないが、何を足しても、2 を含む基底は作れない。</li>
+    <li><strong>補う相手のない部分加群がある。</strong>$2\mathbb{Z} \subset \mathbb{Z}$ について、$\mathbb{Z} = 2\mathbb{Z} \oplus N$ となる部分加群 $N$ はない。0 でない $n \in N$ があれば、$2n$ は両方に属してしまう。</li>
+  </ul>
+</div>
+
+<p>それでも、基底があるときには、その個数は決まっている。</p>
+
+<div class="box thm" id="thm-rank">
+  <p class="box-title"><span class="box-kind">定理 9.7</span>自由加群の階数</p>
+  <p>$R$ を零環でない可換環とする。$R^m \cong R^n$ なら、$m = n$ である。自由加群 $M \cong R^n$ について、$n$ を $M$ の<span class="term">階数</span>という。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 極大イデアルで割って、体の上のベクトル空間の次元に持ち込む。</p>
+  <p>
+    <span class="proof-head">証明</span>定理 6.22 により、$R$ は極大イデアル $I$ をもつ。$k = R/I$ は体である。$R$ 加群 $M$ に対して、$am$（$a \in I$, $m \in M$）の形の要素の有限個の和の全体を $IM$ とする。$M/IM$ では、$I$ の要素を掛けると 0 になるので、$[a][m] = [am]$ によって、$k$ 上のベクトル空間になる。$M = R^n$ なら、$IM$ はすべての成分が $I$ に属するものの全体なので、$M/IM \cong k^n$ である。$R^m \cong R^n$ なら $k^m \cong k^n$ となり、次元を比べて $m = n$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="smith"><span class="sec-no">4</span>スミス標準形</h2>
+
+<p>係数の環を、単項イデアル整域にしぼる。すると、自由加群の部分加群は、また自由になる。</p>
+
+<div class="box thm" id="thm-subfree">
+  <p class="box-title"><span class="box-kind">定理 9.8</span>自由加群の部分加群</p>
+  <p>$R$ を単項イデアル整域とする。$R^n$ の部分加群 $N$ は、階数が $n$ 以下の自由加群である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$n$ についての帰納法で示す。$n = 0$ なら明らかである。$n \ge 1$ とし、$\pi : R^n \to R$ を、最後の成分を取り出す写像とする。$\pi(N)$ は $R$ のイデアルなので、$\pi(N) = (d)$ と書ける。$N_0 = N \cap \operatorname{Ker}\pi$ は $R^{n-1}$ の部分加群とみなせるので、帰納法の仮定により、$n - 1$ 個以下の要素からなる基底をもつ。$d = 0$ なら、$N = N_0$ である。</p>
+  <p>
+    $d \ne 0$ とし、$\pi(u) = d$ となる $u \in N$ をとる。$m \in N$ なら、$\pi(m) = ad$ となる $a \in R$ がただ 1 つあり、$m - au \in N_0$ である。よって、$m$ は、$au$ と $N_0$ の要素の和として、ただ 1 通りに書ける。したがって、$N_0$ の基底に $u$ を加えたものは、$N$ の基底である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  問いの部分群 $N$ の基底は、$(4, 2)$ と $(2, 4)$ だった。$\mathbb{Z}^2$ の基底も、$N$ の基底も、取り替えてよい。うまく取り替えて、$N$ の基底が、$\mathbb{Z}^2$ の基底の整数倍になるようにできれば、商は一目で分かる。基底の取り替えは、行列の行と列の基本変形である。</p>
+
+<div class="box thm" id="thm-smith">
+  <p class="box-title"><span class="box-kind">定理 9.9</span>スミス標準形</p>
+  <p>$R$ をユークリッド整域とし、$A$ を $R$ の要素を成分とする $m \times n$ 行列とする。次の 3 種類の変形を、行と列に繰り返し使う。</p>
+  <ul>
+    <li>2 つの行（列）を入れ替える。</li>
+    <li>ある行（列）に、ほかの行（列）の $R$ の要素倍を足す。</li>
+    <li>ある行（列）に、$R$ の単元を掛ける。</li>
+  </ul>
+  <p>すると、$A$ は、対角線の上に $d_1, d_2, \dots, d_k, 0, \dots, 0$ が並び、ほかの成分が 0 の行列になる。ここで、$d_i \ne 0$ で、$d_1 \mid d_2 \mid \dots \mid d_k$ である。これを $A$ の<span class="term">スミス標準形</span>という。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: できるだけ小さい成分を左上に作る。割り切れない成分が残っていれば、割り算の余りとして、もっと小さい成分が作れてしまう。</p>
+  <p>
+    <span class="proof-head">証明</span>$A = O$ なら、することはない。$A \ne O$ とする。$A$ から変形で得られるすべての行列の、0 でない成分全体の中で、$\delta$ の値が最小のものを $a$ とする。入れ替えによって、$a$ は左上にあるとしてよい。</p>
+  <p>
+    第 1 列の成分 $b$ を、$b = qa + r$ と割る。その行から第 1 行の $q$ 倍を引くと、$b$ は $r$ になる。$a$ の選び方により、$r = 0$ である。第 1 行の成分も、同じように、列の変形ですべて 0 にできる。</p>
+  <p>
+    残りの部分の成分 $c$ が、$a$ で割り切れないとする。$c$ のある行を、第 1 行に足す。$a$ は変わらず、第 1 行に $c$ が現れる。$c$ を $a$ で割った余り $r \ne 0$ が、列の変形で作れるが、$\delta(r) \lt \delta(a)$ なので、$a$ の選び方に反する。よって、残りの成分は、すべて $a$ で割り切れる。$d_1 = a$ とし、残りの部分に同じことを繰り返す。残りの部分の成分は、変形しても $d_1$ で割り切れるので、$d_1 \mid d_2 \mid \cdots$ となる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  3 種類の変形は、左または右から正則行列（$R$ の中に逆行列をもつ行列）を掛けることなので、結果は $PAQ$ の形に書ける。行の変形は $R^m$ の基底の取り替え、列の変形は部分加群の生成元の取り替えにあたる。なお、この定理は、一般の単項イデアル整域でも成り立つ。証明には、3 種類のほかに、もう 1 つの変形がいる。この章で使うのは $\mathbb{Z}$ と $K[x]$ なので、ユークリッド整域で十分である。</p>
+
+<div class="box ex" id="ex-smith">
+  <p class="box-title"><span class="box-kind">例 9.10</span>最初の問いを解く</p>
+  <p>関係式のベクトルを列に並べて、変形する。</p>
+  $$\begin{pmatrix} 4 & 2 \\ 2 & 4 \end{pmatrix} \to \begin{pmatrix} 2 & 4 \\ 4 & 2 \end{pmatrix} \to \begin{pmatrix} 2 & 4 \\ 0 & -6 \end{pmatrix} \to \begin{pmatrix} 2 & 0 \\ 0 & -6 \end{pmatrix} \to \begin{pmatrix} 2 & 0 \\ 0 & 6 \end{pmatrix}$$
+  <p>
+    行を入れ替え、第 2 行から第 1 行の 2 倍を引き、第 2 列から第 1 列の 2 倍を引き、符号を直した。よって、$\mathbb{Z}^2$ のある基底 $u_1, u_2$ について、$N$ は $2u_1$ と $6u_2$ で生成される。</p>
+  $$\mathbb{Z}^2/N \cong \mathbb{Z}/2\mathbb{Z} \oplus \mathbb{Z}/6\mathbb{Z}$$
+  <p>求める群は、巡回群ではなかった。</p>
+</div>
+
+<div class="widget" id="snf">
+  <p class="widget-title"><span class="tag">図 9.2 操作できます</span>スミス標準形への変形</p>
+  <p class="note">いちばん小さい成分を左上に運び、その行と列を掃き出す。割り切れない成分が残れば、余りを作って、もっと小さい成分を得る。</p>
+  <div class="row">
+    <label for="snf-k">行列</label>
+    <select id="snf-k">
+      <option value="4,2;2,4">例 9.10 の行列</option>
+      <option value="2,0;0,3">対角成分が 2, 3 の行列</option>
+      <option value="6,10;15,4">2 × 2 の別の例</option>
+      <option value="2,4,4;-6,6,12;10,4,16">3 × 3 の例</option>
+      <option value="2,4,6;4,2,0">2 × 3 の例</option>
+    </select>
+    <button type="button" id="snf-next" class="primary">次の変形</button>
+    <button type="button" id="snf-reset">初めから</button>
+  </div>
+  <div class="scroll" id="snf-box"></div>
+  <p class="verdict" id="snf-verdict" role="status"></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="structure"><span class="sec-no">5</span>構造定理</h2>
+
+<div class="box thm" id="thm-structure">
+  <p class="box-title"><span class="box-kind">定理 9.11</span>有限生成加群の構造定理</p>
+  <p>$R$ をユークリッド整域とし、$M$ を有限生成の $R$ 加群とする。0 でも単元でもない $d_1 \mid d_2 \mid \dots \mid d_k$ と、0 以上の整数 $r$ があって、次が成り立つ。</p>
+  $$M \cong R/(d_1) \oplus R/(d_2) \oplus \dots \oplus R/(d_k) \oplus R^r$$
+  <p>$r$ は $M$ から 1 通りに決まり、$d_1, \dots, d_k$ も、同伴を除いて 1 通りに決まる。$d_1, \dots, d_k$ を $M$ の<span class="term">単因子</span>、$r$ を $M$ の<span class="term">階数</span>という。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 存在は、スミス標準形から出る。一意性は、各素元 $p$ について、「$p$ を何回掛けると、どれだけつぶれるか」を次元で測って示す。</p>
+  <p>
+    <span class="proof-head">証明</span>存在: $M$ の生成元を $m_1, \dots, m_n$ とする。$f : R^n \to M$, $(a_1, \dots, a_n) \mapsto \sum a_im_i$ は全射の準同型写像で、$M \cong R^n/N$, $N = \operatorname{Ker}f$ である。ユークリッド整域は単項イデアル整域なので、定理 9.8 により $N$ は有限生成である。その生成元を列に並べた行列を、スミス標準形に直す。$R^n$ のある基底 $u_1, \dots, u_n$ について、$N$ は $d_1u_1, \dots, d_ku_k$ で生成されるので、次のようになる。</p>
+  $$R^n/N \cong R/(d_1) \oplus \dots \oplus R/(d_k) \oplus R^{n-k}$$
+  <p>単元である $d_i$ については $R/(d_i) = 0$ なので、取り除けばよい。</p>
+  <p>
+    一意性: $p$ を $R$ の素元とし、$F = R/(p)$ とする。$F$ は体である（定理 7.11）。$j \ge 0$ について、$p^jM/p^{j+1}M$ は、$p$ を掛けると 0 になるので、$F$ 上のベクトル空間である。その次元を、直和の成分ごとに求める。</p>
+  <ul>
+    <li>$M = R$ なら、$p^jR/p^{j+1}R \cong R/(p)$ なので、次元は 1 である。</li>
+    <li>$M = R/(d)$ とし、$p^{j+1} \mid d$ とする。$(d) \subset (p^{j+1}) \subset (p^j)$ なので、$p^jM/p^{j+1}M \cong (p^j)/(p^{j+1})$ で、次元は 1 である。</li>
+    <li>$M = R/(d)$ とし、$p^{j+1} \nmid d$ とする。$p^{j+1}$ と $d$ の最大公約元は、$p^i$（$i \le j$）の形なので、$p^j \in (p^{j+1}, d)$ である。よって $p^jM = p^{j+1}M$ で、次元は 0 である。</li>
+  </ul>
+  <p>したがって、次の式が成り立つ。</p>
+  $$\dim_F(p^jM/p^{j+1}M) = r + (p^{j+1} \mid d_i \text{ となる } i \text{ の個数})$$
+  <p>
+    左辺は、$M$ だけで決まる。$j$ を十分大きくすれば、右辺は $r$ になるので、$r$ が決まる。すると、各 $p$ と $j$ について、$p^{j+1}$ で割り切れる $d_i$ の個数が決まる。$d_1 \mid d_2 \mid \cdots$ なので、割り切れるのは後ろのほうの $d_i$ である。よって、後ろから数えて何番目の $d_i$ が $p$ で何回割り切れるかが、すべて決まる。これで、$d_i$ が同伴を除いて決まる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 250" width="600" role="img" aria-label="加群を 2 を掛ける回数で層に分けた図"><rect class="panel" x="1" y="1" width="598" height="248" stroke-width="1"/><text x="182" y="53" font-size="16" text-anchor="end">ℤ/2ℤ</text><rect class="c1" x="200" y="24" width="100" height="46" rx="6" stroke-width="1.8" style="fill:var(--shade)"/><text x="250" y="52" font-size="15" text-anchor="middle">𝔽₂</text><text x="182" y="107" font-size="16" text-anchor="end">ℤ/2ℤ</text><rect class="c1" x="200" y="78" width="100" height="46" rx="6" stroke-width="1.8" style="fill:var(--shade)"/><text x="250" y="106" font-size="15" text-anchor="middle">𝔽₂</text><text x="182" y="161" font-size="16" text-anchor="end">ℤ/8ℤ</text><rect class="c1" x="200" y="132" width="100" height="46" rx="6" stroke-width="1.8" style="fill:var(--shade)"/><text x="250" y="160" font-size="15" text-anchor="middle">𝔽₂</text><rect class="c1" x="310" y="132" width="100" height="46" rx="6" stroke-width="1.8" style="fill:var(--shade)"/><text x="360" y="160" font-size="15" text-anchor="middle">𝔽₂</text><rect class="c1" x="420" y="132" width="100" height="46" rx="6" stroke-width="1.8" style="fill:var(--shade)"/><text x="470" y="160" font-size="15" text-anchor="middle">𝔽₂</text><text x="250" y="208" font-size="15" text-anchor="middle" font-weight="700">M/2M</text><text class="muted" x="250" y="231" font-size="14" text-anchor="middle">次元 3</text><text x="360" y="208" font-size="15" text-anchor="middle" font-weight="700">2M/4M</text><text class="muted" x="360" y="231" font-size="14" text-anchor="middle">次元 1</text><text x="470" y="208" font-size="15" text-anchor="middle" font-weight="700">4M/8M</text><text class="muted" x="470" y="231" font-size="14" text-anchor="middle">次元 1</text></svg></div>
+  <figcaption>
+    <b>図 9.3</b>$M = \mathbb{Z}/2\mathbb{Z} \oplus \mathbb{Z}/2\mathbb{Z} \oplus \mathbb{Z}/8\mathbb{Z}$ を、2 を掛ける回数で層に分ける。横の 1 行が直和の 1 つの成分、縦の 1 列が $2^jM/2^{j+1}M$ である。列の高さ 3, 1, 1 は、$M$ の分け方によらずに決まるので、行の長さ 1, 1, 3 も決まる。</figcaption>
+</figure>
+
+<p>中国剰余定理を使うと、さらに細かく分けられる。</p>
+
+<div class="box thm" id="thm-elementary">
+  <p class="box-title"><span class="box-kind">定理 9.12</span>素元の累乗への分解</p>
+  <p>定理 9.11 の $M$ は、$R/(p^e)$（$p$ は素元、$e \ge 1$）の形の加群の有限個と、$R^r$ の直和に分かれる。現れる $p^e$ の組は、順序と同伴を除いて 1 通りに決まる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$d = up_1^{e_1} \cdots p_s^{e_s}$（$u$ は単元、$p_i$ は互いに同伴でない素元）なら、イデアル $(p_i^{e_i})$ はどの 2 つも互いに素なので、中国剰余定理（定理 6.16）により、$R/(d) \cong R/(p_1^{e_1}) \oplus \dots \oplus R/(p_s^{e_s})$ である。一意性は、定理 9.11 の証明の次元の式が、この分解でもそのまま成り立つことから分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="abelian"><span class="sec-no">6</span>有限生成の可換群</h2>
+
+<p>$R = \mathbb{Z}$ とすると、可換群の完全な分類が得られる。</p>
+
+<div class="box thm" id="thm-abelian">
+  <p class="box-title"><span class="box-kind">定理 9.13</span>有限生成の可換群の基本定理</p>
+  <p>有限生成の可換群 $G$ は、次の形の群と同型である。$r \ge 0$ と、$2 \le d_1 \mid d_2 \mid \dots \mid d_k$ は、$G$ から 1 通りに決まる。</p>
+  $$G \cong \mathbb{Z}/d_1\mathbb{Z} \times \dots \times \mathbb{Z}/d_k\mathbb{Z} \times \mathbb{Z}^r$$
+  <p>とくに、有限な可換群は、巡回群の直積である。位数が $p_1^{e_1} \cdots p_s^{e_s}$ の可換群は、同型を除いて $P(e_1) \cdots P(e_s)$ 個ある。ここで、$P(e)$ は、$e$ を自然数の和に分ける方法（順序は区別しない）の個数である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>前半は、定理 9.11 で $R = \mathbb{Z}$ とし、$d_i$ を正に選んだものである。後半は、定理 9.12 による。位数が $p_i$ の累乗の部分は、$\mathbb{Z}/p_i^{a_1}\mathbb{Z} \times \mathbb{Z}/p_i^{a_2}\mathbb{Z} \times \cdots$（$a_1 + a_2 + \dots = e_i$）の形で、$a_1, a_2, \dots$ の選び方は $P(e_i)$ 通りである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>第 5 章の問 7 で、有限可換群がシロー部分群の直積に分かれることを示した。この定理は、そのシロー部分群の中身まで決めている。</p>
+
+<div class="box ex" id="ex-72">
+  <p class="box-title"><span class="box-kind">例 9.14</span>位数 72 の可換群</p>
+  <p>$72 = 2^3 \cdot 3^2$ である。3 の分け方は $3, 2 + 1, 1 + 1 + 1$ の 3 通り、2 の分け方は $2, 1 + 1$ の 2 通りなので、全部で 6 種類ある。</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>素数の累乗による分解</th><th>単因子</th></tr></thead>
+    <tbody>
+      <tr><td>$8;\ 9$</td><td>$72$</td></tr>
+      <tr><td>$8;\ 3, 3$</td><td>$3, 24$</td></tr>
+      <tr><td>$2, 4;\ 9$</td><td>$2, 36$</td></tr>
+      <tr><td>$2, 4;\ 3, 3$</td><td>$6, 12$</td></tr>
+      <tr><td>$2, 2, 2;\ 9$</td><td>$2, 2, 18$</td></tr>
+      <tr><td>$2, 2, 2;\ 3, 3$</td><td>$2, 6, 6$</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>単因子を求めるには、素数ごとに、いちばん大きい累乗を集めて掛け、それを最後の単因子とする。残りについて、同じことを繰り返す。</p>
+</div>
+
+<div class="widget" id="abl">
+  <p class="widget-title"><span class="tag">図 9.4 操作できます</span>可換群の一覧</p>
+  <p class="note">位数 $n$ の可換群を、すべて並べる。</p>
+  <div class="row">
+    <label class="slide">n <input type="range" id="abl-n" min="2" max="200" value="36"><b id="abl-nv">36</b></label>
+  </div>
+  <div class="scroll" id="abl-box"></div>
+  <p class="verdict" id="abl-verdict" role="status"></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="jordan"><span class="sec-no">7</span>線形変換の標準形</h2>
+
+<p>
+  同じ定理を、$R = K[x]$ に当てはめる。$V$ を体 $K$ 上の $n$ 次元のベクトル空間（$n \ge 1$）、$T$ を $V$ の線形変換、$A$ をその表現行列とし、$V$ を例 9.2 のように $K[x]$ 加群とみる。$V$ の基底は、$K[x]$ 加群としての生成元でもあるので、$V$ は有限生成である。</p>
+
+<div class="box thm" id="thm-presentation">
+  <p class="box-title"><span class="box-kind">定理 9.15</span>$xI - A$ と、線形変換</p>
+  <p>$xI - A$ を、$K[x]$ の要素を成分とする行列とみて、そのスミス標準形の対角成分を $f_1 \mid f_2 \mid \dots \mid f_n$ とする。$f_i$ はモニックに選ぶ。</p>
+  <ul>
+    <li>(1) $V \cong K[x]/(f_1) \oplus \dots \oplus K[x]/(f_n)$ である（$f_i = 1$ の成分は 0 である）。</li>
+    <li>(2) $f_1f_2 \cdots f_n = \det(xI - A)$ は固有多項式、$f_n$ は最小多項式である。</li>
+    <li>(3) 2 つの行列 $A, B$ が $K$ の上で相似であることは、$xI - A$ と $xI - B$ のスミス標準形が等しいことと同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $V$ の基底を $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ とし、$T\boldsymbol{v}_j = \sum_i a_{ij}\boldsymbol{v}_i$ とする。$\varphi : K[x]^n \to V$ を $\varphi(e_j) = \boldsymbol{v}_j$ で定める。$e_j$ は標準基底である。$\varphi$ は全射である。$xI - A$ の第 $j$ 列 $xe_j - \sum_i a_{ij}e_i$ は、$T\boldsymbol{v}_j - \sum_i a_{ij}\boldsymbol{v}_i = 0$ に移るので、核に属する。これらの列の生成する部分加群を $N$ とする。$N$ を法とすると、$xe_j$ を $\sum_i a_{ij}e_i$ で置き換えられるので、$K[x]^n$ のどの要素も、定数を係数とする $\sum c_ie_i$ と等しくなる。それが核に属せば、$\sum c_i\boldsymbol{v}_i = 0$ なので、$c_i$ はすべて 0 である。よって、核は $N$ に等しく、$V \cong K[x]^n/N$ である。$N$ の生成元を並べた行列が $xI - A$ なので、スミス標準形から (1) が得られる。ここで、対角成分に 0 があると、$V$ は無限次元の $K[x]$ を含むことになるので、0 は現れない。</p>
+  <p>
+    (2) 基本変形で、行列式は、$K[x]$ の単元、つまり 0 でない定数倍しか変わらない。$\det(xI - A)$ も $f_1 \cdots f_n$ もモニックなので、等しい。多項式 $g$ について、$g(T) = O$ であることは、$g$ を掛けると $V$ のすべてが 0 になること、つまり、すべての $f_i$ が $g$ を割り切ることと同じである。$f_i \mid f_n$ なので、これは $f_n \mid g$ と同値である。</p>
+  <p>
+    (3) $B = P^{-1}AP$ なら、$xI - B = P^{-1}(xI - A)P$ なので、スミス標準形は等しい。逆に、スミス標準形が等しければ、$A$ と $B$ の定める $K[x]$ 加群 $K^n$ は、(1) により同型である。同型写像は、$K$ 上の線形写像で、$x$ を掛けることと順序を交換できる。その行列を $P$ とすると、$PB = AP$、つまり $B = P^{-1}AP$ である（$B$ のほうから $A$ のほうへの同型写像とした）。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>$f_n$ は固有多項式を割り切るので、「固有多項式に $A$ を代入すると $O$ になる」という、ケーリー・ハミルトンの定理も、おまけについてくる。</p>
+
+<p>次に、ジョルダン細胞が、$K[x]/((x - \lambda)^m)$ という加群の姿であることを確かめる。</p>
+
+<div class="box thm" id="thm-jordan-again">
+  <p class="box-title"><span class="box-kind">定理 9.16</span>ジョルダン標準形、ふたたび</p>
+  <p>固有多項式が $K$ の上で 1 次式の積に分かれるとする（$K = \mathbb{C}$ なら、いつもそうである）。$V$ の適当な基底をとると、$T$ の表現行列は、ジョルダン細胞を並べたものになる。細胞の組は、順序を除いて 1 通りに決まる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定理 9.12 により、$V$ は $K[x]/(p^m)$（$p$ はモニックな既約多項式）の直和に、1 通りに分かれる。$p$ は固有多項式を割り切るので、$p = x - \lambda$ の形である。そこで、$V = K[x]/((x - \lambda)^m)$ の場合を調べればよい。</p>
+  <p>
+    $\boldsymbol{w}_i = [(x - \lambda)^{m-i}]$（$i = 1, \dots, m$）とおく。次数が $0$ から $m - 1$ まで 1 つずつ違うので、これは $V$ の基底である。$(x - \lambda)\boldsymbol{w}_1 = [(x - \lambda)^m] = 0$ で、$i \ge 2$ なら $(x - \lambda)\boldsymbol{w}_i = \boldsymbol{w}_{i-1}$ である。$x$ を掛けることが $T$ なので、$T\boldsymbol{w}_1 = \lambda\boldsymbol{w}_1$, $T\boldsymbol{w}_i = \lambda\boldsymbol{w}_i + \boldsymbol{w}_{i-1}$ となる。この基底での表現行列は、対角成分が $\lambda$、そのすぐ上が 1 の、$m$ 次のジョルダン細胞である。</p>
+  <p>逆に、$m$ 次のジョルダン細胞の定める加群は、$K[x]/((x - \lambda)^m)$ と同型なので、細胞の組が 1 通りに決まることは、定理 9.12 の一意性から分かる。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 315" width="600" role="img" aria-label="2 を掛けて進む鎖と、x − λ を掛けて進む鎖"><defs><marker id="chain-ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="chain-ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent-2)"/></marker></defs><rect class="panel" x="1" y="1" width="598" height="313" stroke-width="1"/><text x="170" y="30" font-size="16" font-weight="700" text-anchor="middle">ℤ/16ℤ</text><line x1="170" y1="78" x2="170" y2="100" style="stroke:var(--accent);stroke-width:2.2" marker-end="url(#chain-ar1)"/><text class="muted" x="182" y="95" font-size="13">2 を掛ける</text><rect x="110" y="46" width="120" height="32" rx="7" style="fill:var(--shade);stroke:var(--accent);stroke-width:1.8"/><text x="170" y="68" font-size="16" text-anchor="middle">[1]</text><line x1="170" y1="134" x2="170" y2="156" style="stroke:var(--accent);stroke-width:2.2" marker-end="url(#chain-ar1)"/><text class="muted" x="182" y="151" font-size="13">2 を掛ける</text><rect x="110" y="102" width="120" height="32" rx="7" style="fill:var(--shade);stroke:var(--accent);stroke-width:1.8"/><text x="170" y="124" font-size="16" text-anchor="middle">[2]</text><line x1="170" y1="190" x2="170" y2="212" style="stroke:var(--accent);stroke-width:2.2" marker-end="url(#chain-ar1)"/><text class="muted" x="182" y="207" font-size="13">2 を掛ける</text><rect x="110" y="158" width="120" height="32" rx="7" style="fill:var(--shade);stroke:var(--accent);stroke-width:1.8"/><text x="170" y="180" font-size="16" text-anchor="middle">[4]</text><line x1="170" y1="246" x2="170" y2="268" style="stroke:var(--accent);stroke-width:2.2" marker-end="url(#chain-ar1)"/><text class="muted" x="182" y="263" font-size="13">2 を掛ける</text><rect x="110" y="214" width="120" height="32" rx="7" style="fill:var(--shade);stroke:var(--accent);stroke-width:1.8"/><text x="170" y="236" font-size="16" text-anchor="middle">[8]</text><rect x="110" y="270" width="120" height="32" rx="7" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.8"/><text x="170" y="292" font-size="16" text-anchor="middle">[0]</text><text x="420" y="30" font-size="16" font-weight="700" text-anchor="middle">K[x]/((x − λ)⁴)</text><line x1="420" y1="78" x2="420" y2="100" style="stroke:var(--accent-2);stroke-width:2.2" marker-end="url(#chain-ar2)"/><text class="muted" x="432" y="95" font-size="13">x − λ を掛ける</text><rect x="360" y="46" width="120" height="32" rx="7" style="fill:var(--shade-2);stroke:var(--accent-2);stroke-width:1.8"/><text x="420" y="68" font-size="16" text-anchor="middle">[1]</text><line x1="420" y1="134" x2="420" y2="156" style="stroke:var(--accent-2);stroke-width:2.2" marker-end="url(#chain-ar2)"/><text class="muted" x="432" y="151" font-size="13">x − λ を掛ける</text><rect x="360" y="102" width="120" height="32" rx="7" style="fill:var(--shade-2);stroke:var(--accent-2);stroke-width:1.8"/><text x="420" y="124" font-size="16" text-anchor="middle">[x − λ]</text><line x1="420" y1="190" x2="420" y2="212" style="stroke:var(--accent-2);stroke-width:2.2" marker-end="url(#chain-ar2)"/><text class="muted" x="432" y="207" font-size="13">x − λ を掛ける</text><rect x="360" y="158" width="120" height="32" rx="7" style="fill:var(--shade-2);stroke:var(--accent-2);stroke-width:1.8"/><text x="420" y="180" font-size="16" text-anchor="middle">[(x − λ)²]</text><line x1="420" y1="246" x2="420" y2="268" style="stroke:var(--accent-2);stroke-width:2.2" marker-end="url(#chain-ar2)"/><text class="muted" x="432" y="263" font-size="13">x − λ を掛ける</text><rect x="360" y="214" width="120" height="32" rx="7" style="fill:var(--shade-2);stroke:var(--accent-2);stroke-width:1.8"/><text x="420" y="236" font-size="16" text-anchor="middle">[(x − λ)³]</text><rect x="360" y="270" width="120" height="32" rx="7" style="fill:var(--surface);stroke:var(--accent-2);stroke-width:1.8"/><text x="420" y="292" font-size="16" text-anchor="middle">[0]</text></svg></div>
+  <figcaption>
+    <b>図 9.5</b>左: $\mathbb{Z}/16\mathbb{Z}$ で、2 を掛けて進む鎖。右: $K[x]/((x - \lambda)^4)$ で、$x - \lambda$ を掛けて進む鎖。「線形代数」第 10 章で、ジョルダン細胞を鎖と考えたのは、この図を見ていたのである。</figcaption>
+</figure>
+
+<p>2 つの世界の対応を、表にまとめておく。</p>
+
+<div class="scroll">
+<table>
+  <thead><tr><th></th><th>$\mathbb{Z}$ 加群</th><th>$K[x]$ 加群</th></tr></thead>
+  <tbody>
+    <tr><th>対象</th><td>有限な可換群 $G$</td><td>ベクトル空間 $V$ と線形変換 $T$</td></tr>
+    <tr><th>部分加群</th><td>部分群</td><td>$T$ の不変部分空間</td></tr>
+    <tr><th>1 つの要素で生成</th><td>巡回群 $\mathbb{Z}/n\mathbb{Z}$</td><td>$\boldsymbol{v}, T\boldsymbol{v}, T^2\boldsymbol{v}, \dots$ で張られる空間</td></tr>
+    <tr><th>単因子の積</th><td>位数 $|G|$</td><td>固有多項式</td></tr>
+    <tr><th>最後の単因子</th><td>すべての要素を 0 にする最小の自然数</td><td>最小多項式</td></tr>
+    <tr><th>素元の累乗</th><td>$\mathbb{Z}/p^e\mathbb{Z}$</td><td>ジョルダン細胞</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box ex" id="ex-xi">
+  <p class="box-title"><span class="box-kind">例 9.17</span>固有多項式が同じ行列を見分ける</p>
+  <p>$A = \begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix}$ と $B = \begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}$ の固有多項式は、どちらも $(x - 2)^2$ である。</p>
+  $$xI - A = \begin{pmatrix} x - 2 & -1 \\ 0 & x - 2 \end{pmatrix}, \qquad xI - B = \begin{pmatrix} x - 2 & 0 \\ 0 & x - 2 \end{pmatrix}$$
+  <p>$xI - A$ は、成分に単元 $-1$ をもつので $f_1 = 1$ となり、行列式から $f_2 = (x - 2)^2$ である。$xI - B$ は、このままで標準形で、$f_1 = f_2 = x - 2$ である。よって、2 つは相似でない。$\mathbb{Z}/4\mathbb{Z}$ と $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ の違いと、同じ形の違いである。</p>
+</div>
+
+<p>
+  固有値が $K$ の中になくても、定理 9.15 は使える。スミス標準形の計算は、四則演算しか使わず、固有値を求める必要がないからである。たとえば、実数の行列 2 つが、複素数の行列によって相似なら、実数の行列によっても相似である（問 8）。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>位数が同じ可換群は、同型である</p>
+  <p>
+    正しくない。$\mathbb{Z}/4\mathbb{Z}$ と $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ が反例である。ただ 1 種類になるのは、位数が、どの素数の 2 乗でも割り切れないときだけである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$\mathbb{Z}/a\mathbb{Z} \times \mathbb{Z}/b\mathbb{Z}$ の $a, b$ は、群から決まる</p>
+  <p>
+    割り切れる順に並べるか、素数の累乗に分けるか、しなければ決まらない。$\mathbb{Z}/4\mathbb{Z} \times \mathbb{Z}/6\mathbb{Z}$ と $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/12\mathbb{Z}$ は、同型である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>何倍しても 0 にならない要素ばかりの加群は、自由加群である</p>
+  <p>
+    有限生成なら、単項イデアル整域の上では正しい。有限生成でなければ、正しくない。$\mathbb{Q}$ は、$\mathbb{Z}$ 加群として、0 でない要素を何倍しても 0 にならないが、自由加群でない（問 6）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>有限生成の加群の部分加群は、いつも有限生成である</p>
+  <p>
+    一般の環では、正しくない。無限個の変数をもつ多項式環 $R = K[x_1, x_2, \dots]$ は、1 で生成される $R$ 加群だが、定数項が 0 の多項式の全体は、有限個の要素では生成できない。有限個の多項式には、有限個の変数しか現れないからである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の整数の行列の、スミス標準形を求めよ。</p>
+  <ol type="a">
+    <li>$\begin{pmatrix} 2 & 0 \\ 0 & 3 \end{pmatrix}$</li>
+    <li>$\begin{pmatrix} 2 & 4 \\ 6 & 8 \end{pmatrix}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 第 2 行を第 1 行に足すと、$\begin{pmatrix} 2 & 3 \\ 0 & 3 \end{pmatrix}$ である。第 2 列から第 1 列を引くと $\begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}$、列を入れ替えると $\begin{pmatrix} 1 & 2 \\ 3 & 0 \end{pmatrix}$ となり、掃き出すと $\begin{pmatrix} 1 & 0 \\ 0 & -6 \end{pmatrix}$ である。標準形の対角成分は 1, 6 である。これは、$\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z} \cong \mathbb{Z}/6\mathbb{Z}$ を表している。</p>
+      <p>(b) 第 2 行から第 1 行の 3 倍を引くと $\begin{pmatrix} 2 & 4 \\ 0 & -4 \end{pmatrix}$、第 2 列から第 1 列の 2 倍を引いて符号を直すと、対角成分は 2, 4 である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>位数 16 の可換群と、位数 100 の可換群を、すべて挙げよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$16 = 2^4$ で、4 の分け方は 5 通りである。$\mathbb{Z}/n\mathbb{Z}$ を $C_n$ と書くと、$C_{16}$, $C_2 \times C_8$, $C_4 \times C_4$, $C_2 \times C_2 \times C_4$, $C_2 \times C_2 \times C_2 \times C_2$ である。</p>
+      <p>$100 = 2^2 \cdot 5^2$ で、$2 \times 2 = 4$ 種類ある。$C_{100}$, $C_2 \times C_{50}$, $C_5 \times C_{20}$, $C_{10} \times C_{10}$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$a, b, c$ で生成され、$2a + 4b + 6c = 0$, $4a + 2b = 0$ という関係だけをもつ可換群は、どんな群か。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>関係式を行に並べて $\begin{pmatrix} 2 & 4 & 6 \\ 4 & 2 & 0 \end{pmatrix}$ を変形する。（行と列の役割が入れ替わるだけで、対角成分は変わらない。）第 2 行から第 1 行の 2 倍を引くと $\begin{pmatrix} 2 & 4 & 6 \\ 0 & -6 & -12 \end{pmatrix}$、第 1 列で第 1 行を掃き出すと $\begin{pmatrix} 2 & 0 & 0 \\ 0 & -6 & -12 \end{pmatrix}$、第 3 列から第 2 列の 2 倍を引いて符号を直すと、対角成分は 2, 6 である。生成元は 3 つなので、群は $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/6\mathbb{Z} \times \mathbb{Z}$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>次の群の単因子を求めよ。</p>
+  <ol type="a">
+    <li>$\mathbb{Z}/12\mathbb{Z} \times \mathbb{Z}/18\mathbb{Z}$</li>
+    <li>$(\mathbb{Z}/35\mathbb{Z})^\times$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $12 = 4 \cdot 3$, $18 = 2 \cdot 9$ なので、素数の累乗は $2, 4;\ 3, 9$ である。大きいほうを集めて $4 \cdot 9 = 36$、残りが $2 \cdot 3 = 6$ で、単因子は 6, 36 である。</p>
+      <p>(b) 定理 6.17 の証明と同じように、$(\mathbb{Z}/35\mathbb{Z})^\times \cong (\mathbb{Z}/5\mathbb{Z})^\times \times (\mathbb{Z}/7\mathbb{Z})^\times$ である。定理 8.6 により、これは $\mathbb{Z}/4\mathbb{Z} \times \mathbb{Z}/6\mathbb{Z}$ と同型である。素数の累乗は $2, 4;\ 3$ なので、単因子は 2, 12 である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$G$ を位数 $n$ の可換群とする。</p>
+  <ol type="a">
+    <li>$n$ のどの正の約数 $d$ についても、$G$ には位数 $d$ の部分群があることを示せ。</li>
+    <li>$G$ の要素の位数の最大値を $e$ とする。$G$ のどの要素の位数も、$e$ の約数であることを示せ。</li>
+    <li>可換でない群では、(a) も (b) も成り立たないことがある。例を挙げよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $G$ は、位数が素数の累乗の巡回群 $\mathbb{Z}/p^a\mathbb{Z}$ の直積である。巡回群 $\mathbb{Z}/p^a\mathbb{Z}$ には、位数 $p^b$（$0 \le b \le a$）の部分群がある。$d$ の素因数分解に合わせて各成分の部分群を選び、直積を作れば、位数 $d$ の部分群になる。(b) 単因子を $d_1 \mid \dots \mid d_k$ とすると、どの要素も $d_k$ 倍すると 0 になり、位数は $d_k$ の約数である。$\mathbb{Z}/d_k\mathbb{Z}$ の生成元の位数は $d_k$ なので、$e = d_k$ である。<span class="qed">∎</span>
+      </p>
+      <p>(c) 位数 12 の $A_4$ には、位数 6 の部分群がない（例 2.9）。$S_3$ の要素の位数は 1, 2, 3 で、最大値 3 を 2 は割り切らない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$\mathbb{Q}$ を $\mathbb{Z}$ 加群とみる。</p>
+  <ol type="a">
+    <li>有限生成でないことを示せ。</li>
+    <li>どの 2 つの要素 $x, y$ についても、$ax + by = 0$ となる、少なくとも一方が 0 でない整数 $a, b$ があることを示せ。これから、自由加群でない（無限個の要素からなる基底も含めて、基底がない）ことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 有理数 $q_1, \dots, q_n$ の分母の積を $N$ とすると、これらの整数倍の和は、すべて $\frac{1}{N}$ の整数倍である。$\frac{1}{2N}$ はその中にないので、有限個では生成できない。(b) $x = 0$ なら $a = 1, b = 0$ とする。$y = 0$ でも同じである。$x = \frac{p}{q}$, $y = \frac{r}{s}$ がどちらも 0 でなければ、$(qr)x - (ps)y = pr - pr = 0$ である。よって、2 つ以上の要素からなる基底はない。1 つの要素からなる基底があれば有限生成になり、(a) に反する。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$A$ を、行列式が 0 でない $n$ 次の整数行列とし、$A$ の列ベクトルで生成される $\mathbb{Z}^n$ の部分群を $N$ とする。</p>
+  <ol type="a">
+    <li>$|\mathbb{Z}^n/N| = |\det A|$ であることを示せ。</li>
+    <li>$\alpha = a + bi \ne 0$ をガウス整数とする。$\mathbb{Z}[i]/(\alpha)$ の要素は $a^2 + b^2$ 個であることを示せ。（図 6.2 で見た事実である。）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) スミス標準形の対角成分を $d_1, \dots, d_n$ とする。基本変形で、行列式は $\pm 1$ 倍しか変わらない（$\mathbb{Z}$ の単元は $\pm 1$ なので）。よって、$|\det A| = |d_1 \cdots d_n|$ で、$d_i$ はどれも 0 でない。$\mathbb{Z}^n/N \cong \mathbb{Z}/d_1\mathbb{Z} \oplus \dots \oplus \mathbb{Z}/d_n\mathbb{Z}$ の位数は $|d_1 \cdots d_n|$ である。</p>
+      <p>
+        (b) $\mathbb{Z}[i]$ を、$1, i$ を基底として $\mathbb{Z}^2$ とみなす。$(\alpha)$ は、$\alpha = a + bi$ と $i\alpha = -b + ai$ で生成される部分群である。行列式は $\det\begin{pmatrix} a & -b \\ b & a \end{pmatrix} = a^2 + b^2$ なので、(a) を使えばよい。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$A, B$ を、体 $K$ の要素を成分とする $n$ 次正方行列とする。</p>
+  <ol type="a">
+    <li>$A$ とその転置行列 $A^{\mathsf{T}}$ は、$K$ の上で相似であることを示せ。</li>
+    <li>$L$ を $K$ を含む体とする。$A$ と $B$ が $L$ の上で相似なら、$K$ の上でも相似であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $xI - A^{\mathsf{T}} = (xI - A)^{\mathsf{T}}$ である。$xI - A$ をスミス標準形に直す変形の、行と列を入れ替えれば、転置行列を、標準形の転置に直せる。標準形は対角の形なので、転置しても変わらない。定理 9.15 (3) により、$A$ と $A^{\mathsf{T}}$ は相似である。</p>
+      <p>
+        (b) $xI - A$ のスミス標準形を、$K[x]$ の中で計算する。同じ変形は $L[x]$ の中の変形でもあり、結果の対角成分は、$L[x]$ でも $f_1 \mid \dots \mid f_n$ を満たすので、$L[x]$ でのスミス標準形でもある。$B$ についても同じである。$L$ の上で相似なら、$L[x]$ での標準形は等しいので、$K[x]$ での標準形も等しい。よって、$K$ の上で相似である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（小行列式による公式）整数の $m \times n$ 行列 $A$ について、$A$ から $k$ 個の行と $k$ 個の列を選んで作る $k$ 次の行列式すべての最大公約数を $D_k$ とする（すべて 0 なら $D_k = 0$ とする）。$D_0 = 1$ とする。</p>
+  <ol type="a">
+    <li>行と列の基本変形で、$D_k$ は変わらないことを示せ。</li>
+    <li>スミス標準形の対角成分 $d_1, d_2, \dots$ を正または 0 に選ぶと、$D_k = d_1d_2 \cdots d_k$ であることを示せ。</li>
+    <li>$\begin{pmatrix} 2 & 4 & 4 \\ -6 & 6 & 12 \\ 10 & 4 & 16 \end{pmatrix}$ のスミス標準形を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 行の入れ替えと、行の $\pm 1$ 倍では、$k$ 次の小行列式の全体は、符号と順序しか変わらない。第 $i$ 行に第 $j$ 行の $c$ 倍を足すと、第 $i$ 行を含む小行列式は、もとの小行列式に、第 $i$ 行を第 $j$ 行に取り替えたものの $c$ 倍を足したものになる。取り替えたものは、0 であるか、符号を除いて別の小行列式である。よって、もとの小行列式すべての公約数は、変形後の小行列式もすべて割り切る。逆の変形を考えれば、逆も成り立つ。列についても同じである。</p>
+      <p>
+        (b) (a) により、標準形で計算してよい。0 でない $k$ 次の小行列式は、$d_{i_1}d_{i_2} \cdots d_{i_k}$（$i_1 \lt \dots \lt i_k$）の形である。$i_s \ge s$ なので $d_s \mid d_{i_s}$ であり、どれも $d_1 \cdots d_k$ で割り切れる。$d_1 \cdots d_k$ 自身も小行列式なので、最大公約数はこれである。<span class="qed">∎</span>
+      </p>
+      <p>(c) 成分の最大公約数は $D_1 = 2$ である。2 次の小行列式は、初めの 2 行から $36, 48, 24$、第 1 行と第 3 行から $-32, -8, 48$、後の 2 行から $-84, -216, 48$ で、最大公約数は $D_2 = 4$ である。行列式は $2(96 - 48) - 4(-96 - 120) + 4(-24 - 60) = 96 + 864 - 336 = 624$ である。よって、$d_1 = 2$, $d_2 = 2$, $d_3 = 156$ である。図 9.2 でも確かめられる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（2 次の整数行列で、何回か掛けると元に戻るもの）整数を成分とする 2 次の正方行列 $A$ が、ある自然数 $m$ について $A^m = I$ を満たすとする。$A^m = I$ となる最小の自然数 $m$ は、1, 2, 3, 4, 6 のどれかであることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$A$ の最小多項式は $x^m - 1$ を割り切る。$x^m - 1$ は複素数の中で重根をもたないので、$A$ は $\mathbb{C}$ の上で対角化でき（「線形代数」の定理 10.13）、固有値 $\lambda, \mu$ の絶対値は 1 である。固有多項式は、整数を係数とする $x^2 - tx + d$ で、$t = \lambda + \mu$, $d = \lambda\mu$ である。$|d| = 1$ なので $d = \pm 1$ であり、$|t| \le 2$ である。</p>
+      <p>
+        $A$ が実数の固有値をもつなら、それは $\pm 1$ で、もう一方も実数なので $\pm 1$ である。$A$ は対角化できるので、$A^2 = I$ となり、$m$ は 1 か 2 である。固有値が実数でなければ、$\mu = \overline{\lambda}$ なので $d = 1$ で、$t^2 - 4 \lt 0$ から $t = -1, 0, 1$ である。$t = -1$ なら $A^2 + A + I = O$ なので $A^3 = I$、$t = 0$ なら $A^2 = -I$ なので $A^4 = I$、$t = 1$ なら $A^2 - A + I = O$ なので $A^3 = -I$, $A^6 = I$ である。最小の $m$ は、それぞれ 3, 4, 6 である。<span class="qed">∎</span>
+      </p>
+      <p>平面を、格子に沿って繰り返す模様の回転の対称性が、180°、120°、90°、60° に限られるのは、このためである。正五角形のタイルだけで平面を規則正しく敷き詰められないことも、ここから分かる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>加群は、ベクトル空間の係数を環に替えたものである。$\mathbb{Z}$ 加群は可換群、$K[x]$ 加群は線形変換の定まったベクトル空間である。加群には、基底があるとは限らない。</li>
+    <li>ユークリッド整域の要素を成分とする行列は、基本変形で、$d_1 \mid d_2 \mid \cdots$ を満たす対角の形（スミス標準形）に直せる。</li>
+    <li>有限生成の加群は、$R/(d_1) \oplus \dots \oplus R/(d_k) \oplus R^r$ の形に分かれ、$d_i$ と $r$ は 1 通りに決まる。</li>
+    <li>有限生成の可換群は、巡回群の直積である。位数 $p_1^{e_1} \cdots p_s^{e_s}$ の可換群の種類は、指数の分け方の数の積である。</li>
+    <li>$xI - A$ のスミス標準形は、行列 $A$ の相似の類を決める。ジョルダン細胞は、$K[x]/((x - \lambda)^m)$ の姿である。</li>
+  </ul>
+</div>
+
+<p>
+  ここまでで、環の話はひと区切りである。次の章からは、体に戻り、体どうしの関係を調べる。大きい体を、小さい体の上のベクトル空間とみて、その次元を測る。たったそれだけの考えで、2000 年以上解けなかった作図の問題に、決着がつく。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>"Finitely generated abelian group", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Finitely_generated_abelian_group">en.wikipedia.org</a><span class="supports">1801 年のガウス、1861 年のスミス、1870 年のクロネッカー、1878 年のフロベニウスとシュティッケルベルガー、1900 年のポアンカレ、1926 年のネーターの仕事。このうちクロネッカーとポアンカレについての記述には、資料自身が「出典が必要」と注記している。</span></li>
+  <li>"Abelian group", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Abelian_group">en.wikipedia.org</a><span class="supports">1870 年のクロネッカーの証明と、それが群の言葉で述べられていなかったこと。</span></li>
+  <li>"Smith normal form", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Smith_normal_form">en.wikipedia.org</a><span class="supports">名前の由来と、1861 年の論文の題。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Henry John Stephen Smith", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Smith/">mathshistory.st-andrews.ac.uk</a><span class="supports">生没年、オックスフォードの教授職、1867 年の論文、1882 年の大賞とミンコフスキー。</span></li>
+</ul>
+
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="08-polynomials.html">第 8 章 多項式環</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 10 章 体の拡大と作図（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); return b ? gcd(b, a % b) : a; }
+
+/* ---- 図 9.1: 格子の商 ---- */
+(function () {
+  var svg = document.getElementById("lat-svg"), sel = document.getElementById("lat-k"), verdict = document.getElementById("lat-verdict"), S = 24;
+  function X(x) { return 228 + S * x; }
+  function Y(y) { return 242 - S * y; }
+  function draw() {
+    var v = sel.value.split(",").map(Number), a = v[0], b = v[1], c = v[2], d = v[3], det = a * d - b * c, g = gcd(gcd(a, b), gcd(c, d)), x, y;
+    var out = '<defs><marker id="lat-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>' +
+      '<rect class="panel" x="1" y="1" width="598" height="338" stroke-width="1"/>';
+    if (det) out += '<polygon points="' + [[0, 0], [a, b], [a + c, b + d], [c, d]].map(function (p) { return X(p[0]) + "," + Y(p[1]); }).join(" ") + '" style="fill:var(--shade);stroke:var(--accent);stroke-width:1.4"/>';
+    for (x = -9; x <= 15; x++) for (y = -3; y <= 9; y++) {
+      /* 行列式が 0 の例は、どれも 2 つ目のベクトルが 1 つ目の 2 倍 */
+      var inN = det ? (d * x - c * y) % det === 0 && (a * y - b * x) % det === 0 : a * y === b * x && x % a === 0;
+      out += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + (inN ? 6.5 : 2.4) + '" style="fill:' + (inN ? "var(--accent-2)" : "var(--muted)") + '"/>';
+    }
+    [[c, d], [a, b]].forEach(function (p) {
+      out += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(p[0]) + '" y2="' + Y(p[1]) + '" style="stroke:var(--accent);stroke-width:3" marker-end="url(#lat-ar)"/>';
+    });
+    svg.innerHTML = out + '<text x="' + (X(0) - 10) + '" y="' + (Y(0) + 19) + '" font-size="14" text-anchor="end">0</text>';
+    if (det) {
+      var n = Math.abs(det), e = n / g;
+      verdict.textContent = "平行四辺形の面積は " + n + " で、商群の位数も " + n + "。スミス標準形の対角成分は " + g + ", " + e + " なので、商群は " +
+        (g > 1 ? "ℤ/" + g + "ℤ ⊕ " : "") + "ℤ/" + e + "ℤ である。";
+    } else verdict.textContent = "2 つのベクトルは 1 つの直線の上にある。スミス標準形の対角成分は " + g + ", 0 なので、商群は " + (g > 1 ? "ℤ/" + g + "ℤ ⊕ " : "") + "ℤ で、無限群である。";
+  }
+  sel.addEventListener("change", draw);
+  draw();
+})();
+
+/* ---- 図 9.2: スミス標準形 ---- */
+(function () {
+  var sel = document.getElementById("snf-k"), box = document.getElementById("snf-box"), verdict = document.getElementById("snf-verdict"), next = document.getElementById("snf-next");
+  var M, count, done;
+  function row(i, k, c) { M[i] = M[i].map(function (t, j) { return t + c * M[k][j]; }); }
+  function col(j, k, c) { M.forEach(function (r) { r[j] += c * r[k]; }); }
+  function word(kind, i, k, q) {
+    return "第 " + (i + 1) + " " + kind + (q > 0 ? "から" : "に") + "、第 " + (k + 1) + " " + kind + (Math.abs(q) === 1 ? "" : "の " + Math.abs(q) + " 倍") + (q > 0 ? "を引く。" : "を足す。");
+  }
+  function step() {                           /* 変形を 1 つ行い、その説明を返す。終われば null */
+    var m = M.length, n = M[0].length, k, i, j, q;
+    for (k = 0; k < Math.min(m, n); k++) {
+      var best = null;
+      for (i = k; i < m; i++) for (j = k; j < n; j++) {
+        var v = Math.abs(M[i][j]);
+        if (v && (!best || v < best[0])) best = [v, i, j];
+      }
+      if (!best) break;
+      if (M[k][k] && Math.abs(M[k][k]) === best[0]) best = [best[0], k, k];
+      if (best[1] !== k) {
+        q = M[k]; M[k] = M[best[1]]; M[best[1]] = q;
+        return "第 " + (k + 1) + " 行と第 " + (best[1] + 1) + " 行を入れ替える。";
+      }
+      if (best[2] !== k) {
+        M.forEach(function (r) { var t = r[k]; r[k] = r[best[2]]; r[best[2]] = t; });
+        return "第 " + (k + 1) + " 列と第 " + (best[2] + 1) + " 列を入れ替える。";
+      }
+      for (i = k + 1; i < m; i++) if (M[i][k]) { q = Math.round(M[i][k] / M[k][k]); row(i, k, -q); return word("行", i, k, q); }
+      for (j = k + 1; j < n; j++) if (M[k][j]) { q = Math.round(M[k][j] / M[k][k]); col(j, k, -q); return word("列", j, k, q); }
+      for (i = k + 1; i < m; i++) for (j = k + 1; j < n; j++) if (M[i][j] % M[k][k]) {
+        var bad = M[i][j];
+        row(k, i, 1);
+        return bad + " が " + M[k][k] + " で割り切れないので、第 " + (i + 1) + " 行を第 " + (k + 1) + " 行に足す。";
+      }
+      if (M[k][k] < 0) { M[k] = M[k].map(function (t) { return t ? -t : 0; }); return "第 " + (k + 1) + " 行の符号を変える。"; }
+    }
+    return null;
+  }
+  function show(text) {
+    box.innerHTML = "<table><tbody>" + M.map(function (r, i) {
+      return "<tr>" + r.map(function (t, j) { return '<td class="' + (done && i === j ? "done" : t ? "" : "zero") + '">' + String(t || 0).replace("-", "−") + "</td>"; }).join("") + "</tr>";
+    }).join("") + "</tbody></table>";
+    verdict.className = "verdict" + (done ? " ok" : "");
+    verdict.textContent = text;
+    next.disabled = done;
+  }
+  function reset() {
+    M = sel.value.split(";").map(function (r) { return r.split(",").map(Number); });
+    count = 0; done = false;
+    show("「次の変形」を押すと、1 段ずつ進む。");
+  }
+  next.addEventListener("click", function () {
+    var t = step();
+    if (t) { count++; show(count + " 回目: " + t.replace(/-/g, "−")); return; }
+    done = true;
+    show("スミス標準形になった。対角成分は " + M.map(function (r, i) { return r[i]; }).filter(function (t) { return t !== undefined; }).join(", ") + " である。");
+  });
+  document.getElementById("snf-reset").addEventListener("click", reset);
+  sel.addEventListener("change", reset);
+  reset();
+})();
+
+/* ---- 図 9.4: 可換群の一覧 ---- */
+(function () {
+  var range = document.getElementById("abl-n"), box = document.getElementById("abl-box"), verdict = document.getElementById("abl-verdict");
+  function parts(n, max) {                    /* n の分割。大きい順 */
+    if (!n) return [[]];
+    var out = [], k;
+    for (k = Math.min(n, max); k >= 1; k--) parts(n - k, k).forEach(function (r) { out.push([k].concat(r)); });
+    return out;
+  }
+  function draw() {
+    var n = +range.value, t = n, f = [], p, e, list = [[]];
+    for (p = 2; t > 1; p++) { for (e = 0; t % p === 0; e++) t /= p; if (e) f.push([p, e]); }
+    f.forEach(function (q) {
+      var ps = parts(q[1], q[1]), nextList = [];
+      list.forEach(function (l) { ps.forEach(function (r) { nextList.push(l.concat([r.map(function (k) { return Math.pow(q[0], k); })])); }); });
+      list = nextList;
+    });
+    box.innerHTML = "<table><thead><tr><th>素数の累乗による分解</th><th>単因子</th></tr></thead><tbody>" + list.map(function (l) {
+      var d = [], i;
+      for (i = 0; l.some(function (r) { return i < r.length; }); i++) d.unshift(l.reduce(function (s, r) { return s * (r[i] || 1); }, 1));
+      return "<tr><td>" + l.map(function (r) { return r.slice().reverse().join(", "); }).join("; ") + "</td><td>" + d.join(", ") + "</td></tr>";
+    }).join("") + "</tbody></table>";
+    document.getElementById("abl-nv").textContent = n;
+    verdict.textContent = "位数 " + n + " の可換群は " + list.length + " 種類ある。" + (list.length === 1 ? "巡回群だけである。" : "");
+  }
+  range.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
