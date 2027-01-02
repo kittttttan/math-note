@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第10章 体の拡大と作図 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="定規とコンパスだけで、角を三等分できるか。立方体の体積を 2 倍にできるか。円と同じ面積の正方形を描けるか。古代ギリシャから伝わるこの 3 つの問題は、どれも「できない」が答えである。何千通り試しても失敗した、ということではない。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/10-extensions.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第10章 体の拡大と作図 | 数学ノート">
+<meta property="og:description" content="定規とコンパスだけで、角を三等分できるか。立方体の体積を 2 倍にできるか。円と同じ面積の正方形を描けるか。古代ギリシャから伝わるこの 3 つの問題は、どれも「できない」が答えである。何千通り試しても失敗した、ということではない。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/10-extensions.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #tri-svg,
+  #neu-svg,
+  #poly-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  .widget .slide {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .widget .slide input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 角の三等分は、本当にできないのか</a></li>
+  <li><a href="#history">2 歴史: 神託から 2000 年あまり</a></li>
+  <li><a href="#extension">3 体の拡大と次数</a></li>
+  <li><a href="#construct">4 作図できる数</a></li>
+  <li><a href="#impossible">5 3 つの問題の決着</a></li>
+  <li><a href="#polygon">6 正多角形の作図</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 10 章</p>
+  <h1>体の拡大と作図</h1>
+  <p class="subtitle">「できない」を、次元で証明する</p>
+  <p class="lead">
+    定規とコンパスだけで、角を三等分できるか。立方体の体積を 2 倍にできるか。円と同じ面積の正方形を描けるか。古代ギリシャから伝わるこの 3 つの問題は、どれも「できない」が答えである。何千通り試しても失敗した、ということではない。どんな手順でも必ず失敗することを、証明できる。鍵になるのは、大きい体を小さい体の上のベクトル空間とみて、次元を数えるという、それだけの考えである。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>拡大次数と最小多項式を求められる</li>
+      <li>次数の連鎖律を使って、体の拡大の次数を計算し、中間にある体を絞り込める</li>
+      <li>作図できる数の全体が体であり、平方根で閉じていることを、図で説明できる</li>
+      <li>立方体の倍積、角の三等分、円の正方形化が、定規とコンパスではできないことを証明できる</li>
+      <li>正多角形が作図できるための条件を述べ、正五角形を作図できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 角の三等分は、本当にできないのか</h2>
+
+<p>
+  角の二等分は、定規とコンパスで簡単にできる。四等分も八等分も、二等分を繰り返せばよい。では、三等分はどうだろうか。次の等式を使うと、二等分だけで、三等分にいくらでも近づける。</p>
+$$\frac{1}{4} + \frac{1}{4^2} + \frac{1}{4^3} + \dots = \frac{1}{3}$$
+
+<div class="widget" id="tri">
+  <p class="widget-title"><span class="tag">図 10.1 操作できます</span>二等分を繰り返して、三等分に近づく</p>
+  <p class="note">角の $\frac{1}{4}$、その $\frac{1}{4}$、…… を足していく。点線が、本当の三等分線である。</p>
+  <div class="row">
+    <label class="slide">角 <input type="range" id="tri-t" min="30" max="170" value="120"><b id="tri-tv">120°</b></label>
+  </div>
+  <div class="row">
+    <label class="slide">足す項の数 <input type="range" id="tri-k" min="1" max="8" value="1"><b id="tri-kv">1</b></label>
+  </div>
+  <svg id="tri-svg" viewBox="0 0 600 290" role="img" aria-label="角の三等分線と、二等分の繰り返しによる近似"></svg>
+  <p class="verdict" id="tri-verdict" role="status"></p>
+</div>
+
+<p>
+  何回か繰り返せば、鉛筆の線の太さより誤差は小さくなる。しかし、ぴったり三等分になることは、何回繰り返してもない。ここで問われているのは、実用ではなく、<strong>有限回の正確な操作で到達できるか</strong>である。</p>
+<p>
+  別の手順なら、できるかもしれない。手順は無限にあるので、1 つずつ試しても、できないことの証明にはならない。<strong>すべての手順に共通する、何か動かせない特徴を見つける必要がある。</strong></p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 神託から 2000 年あまり</h2>
+
+<ol class="timeline">
+  <li>
+    <time>古代ギリシャ</time>
+    疫病に苦しむデロス島の人々が、立方体の祭壇の大きさを 2 倍にせよ、という神託を受けたという伝説が残る。キオスのヒポクラテスが問題を言い換え、紀元前 4 世紀には、アルキュタスが立体図形を使って解いた。メナイクモスは、2 つの円錐曲線の交点を使う解を与えた。どれも、定規とコンパスだけの作図ではない。</li>
+  <li>
+    <time>1796 年</time>
+    ガウスが、正十七角形が作図できることを証明する。その 5 年後の『整数論研究』では、正多角形が作図できるための十分条件を与えた。その条件が必要でもあると述べたが、証明は発表しなかった。</li>
+  <li>
+    <time>1837 年</time>
+    ヴァンツェルが、立方体の倍積と角の三等分が、定規とコンパスではできないことを初めて証明する。正多角形の条件が必要であることも、同じ年に証明した。</li>
+  <li>
+    <time>1882 年</time>
+    リンデマンが、$\pi$ が超越数であることを証明し、円の正方形化もできないことが分かる。エルミートが 1873 年に $e$ の超越性を示した方法を、広げたものだった。</li>
+  <li>
+    <time>1936 年</time>
+    ベロックが、折り紙の 1 つの折り方によって、3 次方程式が解けることを示す。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>夜に働いた数学者</p>
+  <p>
+    ピエール・ヴァンツェルは、1814 年にパリで生まれた。23 歳になる年に、2000 年来の難問に決着をつける論文を発表した。ガウスは、これらの作図が不可能だと述べていたが、証明は示していなかった。1845 年には、一般の代数方程式が累乗根では解けないことの、新しい証明も与えている。</p>
+  <p>
+    同時代のサン・ヴナンは、ヴァンツェルが、たいてい晩に仕事をし、夜遅くまで床につかなかったこと、コーヒーとアヘンを交互に乱用していたことを書き残した。ヴァンツェルは、1848 年に 33 歳で亡くなった。サン・ヴナンは、過労が原因だったと述べている。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="extension"><span class="sec-no">3</span>体の拡大と次数</h2>
+
+<div class="box def" id="def-ext">
+  <p class="box-title"><span class="box-kind">定義 10.1</span>拡大、次数</p>
+  <p>体 $L$ の部分環 $K$ が体であるとき、$L$ を $K$ の<span class="term">拡大体</span>、$K$ を $L$ の<span class="term">部分体</span>といい、この組を拡大 $L/K$ と書く。$L$ は、$K$ 上のベクトル空間とみることができる。その次元を拡大の<span class="term">次数</span>といい、$[L : K]$ と書く。次数が有限のとき、$L/K$ を<span class="term">有限次拡大</span>という。</p>
+</div>
+
+<p>
+  $[\mathbb{C} : \mathbb{R}] = 2$ である。$1, i$ が基底になる。$\mathbb{R}$ は、$\mathbb{Q}$ の有限次拡大でない。もし有限次なら、$\mathbb{R}$ は $\mathbb{Q}^n$ と同じ濃度になり、可算になってしまう。</p>
+
+<div class="box def" id="def-algebraic">
+  <p class="box-title"><span class="box-kind">定義 10.2</span>代数的、超越的、$K(\alpha)$</p>
+  <p>$L/K$ を拡大とし、$\alpha, \alpha_1, \dots, \alpha_n \in L$ とする。</p>
+  <ul>
+    <li>$f(\alpha) = 0$ となる 0 でない $f \in K[x]$ があるとき、$\alpha$ は $K$ の上で<span class="term">代数的</span>であるという。ないとき、<span class="term">超越的</span>であるという。</li>
+    <li>$K$ と $\alpha_1, \dots, \alpha_n$ を含む、最小の $L$ の部分体を $K(\alpha_1, \dots, \alpha_n)$ と書き、$K$ に $\alpha_1, \dots, \alpha_n$ を<span class="term">添加</span>した体という。</li>
+  </ul>
+</div>
+
+<p>$K(\alpha)$ の要素は、$\alpha$ の多項式の分数で書ける。$\alpha$ が代数的なら、分数は必要ない。</p>
+
+<div class="box thm" id="thm-minpoly">
+  <p class="box-title"><span class="box-kind">定理と定義 10.3</span>最小多項式</p>
+  <p>$L/K$ を拡大とし、$\alpha \in L$ は $K$ の上で代数的であるとする。</p>
+  <ul>
+    <li>(1) $f(\alpha) = 0$ となる $f \in K[x]$ の全体は、あるモニックな既約多項式 $p$ で生成されるイデアル $(p)$ である。$p$ を、$\alpha$ の $K$ の上の<span class="term">最小多項式</span>という。</li>
+    <li>(2) $p(\alpha) = 0$ となるモニックな既約多項式 $p \in K[x]$ は、最小多項式だけである。</li>
+    <li>(3) $K(\alpha) \cong K[x]/(p)$ であり、$n = \deg p$ とすると、$[K(\alpha) : K] = n$ である。$1, \alpha, \dots, \alpha^{n-1}$ が基底になる。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>代入の写像 $\varphi : K[x] \to L$, $f \mapsto f(\alpha)$ は準同型写像で、問題の集合は、その核である。$\alpha$ は代数的なので、核は $(0)$ でない。$K[x]$ は単項イデアル整域なので、核はモニックな $p$ によって $(p)$ と書ける。$K[x]/(p)$ は、体 $L$ の部分環と同型なので整域であり、$(p)$ は 0 でない素イデアルである。よって、$p$ は素元で、既約である。これで (1) が分かる。(2) モニックな既約多項式 $q$ が $q(\alpha) = 0$ を満たせば、$p \mid q$ である。$q$ は既約で、$p$ は定数でないので、$q = p$ である。</p>
+  <p>
+    (3) $p$ は既約なので、$K[x]/(p)$ は体である。よって、その像 $\{f(\alpha) \mid f \in K[x]\}$ は、$K$ と $\alpha$ を含む体である。$K$ と $\alpha$ を含む体は、$f(\alpha)$ をすべて含むので、これが最小の体 $K(\alpha)$ である。次数と基底は、定理 8.19 (3) による。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>次数を求めることは、既約多項式を見つけることになった。第 8 章の判定法が、ここで働く。</p>
+
+<div class="box ex" id="ex-degree">
+  <p class="box-title"><span class="box-kind">例 10.4</span>次数を求める</p>
+  <ul>
+    <li>$\sqrt[3]{2}$ の最小多項式は $x^3 - 2$ なので、$[\mathbb{Q}(\sqrt[3]{2}) : \mathbb{Q}] = 3$ である。一般に、$[\mathbb{Q}(\sqrt[n]{2}) : \mathbb{Q}] = n$ である（例 8.17）。</li>
+    <li>$p$ を素数とし、$\zeta = \cos\frac{2\pi}{p} + i\sin\frac{2\pi}{p}$ とする。最小多項式は $x^{p-1} + \dots + x + 1$ なので（例 8.18）、$[\mathbb{Q}(\zeta) : \mathbb{Q}] = p - 1$ である。</li>
+    <li>次数は、下の体によって変わる。$i$ は、$\mathbb{Q}$ の上では次数 2、$\mathbb{Q}(i)$ や $\mathbb{C}$ の上では次数 1 である。</li>
+  </ul>
+</div>
+
+<p>次の定理が、この章の主役である。証明は短いが、効き目は大きい。</p>
+
+<div class="box thm" id="thm-tower">
+  <p class="box-title"><span class="box-kind">定理 10.5</span>次数の連鎖律</p>
+  <p>$K \subset M \subset L$ を体の拡大とし、$M/K$ と $L/M$ は有限次とする。このとき、次が成り立つ。</p>
+  $$[L : K] = [L : M][M : K]$$
+  <p>逆に、$L/K$ が有限次なら、$M/K$ も $L/M$ も有限次である。とくに、$[M : K]$ は $[L : K]$ の約数である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$u_1, \dots, u_m$ を $M$ の $K$ 上の基底、$v_1, \dots, v_l$ を $L$ の $M$ 上の基底とする。$ml$ 個の積 $u_iv_j$ が、$L$ の $K$ 上の基底であることを示す。$L$ の要素は $\sum_j b_jv_j$（$b_j \in M$）と書け、$b_j = \sum_i a_{ij}u_i$（$a_{ij} \in K$）と書けるので、$u_iv_j$ は $L$ を張る。$\sum_{i,j} a_{ij}u_iv_j = 0$ なら、$\sum_j\left(\sum_i a_{ij}u_i\right)v_j = 0$ で、$v_j$ は $M$ の上で線形独立なので、どの $j$ についても $\sum_i a_{ij}u_i = 0$ である。$u_i$ は $K$ の上で線形独立なので、$a_{ij} = 0$ である。</p>
+  <p>逆は、$M$ が $L$ の部分空間であることと、$L$ の $K$ 上の基底が、$M$ の上でも $L$ を張ることから分かる。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex" id="ex-tower">
+  <p class="box-title"><span class="box-kind">例 10.6</span>$\mathbb{Q}(\sqrt{2}, \sqrt{3})$</p>
+  <p>
+    $[\mathbb{Q}(\sqrt{2}) : \mathbb{Q}] = 2$ である。$\sqrt{3} \in \mathbb{Q}(\sqrt{2})$ だとすると、$\sqrt{3} = a + b\sqrt{2}$（$a, b \in \mathbb{Q}$）と書けて、両辺を 2 乗すると $3 = a^2 + 2b^2 + 2ab\sqrt{2}$ となる。$\sqrt{2}$ は無理数なので $ab = 0$ だが、$b = 0$ なら $\sqrt{3} = a$、$a = 0$ なら $\sqrt{6} = 2b$ となり、どちらも有理数でないことに反する。よって、$x^2 - 3$ は $\mathbb{Q}(\sqrt{2})$ の上で既約で、$[\mathbb{Q}(\sqrt{2}, \sqrt{3}) : \mathbb{Q}] = 2 \cdot 2 = 4$ である。基底は $1, \sqrt{2}, \sqrt{3}, \sqrt{6}$ である。</p>
+  <p>
+    この体は、1 つの数 $\theta = \sqrt{2} + \sqrt{3}$ だけでも生成される。$\frac{1}{\theta} = \sqrt{3} - \sqrt{2}$ なので、$\theta$ と $\frac{1}{\theta}$ から $\sqrt{2}$ も $\sqrt{3}$ も作れるからである。$\theta^2 = 5 + 2\sqrt{6}$ から $(\theta^2 - 5)^2 = 24$ となり、$\theta$ は $x^4 - 10x^2 + 1$ の根である。次数が 4 なので、これが最小多項式で、とくに既約である。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 640 290" width="640" role="img" aria-label="体の拡大の図。Q に √2 と √3 を加えた体と、√2 と 2 の 3 乗根を加えた体"><rect class="panel" x="1" y="1" width="638" height="288" stroke-width="1"/><line class="line" x1="165" y1="252" x2="63" y2="145" stroke-width="1.6"/><text x="98" y="203" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><line class="line" x1="63" y1="145" x2="165" y2="38" stroke-width="1.6"/><text x="98" y="96" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><line class="line" x1="165" y1="252" x2="267" y2="145" stroke-width="1.6"/><text x="232" y="203" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><line class="line" x1="267" y1="145" x2="165" y2="38" stroke-width="1.6"/><text x="232" y="96" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><line class="line" x1="165" y1="252" x2="165" y2="145" stroke-width="1.6"/><text x="177" y="203" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><line class="line" x1="165" y1="145" x2="165" y2="38" stroke-width="1.6"/><text x="177" y="96" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><rect x="90" y="20" width="150" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="90" y="20" width="150" height="36" rx="8" stroke-width="1.8" style="fill:var(--shade)"/><text x="165" y="44" font-size="16" text-anchor="middle">ℚ(√2, √3)</text><rect x="21" y="127" width="84" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="21" y="127" width="84" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="63" y="151" font-size="16" text-anchor="middle">ℚ(√2)</text><rect x="225" y="127" width="84" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="225" y="127" width="84" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="267" y="151" font-size="16" text-anchor="middle">ℚ(√3)</text><rect x="135" y="234" width="60" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="135" y="234" width="60" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="165" y="258" font-size="16" text-anchor="middle">ℚ</text><rect x="123" y="127" width="84" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="123" y="127" width="84" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="165" y="151" font-size="16" text-anchor="middle">ℚ(√6)</text><line class="line" x1="480" y1="252" x2="378" y2="145" stroke-width="1.6"/><text x="413" y="203" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><line class="line" x1="378" y1="145" x2="480" y2="38" stroke-width="1.6"/><text x="413" y="96" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">3</text><line class="line" x1="480" y1="252" x2="582" y2="145" stroke-width="1.6"/><text x="547" y="203" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">3</text><line class="line" x1="582" y1="145" x2="480" y2="38" stroke-width="1.6"/><text x="547" y="96" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">2</text><rect x="405" y="20" width="150" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="405" y="20" width="150" height="36" rx="8" stroke-width="1.8" style="fill:var(--shade)"/><text x="480" y="44" font-size="16" text-anchor="middle">ℚ(√2, ∛2)</text><rect x="336" y="127" width="84" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="336" y="127" width="84" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="378" y="151" font-size="16" text-anchor="middle">ℚ(√2)</text><rect x="540" y="127" width="84" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="540" y="127" width="84" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="582" y="151" font-size="16" text-anchor="middle">ℚ(∛2)</text><rect x="450" y="234" width="60" height="36" rx="8" style="fill:var(--surface)"/><rect class="c1" x="450" y="234" width="60" height="36" rx="8" stroke-width="1.8" style="fill:var(--surface)"/><text x="480" y="258" font-size="16" text-anchor="middle">ℚ</text></svg></div>
+  <figcaption>
+    <b>図 10.2</b>体の拡大の図。線の横の数は次数で、下から上へ、道に沿って掛け合わせると、全体の次数になる。$\mathbb{Q}(\sqrt{2}, \sqrt[3]{2})$ の次数は、2 と 3 の両方で割り切れ、6 以下なので、6 である。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-algebraic">
+  <p class="box-title"><span class="box-kind">定理 10.7</span>代数的な要素の全体</p>
+  <p>$L/K$ を拡大とする。</p>
+  <ul>
+    <li>(1) $L/K$ が有限次なら、$L$ の要素はすべて $K$ の上で代数的で、最小多項式の次数は $[L : K]$ の約数である。</li>
+    <li>(2) $\alpha, \beta \in L$ が $K$ の上で代数的なら、$\alpha + \beta$, $\alpha - \beta$, $\alpha\beta$, $\frac{\alpha}{\beta}$（$\beta \ne 0$）も代数的である。とくに、$K$ の上で代数的な要素の全体は、$L$ の部分体である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $n = [L : K]$ とすると、$n + 1$ 個の要素 $1, \alpha, \dots, \alpha^n$ は線形従属なので、$\alpha$ は代数的である。$[K(\alpha) : K]$ は、連鎖律により $n$ の約数である。(2) $\beta$ は $K(\alpha)$ の上でも代数的なので、$[K(\alpha, \beta) : K] = [K(\alpha, \beta) : K(\alpha)][K(\alpha) : K]$ は有限である。4 つの要素は $K(\alpha, \beta)$ に属するので、(1) により代数的である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>$\sqrt{2} + \sqrt[3]{5}$ が代数的であることを、この定理は、方程式を 1 つも書かずに示している。</p>
+
+<!-- ================================================================ -->
+<h2 id="construct"><span class="sec-no">4</span>作図できる数</h2>
+
+<p>作図の問題を、数の問題に翻訳する。まず、規則をはっきりさせる。平面を複素数平面とみて、点を複素数と同じものと考える。</p>
+
+<div class="box def" id="def-construct">
+  <p class="box-title"><span class="box-kind">定義 10.8</span>作図</p>
+  <p>はじめに、2 点 0 と 1 が与えられているとする。すでにある点から、次の操作で新しい点を作る。</p>
+  <ul>
+    <li><strong>定規。</strong>すでにある 2 点を通る直線を引く。</li>
+    <li><strong>コンパス。</strong>すでにある点を中心とし、すでにある 2 点の間の距離を半径とする円を描く。</li>
+    <li>引いた直線や円の交点を、新しい点とする。</li>
+  </ul>
+  <p>有限回の操作で得られる点を、<span class="term">作図できる</span>数という。</p>
+</div>
+
+<p>
+  定規には目盛りがなく、長さを測ることはできない。垂線を引くこと、平行線を引くこと、線分や角を二等分することは、これらの操作の組み合わせでできる。したがって、$a + bi$ が作図できることは、実数 $a$ と $b$ が作図できることと同値である。</p>
+
+<div class="box thm" id="thm-field">
+  <p class="box-title"><span class="box-kind">定理 10.9</span>作図できる数は体をなす</p>
+  <p>作図できる数の全体は、$\mathbb{C}$ の部分体であり、平方根をとることで閉じている。つまり、$z$ が作図できれば、$w^2 = z$ となる $w$ も作図できる。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>まず、正の実数 $a, b$ が作図できるとする。$a + b$, $a - b$ は、コンパスで長さを移せばよい。図 10.3 の左で、平行線による比から、$1 : a = b : x$ となる $x = ab$ が作図できる。同じようにして、$1 : x = b : a$ とすれば、$x = \frac{a}{b}$ が作図できる。図 10.3 の右で、直径 $1 + a$ の半円の中の 2 つの直角三角形は相似なので、$1 : h = h : a$ から $h = \sqrt{a}$ が作図できる。</p>
+  <p>
+    複素数の和、差、積、商は、実部と虚部の四則演算で表されるので、作図できる。複素数 $z \ne 0$ の平方根は、絶対値が $\sqrt{|z|}$、偏角が $z$ の半分の数で、$|z| = \sqrt{a^2 + b^2}$ とその平方根が作図でき、角の二等分ができるので、作図できる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 640 290" width="640" role="img" aria-label="平行線による積の作図と、半円による平方根の作図"><rect class="panel" x="1" y="1" width="638" height="288" stroke-width="1"/><line x1="40.0" y1="245.0" x2="300.0" y2="245.0" style="stroke:var(--text);stroke-width:1.6"/><line x1="40.0" y1="245.0" x2="245.7" y2="84.3" style="stroke:var(--text);stroke-width:1.6"/><line x1="102.0" y1="245.0" x2="123.1" y2="180.1" style="stroke:var(--accent);stroke-width:2.4"/><line x1="182.6" y1="245.0" x2="231.0" y2="95.8" style="stroke:var(--accent);stroke-width:2.4"/><circle cx="40.0" cy="245.0" r="4.5" style="fill:var(--text)"/><circle cx="102.0" cy="245.0" r="4.5" style="fill:var(--text)"/><circle cx="182.6" cy="245.0" r="4.5" style="fill:var(--text)"/><circle cx="123.1" cy="180.1" r="4.5" style="fill:var(--text)"/><circle cx="231.0" cy="95.8" r="4.5" style="fill:var(--accent-2)"/><text x="102.0" y="267.0" font-size="16" text-anchor="middle">1</text><text x="182.6" y="267.0" font-size="16" text-anchor="middle" font-style="italic">b</text><text x="113.1" y="170.1" font-size="16" text-anchor="middle" font-style="italic">a</text><text x="205.0" y="89.8" font-size="16" text-anchor="middle" font-style="italic">x = ab</text><text x="36.0" y="267.0" font-size="16" text-anchor="middle">0</text><path d="M345.0 220A119.0 119.0 0 0 1 583.0 220" style="fill:none;stroke:var(--muted);stroke-width:1.6"/><line x1="345.0" y1="220.0" x2="583.0" y2="220.0" style="stroke:var(--text);stroke-width:1.8"/><line x1="345.0" y1="220.0" x2="415.0" y2="111.6" style="stroke:var(--accent);stroke-width:2"/><line x1="583.0" y1="220.0" x2="415.0" y2="111.6" style="stroke:var(--accent);stroke-width:2"/><line x1="415.0" y1="220.0" x2="415.0" y2="111.6" style="stroke:var(--accent-2);stroke-width:3.2"/><circle cx="345.0" cy="220.0" r="4.5" style="fill:var(--text)"/><circle cx="415.0" cy="220.0" r="4.5" style="fill:var(--text)"/><circle cx="583.0" cy="220.0" r="4.5" style="fill:var(--text)"/><circle cx="415.0" cy="111.6" r="4.5" style="fill:var(--accent-2)"/><text x="380.0" y="244.0" font-size="16" text-anchor="middle">1</text><text x="499.0" y="244.0" font-size="16" text-anchor="middle" font-style="italic">a</text><text x="453.0" y="180.0" font-size="16" text-anchor="middle" font-style="italic">h = √a</text></svg></div>
+  <figcaption>
+    <b>図 10.3</b>左: 平行線を使った掛け算。1 と $a$、$b$ と $x$ の比が等しいので、$x = ab$ である。右: 半円を使った平方根。高さ $h$ は $h^2 = 1 \cdot a$ を満たす。</figcaption>
+</figure>
+
+<p>四則演算と平方根はできる。では、それ以外のことはできるだろうか。できない、というのが次の定理である。すべての手順に共通する特徴が、これである。</p>
+
+<div class="box thm" id="thm-criterion">
+  <p class="box-title"><span class="box-kind">定理 10.10</span>作図できるための条件</p>
+  <ul>
+    <li>(1) 複素数 $\alpha$ が作図できることは、$\mathbb{Q} = K_0 \subset K_1 \subset \dots \subset K_m$ という体の列で、$[K_{i+1} : K_i] = 2$ であり、$\alpha \in K_m$ となるものがあることと同値である。</li>
+    <li>(2) $\alpha$ が作図できれば、$\alpha$ は $\mathbb{Q}$ の上で代数的で、$[\mathbb{Q}(\alpha) : \mathbb{Q}]$ は 2 の累乗である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 1 回の操作で、座標の属する体がどれだけ広がるかを調べる。直線と円の交点は、2 次方程式までしか生み出さない。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) 作図の途中で得られた点の実部と虚部が、すべて実数の体 $K$ に属しているとする。2 点を通る直線の方程式は $ax + by = c$、円の方程式は $x^2 + y^2 + dx + ey = f$ の形で、係数は $K$ に属する（半径の 2 乗は、座標の差の 2 乗の和である）。</p>
+  <ul>
+    <li>2 直線の交点は、連立一次方程式の解なので、座標は $K$ に属する。</li>
+    <li>直線と円の交点は、一方の文字を消去すると、$K$ の係数の 2 次方程式の解になる。よって、判別式 $D$ について、座標は $K(\sqrt{D})$ に属する。</li>
+    <li>2 つの円の交点は、方程式の差をとると、直線と円の交点になる。</li>
+  </ul>
+  <p>
+    $[K(\sqrt{D}) : K]$ は 1 か 2 である。$\mathbb{Q}$ から始めて、操作のたびに体を広げていけば、次数 2 の拡大の列の中に、$\alpha$ の実部 $a$ と虚部 $b$ が入る。最後に $i$ を添加すれば、$\alpha = a + bi$ も入る。</p>
+  <p>
+    逆に、そのような列があるとする。$K_i$ の要素がすべて作図できるとする。$K_{i+1}$ の、$K_i$ に属さない要素 $\beta$ をとると、$[K_i(\beta) : K_i]$ は 2 の約数で 1 でないので 2 であり、$\beta$ は $K_i$ の係数の 2 次方程式の解である。解の公式により、$K_{i+1} = K_i(\sqrt{D})$（$D \in K_i$）と書ける。定理 10.9 により、$K_{i+1}$ の要素はすべて作図できる。$K_0 = \mathbb{Q}$ の要素は作図できるので、帰納法により $\alpha$ も作図できる。</p>
+  <p>(2) 連鎖律により $[K_m : \mathbb{Q}] = 2^m$ で、$[\mathbb{Q}(\alpha) : \mathbb{Q}]$ は、その約数である。<span class="qed">∎</span></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="impossible"><span class="sec-no">5</span>3 つの問題の決着</h2>
+
+<div class="box thm" id="thm-three">
+  <p class="box-title"><span class="box-kind">定理 10.11</span>ギリシャの三大問題</p>
+  <p>定規とコンパスで、次の作図はできない。</p>
+  <ul>
+    <li>(1) <strong>立方体の倍積。</strong>与えられた立方体の 2 倍の体積をもつ立方体の 1 辺を作図すること。</li>
+    <li>(2) <strong>角の三等分。</strong>与えられた任意の角の三等分線を作図すること。$60°$ の三等分さえできない。</li>
+    <li>(3) <strong>円の正方形化。</strong>与えられた円と等しい面積の正方形を作図すること。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) もとの 1 辺を 1 とすると、求める 1 辺は $\sqrt[3]{2}$ である。$[\mathbb{Q}(\sqrt[3]{2}) : \mathbb{Q}] = 3$ は 2 の累乗でない。</p>
+  <p>
+    (2) $60°$ の角は、正三角形から作図できる。$20°$ の角が作図できれば、単位円との交点の実部 $\cos 20°$ が作図でき、$u = 2\cos 20°$ も作図できる。3 倍角の公式 $\cos 3\theta = 4\cos^3\theta - 3\cos\theta$ に $\theta = 20°$ を代入すると、$\frac{1}{2} = 4\cos^3 20° - 3\cos 20°$ となるので、$u^3 - 3u - 1 = 0$ である。$x^3 - 3x - 1$ の有理数の根の候補は $\pm 1$ で、どちらも根でない。3 次なので、既約である。よって $[\mathbb{Q}(u) : \mathbb{Q}] = 3$ となり、2 の累乗でない。</p>
+  <p>
+    (3) 円の半径を 1 とすると、求める 1 辺は $\sqrt{\pi}$ である。作図できるなら、$\pi = (\sqrt{\pi})^2$ も作図でき、$\mathbb{Q}$ の上で代数的である。これは、$\pi$ が超越数であること（リンデマンの定理）に反する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (3) で使ったリンデマンの定理は、ここでは認めて使った。その証明には微積分が必要で、この科目の範囲を超える。</p>
+
+<p>
+  不可能なのは、あくまで「目盛りのない定規とコンパスだけ」という規則の下でのことである。規則を少し緩めると、できるようになる。定規に 2 つの印をつけてよいことにすれば、アルキメデスのものとされる次の方法で、どんな角も三等分できる。</p>
+
+<div class="widget" id="neu">
+  <p class="widget-title"><span class="tag">図 10.4 操作できます</span>印をつけた定規による三等分</p>
+  <p class="note">円の半径と同じ間隔で、定規に 2 つの印 $C, D$ をつける。定規が点 $B$ を通るようにしたまま、$C$ が円の上、$D$ が直線の上にくるように滑らせる。このとき、$D$ にできる角は、$\angle AOB$ のちょうど $\frac{1}{3}$ である（問 10）。</p>
+  <div class="row">
+    <label class="slide">∠AOB <input type="range" id="neu-t" min="20" max="130" value="75"><b id="neu-tv">75°</b></label>
+  </div>
+  <svg id="neu-svg" viewBox="0 0 600 260" role="img" aria-label="印をつけた定規を滑らせて角を三等分する図"></svg>
+  <p class="verdict" id="neu-verdict" role="status"></p>
+</div>
+
+<p>「ちょうどよい位置まで滑らせる」という動作が、3 次方程式を解いている。これは、定義 10.8 のどの操作にもあたらない。</p>
+
+<!-- ================================================================ -->
+<h2 id="polygon"><span class="sec-no">6</span>正多角形の作図</h2>
+
+<p>正 $n$ 角形を作図することは、$\zeta_n = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$ を作図することと同じである。正三角形、正方形、正六角形は簡単に作図できる。正五角形はどうだろうか。</p>
+
+<div class="box ex" id="ex-pentagon">
+  <p class="box-title"><span class="box-kind">例 10.12</span>正五角形</p>
+  <p>$\zeta = \zeta_5$ は、$\zeta^4 + \zeta^3 + \zeta^2 + \zeta + 1 = 0$ を満たす。$\zeta^2$ で割ると、次のようになる。</p>
+  $$\left(\zeta + \frac{1}{\zeta}\right)^2 + \left(\zeta + \frac{1}{\zeta}\right) - 1 = 0$$
+  <p>
+    $v = \zeta + \frac{1}{\zeta} = 2\cos 72°$ は正なので、$v^2 + v - 1 = 0$ から $v = \frac{\sqrt{5} - 1}{2}$ である。平方根だけで書けるので、正五角形は作図できる。$\frac{\sqrt{5}}{2}$ は、直角をはさむ 2 辺が 1 と $\frac{1}{2}$ の直角三角形の斜辺なので、図 10.5 のように作図すればよい。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 340" width="600" role="img" aria-label="正五角形の作図"><rect class="panel" x="1" y="1" width="598" height="338" stroke-width="1"/><circle class="line-muted" cx="300" cy="170" r="140" fill="none" stroke-width="1.5"/><polygon points="440.0,170.0 343.3,36.9 186.7,87.7 186.7,252.3 343.3,303.1" style="fill:var(--shade);stroke:var(--accent);stroke-width:2.4"/><line x1="140.0" y1="170.0" x2="460.0" y2="170.0" style="stroke:var(--muted);stroke-width:1.3"/><line x1="300.0" y1="170.0" x2="300.0" y2="30.0" style="stroke:var(--muted);stroke-width:1.3"/><line x1="230.0" y1="170.0" x2="300.0" y2="30.0" style="stroke:var(--accent-2);stroke-width:2"/><path d="M300.0 30.0A156.5 156.5 0 0 1 386.5 170.0" style="fill:none;stroke:var(--accent-2);stroke-width:2"/><line x1="343.3" y1="20.0" x2="343.3" y2="320.0" style="stroke:var(--accent-2);stroke-width:1.8;stroke-dasharray:6 5"/><circle cx="300.0" cy="170.0" r="4.5" style="fill:var(--text)"/><text x="289.0" y="190.0" font-size="16" text-anchor="middle" font-style="italic">O</text><circle cx="230.0" cy="170.0" r="4.5" style="fill:var(--text)"/><text x="226.0" y="191.0" font-size="16" text-anchor="middle" font-style="italic">M</text><circle cx="300.0" cy="30.0" r="4.5" style="fill:var(--text)"/><text x="286.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">P</text><circle cx="386.5" cy="170.0" r="4.5" style="fill:var(--text)"/><text x="399.5" y="190.0" font-size="16" text-anchor="middle" font-style="italic">Q</text><circle cx="440.0" cy="170.0" r="4.5" style="fill:var(--accent)"/><circle cx="343.3" cy="36.9" r="4.5" style="fill:var(--accent)"/><circle cx="186.7" cy="87.7" r="4.5" style="fill:var(--accent)"/><circle cx="186.7" cy="252.3" r="4.5" style="fill:var(--accent)"/><circle cx="343.3" cy="303.1" r="4.5" style="fill:var(--accent)"/></svg></div>
+  <figcaption>
+    <b>図 10.5</b>正五角形の作図。半径 1 の円で、$M$ は半径の中点である。$M$ を中心に $P$ を通る円を描き、直径との交点を $Q$ とすると、$OQ = \frac{\sqrt{5} - 1}{2} = 2\cos 72°$ である。$OQ$ の垂直二等分線と円の交点が、正五角形の頂点になる。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-polygon">
+  <p class="box-title"><span class="box-kind">定理 10.13</span>素数角形の作図</p>
+  <p>$p$ を奇数の素数とする。正 $p$ 角形が作図できるなら、$p = 2^{2^k} + 1$（$k \ge 0$）の形である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>例 10.4 により、$[\mathbb{Q}(\zeta_p) : \mathbb{Q}] = p - 1$ である。定理 10.10 (2) により、$p - 1 = 2^m$ である。$m$ が 1 より大きい奇数の約数 $d$ をもつとし、$m = de$ とする。$d$ は奇数なので、$X^d + 1$ は $X + 1$ で割り切れる。$X = 2^e$ とすると、$2^e + 1$ は $2^m + 1 = p$ を割り切り、$1 \lt 2^e + 1 \lt p$ なので、$p$ が素数であることに反する。よって、$m$ は奇数の素因数をもたず、$m = 2^k$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  この形の素数を<span class="term">フェルマー素数</span>という。知られているのは、3, 5, 17, 257, 65537 の 5 つだけである。7 はこの形でないので、正七角形は作図できない。11, 13 も同じである。一般の $n$ については、次のことが成り立つ。</p>
+
+<div class="box thm" id="thm-gauss-wantzel">
+  <p class="box-title"><span class="box-kind">定理 10.14</span>ガウスとヴァンツェルの定理</p>
+  <p>正 $n$ 角形（$n \ge 3$）が作図できることは、$n$ が、2 の累乗と、互いに異なるフェルマー素数いくつか（0 個でもよい）の積であることと同値である。</p>
+</div>
+
+<p>
+  必要であることは、定理 10.13 と問 8 から分かる。正 $n$ 角形が作図できれば、$n$ の約数 $d \ge 3$ について、頂点を 1 つおきなどに選んで、正 $d$ 角形も作図できるからである。十分であることは、少し深い。$[\mathbb{Q}(\zeta_{17}) : \mathbb{Q}] = 16 = 2^4$ だからといって、次数 2 の拡大の列があるとは限らない。<strong>次数だけでは、途中にどんな体があるかは分からない</strong>のである。それを教えてくれるのがガロア理論で、証明は第 13 章で行う。</p>
+
+<div class="widget" id="poly">
+  <p class="widget-title"><span class="tag">図 10.6 操作できます</span>作図できる正多角形</p>
+  <p class="note">$n$ を変えて、正 $n$ 角形が作図できるかどうかを、素因数分解と見比べよう。</p>
+  <div class="row">
+    <label class="slide">n <input type="range" id="poly-n" min="3" max="60" value="17"><b id="poly-nv">17</b></label>
+  </div>
+  <svg id="poly-svg" viewBox="0 0 600 280" role="img" aria-label="正多角形"></svg>
+  <p class="verdict" id="poly-verdict" role="status"></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>角の三等分は、まだ誰も見つけていないだけである</p>
+  <p>
+    正しくない。「定規とコンパスだけでは、どんな手順でもできない」ことが、証明されている。これから先、誰かが見つけることもない。一方、特定の角なら、できるものもある。$90°$ の三等分は、正三角形から $30°$ を作ればよい。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>次数が 2 の累乗なら、作図できる</p>
+  <p>
+    正しくない。定理 10.10 (2) の逆は成り立たない。$x^4 + x + 1$ は $\mathbb{Q}$ の上で既約なので、根の次数はどれも 4 だが、作図できない根がある（問 9）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$[K(\alpha, \beta) : K] = [K(\alpha) : K][K(\beta) : K]$ である</p>
+  <p>
+    正しくない。$\alpha = \sqrt[3]{2}$、$\beta = \omega\sqrt[3]{2}$（$\omega$ は 1 の虚数の 3 乗根）は、どちらも次数 3 だが、$\mathbb{Q}(\alpha, \beta) = \mathbb{Q}(\sqrt[3]{2}, \omega)$ の次数は $3 \cdot 2 = 6$ である。連鎖律の右辺に現れるのは、$K(\alpha)$ の上での $\beta$ の次数である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$K(\alpha)$ の要素を書くには、分数が必要である</p>
+  <p>
+    $\alpha$ が代数的なら、必要ない。$\frac{1}{1 + \sqrt[3]{2}} = \frac{1 - \sqrt[3]{2} + \sqrt[3]{4}}{3}$ のように、分母は必ず払える。$\pi$ のような超越的な要素では、$\mathbb{Q}(\pi)$ の $\frac{1}{\pi}$ を、$\pi$ の多項式で書くことはできない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の数の、$\mathbb{Q}$ の上の最小多項式を求めよ。</p>
+  <ol type="a">
+    <li>$1 + \sqrt{2}$</li>
+    <li>$\sqrt{2} + i$</li>
+    <li>$\sqrt{2 + \sqrt{2}}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $(x - 1)^2 = 2$ から $x^2 - 2x - 1$ である。根は無理数なので、既約である。</p>
+      <p>(b) $\alpha^2 = 1 + 2\sqrt{2}i$ から $(\alpha^2 - 1)^2 = -8$ で、$x^4 - 2x^2 + 9$ の根である。$\alpha \cdot (\sqrt{2} - i) = 3$ なので、$\mathbb{Q}(\alpha)$ は $\sqrt{2} - i$ を含み、$\sqrt{2}$ と $i$ も含む。$i \notin \mathbb{Q}(\sqrt{2})$ なので、次数は 4 である。よって、これが最小多項式である。</p>
+      <p>(c) $(\alpha^2 - 2)^2 = 2$ から $x^4 - 4x^2 + 2$ である。$p = 2$ として、アイゼンシュタインの判定法により、既約である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の数は、作図できるか。</p>
+  <ol type="a">
+    <li>$\sqrt{3 + \sqrt{5}}$</li>
+    <li>$\sqrt[4]{2}$</li>
+    <li>$\sqrt[5]{2}$</li>
+    <li>$\sqrt[6]{2}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) と (b) は、四則演算と平方根だけで書けるので（$\sqrt[4]{2} = \sqrt{\sqrt{2}}$）、作図できる。(c) 次数は 5 で、2 の累乗でないので、作図できない。(d) 次数は 6 なので、作図できない。作図できるなら、2 乗した $\sqrt[3]{2}$ も作図できることになる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$3 \le n \le 20$ のうち、正 $n$ 角形が作図できる $n$ をすべて挙げよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>2 の累乗と、異なるフェルマー素数 3, 5, 17 の積を挙げればよい。$3, 4, 5, 6, 8, 10, 12, 15, 16, 17, 20$ である。$9 = 3 \cdot 3$ や $18$ は、3 を 2 回使うので、作図できない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>自然数 $n$ について、$n°$ の角が作図できることは、$n$ が 3 の倍数であることと同値であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>正五角形と正三角形から、$72°$ と $60°$ が作図できる。差の $12°$ を 2 回二等分して、$3°$ が作図できる。よって、3 の倍数の角は、すべて作図できる。$n$ が 3 の倍数でないのに $n°$ が作図できたとする。$n$ を 3 で割った余りは 1 か 2 なので、3 の倍数の角を引いて、$1°$ か $2°$ が作図できる。$2°$ なら $3°$ から引いて、$1°$ が作図できる。すると $20°$ も作図でき、定理 10.11 (2) の証明に反する。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$L/K$ を有限次拡大とする。</p>
+  <ol type="a">
+    <li>$[L : K]$ が素数なら、$K \subset M \subset L$ となる体 $M$ は $K$ と $L$ だけで、$K$ に属さないどの $\alpha \in L$ についても $L = K(\alpha)$ であることを示せ。</li>
+    <li>$\alpha \in L$ について、$[K(\alpha) : K]$ が奇数なら、$K(\alpha^2) = K(\alpha)$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $[M : K]$ は素数 $[L : K]$ の約数なので、1 か $[L : K]$ である。前者なら $M = K$、後者なら $[L : M] = 1$ で $M = L$ である。$\alpha \notin K$ なら $K(\alpha) \ne K$ なので、$K(\alpha) = L$ である。(b) $\alpha$ は $x^2 - \alpha^2 \in K(\alpha^2)[x]$ の根なので、$[K(\alpha) : K(\alpha^2)]$ は 1 か 2 である。これは奇数 $[K(\alpha) : K]$ の約数なので、1 である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$[\mathbb{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5}) : \mathbb{Q}] = 8$ であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>例 10.6 により、$\sqrt{5} \notin M = \mathbb{Q}(\sqrt{2}, \sqrt{3})$ を示せばよい。$\sqrt{5} = a + b\sqrt{3}$（$a, b \in \mathbb{Q}(\sqrt{2})$）とする。2 乗すると $5 = a^2 + 3b^2 + 2ab\sqrt{3}$ で、$\sqrt{3} \notin \mathbb{Q}(\sqrt{2})$ なので、$ab = 0$ である。$b = 0$ なら $\sqrt{5} \in \mathbb{Q}(\sqrt{2})$、$a = 0$ なら $\sqrt{15} = 3b \in \mathbb{Q}(\sqrt{2})$ である。</p>
+      <p>
+        $c$ を 5 か 15 とし、$\sqrt{c} = r + s\sqrt{2}$（$r, s \in \mathbb{Q}$）とする。2 乗して比べると $rs = 0$ で、$c$ か $\frac{c}{2}$ が有理数の平方になる。つまり、$c$ か $2c$ が平方数になる。しかし、$5, 10, 15, 30$ はどれも平方数でない。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（メナイクモスの考え）平面に、放物線 $y = x^2$ と $x = \frac{1}{2}y^2$ が描かれているとする。</p>
+  <ol type="a">
+    <li>原点でない交点を求め、立方体の倍積ができることを説明せよ。</li>
+    <li>放物線 $y = x^2$ と円の交点を使って、$60°$ の角が三等分できることを示せ。（ヒント: $x^3 - 3x - 1 = 0$ に $x$ を掛けて、$y = x^2$ を使う。）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $y = x^2$ を代入して $x = \frac{1}{2}x^4$、つまり $x(x^3 - 2) = 0$ である。原点でない交点の $x$ 座標は $\sqrt[3]{2}$ なので、これを 1 辺とすればよい。</p>
+      <p>
+        (b) $x^4 - 3x^2 - x = 0$ で、$x^4 = y^2$ とし、$-3x^2 = x^2 - 4x^2 = x^2 - 4y$ とすると、$y^2 + x^2 - 4y - x = 0$ となる。これは、$\left(x - \frac{1}{2}\right)^2 + (y - 2)^2 = \frac{17}{4}$ という円の方程式で、中心も半径も作図できる。放物線との交点の $x$ 座標は、$x(x^3 - 3x - 1) = 0$ の実数解なので、その 1 つが $2\cos 20°$ である。この長さから、$20°$ の角が作図できる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$p$ を奇数の素数とする。</p>
+  <ol type="a">
+    <li>$\zeta_{p^2}$ は、$f(x) = x^{p(p-1)} + x^{p(p-2)} + \dots + x^p + 1$ の根であることを示せ。</li>
+    <li>$f(x + 1)$ にアイゼンシュタインの判定法を使って、$f$ が $\mathbb{Q}$ の上で既約であることを示せ。</li>
+    <li>$n$ が $p^2$ で割り切れるなら、正 $n$ 角形は作図できないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f(x)(x^p - 1) = x^{p^2} - 1$ である。$\zeta_{p^2}$ は右辺の根で、$\zeta_{p^2}^p = \zeta_p \ne 1$ なので、$f$ の根である。</p>
+      <p>
+        (b) $\mathbb{F}_p$ の係数では、$1 \le k \le p - 1$ のとき $\binom{p}{k} = 0$ なので、$(x + 1)^p = x^p + 1$、$(x + 1)^{p^2} = x^{p^2} + 1$ である。よって、$f(x + 1)\bigl((x + 1)^p - 1\bigr) = (x + 1)^{p^2} - 1$ は、$\mathbb{F}_p$ の上で $\overline{f(x + 1)} \cdot x^p = x^{p^2}$ となり、$\overline{f(x + 1)} = x^{p(p-1)}$ である。つまり、$f(x + 1)$ の最高次以外の係数は、すべて $p$ で割り切れる。定数項は $f(1) = p$ で、$p^2$ で割り切れない。判定法により、$f(x + 1)$ は既約で、$f$ も既約である。</p>
+      <p>
+        (c) 正 $n$ 角形が作図できれば、正 $p^2$ 角形も作図できる。しかし、(b) により $[\mathbb{Q}(\zeta_{p^2}) : \mathbb{Q}] = p(p - 1)$ で、これは奇数の素数 $p$ で割り切れるので、2 の累乗でない。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（次数 4 でも作図できない）$f(x) = x^4 + x + 1$ の 4 つの複素数の根を $\alpha_1, \alpha_2, \alpha_3, \alpha_4$ とする。</p>
+  <ol type="a">
+    <li>$f$ は $\mathbb{Q}$ の上で既約であることを示せ。</li>
+    <li>$\beta_1 = \alpha_1\alpha_2 + \alpha_3\alpha_4$, $\beta_2 = \alpha_1\alpha_3 + \alpha_2\alpha_4$, $\beta_3 = \alpha_1\alpha_4 + \alpha_2\alpha_3$ は、$y^3 - 4y - 1$ の根であることを示せ。</li>
+    <li>$\alpha_1, \dots, \alpha_4$ のうち、少なくとも 1 つは作図できないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\mathbb{F}_2$ の上で既約なので（例 8.9）、定理 8.14 による。(b) 解と係数の関係により、$\sum \alpha_i = 0$, $\sum_{i \lt j} \alpha_i\alpha_j = 0$, $\sum_{i \lt j \lt k} \alpha_i\alpha_j\alpha_k = -1$, $\alpha_1\alpha_2\alpha_3\alpha_4 = 1$ である。まず、$\beta_1 + \beta_2 + \beta_3 = \sum_{i \lt j} \alpha_i\alpha_j = 0$ である。</p>
+      <p>
+        次に、$\beta_1\beta_2 + \beta_2\beta_3 + \beta_3\beta_1$ を展開すると、$\alpha_i^2\alpha_j\alpha_k$（$i, j, k$ は異なる）の形の 12 個の項が 1 回ずつ現れる。これは、$\left(\sum \alpha_i\right)\left(\sum \alpha_i\alpha_j\alpha_k\right) - 4\alpha_1\alpha_2\alpha_3\alpha_4 = 0 - 4 = -4$ に等しい。</p>
+      <p>
+        最後に、$\beta_1\beta_2\beta_3$ を展開すると、$\alpha_1\alpha_2\alpha_3\alpha_4\sum \alpha_i^2 + \sum (\alpha_i\alpha_j\alpha_k)^2$ となる。$\sum \alpha_i^2 = 0^2 - 2 \cdot 0 = 0$ である。また、$\sum (\alpha_i\alpha_j\alpha_k)^2 = \left(\sum \alpha_i\alpha_j\alpha_k\right)^2 - 2\alpha_1\alpha_2\alpha_3\alpha_4\sum_{i \lt j} \alpha_i\alpha_j = 1$ である。よって $\beta_1\beta_2\beta_3 = 1$ で、3 つの数は $y^3 - 4y - 1$ の根である。</p>
+      <p>
+        (c) 4 つともに作図できれば、$\beta_1$ も作図できる。$y^3 - 4y - 1$ の有理数の根の候補は $\pm 1$ で、値は $-4$ と $2$ なので、根でない。よって既約で、$[\mathbb{Q}(\beta_1) : \mathbb{Q}] = 3$ となり、矛盾する。<span class="qed">∎</span>
+      </p>
+      <p>じつは、4 つとも作図できない。それは、共役な根どうしを移し合う同型写像を使うと分かる（第 11 章、第 12 章）。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（アルキメデスの三等分）図 10.4 で、$O$ は円の中心、$OA$ と $OB$ は半径で、$C$ は円の上、$D$ は直線 $OA$ の、$O$ について $A$ と反対側にある。$D, C, B$ はこの順に一直線上にあり、$CD$ は円の半径に等しい。$\angle ODC = \frac{1}{3}\angle AOB$ であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$\varphi = \angle ODC$ とする。$CD = CO$ なので、三角形 $CDO$ は二等辺三角形で、$\angle COD = \varphi$ である。三角形の外角の性質により、$\angle OCB = \angle ODC + \angle COD = 2\varphi$ である。$OB = OC$ なので、$\angle OBC = 2\varphi$ である。三角形 $ODB$ の外角 $\angle AOB$ は、$\angle ODB + \angle OBD = \varphi + 2\varphi = 3\varphi$ に等しい。<span class="qed">∎</span>
+      </p>
+      <p>$D$ の位置を座標で求めると、$OD = 2\cos\varphi$ となる。$\angle AOB = 60°$ なら、これは定理 10.11 の $u = 2\cos 20°$ にほかならない。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>拡大 $L/K$ の次数 $[L : K]$ は、$L$ の $K$ 上のベクトル空間としての次元である。代数的な $\alpha$ について、$[K(\alpha) : K]$ は最小多項式の次数に等しい。</li>
+    <li>$K \subset M \subset L$ なら、$[L : K] = [L : M][M : K]$ である。</li>
+    <li>代数的な要素の和、差、積、商は、代数的である。</li>
+    <li>作図できる数は、$\mathbb{Q}$ から、次数 2 の拡大を繰り返して届く数である。その次数は、2 の累乗である。</li>
+    <li>立方体の倍積、角の三等分、円の正方形化は、定規とコンパスではできない。正 $p$ 角形が作図できるなら、$p$ はフェルマー素数である。</li>
+  </ul>
+</div>
+
+<p>
+  次数は強力な道具だが、次数だけでは分からないこともあった。拡大の内側を調べるには、同じ多項式の根どうしを入れ替えるという、新しい見方がいる。次の章では、多項式の根をすべて含む体、分解体を調べて、その準備をする。同じ道具で、有限の体がすべて分類できる。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Pierre Laurent Wantzel", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Wantzel/">mathshistory.st-andrews.ac.uk</a><span class="supports">生没年、1837 年の論文の内容、ガウスが証明を示していなかったこと、1845 年の仕事、サン・ヴナンの証言。</span></li>
+  <li>"Doubling the cube", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Doubling_the_cube">en.wikipedia.org</a><span class="supports">デロス島の伝説、ヒポクラテス、アルキュタス、メナイクモスの仕事。</span></li>
+  <li>"Angle trisection", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Angle_trisection">en.wikipedia.org</a><span class="supports">ヴァンツェルの証明と、印をつけた定規による方法がアルキメデスのものとされること。</span></li>
+  <li>"Squaring the circle", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Squaring_the_circle">en.wikipedia.org</a><span class="supports">1882 年のリンデマンと、1873 年のエルミートの仕事。</span></li>
+  <li>"Constructible polygon", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Constructible_polygon">en.wikipedia.org</a><span class="supports">1796 年の正十七角形、その 5 年後の十分条件、1837 年のヴァンツェルによる必要条件、知られているフェルマー素数。</span></li>
+  <li>"Mathematics of paper folding", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Mathematics_of_paper_folding">en.wikipedia.org</a><span class="supports">1936 年のベロックの仕事。</span></li>
+</ul>
+
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="09-modules.html">第 9 章 加群</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 11 章 分解体と有限体（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 10.1: 二等分の繰り返しによる近似 ---- */
+(function () {
+  var svg = document.getElementById("tri-svg"), T = document.getElementById("tri-t"), K = document.getElementById("tri-k"), verdict = document.getElementById("tri-verdict");
+  var ox = 300, oy = 260, R = 225;
+  function ray(deg, r, style) {
+    var a = deg * Math.PI / 180;
+    return '<line x1="' + ox + '" y1="' + oy + '" x2="' + (ox + r * Math.cos(a)).toFixed(2) + '" y2="' + (oy - r * Math.sin(a)).toFixed(2) + '" style="' + style + '"/>';
+  }
+  function draw() {
+    var t = +T.value, k = +K.value, s = 0, j, out = '<rect class="panel" x="1" y="1" width="598" height="288" stroke-width="1"/>';
+    for (j = 1; j <= k; j++) {
+      var prev = s, a, b;
+      s += t / Math.pow(4, j);
+      a = prev * Math.PI / 180; b = s * Math.PI / 180;
+      out += '<path d="M' + ox + " " + oy + "L" + (ox + 170 * Math.cos(a)).toFixed(2) + " " + (oy - 170 * Math.sin(a)).toFixed(2) + "A170 170 0 0 0 " +
+        (ox + 170 * Math.cos(b)).toFixed(2) + " " + (oy - 170 * Math.sin(b)).toFixed(2) + 'z" style="fill:var(' + (j % 2 ? "--shade" : "--shade-2") + ');stroke:none"/>';
+    }
+    out += ray(0, R, "stroke:var(--text);stroke-width:2") + ray(t, R, "stroke:var(--text);stroke-width:2");
+    out += ray(s, R, "stroke:var(--accent);stroke-width:2.4");
+    out += ray(t / 3, R + 12, "stroke:var(--accent-2);stroke-width:2;stroke-dasharray:6 5");
+    svg.innerHTML = out;
+    document.getElementById("tri-tv").textContent = t + "°";
+    document.getElementById("tri-kv").textContent = k;
+    verdict.textContent = "近似は " + s.toFixed(5) + "°、本当の三等分は " + (t / 3).toFixed(5) + "°。誤差は約 " + (t / 3 - s).toPrecision(3) + "° で、0 にはならない。";
+  }
+  T.addEventListener("input", draw);
+  K.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 10.4: 印をつけた定規による三等分 ---- */
+(function () {
+  var svg = document.getElementById("neu-svg"), T = document.getElementById("neu-t"), verdict = document.getElementById("neu-verdict"), R = 125, ox = 385, oy = 205;
+  function P(x, y) { return [ox + R * x, oy - R * y]; }
+  function line(p, q, style) { return '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" style="' + style + '"/>'; }
+  function arc(c, r, a, b, col) {
+    return '<path d="M' + (c[0] + r * Math.cos(a)).toFixed(1) + " " + (c[1] - r * Math.sin(a)).toFixed(1) + "A" + r + " " + r + " 0 0 0 " + (c[0] + r * Math.cos(b)).toFixed(1) + " " + (c[1] - r * Math.sin(b)).toFixed(1) + '" style="fill:none;stroke:var(' + col + ');stroke-width:2.4"/>';
+  }
+  function dot(p, name, dx, dy) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" style="fill:var(--text)"/><text x="' + (p[0] + dx).toFixed(1) + '" y="' + (p[1] + dy).toFixed(1) + '" font-size="16" font-style="italic" text-anchor="middle">' + name + "</text>"; }
+  function draw() {
+    var t = +T.value, th = t * Math.PI / 180, f = th / 3;
+    var O = P(0, 0), A = P(1, 0), B = P(Math.cos(th), Math.sin(th)), C = P(-Math.cos(f), Math.sin(f)), D = P(-2 * Math.cos(f), 0), E = P(-2 * Math.cos(f) + 3.5 * Math.cos(f), 3.5 * Math.sin(f));
+    var out = '<rect class="panel" x="1" y="1" width="598" height="258" stroke-width="1"/><clipPath id="neu-clip"><rect x="2" y="2" width="596" height="256"/></clipPath><g clip-path="url(#neu-clip)">' +
+      '<circle class="line-muted" cx="' + ox + '" cy="' + oy + '" r="' + R + '" fill="none" stroke-width="1.4"/>' +
+      line([20, oy], [580, oy], "stroke:var(--muted);stroke-width:1.4") +
+      line(D, E, "stroke:var(--accent);stroke-width:2") + line(D, C, "stroke:var(--accent);stroke-width:5") +
+      line(O, A, "stroke:var(--text);stroke-width:2.2") + line(O, B, "stroke:var(--text);stroke-width:2.2") + line(O, C, "stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4") +
+      arc(O, 26, 0, th, "--accent-2") + arc(D, 40, 0, f, "--accent-2") +
+      dot(O, "O", 0, 22) + dot(A, "A", 14, 20) + dot(B, "B", B[0] > ox ? 16 : -4, B[0] > ox ? 2 : -12) + dot(C, "C", -4, -12) + dot(D, "D", 0, 22);
+    svg.innerHTML = out + "</g>";
+    document.getElementById("neu-tv").textContent = t + "°";
+    verdict.textContent = "∠AOB = " + t + "°、D にできる角は " + (t / 3).toFixed(2).replace(/\.?0+$/, "") + "°。太い線 CD の長さは、半径に等しい。";
+  }
+  T.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 10.6: 正多角形 ---- */
+(function () {
+  var svg = document.getElementById("poly-svg"), range = document.getElementById("poly-n"), verdict = document.getElementById("poly-verdict"), FERMAT = [3, 5, 17, 257, 65537];
+  function draw() {
+    var n = +range.value, t = n, f = [], p, e, k, pts = [];
+    for (p = 2; t > 1; p++) { for (e = 0; t % p === 0; e++) t /= p; if (e) f.push([p, e]); }
+    var bad = f.filter(function (q) { return q[0] > 2 && (q[1] > 1 || FERMAT.indexOf(q[0]) < 0); }), ok = !bad.length;
+    for (k = 0; k < n; k++) pts.push([300 + 120 * Math.sin(2 * Math.PI * k / n), 140 - 120 * Math.cos(2 * Math.PI * k / n)]);
+    svg.innerHTML = '<rect class="panel" x="1" y="1" width="598" height="278" stroke-width="1"/><circle class="line-muted" cx="300" cy="140" r="120" fill="none" stroke-width="1"/>' +
+      '<polygon points="' + pts.map(function (q) { return q[0].toFixed(2) + "," + q[1].toFixed(2); }).join(" ") + '" style="fill:var(' + (ok ? "--shade" : "--shade-2") + ");stroke:var(" + (ok ? "--accent" : "--accent-2") + ');stroke-width:2"/>' +
+      pts.map(function (q) { return '<circle cx="' + q[0].toFixed(2) + '" cy="' + q[1].toFixed(2) + '" r="3" style="fill:var(' + (ok ? "--accent" : "--accent-2") + ')"/>'; }).join("");
+    document.getElementById("poly-nv").textContent = n;
+    verdict.className = "verdict " + (ok ? "ok" : "ng");
+    verdict.textContent = n + (f.length === 1 && f[0][1] === 1 ? " は素数" : " = " + f.map(function (q) { var s = [], j; for (j = 0; j < q[1]; j++) s.push(q[0]); return s.join(" × "); }).join(" × ")) + "。" +
+      (ok ? "作図できる。" : "作図できない。" + bad.map(function (q) { return FERMAT.indexOf(q[0]) < 0 ? q[0] + " はフェルマー素数でない。" : q[0] + " が 2 回以上現れる。"; }).join(""));
+  }
+  range.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
