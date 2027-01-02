@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1章 複素数と複素平面 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="2 乗して負になる数は、もともと、実数の答えを求める計算の途中に現れた。平面の上に置いてみると、その正体が見えてくる。複素数の足し算は平行移動で、掛け算は回転と拡大である。">
+<link rel="canonical" href="https://math.kittttttan.info/07-complex/01-complex-plane.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第1章 複素数と複素平面 | 数学ノート">
+<meta property="og:description" content="2 乗して負になる数は、もともと、実数の答えを求める計算の途中に現れた。平面の上に置いてみると、その正体が見えてくる。複素数の足し算は平行移動で、掛け算は回転と拡大である。">
+<meta property="og:url" content="https://math.kittttttan.info/07-complex/01-complex-plane.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #mul-svg,
+  #eul-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #mul label,
+  #eul label {
+    min-width: 6rem;
+  }
+  #mul input,
+  #eul input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #mul output,
+  #eul output {
+    min-width: 3.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">複素解析</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 虚の道を通って、実の答えに着く</a></li>
+  <li><a href="#history">2 歴史: 数から、平面の点へ</a></li>
+  <li><a href="#plane">3 複素数と複素平面</a></li>
+  <li><a href="#polar">4 極形式: 掛け算は回転である</a></li>
+  <li><a href="#limits">5 複素数の数列と級数</a></li>
+  <li><a href="#exp">6 指数関数とオイラーの公式</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">複素解析 第 1 章</p>
+  <h1>複素数と複素平面</h1>
+  <p class="subtitle">掛け算を、回転と拡大として見る</p>
+  <p class="lead">
+    2 乗して負になる数は、もともと、実数の答えを求める計算の途中に現れた。平面の上に置いてみると、その正体が見えてくる。複素数の足し算は平行移動で、掛け算は回転と拡大である。この章では、複素数の計算を図形の動きとして読み、複素数の数列と級数の収束を準備する。そして、指数関数に複素数を代入して、指数関数と三角関数が 1 つの関数の 2 つの顔であることを証明する。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>複素数の四則、共役、絶対値を計算し、平面の図形を式で表せる</li>
+      <li>複素数を極形式で表し、積を回転と拡大として説明できる</li>
+      <li>複素数の $n$ 乗根をすべて求め、平面の上に描ける</li>
+      <li>複素数の級数の収束を、絶対値をとって判定できる</li>
+      <li>$e^z$ の絶対値と偏角を読みとり、$e^z = w$ の解をすべて求められる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 虚の道を通って、実の答えに着く</h2>
+
+<p>
+  方程式 $x^3 = 15x + 4$ を解いてみよう。$x = 4$ を代入すると、両辺とも 64 になる。だから、4 は解である。では、当てずっぽうでなく、公式で 4 を見つけられるだろうか。</p>
+<p>
+  $x = u + v$ とおく。$(u + v)^3 = 3uv(u + v) + (u^3 + v^3)$ なので、$3uv = 15$, $u^3 + v^3 = 4$ となる $u$, $v$ を見つければよい。$u^3$ と $v^3$ は、和が 4、積が $5^3 = 125$ の 2 つの数だから、2 次方程式 $t^2 - 4t + 125 = 0$ の解である。解の公式を使うと、次のようになる。</p>
+$$x = \sqrt[3]{2 + \sqrt{-121}} + \sqrt[3]{2 - \sqrt{-121}}$$
+<p>
+  答えは 4 のはずなのに、負の数の平方根が現れた。「実数の解がない」という合図ではない。実数の解は、たしかにある。そこで、$i^2 = -1$ となる $i$ を、正体を問わずに、文字と同じように計算してみる。$\sqrt{-121} = 11i$ とすると、</p>
+$$(2 + i)^3 = 8 + 12i + 6i^2 + i^3 = 8 + 12i - 6 - i = 2 + 11i$$
+<p>
+  である。同じように $(2 - i)^3 = 2 - 11i$ となる。よって、$x = (2 + i) + (2 - i) = 4$ である。<strong>虚の数は途中で打ち消し合い、正しい実の答えだけが残った。</strong></p>
+<p>うまくいったものの、次の疑問が残る。</p>
+<ul>
+  <li>存在しないはずの $i$ を使った計算が、なぜ正しい答えを出すのか。</li>
+  <li>$2 + 11i$ の 3 乗根が $2 + i$ であることに、どうすれば気づけるのか。3 乗根は、ほかにもあるのか。</li>
+  <li>$i$ を含む数についても、極限や級数を考えられるのか。$e^i$ のような値に、意味はあるのか。</li>
+</ul>
+<p>
+  3 つとも、複素数を平面の点とみると答えが出る。この科目では、その先に進み、複素数を変数とする関数の微分と積分を調べる。実数の関数では考えられなかったほど、整った世界が待っている。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 数から、平面の点へ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1545 年</time>
+    カルダーノが『アルス・マグナ』で、$5 + \sqrt{-15}$ と $5 - \sqrt{-15}$ を掛けて 40 を得る。複素数を使った最初の計算とされる。</li>
+  <li>
+    <time>1572 年</time>
+    ボンベリの『代数学』が出版される。複素数の足し算、引き算、掛け算の規則を、はじめて書き表した。</li>
+  <li>
+    <time>1714 年、1748 年</time>
+    コーツが、いまの記号で $\log(\cos x + i\sin x) = ix$ にあたる関係を発表する。オイラーが『無限解析入門』で、$e^{ix} = \cos x + i\sin x$ を示す。</li>
+  <li>
+    <time>1797 年</time>
+    測量家ヴェッセルの論文が、デンマークの王立アカデミーで読まれる。複素数を平面の上の図形として扱った、はじめての論文である。1799 年に出版された。</li>
+  <li>
+    <time>1806 年</time>
+    アルガンが、同じ考えを小冊子にまとめ、著者の名を書かずに少部数だけ配る。1813 年に雑誌を通じて知られるようになる。</li>
+  <li>
+    <time>1831 年</time>
+    ガウスが、複素数を平面の点とする考えを公にし、「複素数」という言葉を使う。</li>
+  <li>
+    <time>1833 年</time>
+    ハミルトンが、複素数を 2 つの実数の組として定義する論文を、アイルランドの王立アカデミーで読む。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>地図を作る人の数学</p>
+  <p>
+    複素数を平面に描くことを最初に発表したのは、数学者ではなく、デンマークの地図を作っていた測量家、カスパー・ヴェッセルだった。測量では、向きと長さをもつ線分をつなぎ合わせて、遠くの地点の位置を求める。ヴェッセルは、その線分の足し算と掛け算を考え、複素数の計算にたどり着いた。1797 年 3 月 10 日に読まれた論文は、アカデミーの会員以外が書いたもので、受理された最初のものだった。数学の論文は、生涯でこの 1 編だけである。</p>
+  <p>
+    しかし、数学者たちは論文に気づかなかった。再び取り上げられたのは、ほぼ 100 年後の 1895 年である。そのころには、複素数の平面は、あとから独立に同じ考えを発表した人の名で、「アルガン図」と呼ばれていた。</p>
+  <p>
+    もっとも、アルガンの小冊子も、埋もれるところだった。著者の名がなかったからである。ルジャンドルが手紙で内容を知人に伝え、その人の死後に、弟のジャック・フランセが遺品の中から見つけた。フランセは 1813 年に論文を発表し、もとの考えを出した人は名乗り出てほしいと呼びかけた。それに応えたのがアルガンだった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="plane"><span class="sec-no">3</span>複素数と複素平面</h2>
+
+<p>
+  「2 乗すると $-1$ になる数があるとする」と言うだけでは、矛盾が起きないことの保証にならない。ハミルトンの方法に従い、よく知っている実数だけを材料にして、複素数を作る。</p>
+
+<div class="box def" id="def-complex">
+  <p class="box-title"><span class="box-kind">定義 1.1</span>複素数</p>
+  <p>平面 $\mathbb{R}^2$ の点 $(a, b)$ と $(c, d)$ の和と積を、次のように定める。</p>
+  $$(a, b) + (c, d) = (a + c, b + d), \quad (a, b)(c, d) = (ac - bd, ad + bc)$$
+  <p>
+    この和と積を備えた $\mathbb{R}^2$ を $\mathbb{C}$ と書き、その要素を<span class="term">複素数</span>という。$(a, 0)$ を実数 $a$ と同じものとみなし、$i = (0, 1)$ とおくと、$(a, b) = a + bi$ である。</p>
+  <p>
+    $z = a + bi$ の $a$ を<span class="term">実部</span>、$b$ を<span class="term">虚部</span>といい、$\operatorname{Re} z$, $\operatorname{Im} z$ と書く。$\bar{z} = a - bi$ を<span class="term">共役</span>、$|z| = \sqrt{a^2 + b^2}$ を<span class="term">絶対値</span>という。複素数の集まりとみた平面を<span class="term">複素平面</span>といい、横の軸を実軸、縦の軸を虚軸という。</p>
+</div>
+
+<p>
+  積の式から $i^2 = (0, 1)(0, 1) = (-1, 0) = -1$ となる。$i$ は「存在しない数」ではなく、平面の上の点 $(0, 1)$ である。結合法則や分配法則は、成分を計算すれば確かめられる。$z = a + bi \ne 0$ の逆数は $\frac{a - bi}{a^2 + b^2}$ である。だから $\mathbb{C}$ は体であり、四則の計算は、文字式と同じように行って、$i^2$ を $-1$ に置きかえればよい。最初の問いの計算が正しい答えを出したのは、そのためである。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 640 270" width="640" role="img" aria-label="左に複素数と共役、右に和の平行四辺形"><line class="line-muted" x1="30" y1="140" x2="275" y2="140" stroke-width="1"/><line class="line-muted" x1="90" y1="20" x2="90" y2="262" stroke-width="1"/><line class="c1" x1="90" y1="140" x2="222" y2="52" stroke-width="2.6"/><line class="c2" x1="90" y1="140" x2="222" y2="228" stroke-width="2.2"/><line class="line-muted" x1="222" y1="52" x2="222" y2="228" stroke-width="1.2" stroke-dasharray="5 4"/><line class="line-muted" x1="90" y1="52" x2="222" y2="52" stroke-width="1.2" stroke-dasharray="5 4"/><circle class="f1" cx="222" cy="52" r="5"/><circle class="f2" cx="222" cy="228" r="5"/><text x="232" y="48" font-size="15" text-anchor="start">z = a + bi</text><text x="232" y="242" font-size="15" text-anchor="start">z̄ = a − bi</text><text x="234" y="136" font-size="15" text-anchor="middle">a</text><text x="80" y="57" font-size="15" text-anchor="end">b</text><text x="141.2" y="85.6" font-size="15" text-anchor="end">|z|</text><text x="80" y="156" font-size="15" text-anchor="middle">0</text><text x="283" y="145" font-size="13" text-anchor="start">実軸</text><text x="90" y="15" font-size="13" text-anchor="middle">虚軸</text><line class="line-muted" x1="350" y1="215" x2="590" y2="215" stroke-width="1"/><line class="line-muted" x1="375" y1="30" x2="375" y2="245" stroke-width="1"/><polygon points="375,215 543,173 585,47 417,89" style="fill:var(--shade)"/><line class="c1" x1="375" y1="215" x2="417" y2="89" stroke-width="2.6"/><line class="c1" x1="375" y1="215" x2="543" y2="173" stroke-width="2.6"/><line class="line-muted" x1="417" y1="89" x2="585" y2="47" stroke-width="1.2" stroke-dasharray="5 4"/><line class="line-muted" x1="543" y1="173" x2="585" y2="47" stroke-width="1.2" stroke-dasharray="5 4"/><line class="c2" x1="417" y1="89" x2="543" y2="173" stroke-width="2.2"/><circle class="f1" cx="417" cy="89" r="5"/><circle class="f1" cx="543" cy="173" r="5"/><circle class="f2" cx="585" cy="47" r="5"/><text x="407" y="83" font-size="15" text-anchor="end">z</text><text x="552" y="191" font-size="15" text-anchor="start">w</text><text x="581" y="37" font-size="15" text-anchor="middle">z + w</text><text x="488.2" y="123" font-size="14" text-anchor="start">|z − w|</text><text x="365" y="231" font-size="15" text-anchor="middle">0</text></svg></div>
+  <figcaption>
+    <b>図 1.1</b>左: 絶対値は 0 からの距離で、共役は実軸についての折り返しである。右: 和 $z + w$ は平行四辺形の頂点で、差の絶対値 $|z - w|$ は 2 点の距離である。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-abs">
+  <p class="box-title"><span class="box-kind">定理 1.2</span>共役と絶対値</p>
+  <p>$z, w \in \mathbb{C}$ とする。</p>
+  <ul>
+    <li>(1) $\overline{z + w} = \bar{z} + \bar{w}$, $\overline{zw} = \bar{z}\,\bar{w}$, $z + \bar{z} = 2\operatorname{Re} z$, $z - \bar{z} = 2i\operatorname{Im} z$ である。</li>
+    <li>(2) $z\bar{z} = |z|^2$, $|zw| = |z||w|$ である。$z \ne 0$ なら、$\dfrac{1}{z} = \dfrac{\bar{z}}{|z|^2}$ である。</li>
+    <li>(3) $|\operatorname{Re} z| \le |z|$, $|\operatorname{Im} z| \le |z|$, $|z| \le |\operatorname{Re} z| + |\operatorname{Im} z|$ である。</li>
+    <li>(4) $|z + w| \le |z| + |w|$, $\bigl||z| - |w|\bigr| \le |z - w|$ である（三角不等式）。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 成分を計算すればよい。(2) $(a + bi)(a - bi) = a^2 + b^2$ である。よって、$|zw|^2 = zw\,\bar{z}\,\bar{w} = |z|^2|w|^2$ となる。逆数の式は、$z\bar{z} = |z|^2$ の両辺を $z|z|^2$ で割ればよい。</p>
+  <p>
+    (3) $z = a + bi$ とすると、$a^2$ も $b^2$ も $a^2 + b^2$ 以下であり、$a^2 + b^2 \le (|a| + |b|)^2$ である。</p>
+  <p>(4) (1) と (2) により、次のようになる。</p>
+  $$|z + w|^2 = (z + w)(\bar{z} + \bar{w}) = |z|^2 + 2\operatorname{Re}(z\bar{w}) + |w|^2 \le |z|^2 + 2|z||w| + |w|^2$$
+  <p>
+    右辺は $(|z| + |w|)^2$ である。後半は、$|z| = |(z - w) + w| \le |z - w| + |w|$ と、$z$ と $w$ を入れ替えた式から分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  (2) の $z\bar{z} = |z|^2$ は、この先で何度も使う。「絶対値は 2 乗して、共役との積にする」と覚えておくとよい。</p>
+
+<div class="box ex" id="ex-figures">
+  <p class="box-title"><span class="box-kind">例 1.3</span>図形を式で表す</p>
+  <ul>
+    <li><strong>円。</strong>$|z - a| = r$（$r \gt 0$）は、中心 $a$、半径 $r$ の円である。$|z - a| \lt r$ は円の内側で、<span class="term">開円板</span>という。$D(a, r)$ と書く。</li>
+    <li><strong>垂直二等分線。</strong>$|z - 1| = |z - i|$ は、1 と $i$ から等しい距離にある点の全体で、直線 $y = x$ である。</li>
+    <li><strong>半平面。</strong>$\operatorname{Im} z \gt 0$ は、実軸より上の部分で、<span class="term">上半平面</span>という。</li>
+    <li><strong>円の変身。</strong>$|z - 3| = 2|z|$ を、$z = x + yi$ として 2 乗すると、$x^2 - 6x + 9 + y^2 = 4x^2 + 4y^2$、つまり $(x + 1)^2 + y^2 = 4$ となる。2 点からの距離の比が一定の点の全体は、円になる。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="polar"><span class="sec-no">4</span>極形式: 掛け算は回転である</h2>
+
+<p>
+  足し算は、図で見れば平行移動である。では、掛け算はどうだろうか。次の図で、茶色の旗は、青い旗のすべての点に、同じ複素数 $w$ を掛けたものである。</p>
+
+<div class="widget" id="mul">
+  <p class="widget-title"><span class="tag">図 1.2 操作できます</span>平面のすべての点に $w$ を掛ける</p>
+  <p class="note">青い線は、$0$, $1$, $1 + i$, $i$ を頂点とする正方形と、中に描いた旗である。$w$ を掛けた行き先を、茶色で示す。</p>
+  <div class="row">
+    <label for="mul-r">絶対値 $|w|$</label><input type="range" id="mul-r" min="2" max="20" step="1" value="15"><output id="mul-r-out" for="mul-r"></output>
+  </div>
+  <div class="row">
+    <label for="mul-t">$w$ の角</label><input type="range" id="mul-t" min="-180" max="180" step="5" value="50"><output id="mul-t-out" for="mul-t"></output>
+  </div>
+  <svg id="mul-svg" viewBox="0 0 600 340" role="img" aria-label="複素平面の上の旗と、w を掛けた旗"></svg>
+  <p class="verdict" id="mul-verdict" role="status"></p>
+</div>
+
+<p>
+  旗は、形を変えずに、大きさと向きだけを変えている。裏返しにもならない。$w$ の絶対値が拡大の倍率、$w$ の角が回転の角になっている。このことを証明するために、点を「距離と角」で表す。</p>
+
+<div class="box def" id="def-polar">
+  <p class="box-title"><span class="box-kind">定義 1.4</span>極形式、偏角</p>
+  <p>$z \ne 0$ を、$r \gt 0$ と実数 $\theta$ を使って</p>
+  $$z = r(\cos\theta + i\sin\theta)$$
+  <p>
+    と表すことを、<span class="term">極形式</span>という。$r = |z|$ である。$\theta$ を $z$ の<span class="term">偏角</span>といい、$\arg z$ と書く。偏角は $2\pi$ の整数倍の差を除いて決まる。$-\pi \lt \theta \le \pi$ の範囲にある偏角を<span class="term">偏角の主値</span>といい、$\operatorname{Arg} z$ と書く。0 の偏角は考えない。</p>
+</div>
+
+<p>
+  どの $z \ne 0$ にも極形式がある。$\frac{z}{|z|}$ は単位円の上の点なので、「解析 I」の定理 9.23 により、$(\cos\theta, \sin\theta)$ と書ける $\theta$ が、$0 \le \theta \lt 2\pi$ にただ 1 つあるからである。$\arg z$ は 1 つの数ではなく、$\frac{\pi}{2}, \frac{5\pi}{2}, -\frac{3\pi}{2}, \dots$ のような、$2\pi$ おきに並ぶ数の集まりを表している。<strong>この「1 つに決まらない」ことが、この科目の大切な主題になる。</strong></p>
+
+<div class="box thm" id="thm-mul">
+  <p class="box-title"><span class="box-kind">定理 1.5</span>積の絶対値は掛け算、偏角は足し算</p>
+  <p>$z = r(\cos\alpha + i\sin\alpha)$, $w = s(\cos\beta + i\sin\beta)$ とし、$r, s \gt 0$ とする。</p>
+  $$zw = rs\bigl(\cos(\alpha + \beta) + i\sin(\alpha + \beta)\bigr), \quad \frac{z}{w} = \frac{r}{s}\bigl(\cos(\alpha - \beta) + i\sin(\alpha - \beta)\bigr)$$
+  <p>
+    よって、$w$ を掛けることは、0 を中心に角 $\beta$ だけ回転し、$s$ 倍に拡大することである。また、すべての整数 $n$ について、次が成り立つ（ド・モアブルの公式）。</p>
+  $$(\cos\theta + i\sin\theta)^n = \cos n\theta + i\sin n\theta$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>積を展開すると、実部は $rs(\cos\alpha\cos\beta - \sin\alpha\sin\beta)$、虚部は $rs(\sin\alpha\cos\beta + \cos\alpha\sin\beta)$ である。加法定理により、1 つめの式になる。</p>
+  <p>
+    この式で $w' = \frac{1}{s}(\cos(-\beta) + i\sin(-\beta))$ とすると、$ww' = \cos 0 + i\sin 0 = 1$ なので、$w' = \frac{1}{w}$ である。$\frac{z}{w} = zw'$ に 1 つめの式を使えば、2 つめの式になる。</p>
+  <p>
+    ド・モアブルの公式は、$n \ge 0$ なら 1 つめの式を使って数学的帰納法で、$n \lt 0$ なら逆数をとって分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  「線形代数」第 6 章の問 9 では、$a + bi$ を掛ける写像の表現行列が $\begin{pmatrix} a & -b \\ b & a \end{pmatrix}$ になることを見た。この行列は、回転の行列の $\sqrt{a^2 + b^2}$ 倍である。定理 1.5 は、同じことを座標なしで述べている。$i^2 = -1$ の意味もはっきりする。<strong>$i$ を掛けることは 90° の回転で、2 回続ければ 180° の回転、つまり $-1$ 倍になる。</strong></p>
+
+<p>掛け算が回転と拡大なら、累乗根を求めることは、角を等分することになる。</p>
+
+<div class="box thm" id="thm-roots">
+  <p class="box-title"><span class="box-kind">定理 1.6</span>$n$ 乗根</p>
+  <p>$a = \rho(\cos\alpha + i\sin\alpha)$ とし、$\rho \gt 0$ とする。自然数 $n$ について、$z^n = a$ の解は、次のちょうど $n$ 個である。</p>
+  $$z_k = \sqrt[n]{\rho}\left(\cos\frac{\alpha + 2\pi k}{n} + i\sin\frac{\alpha + 2\pi k}{n}\right) \quad (k = 0, 1, \dots, n - 1)$$
+  <p>$n \ge 3$ なら、これらは、0 を中心とする正 $n$ 角形の頂点である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>0 は解でないので、$z = r(\cos\theta + i\sin\theta)$, $r \gt 0$ とおく。定理 1.5 により、$z^n = r^n(\cos n\theta + i\sin n\theta)$ である。これが $a$ に等しいのは、$r^n = \rho$ で、$n\theta$ と $\alpha$ の差が $2\pi$ の整数倍のときである。つまり、$r = \sqrt[n]{\rho}$, $\theta = \frac{\alpha + 2\pi k}{n}$（$k$ は整数）である。$k$ が $n$ 増えると $\theta$ は $2\pi$ 増え、同じ点に戻る。$k = 0, 1, \dots, n - 1$ では、角の差が $2\pi$ より小さいので、すべて違う点である。隣どうしの角の差は $\frac{2\pi}{n}$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 620 280" width="620" role="img" aria-label="1 の 5 乗根の正五角形と、2+11i の 3 乗根の正三角形"><line class="line-muted" x1="20" y1="140" x2="285" y2="140" stroke-width="1"/><line class="line-muted" x1="150" y1="20" x2="150" y2="260" stroke-width="1"/><circle class="line-muted" cx="150" cy="140" r="92" fill="none" stroke-width="1.2"/><polygon class="c1" points="242,140 178.4,52.5 75.6,85.9 75.6,194.1 178.4,227.5" fill="none" stroke-width="2.4"/><circle class="f1" cx="242" cy="140" r="5"/><text x="260.4" y="158" font-size="15" text-anchor="middle">1</text><circle class="f1" cx="178.4" cy="52.5" r="5"/><text x="184.1" y="40" font-size="15" text-anchor="middle">ζ</text><circle class="f1" cx="75.6" cy="85.9" r="5"/><text x="60.7" y="80.1" font-size="15" text-anchor="middle">ζ²</text><circle class="f1" cx="75.6" cy="194.1" r="5"/><text x="60.7" y="209.9" font-size="15" text-anchor="middle">ζ³</text><circle class="f1" cx="178.4" cy="227.5" r="5"/><text x="184.1" y="250" font-size="15" text-anchor="middle">ζ⁴</text><line class="line-muted" x1="330" y1="140" x2="580" y2="140" stroke-width="1"/><line class="line-muted" x1="450" y1="20" x2="450" y2="260" stroke-width="1"/><circle class="line-muted" cx="450" cy="140" r="89.4" fill="none" stroke-width="1.2"/><polygon class="c2" points="530,100 375.4,90.7 444.6,229.3" fill="none" stroke-width="2.4"/><line class="line-muted" x1="450" y1="140" x2="530" y2="100" stroke-width="1.2" stroke-dasharray="5 4"/><line class="line-muted" x1="450" y1="140" x2="375.4" y2="90.7" stroke-width="1.2" stroke-dasharray="5 4"/><line class="line-muted" x1="450" y1="140" x2="444.6" y2="229.3" stroke-width="1.2" stroke-dasharray="5 4"/><circle class="f2" cx="530" cy="100" r="5"/><circle class="f2" cx="375.4" cy="90.7" r="5"/><circle class="f2" cx="444.6" cy="229.3" r="5"/><text x="540" y="96" font-size="15" text-anchor="start">u₀ = 2 + i</text><text x="367.4" y="84.7" font-size="15" text-anchor="end">ωu₀</text><text x="450.6" y="251.3" font-size="15" text-anchor="middle">ω²u₀</text></svg></div>
+  <figcaption>
+    <b>図 1.3</b>左: 1 の 5 乗根は、1 を頂点の 1 つとする正五角形を作る。右: $2 + 11i$ の 3 乗根。$u_0 = 2 + i$ を 120° ずつ回した点が、残りの 2 つである。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-unity">
+  <p class="box-title"><span class="box-kind">例 1.7</span>1 の累乗根と、最初の問い</p>
+  <ul>
+    <li><strong>1 の $n$ 乗根。</strong>$\zeta = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$ とすると、$1, \zeta, \zeta^2, \dots, \zeta^{n-1}$ である。$n \ge 2$ なら $\zeta \ne 1$ なので、等比数列の和の公式により、$1 + \zeta + \dots + \zeta^{n-1} = \frac{1 - \zeta^n}{1 - \zeta} = 0$ となる。正 $n$ 角形の頂点の重心は、中心にある。</li>
+    <li><strong>1 の 3 乗根。</strong>$\omega = \frac{-1 + \sqrt{3}\,i}{2}$ とすると、$1, \omega, \omega^2 = \bar{\omega}$ である。</li>
+    <li><strong>$2 + 11i$ の 3 乗根。</strong>1 つが $u = 2 + i$ なので、ほかの 2 つは $\omega u$ と $\omega^2 u$ である。最初の問いで $uv = 5$ だったことを思い出すと、$|u|^2 = 5$ なので、$v = \bar{u}$ である。$x = u + \bar{u} = 2\operatorname{Re} u$ が実数になるのは、偶然ではなかった。$\omega u$, $\omega^2 u$ からも、実数の解が 1 つずつ得られる（問 4）。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="limits"><span class="sec-no">5</span>複素数の数列と級数</h2>
+
+<p>
+  複素数の差の絶対値 $|z - w|$ は、平面の 2 点の距離である。だから、$\mathbb{C}$ の収束や連続は、$\mathbb{R}^2$ のものをそのまま使えばよい。開集合、閉集合、コンパクト集合、連結集合という言葉も、同じ意味で使う。</p>
+
+<div class="box def" id="def-limit">
+  <p class="box-title"><span class="box-kind">定義 1.8</span>複素数列と級数の収束</p>
+  <p>
+    複素数の列 $(z_n)$ が $\alpha \in \mathbb{C}$ に<span class="term">収束</span>するとは、$|z_n - \alpha| \to 0$ となることをいう。$z_n \to \alpha$ と書く。級数 $\sum z_n$ の収束と和は、部分和の列の収束と極限で定める。$\sum |z_n|$ が収束するとき、$\sum z_n$ は<span class="term">絶対収束</span>するという。</p>
+</div>
+
+<div class="box thm" id="thm-limit">
+  <p class="box-title"><span class="box-kind">定理 1.9</span>複素数列の性質</p>
+  <ul>
+    <li>(1) $z_n \to \alpha$ であることは、$\operatorname{Re} z_n \to \operatorname{Re}\alpha$ かつ $\operatorname{Im} z_n \to \operatorname{Im}\alpha$ であることと同値である。</li>
+    <li>(2) $z_n \to \alpha$, $w_n \to \beta$ なら、$z_n + w_n \to \alpha + \beta$, $z_nw_n \to \alpha\beta$, $\bar{z}_n \to \bar{\alpha}$, $|z_n| \to |\alpha|$ である。$\beta \ne 0$ で、つねに $w_n \ne 0$ なら、$\frac{z_n}{w_n} \to \frac{\alpha}{\beta}$ である。</li>
+    <li>(3) $(z_n)$ が収束することは、コーシー列であること、つまり、$m, n \to \infty$ のとき $|z_m - z_n| \to 0$ となることと同値である。</li>
+    <li>(4) 有界な複素数列は、収束する部分列をもつ。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) は定理 1.2 (3) から分かる。「解析 II」の定理 2.2 と同じ内容である。(3) と (4) は、「解析 II」の定理 2.3 で $n = 2$ としたものである。</p>
+  <p>
+    (2) 和、積、共役、逆数の実部と虚部は、もとの実部と虚部の四則で書ける。よって、(1) と実数の数列の定理に帰着する。絶対値は、$\bigl||z_n| - |\alpha|\bigr| \le |z_n - \alpha|$ による。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>この先で使うのは、ほとんどが絶対収束する級数である。扱い方は、実数のときと変わらない。</p>
+
+<div class="box thm" id="thm-series">
+  <p class="box-title"><span class="box-kind">定理 1.10</span>絶対収束する級数</p>
+  <p>$\sum z_n$ と $\sum w_n$ が絶対収束するとし、和を $Z$, $W$ とする。</p>
+  <ul>
+    <li>(1) $\sum z_n$ は収束し、$\left|\sum z_n\right| \le \sum |z_n|$ である。</li>
+    <li>(2) 項の順序を並べ替えても、収束し、和は変わらない。</li>
+    <li>(3) 番号が 0 から始まるとし、$c_n = z_0w_n + z_1w_{n-1} + \dots + z_nw_0$ とおく。$\sum c_n$ は絶対収束し、和は $ZW$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 実部と虚部に分けると、どちらも実数の絶対収束する級数になる。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $z_n = x_n + y_ni$ とする。$|x_n| \le |z_n|$, $|y_n| \le |z_n|$ なので、比較判定法により、$\sum x_n$ と $\sum y_n$ は絶対収束し、したがって収束する（「解析 I」の定理 4.5、定理 4.10）。定理 1.9 (1) により、$\sum z_n$ も収束する。有限個の和についての三角不等式 $|z_1 + \dots + z_N| \le |z_1| + \dots + |z_N|$ で、$N \to \infty$ とすれば、不等式が得られる。</p>
+  <p>
+    (2) $\sum x_n$ と $\sum y_n$ のそれぞれに、実数の級数の並べ替えの定理（同じく定理 4.17）を使う。</p>
+  <p>
+    (3) 実数の場合の証明（同じく定理 4.19）は、三角不等式と $|ab| = |a||b|$ しか使っていない。だから、複素数でもそのまま通用する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-geometric">
+  <p class="box-title"><span class="box-kind">例 1.11</span>等比級数から、三角関数の級数へ</p>
+  <p>
+    $1 + z + \dots + z^n = \frac{1 - z^{n+1}}{1 - z}$（$z \ne 1$）は、複素数でも成り立つ。$|z| \lt 1$ なら $|z^{n+1}| = |z|^{n+1} \to 0$ なので、次が得られる。</p>
+  $$\sum_{n=0}^{\infty} z^n = \frac{1}{1 - z} \quad (|z| \lt 1)$$
+  <p>
+    $|z| \ge 1$ なら、項が 0 に収束しないので、発散する。ここで $z = r(\cos\theta + i\sin\theta)$, $0 \le r \lt 1$ とする。左辺の実部は $\sum r^n\cos n\theta$ である。右辺は、分母と分子に $1 - \bar{z}$ を掛けると、分母が $|1 - z|^2 = 1 - 2r\cos\theta + r^2$ になる。実部を比べると、</p>
+  $$1 + r\cos\theta + r^2\cos 2\theta + r^3\cos 3\theta + \cdots = \frac{1 - r\cos\theta}{1 - 2r\cos\theta + r^2}$$
+  <p>となる。実数だけで計算するのは大変な和が、等比級数の影として求まった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exp"><span class="sec-no">6</span>指数関数とオイラーの公式</h2>
+
+<p>
+  「解析 I」では、指数関数を級数で定義した。級数なら、$x$ のところに複素数を入れても意味をもつ。$|z| = \rho$ とすると、$\sum \frac{|z|^n}{n!} = \sum \frac{\rho^n}{n!}$ は $e^\rho$ に収束するので、次の級数は、どの $z$ でも絶対収束する。</p>
+
+<div class="box def" id="def-exp">
+  <p class="box-title"><span class="box-kind">定義 1.12</span>複素数の指数関数</p>
+  <p>すべての $z \in \mathbb{C}$ に対して、次のように定める。$\exp z$ とも書く。</p>
+  $$e^z = \sum_{n=0}^{\infty} \frac{z^n}{n!} = 1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \cdots$$
+</div>
+
+<p>
+  $e^z$ は「$e$ を $z$ 回掛けたもの」ではない。級数の和である。$z = i\theta$ のとき、この和はどこへ行くのだろうか。$i$ を掛けるたびに 90° 回るので、項を順につなぐと、直角に曲がり続ける折れ線になる。</p>
+
+<div class="widget" id="eul">
+  <p class="widget-title"><span class="tag">図 1.4 操作できます</span>$e^{i\theta}$ の級数を、折れ線でたどる</p>
+  <p class="note">0 から出発し、項 $1$, $i\theta$, $\frac{(i\theta)^2}{2!}$, … を順につなぐ。茶色の点は、単位円の上の $\cos\theta + i\sin\theta$ である。</p>
+  <div class="row">
+    <label for="eul-t">角 $\theta$</label><input type="range" id="eul-t" min="0" max="180" step="5" value="120"><output id="eul-t-out" for="eul-t"></output>
+  </div>
+  <div class="row">
+    <label for="eul-n">項の数</label><input type="range" id="eul-n" min="1" max="14" step="1" value="4"><output id="eul-n-out" for="eul-n"></output>
+  </div>
+  <svg id="eul-svg" viewBox="0 0 600 340" role="img" aria-label="級数の部分和を結ぶ折れ線と単位円"></svg>
+  <p class="verdict" id="eul-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-exp">
+  <p class="box-title"><span class="box-kind">定理 1.13</span>指数関数の性質</p>
+  <p>$z, w \in \mathbb{C}$ とし、$x, y, \theta$ を実数とする。</p>
+  <ul>
+    <li>(1) $e^{z+w} = e^ze^w$ である（指数法則）。とくに、$e^z \ne 0$ で、$e^{-z} = \frac{1}{e^z}$ である。</li>
+    <li>(2) $e^{i\theta} = \cos\theta + i\sin\theta$ である（<span class="term">オイラーの公式</span>）。</li>
+    <li>(3) $e^{x+yi} = e^x(\cos y + i\sin y)$ である。つまり、$|e^z| = e^{\operatorname{Re} z}$ で、$\operatorname{Im} z$ は $e^z$ の偏角の 1 つである。</li>
+    <li>(4) $e^z = e^w$ であることは、$z - w = 2\pi ni$ となる整数 $n$ があることと同値である。</li>
+    <li>(5) $w \ne 0$ なら、$e^z = w$ となる $z$ がある。$w = re^{i\theta}$（$r \gt 0$）のとき、解は $z = \log r + (\theta + 2\pi n)i$（$n$ は整数）ですべてである。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は級数の積と二項定理、(2) は実部と虚部への仕分けで示す。残りは、この 2 つから導く。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $\sum \frac{z^n}{n!}$ と $\sum \frac{w^n}{n!}$ は絶対収束するので、定理 1.10 (3) により、積 $e^ze^w$ は、次の $c_n$ の級数の和に等しい。</p>
+  $$c_n = \sum_{k=0}^{n} \frac{z^k}{k!} \cdot \frac{w^{n-k}}{(n-k)!} = \frac{1}{n!}\sum_{k=0}^{n} \binom{n}{k}z^kw^{n-k} = \frac{(z + w)^n}{n!}$$
+  <p>よって $e^ze^w = e^{z+w}$ である。$w = -z$ とすると $e^ze^{-z} = e^0 = 1$ なので、$e^z \ne 0$ である。</p>
+  <p>
+    (2) $i^n$ は、$n = 0, 1, 2, 3, \dots$ の順に $1, i, -1, -i$ を繰り返す。よって、$\frac{(i\theta)^n}{n!}$ の実部は、$n$ が偶数の項だけからなり、$1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots$ である。虚部は、$n$ が奇数の項だけからなり、$\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots$ である。定理 1.9 (1) により、和の実部と虚部はこれらの級数の和で、「解析 I」の定義 9.20 により、$\cos\theta$ と $\sin\theta$ である。</p>
+  <p>
+    (3) (1) と (2) による。$|\cos y + i\sin y| = 1$ で、$e^x \gt 0$ なので、これは極形式になっている。</p>
+  <p>
+    (4) (1) により、$e^{z-w} = 1$ となる条件を調べればよい。$z - w = x + yi$ とすると、(3) により、$e^x = 1$ かつ $\cos y + i\sin y = 1$、つまり $x = 0$ で $y$ が $2\pi$ の整数倍であることと同値である。</p>
+  <p>(5) $e^{\log r + i\theta} = re^{i\theta} = w$ である。ほかの解は、(4) により、これに $2\pi ni$ を加えたものである。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  極形式は、これからは $z = re^{i\theta}$ と書く。積の規則は $re^{i\alpha} \cdot se^{i\beta} = rse^{i(\alpha+\beta)}$ となり、ただの指数法則になる。$\theta = \pi$ とすれば、$e^{i\pi} = -1$ である。「解析 I」第 9 章で予告したとおり、<strong>加法定理は、指数法則の別の姿だった。</strong></p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 620 300" width="620" role="img" aria-label="左の帯の中の縦線と横線が、右の同心円と半直線に移る"><rect x="38" y="43.2" width="161" height="213.6" style="fill:var(--shade);opacity:.45"/><line class="line-muted" x1="20" y1="150" x2="222" y2="150" stroke-width="1"/><line class="line-muted" x1="150" y1="22" x2="150" y2="278" stroke-width="1"/><line class="c1" x1="80" y1="256.8" x2="80" y2="43.2" stroke-width="2"/><line class="c1" x1="115" y1="256.8" x2="115" y2="43.2" stroke-width="2"/><line class="c1" x1="150" y1="256.8" x2="150" y2="43.2" stroke-width="2"/><line class="c1" x1="185" y1="256.8" x2="185" y2="43.2" stroke-width="2"/><line class="c2" x1="38" y1="230.1" x2="199" y2="230.1" stroke-width="1.6"/><line class="c2" x1="38" y1="203.4" x2="199" y2="203.4" stroke-width="1.6"/><line class="c2" x1="38" y1="176.7" x2="199" y2="176.7" stroke-width="1.6"/><line class="c2" x1="38" y1="150" x2="199" y2="150" stroke-width="1.6"/><line class="c2" x1="38" y1="123.3" x2="199" y2="123.3" stroke-width="1.6"/><line class="c2" x1="38" y1="96.6" x2="199" y2="96.6" stroke-width="1.6"/><line class="c2" x1="38" y1="69.9" x2="199" y2="69.9" stroke-width="1.6"/><line class="c2" x1="38" y1="43.2" x2="199" y2="43.2" stroke-width="1.6"/><line class="line-muted" x1="38" y1="256.8" x2="199" y2="256.8" stroke-width="1.6" stroke-dasharray="5 4"/><text x="206" y="48.2" font-size="14" text-anchor="start">π</text><text x="206" y="261.8" font-size="14" text-anchor="start">−π</text><text x="206" y="166" font-size="14" text-anchor="start">x</text><text x="138" y="18" font-size="14" text-anchor="middle">y</text><line class="line" x1="262" y1="150" x2="322" y2="150" stroke-width="2"/><path d="M330 150l-11 -6v12Z" style="fill:var(--text)"/><text x="295" y="138" font-size="16" text-anchor="middle">e^z</text><line class="line-muted" x1="340" y1="150" x2="610" y2="150" stroke-width="1"/><line class="line-muted" x1="475" y1="18" x2="475" y2="282" stroke-width="1"/><circle class="c1" cx="475" cy="150" r="22.8" fill="none" stroke-width="2"/><circle class="c1" cx="475" cy="150" r="37.6" fill="none" stroke-width="2"/><circle class="c1" cx="475" cy="150" r="62" fill="none" stroke-width="2"/><circle class="c1" cx="475" cy="150" r="102.2" fill="none" stroke-width="2"/><line class="c2" x1="466.1" y1="158.9" x2="386.7" y2="238.3" stroke-width="1.6"/><line class="c2" x1="475" y1="162.5" x2="475" y2="274.9" stroke-width="1.6"/><line class="c2" x1="483.9" y1="158.9" x2="563.3" y2="238.3" stroke-width="1.6"/><line class="c2" x1="487.5" y1="150" x2="599.9" y2="150" stroke-width="1.6"/><line class="c2" x1="483.9" y1="141.1" x2="563.3" y2="61.7" stroke-width="1.6"/><line class="c2" x1="475" y1="137.5" x2="475" y2="25.1" stroke-width="1.6"/><line class="c2" x1="466.1" y1="141.1" x2="386.7" y2="61.7" stroke-width="1.6"/><line class="c2" x1="462.5" y1="150" x2="350.1" y2="150" stroke-width="1.6"/><circle class="line" cx="475" cy="150" r="4" stroke-width="1.6" style="fill:var(--bg)"/></svg></div>
+  <figcaption>
+    <b>図 1.5</b>$z \mapsto e^z$ は、縦の線分を円に、横の直線を 0 から出る半直線に移す。高さ $2\pi$ の帯（下の辺は除く）が、0 を除いた平面をちょうど 1 回おおう。</figcaption>
+</figure>
+
+<p>
+  図 1.5 の左の帯の外側では、同じことが $2\pi$ おきに繰り返される。実数の世界では、指数関数は単調に増え、同じ値を 2 度とらなかった。複素数の世界では、$e^z$ は<strong>周期 $2\pi i$ をもつ周期関数</strong>である。そのため、逆関数である対数は、1 つの値に決まらない。この問題は、第 3 章で正面から扱う。</p>
+
+<div class="box ex" id="ex-trig">
+  <p class="box-title"><span class="box-kind">例 1.14</span>三角関数の公式を、計算で作る</p>
+  <p>$e^{i\theta} = \cos\theta + i\sin\theta$ と、$\theta$ を $-\theta$ に変えた $e^{-i\theta} = \cos\theta - i\sin\theta$ の和と差から、次が得られる。</p>
+  $$\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2}, \quad \sin\theta = \frac{e^{i\theta} - e^{-i\theta}}{2i}$$
+  <ul>
+    <li><strong>3 倍角。</strong>$\cos 3\theta + i\sin 3\theta = (\cos\theta + i\sin\theta)^3$ を展開し、実部と虚部を比べると、$\cos 3\theta = 4\cos^3\theta - 3\cos\theta$, $\sin 3\theta = 3\sin\theta - 4\sin^3\theta$ となる。</li>
+    <li><strong>次数を下げる。</strong>$\cos^4\theta = \frac{1}{16}(e^{i\theta} + e^{-i\theta})^4$ を二項定理で展開すると、次のようになる。積分の計算に役立つ。</li>
+  </ul>
+  $$\cos^4\theta = \frac{1}{16}\left(e^{4i\theta} + 4e^{2i\theta} + 6 + 4e^{-2i\theta} + e^{-4i\theta}\right) = \frac{\cos 4\theta + 4\cos 2\theta + 3}{8}$$
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>$i$ は正の数でないから、負の数である</p>
+  <p>
+    正しくない。複素数には、計算と両立する大小がない。仮に、「$a \gt 0$ と $b \gt 0$ から $a + b \gt 0$, $ab \gt 0$ が出る」「0 でない $a$ は、$a$ と $-a$ のちょうど一方が正である」という大小があったとする。$i \gt 0$ でも $-i \gt 0$ でも、2 乗すると $-1 \gt 0$ である。さらに 2 乗すると $1 \gt 0$ となり、$1$ と $-1$ がともに正になって矛盾する。$z \lt w$ と書けるのは、両方が実数のときだけである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$\sqrt{a}\sqrt{b} = \sqrt{ab}$ は、いつでも成り立つ</p>
+  <p>
+    $a, b \ge 0$ でなければ、正しくない。$\sqrt{-1}\sqrt{-1} = i^2 = -1$ だが、$\sqrt{(-1)(-1)} = \sqrt{1} = 1$ である。0 でない複素数には平方根が 2 つあり、どちらを $\sqrt{\phantom{a}}$ と書くかを、計算と両立するようには選べない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$\operatorname{Arg}(zw) = \operatorname{Arg} z + \operatorname{Arg} w$ である</p>
+  <p>
+    主値については、正しくない。$z = w = -1$ なら、左辺は $\operatorname{Arg} 1 = 0$、右辺は $2\pi$ である。正しいのは、$2\pi$ の整数倍の差を除いて等しい、ということだけである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$(e^z)^w = e^{zw}$ である</p>
+  <p>
+    $w$ が整数なら、指数法則から正しい。それ以外では、左辺の意味がそもそも決まっていない。無理に使うと、$1 = e^{2\pi i}$ の両辺を $i$ 乗して、$1 = 1^i = e^{2\pi i \cdot i} = e^{-2\pi}$ という、誤った式が出てしまう。複素数乗の意味は、第 3 章で定める。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次を計算し、$a + bi$ の形で表せ。</p>
+  <ol type="a">
+    <li>$\dfrac{3 + 4i}{1 - 2i}$ と、その絶対値</li>
+    <li>$(1 + i)^{10}$</li>
+    <li>$e^{2 + \frac{\pi}{3}i}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 分母の共役を掛けると、$\frac{(3 + 4i)(1 + 2i)}{5} = \frac{-5 + 10i}{5} = -1 + 2i$ である。絶対値は $\sqrt{5}$ で、$\frac{|3 + 4i|}{|1 - 2i|} = \frac{5}{\sqrt{5}}$ と一致する。</p>
+      <p>(b) $(1 + i)^2 = 2i$ なので、$(2i)^5 = 32i^5 = 32i$ である。$1 + i = \sqrt{2}e^{\frac{\pi}{4}i}$ を使うと、$32e^{\frac{5\pi}{2}i} = 32i$ と、角の計算だけで求まる。</p>
+      <p>(c) $e^2\left(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3}\right) = \frac{e^2}{2} + \frac{\sqrt{3}e^2}{2}i$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の条件を満たす $z$ の全体は、どんな図形か。</p>
+  <ol type="a">
+    <li>$|z - 1| = |z + i|$</li>
+    <li>$\operatorname{Re}\dfrac{1}{z} = \dfrac{1}{2}$</li>
+    <li>$z\bar{z} + iz - i\bar{z} = 0$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 1 と $-i$ から等しい距離にある点の全体で、直線 $y = -x$ である。</p>
+      <p>(b) $z = x + yi$ とすると、$\frac{1}{z} = \frac{x - yi}{x^2 + y^2}$ なので、$2x = x^2 + y^2$、つまり $|z - 1| = 1$ である。ただし $z \ne 0$ なので、中心 1、半径 1 の円から 0 を除いたものである。</p>
+      <p>(c) $(z - i)(\bar{z} + i) = z\bar{z} + iz - i\bar{z} + 1$ であり、$\bar{z} + i$ は $z - i$ の共役である。よって、条件は $|z - i|^2 = 1$ となり、中心 $i$、半径 1 の円である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$z^4 = -4$ の解をすべて求めよ。また、$x^4 + 4$ を、実数係数の 2 次式の積に分解せよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$-4 = 4e^{\pi i}$ なので、解の絶対値は $\sqrt[4]{4} = \sqrt{2}$、偏角は $\frac{\pi}{4} + \frac{\pi}{2}k$ である。よって、$1 + i$, $-1 + i$, $-1 - i$, $1 - i$ の 4 つである。</p>
+      <p>互いに共役な解を組にすると、実数係数になる。</p>
+      $$\begin{aligned} x^4 + 4 &= \bigl((x - 1)^2 + 1\bigr)\bigl((x + 1)^2 + 1\bigr) \\ &= (x^2 - 2x + 2)(x^2 + 2x + 2) \end{aligned}$$
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$x^3 = 15x + 4$ の残りの解を、$u = 2 + i$ と $\omega = \frac{-1 + \sqrt{3}\,i}{2}$ から求め、もとの式を因数分解して確かめよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$\omega u$ と $\omega^2 u = \bar{\omega}u$ は、どちらも 3 乗すると $2 + 11i$ になり、共役との積は $|u|^2 = 5$ である。よって、$2\operatorname{Re}(\omega u)$ と $2\operatorname{Re}(\bar{\omega}u)$ が解になる。</p>
+      $$\omega u = \frac{(-1 + \sqrt{3}\,i)(2 + i)}{2} = \frac{-2 - \sqrt{3} + (2\sqrt{3} - 1)i}{2}$$
+      <p>なので、1 つは $-2 - \sqrt{3}$ である。$\bar{\omega}u$ では $\sqrt{3}$ の符号が変わり、$-2 + \sqrt{3}$ になる。</p>
+      <p>一方、$x^3 - 15x - 4 = (x - 4)(x^2 + 4x + 1)$ で、2 次の因数の根は $-2 \pm \sqrt{3}$ である。たしかに一致する。</p>
+      <p>3 つの解がすべて実数なのに、公式には虚数が現れる。角の 3 等分が隠れているからである。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>次の級数は収束するか。(a) は和も求めよ。</p>
+  <ol type="a">
+    <li>$\displaystyle\sum_{n=0}^{\infty} \left(\frac{1 + i}{2}\right)^n$</li>
+    <li>$\displaystyle\sum_{n=1}^{\infty} \frac{(3 + 4i)^n}{n!}$</li>
+    <li>$\displaystyle\sum_{n=1}^{\infty} \frac{i^n}{n}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $\left|\frac{1+i}{2}\right| = \frac{1}{\sqrt{2}} \lt 1$ なので、絶対収束する。和は $\frac{1}{1 - \frac{1+i}{2}} = \frac{2}{1 - i} = 1 + i$ である。</p>
+      <p>(b) 項の絶対値は $\frac{5^n}{n!}$ で、その級数は収束する。よって絶対収束する。和は $e^{3+4i} - 1$ である。</p>
+      <p>
+        (c) 絶対値をとると $\sum \frac{1}{n}$ で、発散する。しかし、実部と虚部に分けると、実部には $n = 2k$ の項 $\frac{(-1)^k}{2k}$ が、虚部には $n = 2k + 1$ の項 $\frac{(-1)^k}{2k + 1}$ が並ぶ。どちらも交代級数で、収束する（「解析 I」の定理 4.14）。よって、収束するが、絶対収束はしない。和は $-\frac{1}{2}\log 2 + \frac{\pi}{4}i$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$\theta$ が $2\pi$ の整数倍でないとき、次を示せ。</p>
+  $$1 + 2\cos\theta + 2\cos 2\theta + \dots + 2\cos n\theta = \frac{\sin\left(n + \frac{1}{2}\right)\theta}{\sin\frac{\theta}{2}}$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$2\cos k\theta = e^{ik\theta} + e^{-ik\theta}$ なので、左辺は、$e^{-in\theta}$ から $e^{in\theta}$ までの、公比 $e^{i\theta} \ne 1$ の等比数列の和である。よって、</p>
+      $$\sum_{k=-n}^{n} e^{ik\theta} = e^{-in\theta} \cdot \frac{e^{i(2n+1)\theta} - 1}{e^{i\theta} - 1} = \frac{e^{i\left(n+\frac{1}{2}\right)\theta} - e^{-i\left(n+\frac{1}{2}\right)\theta}}{e^{\frac{i\theta}{2}} - e^{-\frac{i\theta}{2}}}$$
+      <p>となる。最後の等号では、分母と分子に $e^{-\frac{i\theta}{2}}$ を掛けた。例 1.14 の式により、右辺が得られる。<span class="qed">∎</span></p>
+      <p>この和は、フーリエ級数の収束を調べるときの主役で、ディリクレ核と呼ばれる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>次に答えよ。</p>
+  <ol type="a">
+    <li>$e^z = 1 + \sqrt{3}\,i$ の解をすべて求めよ。</li>
+    <li>$|e^z| \le e^{|z|}$ を示し、等号が成り立つ $z$ を求めよ。</li>
+    <li>$n \to \infty$ のとき $|z_n| \to \infty$ なのに、すべての $n$ で $e^{z_n} = 1$ となる列 $(z_n)$ を挙げよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $1 + \sqrt{3}\,i = 2e^{\frac{\pi}{3}i}$ なので、$z = \log 2 + \left(\frac{\pi}{3} + 2\pi n\right)i$（$n$ は整数）である。</p>
+      <p>(b) $|e^z| = e^{\operatorname{Re} z}$ で、$\operatorname{Re} z \le |z|$ であり、実数の指数関数は狭義単調増加である。等号は $\operatorname{Re} z = |z|$、つまり $z$ が 0 以上の実数のときである。</p>
+      <p>(c) $z_n = 2\pi ni$ とすればよい。実数では、$x \to \infty$ のとき $e^x \to \infty$、$x \to -\infty$ のとき $e^x \to 0$ だった。複素数では、遠ざかる向きによって、ふるまいがまったく違う。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$a, b, c$ を、互いに違う 3 つの複素数とする。3 点 $a, b, c$ が正三角形の頂点であることは、次の式と同値であることを示せ。</p>
+  $$a^2 + b^2 + c^2 = ab + bc + ca$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>正三角形であることは、$b$ を $a$ のまわりに 60° か $-60°$ 回すと $c$ に重なること、つまり、$\eta = e^{\frac{\pi}{3}i}$ として、$c - a = \eta(b - a)$ または $c - a = \bar{\eta}(b - a)$ であることと同値である。</p>
+      <p>$p = b - a$, $q = c - a$ とおく。$\eta + \bar{\eta} = 1$, $\eta\bar{\eta} = 1$ なので、条件は</p>
+      $$(q - \eta p)(q - \bar{\eta}p) = q^2 - pq + p^2 = 0$$
+      <p>と同値である。$p$, $q$ をもとに戻すと、</p>
+      $$(c - a)^2 - (b - a)(c - a) + (b - a)^2 = a^2 + b^2 + c^2 - ab - bc - ca$$
+      <p>となる。<span class="qed">∎</span></p>
+      <p>図形の条件が、3 点について対称な 1 つの式になった。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（正 $n$ 角形の弦）$n \ge 2$ とし、半径 1 の円周を $n$ 等分する点を $1, \zeta, \dots, \zeta^{n-1}$（$\zeta = e^{\frac{2\pi i}{n}}$）とする。点 1 と、残りの $n - 1$ 個の点との距離を考える。</p>
+  <ol type="a">
+    <li>距離の積は $n$ であることを示せ。</li>
+    <li>距離の 2 乗の和は $2n$ であることを示せ。</li>
+    <li>$\displaystyle\prod_{k=1}^{n-1} \sin\frac{k\pi}{n} = \frac{n}{2^{n-1}}$ を示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 1 の $n$ 乗根は $z^n - 1$ のすべての根なので、$z^n - 1 = (z - 1)(z - \zeta)\cdots(z - \zeta^{n-1})$ である。両辺を $z - 1$ で割ると、</p>
+      $$1 + z + \dots + z^{n-1} = (z - \zeta)(z - \zeta^2)\cdots(z - \zeta^{n-1})$$
+      <p>となる。これは多項式としての等式なので、$z = 1$ を代入できる。$n = (1 - \zeta)\cdots(1 - \zeta^{n-1})$ の両辺の絶対値をとればよい。</p>
+      <p>
+        (b) $|1 - \zeta^k|^2 = (1 - \zeta^k)(1 - \zeta^{-k}) = 2 - \zeta^k - \zeta^{-k}$ である。$k = 0$ の値は 0 なので、$k = 0$ から $n - 1$ まで足してよい。例 1.7 により $\sum \zeta^k = 0$ で、その共役 $\sum \zeta^{-k}$ も 0 である。よって、和は $2n$ である。</p>
+      <p>
+        (c) $1 - e^{i\varphi} = -e^{\frac{i\varphi}{2}}\left(e^{\frac{i\varphi}{2}} - e^{-\frac{i\varphi}{2}}\right)$ なので、$|1 - e^{i\varphi}| = 2\left|\sin\frac{\varphi}{2}\right|$ である。$\varphi = \frac{2\pi k}{n}$ とすると、$|1 - \zeta^k| = 2\sin\frac{k\pi}{n}$ である。(a) に代入し、$2^{n-1}$ で割ればよい。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（$e^{i\pi} = -1$ を図で見る）$z \in \mathbb{C}$ とする。</p>
+  <ol type="a">
+    <li>$\displaystyle\lim_{n\to\infty} \left(1 + \frac{z}{n}\right)^n = e^z$ を示せ。（ヒント: 二項定理で展開し、$e^z$ の級数との差を、$z$ を $|z|$ に変えたものと比べる。）</li>
+    <li>$z = i\pi$ のとき、$1, \left(1 + \frac{i\pi}{n}\right), \left(1 + \frac{i\pi}{n}\right)^2, \dots, \left(1 + \frac{i\pi}{n}\right)^n$ を順につないだ折れ線は、どんな形か。$n$ を大きくすると、どうなるか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 二項定理により、$\left(1 + \frac{z}{n}\right)^n = \sum_{k=0}^{n} a_{n,k}z^k$, $a_{n,k} = \binom{n}{k}\frac{1}{n^k}$ である。$k \ge 1$ なら</p>
+      $$a_{n,k} = \frac{1}{k!} \cdot \frac{n(n-1)\cdots(n-k+1)}{n^k} \le \frac{1}{k!}$$
+      <p>であり、$a_{n,0} = 1$ である。$k \gt n$ のときは $a_{n,k} = 0$ とする。$\frac{1}{k!} - a_{n,k} \ge 0$ なので、</p>
+      $$\begin{aligned} \left|e^z - \left(1 + \frac{z}{n}\right)^n\right| &= \left|\sum_{k=0}^{\infty} \left(\frac{1}{k!} - a_{n,k}\right)z^k\right| \le \sum_{k=0}^{\infty} \left(\frac{1}{k!} - a_{n,k}\right)|z|^k \\ &= e^{|z|} - \left(1 + \frac{|z|}{n}\right)^n \end{aligned}$$
+      <p>となる。$|z|$ は実数なので、「解析 I」の例 9.19 により、右辺は 0 に収束する。<span class="qed">∎</span></p>
+      <p>
+        (b) $w = 1 + \frac{i\pi}{n}$ とする。$w^k$ から $w^{k+1}$ への移動は $w^{k+1} - w^k = \frac{i\pi}{n}w^k$ で、0 と $w^k$ を結ぶ線分に垂直である。つまり、いつも「中心から見て真横」に進む折れ線で、長さは中心からの距離の $\frac{\pi}{n}$ 倍である。中心からの距離は $|w|^k$ で、少しずつ大きくなるが、$|w|^n = \left(1 + \frac{\pi^2}{n^2}\right)^{\frac{n}{2}} \to 1$ なので、$n$ を大きくすると、どの点も単位円に近づく。折れ線は、単位円の上を長さ $\pi$ だけ進む道、つまり半周に近づき、終点は $-1$ に近づく。</p>
+      <p>$e^{i\pi} = -1$ とは、「いつも真横に進み続けると、円に沿って回り、時間 $\pi$ で反対側に着く」ということである。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>複素数は、積を備えた平面の点である。$z\bar{z} = |z|^2$ で、$|z - w|$ は 2 点の距離である。</li>
+    <li>積では、絶対値が掛け算、偏角が足し算になる。$w$ を掛けることは、回転と拡大である。</li>
+    <li>0 でない複素数の $n$ 乗根は $n$ 個あり、$n \ge 3$ なら正 $n$ 角形の頂点に並ぶ。</li>
+    <li>複素数の級数は、絶対収束すれば収束し、並べ替えや積も実数のときと同じようにできる。</li>
+    <li>$e^{x+yi} = e^x(\cos y + i\sin y)$ である。$e^z$ は 0 以外のすべての値をとり、周期 $2\pi i$ をもつ。</li>
+  </ul>
+</div>
+
+<p>
+  最初の 3 つの疑問には、答えが出た。$i$ は平面の点なので、計算に矛盾はない。3 乗根は角の 3 等分で、いつも 3 つある。$e^i$ は、単位円の上を長さ 1 だけ進んだ点である。次は、微分である。$z$ が平面のどの方向からでも近づけるとき、「微分できる」という条件は、見かけよりはるかに厳しい。次の章では、その厳しさを調べ、この科目の主役である正則関数を定義する。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Girolamo Cardano", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/">mathshistory.st-andrews.ac.uk</a><span class="supports">『アルス・マグナ』の $5 \pm \sqrt{-15}$ の積が 40 になる計算と、それが複素数を使った最初の計算とされること。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Quadratic, cubic and quartic equations", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Quadratic_etc_equations/">mathshistory.st-andrews.ac.uk</a><span class="supports">カルダーノが $x^3 = 15x + 4$ に公式を使い、$\sqrt{-121}$ に出会ったこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Rafael Bombelli", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Bombelli/">mathshistory.st-andrews.ac.uk</a><span class="supports">『代数学』の 1572 年の出版と、複素数の計算規則をはじめて書き表したこと。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Caspar Wessel", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Wessel/">mathshistory.st-andrews.ac.uk</a><span class="supports">測量の仕事、1797 年 3 月 10 日の発表と 1799 年の出版、会員以外の論文で最初に受理されたこと、ただ 1 編の数学論文であること、1895 年の再発見。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Jean Robert Argand", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Argand/">mathshistory.st-andrews.ac.uk</a><span class="supports">1806 年の小冊子に著者名がなかったこと、ルジャンドルの手紙、フランセの 1813 年の論文と呼びかけ。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "William Rowan Hamilton", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Hamilton/">mathshistory.st-andrews.ac.uk</a><span class="supports">複素数を実数の組で表す論文を、1833 年 11 月 4 日に王立アイルランド・アカデミーで読んだこと。</span></li>
+  <li>"Euler's formula", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Euler%27s_formula">en.wikipedia.org</a><span class="supports">コーツの 1714 年の関係式（当時の式には因子の誤りがある）と、オイラーの『無限解析入門』（1748 年）。</span></li>
+  <li>"Complex number", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Complex_number">en.wikipedia.org</a><span class="supports">ガウスが 1831 年に、複素数を平面の点とする考えと「複素数」という用語を発表したこと。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の科目</small>
+    <a href="../06-algebra/13-solvability.html">群・環・体 第 13 章 方程式の可解性</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 2 章 複素微分（準備中）</span>
+  </div>
+</nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return (Math.round(v * 100) / 100 || 0).toFixed(2).replace("-", "−"); },
+  cpx: function (a, b) { var t = Math.round(b * 100) / 100 || 0; return FX.num(a) + (t < 0 ? " − " : " + ") + Math.abs(t).toFixed(2) + "i"; },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-width="' + w + '"/>'; },
+  dot: function (p, cls, r) { return '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '"/>'; },
+  path: function (P, close) { return P.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("") + (close ? "Z" : ""); }
+};
+
+/* ---- 図 1.2: 平面のすべての点に w を掛ける ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var SQ = [[0, 0], [1, 0], [1, 1], [0, 1]], FLAG = [[0.25, 0.15], [0.25, 0.85], [0.8, 0.65], [0.25, 0.45]];
+  var X = function (p) { return [300 + 54 * p[0], 170 - 54 * p[1]]; };
+  function draw() {
+    var r = $("mul-r").value / 10, d = +$("mul-t").value, t = d * Math.PI / 180, a = r * Math.cos(t), b = r * Math.sin(t), g, k, P = [];
+    var M = function (p) { return X([a * p[0] - b * p[1], a * p[1] + b * p[0]]); };
+    g = '<rect class="panel" x="20" y="10" width="560" height="320" stroke-width="1"/>';
+    for (k = -5; k <= 5; k++) g += FX.line(300 + 54 * k, 10, 300 + 54 * k, 330, "line-muted", k ? 0.3 : 1);
+    for (k = -2; k <= 2; k++) g += FX.line(20, 170 - 54 * k, 580, 170 - 54 * k, "line-muted", k ? 0.3 : 1);
+    g += '<path class="c1" fill="none" stroke-width="1.8" d="' + FX.path(SQ.map(X), true) + '"/><path class="c1" stroke-width="2.4" style="fill:var(--shade)" d="' + FX.path(FLAG.map(X)) + '"/>';
+    g += '<path class="c2" fill="none" stroke-width="2.2" d="' + FX.path(SQ.map(M), true) + '"/><path class="c2" stroke-width="2.8" style="fill:var(--shade-2)" d="' + FX.path(FLAG.map(M)) + '"/>';
+    for (k = 0; k <= 30; k++) P.push([300 + 26 * Math.cos(t * k / 30), 170 - 26 * Math.sin(t * k / 30)]);
+    if (d) g += '<path class="line" fill="none" stroke-width="1.6" d="' + FX.path(P) + '"/>';
+    g += FX.dot(X([1, 0]), "f1", 4.5) + FX.dot(X([0, 1]), "f1", 4.5) + FX.dot(M([1, 0]), "f2", 5.5) + FX.dot(M([0, 1]), "f2", 5.5);
+    k = X([1, 0]); g += FX.text(k[0] + 10, k[1] + 17, "1", 15);
+    k = X([0, 1]); g += FX.text(k[0] - 11, k[1] - 5, "i", 15);
+    k = M([1, 0]); g += FX.text(k[0] + 16 * Math.cos(t), k[1] - 16 * Math.sin(t) + 5, "w", 16);
+    k = M([0, 1]); g += FX.text(k[0] - 18 * Math.sin(t), k[1] - 18 * Math.cos(t) + 5, "iw", 16);
+    $("mul-svg").innerHTML = g;
+    $("mul-r-out").textContent = r.toFixed(1);
+    $("mul-t-out").textContent = String(d).replace("-", "−") + "°";
+    $("mul-verdict").textContent = "w = " + FX.cpx(a, b) + "。1 は w に、i は iw に移る。" + (d ? (d > 0 ? "左回りに " : "右回りに ") + Math.abs(d) + "° 回り、" : "向きは変わらず、") + (r === 1 ? "大きさは変わらない。" : r.toFixed(1) + " 倍になる。");
+  }
+  $("mul-r").addEventListener("input", draw);
+  $("mul-t").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 1.4: e^{iθ} の部分和を折れ線でたどる ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, U = 46;
+  var X = function (p) { return [345 + U * p[0], 200 - U * p[1]]; };
+  function draw() {
+    var d = +$("eul-t").value, N = +$("eul-n").value, t = d * Math.PI / 180, P = [[0, 0]], x = 0, y = 0, m = 1, k, g, e;
+    for (k = 0; k < N; k++) {
+      if (k) m *= t / k;
+      if (k % 2) y += (k % 4 === 1 ? m : -m); else x += (k % 4 ? -m : m);
+      P.push([x, y]);
+    }
+    g = '<rect class="panel" x="20" y="10" width="560" height="320" stroke-width="1"/>' + FX.line(20, 200, 580, 200, "line-muted", 1) + FX.line(345, 10, 345, 330, "line-muted", 1);
+    g += '<circle class="line-muted" cx="345" cy="200" r="' + U + '" stroke-width="1.6"/>';
+    g += FX.line(345, 200, X([Math.cos(t), 0])[0].toFixed(1), X([0, Math.sin(t)])[1].toFixed(1), "c2", 2);
+    g += '<path class="c1" fill="none" stroke-width="2.4" stroke-linejoin="round" d="' + FX.path(P.map(X)) + '"/>';
+    for (k = 1; k < P.length; k++) g += FX.dot(X(P[k]), "f1", k === P.length - 1 ? 5.5 : 3);
+    g += FX.dot(X([Math.cos(t), Math.sin(t)]), "f2", 5) + FX.text(334, 216, "0", 14) + FX.text(345 + U + 9, 216, "1", 14);
+    $("eul-svg").innerHTML = g;
+    e = Math.sqrt(Math.pow(x - Math.cos(t), 2) + Math.pow(y - Math.sin(t), 2));
+    $("eul-t-out").textContent = d + "°";
+    $("eul-n-out").textContent = N;
+    $("eul-verdict").textContent = N + " 項までの和は " + FX.cpx(x, y) + "、cos θ + i sin θ は " + FX.cpx(Math.cos(t), Math.sin(t)) + "。ずれは " + (e < 0.00005 ? "0.0001 より小さい。" : e.toFixed(4) + " である。");
+  }
+  $("eul-t").addEventListener("input", draw);
+  $("eul-n").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
