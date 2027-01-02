@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第5章 群の構造 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="整数は素数の積に分かれる。群も、正規部分群と商群に分けていくと、いつか、もう分けられないものに行き着く。この章では、まずシローの定理によって、群の位数だけから正規部分群を見つけ出す。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/05-structure.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第5章 群の構造 | 数学ノート">
+<meta property="og:description" content="整数は素数の積に分かれる。群も、正規部分群と商群に分けていくと、いつか、もう分けられないものに行き着く。この章では、まずシローの定理によって、群の位数だけから正規部分群を見つけ出す。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/05-structure.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #dode-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #sylow .slide {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #sylow .slide input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #sylow-table table { margin: 0.6rem auto; }
+  #sylow-table .one { color: var(--thm); font-weight: 700; }
+  #a5-buttons button[aria-pressed="true"] {
+    background: var(--def-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 位数だけで、どこまで分かるか</a></li>
+  <li><a href="#history">2 歴史: 数万ページの証明</a></li>
+  <li><a href="#sylow-thm">3 シローの定理</a></li>
+  <li><a href="#simple">4 単純群と $A_5$</a></li>
+  <li><a href="#series">5 組成列: 群の素因数分解</a></li>
+  <li><a href="#solvable">6 可解群</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 5 章</p>
+  <h1>群の構造</h1>
+  <p class="subtitle">分けられるところまで分けて、残ったものを見る</p>
+  <p class="lead">
+    整数は素数の積に分かれる。群も、正規部分群と商群に分けていくと、いつか、もう分けられないものに行き着く。この章では、まずシローの定理によって、群の位数だけから正規部分群を見つけ出す。次に、これ以上分けられない群のうち、可換でない最小のもの、$A_5$ に出会う。群がどんな部品からできているかという違いが、方程式が解けるかどうかの違いにつながっていく。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>シローの定理を使って、シロー部分群の個数の候補を絞り込める</li>
+      <li>位数だけから、群が単純でないことや巡回群であることを示せる</li>
+      <li>$A_5$ が単純群であることを、共役類の大きさから証明できる</li>
+      <li>有限群の組成列を作り、組成因子を求められる</li>
+      <li>群が可解かどうかを判定し、$S_n$（$n \ge 5$）が可解でない理由を説明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 位数だけで、どこまで分かるか</h2>
+
+<p>位数 $n$ の群は、同型なものを 1 つと数えると、何種類あるだろうか。次のようになることが知られている。</p>
+
+<div class="scroll">
+<table>
+  <tbody>
+    <tr><th>位数</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td></tr>
+    <tr><th>種類</th><td>1</td><td>1</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>5</td><td>2</td><td>2</td><td>1</td><td>5</td><td>1</td><td>2</td><td>1</td><td>14</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  素数の位数では、1 種類しかない（定理 2.8）。位数 16 では 14 種類もある。種類の数は、位数の大きさよりも、素因数分解の形に左右されている。とくに、位数 15 が 1 種類しかないのは目を引く。15 は素数ではないのに、位数 15 の群は巡回群しかない。$15 = 3 \cdot 5$ という分解の何が、ほかの可能性を消してしまうのだろうか。</p>
+<p>
+  コーシーの定理により、位数 15 の群には、位数 3 の部分群と位数 5 の部分群がある。もし、それぞれが 1 つずつしかなければ、どちらも正規部分群になり、群は 2 つの直積に分かれる。次の図は、この章で証明するシローの定理によって、部分群の個数の候補を絞り込むものである。</p>
+
+<div class="widget" id="sylow">
+  <p class="widget-title"><span class="tag">図 5.1 操作できます</span>位数から、部分群の個数を絞り込む</p>
+  <p class="note">位数を $n = p^am$（$m$ は $p$ で割り切れない）と書くとき、位数 $p^a$ の部分群の個数 $n_p$ は、$m$ の約数で、$p$ で割ると 1 余る。候補が 1 だけなら、その部分群は正規である。</p>
+  <div class="row">
+    <label class="slide">位数 n <input type="range" id="sylow-n" min="2" max="120" value="15"><b id="sylow-nv">15</b></label>
+  </div>
+  <div class="scroll" id="sylow-table"></div>
+  <p class="verdict" id="sylow-verdict" role="status"></p>
+</div>
+
+<p>
+  ほとんどの位数で、正規部分群が自動的に見つかる。見つからない位数は少なく、60 はその 1 つである。<strong>位数 60 には、本当に、正規部分群で分けられない群があるのだろうか。</strong></p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 数万ページの証明</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1832 年ごろ</time>
+    ガロアが、5 個以上の文字の交代群が、正規部分群で分けられないことを見いだす。可換でないこのような群のうち、最小のものの位数が 60 であることも知っていた。</li>
+  <li>
+    <time>1872 年</time>
+    シローが、10 ページほどの論文で、位数が素数の累乗である部分群についての定理を証明する。</li>
+  <li>
+    <time>1889 年</time>
+    ヘルダーが、群を分けていった最後の部品が、分け方によらず同じになることを、一般の群について示す。置換の群については、ジョルダンが 1870 年ごろまでに扱っていた。</li>
+  <li>
+    <time>1904 年</time>
+    バーンサイドが、位数の素因数が 2 種類以下の群は可解であることを、群の表現の理論を使って証明する。</li>
+  <li>
+    <time>1963 年</time>
+    ファイトとトンプソンが、位数が奇数の群はすべて可解であることを証明する。論文は 255 ページあり、雑誌の 1 つの号をまるごと占めた。</li>
+  <li>
+    <time>1983 年、2004 年</time>
+    有限単純群の分類が完成したと発表される。しかし、1 つの場合が抜けており、アッシュバッハーとスミスの 1221 ページの証明によって、2004 年に埋められた。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>町の学校の教師</p>
+  <p>
+    シローは 1832 年、ノルウェーに生まれた。1858 年から 1898 年までの 40 年間、フレデリクスハル（いまのハルデン）という町の学校で教えていた。1862 年には、首都の大学で代講を務め、アーベルとガロアの方程式論を講義している。1872 年の論文は、この教師生活のなかで書かれた。</p>
+  <p>
+    1873 年から 1881 年にかけて、シローは、同じノルウェーの数学者リーとともに、アーベルの全集を編集した。リーの働きかけで、シローのための特別な教授職が大学に作られたのは、シローが 65 歳のときである。</p>
+  <p>
+    有限単純群の分類は、およそ 100 人の数学者が、数百の論文、合わせて数万ページを費やした、20 世紀の数学の一大事業だった。その出発点には、いつもシローの定理がある。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="sylow-thm"><span class="sec-no">3</span>シローの定理</h2>
+
+<p>前の章では、$\mathbb{Z}/p\mathbb{Z}$ の作用で「動かない点」の個数を調べて、コーシーの定理を証明した。同じ考え方を、一般の形にしておく。</p>
+
+<div class="box thm" id="thm-fixed">
+  <p class="box-title"><span class="box-kind">補題 5.1</span>動かない点の個数</p>
+  <p>$p$ を素数とし、位数が $p$ の累乗の群 $P$ が、有限集合 $X$ に作用しているとする。$P$ のどの要素でも動かない $X$ の要素の個数を $f$ とすると、$|X| \equiv f \pmod p$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$X$ は軌道に分かれる。軌道の大きさは $|P|$ の約数なので、1 か、$p$ の倍数である。大きさ 1 の軌道は、動かない要素そのものである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box def" id="def-sylow">
+  <p class="box-title"><span class="box-kind">定義 5.2</span>シロー部分群</p>
+  <p>有限群 $G$ の位数を $|G| = p^am$（$p$ は素数、$a \ge 1$、$m$ は $p$ で割り切れない）とする。位数がちょうど $p^a$ の部分群を、$G$ の<span class="term">シロー $p$ 部分群</span>という。その個数を $n_p$ と書く。</p>
+</div>
+
+<div class="box thm" id="thm-sylow">
+  <p class="box-title"><span class="box-kind">定理 5.3</span>シローの定理</p>
+  <p>$|G| = p^am$ を上のとおりとする。</p>
+  <ul>
+    <li>(1) シロー $p$ 部分群は、少なくとも 1 つある。</li>
+    <li>(2) 位数が $p$ の累乗の部分群は、あるシロー $p$ 部分群に含まれる。また、シロー $p$ 部分群は、すべて互いに共役である。</li>
+    <li>(3) $n_p$ は $m$ の約数で、$n_p \equiv 1 \pmod p$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は、類等式を使って、位数についての帰納法で示す。(2) は、部分群を剰余類の集合に、(3) は、シロー部分群の集合に作用させて、動かない点を数える。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $|G|$ についての強い帰納法で示す。位数が $p$ で割り切れる、$|G|$ より小さい群では成り立つと仮定する。類等式（定理 4.14）を考える。</p>
+  $$|G| = |Z(G)| + \sum_{i=1}^{r}[G : C_G(x_i)]$$
+  <p>
+    $[G : C_G(x_i)]$ が $p$ で割り切れない $i$ があるとき、$C_G(x_i)$ の位数は $p^a$ で割り切れ、$|G|$ より小さい。帰納法の仮定により、$C_G(x_i)$ は位数 $p^a$ の部分群をもち、これは $G$ の部分群でもある。</p>
+  <p>
+    すべての $[G : C_G(x_i)]$ が $p$ で割り切れるとき、$|Z(G)|$ も $p$ で割り切れる。コーシーの定理により、$Z(G)$ は位数 $p$ の要素 $z$ をもつ。$N = \langle z \rangle$ とおくと、$z$ はすべての要素と交換できるので、$N$ は $G$ の正規部分群である。$|G/N| = p^{a-1}m$ である。$a = 1$ なら、$N$ がシロー $p$ 部分群である。$a \ge 2$ なら、帰納法の仮定により、$G/N$ は位数 $p^{a-1}$ の部分群をもつ。定理 3.13 により、これは $N$ を含む部分群 $P$ によって $P/N$ と表せ、$|P| = p^{a-1} \cdot p = p^a$ である。</p>
+  <p>
+    (2) $P$ をシロー $p$ 部分群、$Q$ を位数が $p$ の累乗の部分群とする。$Q$ を、左からの掛け算で $G/P$ に作用させる。$|G/P| = m$ は $p$ で割り切れないので、補題 5.1 により、動かない剰余類 $gP$ がある。すべての $q \in Q$ について $qgP = gP$、つまり $g^{-1}qg \in P$ なので、$Q \subset gPg^{-1}$ である。$gPg^{-1}$ の位数は $|P|$ に等しいので、これもシロー $p$ 部分群である。$Q$ 自身がシロー $p$ 部分群なら、位数を比べて $Q = gPg^{-1}$ である。</p>
+  <p>
+    (3) シロー $p$ 部分群の全体を $X$ とし、$G$ を $g \cdot Q = gQg^{-1}$ で $X$ に作用させる。(2) により、$X$ は 1 つの軌道である。$P \in X$ の固定群 $N_G(P) = \{g \in G \mid gPg^{-1} = P\}$ は $P$ を含む。よって、$n_p = [G : N_G(P)]$ は、$[G : P] = [G : N_G(P)][N_G(P) : P] = m$ の約数である。</p>
+  <p>
+    次に、作用を $P$ に制限する。$Q \in X$ が $P$ で動かないとすると、$P \subset N_G(Q)$ である。$P$ と $Q$ は、どちらも $N_G(Q)$ のシロー $p$ 部分群なので、(2) を $N_G(Q)$ に使うと、$N_G(Q)$ の中で共役である。ところが、$Q$ は $N_G(Q)$ の正規部分群なので、$Q$ と共役なのは $Q$ だけである。よって $Q = P$ である。動かない要素は $P$ の 1 つだけなので、補題 5.1 により、$n_p \equiv 1 \pmod p$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>(2) から、いちばんよく使う結論が得られる。<strong>$n_p = 1$ であることと、シロー $p$ 部分群が正規部分群であることは、同値である。</strong></p>
+
+<div class="box ex" id="ex-s4">
+  <p class="box-title"><span class="box-kind">例 5.4</span>$S_4$ と $A_4$ のシロー部分群</p>
+  <p>
+    $|S_4| = 24 = 2^3 \cdot 3$ である。$n_3$ は 8 の約数で、3 で割ると 1 余るので、1 か 4 である。長さ 3 の巡回置換は 8 個あり、位数 3 の部分群は 2 個ずつ含むので、$n_3 = 4$ である。$n_2$ は 3 の約数なので、1 か 3 である。正方形の 4 つの頂点に 1, 2, 3, 4 を並べる方法は、見分けのつくものが 3 通りあり、それぞれの対称性の群が、$D_4$ と同型な位数 8 の部分群を与える。よって $n_2 = 3$ である。</p>
+  <p>
+    $|A_4| = 12 = 2^2 \cdot 3$ では、$n_3 = 4$ である。この 4 つの部分群で、位数 3 の要素が 8 個使われ、残りは 4 個しかない。よって、位数 4 の部分群は 1 つだけで、それは次の正規部分群である。</p>
+  $$V = \{e, (1\ 2)(3\ 4), (1\ 3)(2\ 4), (1\ 4)(2\ 3)\}$$
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 190" width="600" role="img" aria-label="正方形の頂点に 1 から 4 を置く 3 通りの方法"><rect class="panel" x="1" y="1" width="598" height="188" stroke-width="1"/><polygon class="c1" stroke-width="2.4" style="fill:var(--shade)" points="62,38 62,134 158,134 158,38"/><circle class="c1" cx="62" cy="38" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="62" y="44" font-size="16" font-weight="700" text-anchor="middle">1</text><circle class="c1" cx="62" cy="134" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="62" y="140" font-size="16" font-weight="700" text-anchor="middle">2</text><circle class="c1" cx="158" cy="134" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="158" y="140" font-size="16" font-weight="700" text-anchor="middle">3</text><circle class="c1" cx="158" cy="38" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="158" y="44" font-size="16" font-weight="700" text-anchor="middle">4</text><text x="110" y="172" font-size="14" text-anchor="middle">対角線は 1–3 と 2–4</text><polygon class="c1" stroke-width="2.4" style="fill:var(--shade)" points="252,38 252,134 348,134 348,38"/><circle class="c1" cx="252" cy="38" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="252" y="44" font-size="16" font-weight="700" text-anchor="middle">1</text><circle class="c1" cx="252" cy="134" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="252" y="140" font-size="16" font-weight="700" text-anchor="middle">2</text><circle class="c1" cx="348" cy="134" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="348" y="140" font-size="16" font-weight="700" text-anchor="middle">4</text><circle class="c1" cx="348" cy="38" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="348" y="44" font-size="16" font-weight="700" text-anchor="middle">3</text><text x="300" y="172" font-size="14" text-anchor="middle">対角線は 1–4 と 2–3</text><polygon class="c1" stroke-width="2.4" style="fill:var(--shade)" points="442,38 442,134 538,134 538,38"/><circle class="c1" cx="442" cy="38" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="442" y="44" font-size="16" font-weight="700" text-anchor="middle">1</text><circle class="c1" cx="442" cy="134" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="442" y="140" font-size="16" font-weight="700" text-anchor="middle">3</text><circle class="c1" cx="538" cy="134" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="538" y="140" font-size="16" font-weight="700" text-anchor="middle">2</text><circle class="c1" cx="538" cy="38" r="14" stroke-width="2" style="fill:var(--surface)"/><text x="538" y="44" font-size="16" font-weight="700" text-anchor="middle">4</text><text x="490" y="172" font-size="14" text-anchor="middle">対角線は 1–2 と 3–4</text></svg></div>
+  <figcaption>
+    <b>図 5.2</b>$S_4$ の 3 つのシロー 2 部分群は、4 つの文字を正方形に並べる 3 通りの方法に対応する。文字を付け替えると、互いに移り合う。これが、共役であることの意味である。</figcaption>
+</figure>
+
+<p>最初の問いに答えよう。</p>
+
+<div class="box thm" id="thm-pq">
+  <p class="box-title"><span class="box-kind">定理 5.5</span>位数 $pq$ の群</p>
+  <p>$p \lt q$ を素数とし、$q \not\equiv 1 \pmod p$ とする。位数 $pq$ の群は、巡回群である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$n_q$ は $p$ の約数なので、1 か $p$ である。$1 \lt p \lt q$ なので、$p \equiv 1 \pmod q$ ではない。よって $n_q = 1$ である。$n_p$ は 1 か $q$ だが、仮定により $q \not\equiv 1 \pmod p$ なので、$n_p = 1$ である。よって、シロー $p$ 部分群 $P$ とシロー $q$ 部分群 $Q$ は、どちらも正規である。$|P| = p$ と $|Q| = q$ の最大公約数は 1 なので、$P \cap Q = \{e\}$ であり、$|PQ| = pq$ である（第 3 章の問 7）。定理 3.17 と定理 3.16 により、$G \cong P \times Q \cong \mathbb{Z}/p\mathbb{Z} \times \mathbb{Z}/q\mathbb{Z} \cong \mathbb{Z}/pq\mathbb{Z}$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $15 = 3 \cdot 5$ では、$5 \equiv 2 \pmod 3$ なので、条件が成り立つ。33 や 35 も同じである。$q \equiv 1 \pmod p$ の場合は、$6 = 2 \cdot 3$ のように、可換でない群 $S_3$ が現れることがある。</p>
+
+<!-- ================================================================ -->
+<h2 id="simple"><span class="sec-no">4</span>単純群と $A_5$</h2>
+
+<div class="box def" id="def-simple">
+  <p class="box-title"><span class="box-kind">定義 5.6</span>単純群</p>
+  <p>$\{e\}$ でない群 $G$ の正規部分群が、$\{e\}$ と $G$ だけであるとき、$G$ を<span class="term">単純群</span>という。</p>
+</div>
+
+<p>
+  単純群は、商群を作っても小さくできない。整数でいえば素数にあたる。「単純」は「簡単」という意味ではない。可換な単純群は、素数位数の巡回群だけである（問 4）。可換でない単純群は、あるのだろうか。</p>
+
+<div class="box ex" id="ex-notsimple">
+  <p class="box-title"><span class="box-kind">例 5.7</span>単純でないことを、位数から示す</p>
+  <p>
+    位数 20 の群では、$n_5$ は 4 の約数で、5 で割ると 1 余るので、$n_5 = 1$ である。よって、位数 5 の正規部分群があり、単純でない。</p>
+  <p>
+    位数 12 の群では、$n_3$ は 1 か 4、$n_2$ は 1 か 3 で、これだけでは決まらない。$n_3 = 4$ なら、位数 3 の部分群 4 つは $e$ だけを共有するので、位数 3 の要素が 8 個ある。残りの要素は 4 個なので、位数 4 の部分群は 1 つしかなく、$n_2 = 1$ である。どちらの場合も、正規なシロー部分群があり、単純でない。</p>
+</div>
+
+<p>このように調べていくと、60 より小さい位数には、可換でない単純群がないことが分かる。そして、60 で初めて現れる。</p>
+
+<div class="box thm" id="thm-a5">
+  <p class="box-title"><span class="box-kind">定理 5.8</span>$A_5$ は単純群である</p>
+  <p>$A_5$ の共役類の大きさは、1, 12, 12, 15, 20 である。したがって、$A_5$ は単純群である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 正規部分群は、いくつかの共役類を合わせたもので、位数は 60 の約数である。共役類の大きさを足しても、60 の約数にならないことを確かめる。</p>
+  <p>
+    <span class="proof-head">証明</span>$A_5$ の要素は、輪の長さで分けると、$e$ が 1 個、長さ 3 の巡回置換が 20 個、互換 2 つの積が 15 個、長さ 5 の巡回置換が 24 個である。$S_5$ では、同じ形のものはすべて共役である（定理 4.13）。$A_5$ の中での共役類の大きさを、中心化群の位数から求める。</p>
+  <ul>
+    <li>$(1\ 2\ 3)$ の $S_5$ での中心化群の位数は $120 \div 20 = 6$ である。奇置換 $(4\ 5)$ を含むので、そのうちの偶置換は半分の 3 個である（問 5）。$A_5$ での共役類の大きさは $60 \div 3 = 20$ となり、1 つの共役類のままである。</li>
+    <li>$(1\ 2)(3\ 4)$ の中心化群の位数は $120 \div 15 = 8$ である。奇置換 $(1\ 2)$ を含むので、偶置換は 4 個で、共役類の大きさは $60 \div 4 = 15$ である。</li>
+    <li>$(1\ 2\ 3\ 4\ 5)$ の中心化群の位数は $120 \div 24 = 5$ なので、$\langle (1\ 2\ 3\ 4\ 5) \rangle$ に等しく、すべて偶置換である。共役類の大きさは $60 \div 5 = 12$ で、24 個は 2 つの共役類に分かれる。</li>
+  </ul>
+  <p>
+    $N$ を $A_5$ の正規部分群とする。$N$ は、$\{e\}$ と、ほかのいくつかの共役類を合わせたものである。よって、$|N|$ は、1 に、12, 12, 15, 20 のうちのいくつかを足したものである。その値は次のどれかである。</p>
+  $$1, 13, 16, 21, 25, 28, 33, 36, 40, 45, 48, 60$$
+  <p>このうち 60 の約数は、1 と 60 だけである。よって、$N = \{e\}$ か $N = A_5$ である。<span class="qed">∎</span></p>
+</div>
+
+<div class="widget" id="a5">
+  <p class="widget-title"><span class="tag">図 5.3 操作できます</span>共役類を集めて、正規部分群を作れるか</p>
+  <p class="note">$\{e\}$ はいつも入っている。共役類を選んで、合計が位数の約数になる組み合わせを探す。$A_4$ と比べてみよう。</p>
+  <div class="row">
+    <label for="a5-g">群</label>
+    <select id="a5-g">
+      <option value="5">A₅（位数 60）</option>
+      <option value="4">A₄（位数 12）</option>
+    </select>
+  </div>
+  <div class="row" id="a5-buttons" role="group" aria-label="集める共役類"></div>
+  <p class="verdict" id="a5-verdict" role="status"></p>
+</div>
+
+<p>$A_4$ では、$1 + 3 = 4$ が 12 の約数になり、実際に正規部分群 $V$ がある。$A_5$ には、そのような抜け道がない。同じことは、もっと大きな交代群でも成り立つ。</p>
+
+<div class="box thm" id="thm-an">
+  <p class="box-title"><span class="box-kind">定理 5.9</span>交代群の単純性</p>
+  <p>$n \ge 5$ なら、$A_n$ は単純群である。</p>
+</div>
+
+<p>証明は、$A_5$ から始める帰納法で、問 10 で行う。</p>
+
+<h3>正十二面体の回転の群</h3>
+
+<p>前の章で予告したとおり、位数 60 の単純群 $A_5$ は、正十二面体の回転の群として、目に見える形で現れる。</p>
+
+<div class="widget" id="dode">
+  <p class="widget-title"><span class="tag">図 5.4 操作できます</span>正十二面体の中の 5 つの立方体</p>
+  <p class="note">正十二面体の 20 個の頂点から 8 個を選んで、立方体を作れる。立方体の 12 本の辺は、12 個の五角形の面に 1 本ずつ、対角線として乗っている。</p>
+  <div class="row">
+    <label for="dode-k">立方体</label>
+    <select id="dode-k">
+      <option value="0">1 番目</option>
+      <option value="1">2 番目</option>
+      <option value="2">3 番目</option>
+      <option value="3">4 番目</option>
+      <option value="4">5 番目</option>
+      <option value="5">5 つとも</option>
+    </select>
+  </div>
+  <svg id="dode-svg" viewBox="0 0 600 320" role="img" aria-label="正十二面体と、その頂点でできる立方体"></svg>
+</div>
+
+<div class="box thm" id="thm-dode">
+  <p class="box-title"><span class="box-kind">定理 5.10</span>正十二面体の回転の群</p>
+  <p>正十二面体（正二十面体）の回転の群は、$A_5$ と同型である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 5 つの立方体の集合に作用させて、$S_5$ への準同型写像を作る。核が $\{e\}$ であることは、回転の種類ごとの個数から分かる。</p>
+  <p>
+    <span class="proof-head">証明</span>$\phi = \frac{1 + \sqrt{5}}{2}$ とする。$(\pm 1, \pm 1, \pm 1)$ の 8 点と、$\left(0, \pm\frac{1}{\phi}, \pm\phi\right)$ の座標を巡回的に入れ替えた 12 点は、正十二面体の 20 個の頂点になる。前の 8 点は、立方体 $Q$ の頂点である。</p>
+  <p>
+    正十二面体の回転の群を $G$ とする。$|G| = 20 \cdot 3 = 60$ である。$Q$ を $Q$ 自身に移す $G$ の要素の全体を $H$ とする。座標の巡回的な入れ替えと、2 つの座標の符号を同時に変えることは、どちらも回転で、20 個の頂点の集合を保つ。これらは $Q$ も保ち、組み合わせると 12 個の回転になる。よって $|H| \ge 12$ である。一方、$H$ は、位数 60 の $G$ の部分群であり、位数 24 の立方体の回転の群の部分群でもあるので、$|H|$ は 60 と 24 の最大公約数 12 の約数である。したがって、$|H| = 12$ である。$Q$ を $G$ で動かしてできる立方体は、定理 4.7 により、$60 \div 12 = 5$ 個ある。$G$ はこの 5 個に作用し、準同型写像 $\rho : G \to S_5$ が定まる。</p>
+  <p>
+    $K = \operatorname{Ker}\rho$ とする。$K \subset H$ なので、$|K| \le 12$ である。$K \ne \{e\}$ と仮定し、$e$ でない $g \in K$ をとる。$K$ は正規なので、$g$ と共役な要素もすべて $K$ に属する。$|K|$ は 12 の約数なので、$g$ の位数は 5 ではない。正十二面体の $e$ 以外の回転は、面の中心を通る軸の位数 5 の回転、頂点を通る軸の ±120° の回転、辺の中点を通る軸の 180° の回転のどれかである。$g$ が ±120° の回転なら、20 個の頂点は $G$ で移り合うので、それぞれの頂点のまわりの同じ向きの回転、20 個がすべて $g$ と共役である。$g$ が 180° の回転なら、30 本の辺は $G$ で移り合うので、15 本の軸の回転がすべて $g$ と共役である。どちらも $|K| \le 12$ に矛盾する。よって、$K = \{e\}$ で、$\rho$ は単射である。</p>
+  <p>
+    $\rho(G)$ は、$S_5$ の位数 60 の部分群、つまり指数 2 の部分群である。第 2 章の問 6 により、$S_5$ の要素の 2 乗はすべて $\rho(G)$ に属する。位数 3 や 5 の要素 $a$ は、$a = (a^2)^2$ や $a = (a^3)^2$ と書けるので、$\rho(G)$ に属する。これらは偶置換で、20 個と 24 個ある。よって、$\rho(G) \cap A_5$ の位数は 45 以上で、60 の約数なので、60 である。したがって、$\rho(G) = A_5$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="series"><span class="sec-no">5</span>組成列: 群の素因数分解</h2>
+
+<p>有限群 $G$ が単純でなければ、正規部分群 $N$ と商群 $G/N$ に分けられる。どちらも $G$ より小さい。これを繰り返すと、単純群に行き着く。</p>
+
+<div class="box def" id="def-series">
+  <p class="box-title"><span class="box-kind">定義 5.11</span>組成列</p>
+  <p>群 $G$ の部分群の列</p>
+  $$G = G_0 \supset G_1 \supset \dots \supset G_r = \{e\}$$
+  <p>で、$G_{i+1}$ が $G_i$ の正規部分群であり、$G_i/G_{i+1}$ がどれも単純群であるものを、$G$ の<span class="term">組成列</span>という。$G_0/G_1, \dots, G_{r-1}/G_r$ を<span class="term">組成因子</span>という。</p>
+</div>
+
+<p>
+  $G_{i+1}$ は $G_i$ の中で正規であればよく、$G$ の中で正規である必要はない。有限群には、いつも組成列がある。$G \ne \{e\}$ なら、$G$ と異なる正規部分群のうち、位数が最大のものを $G_1$ とする。定理 3.13 により、$G/G_1$ は単純である。$G_1$ に同じことを繰り返せばよい。</p>
+
+<div class="box ex" id="ex-series">
+  <p class="box-title"><span class="box-kind">例 5.12</span>組成列の例</p>
+  <ul>
+    <li>$\mathbb{Z}/12\mathbb{Z} \supset \langle [2] \rangle \supset \langle [4] \rangle \supset \{[0]\}$ は組成列で、組成因子の位数は順に 2, 2, 3 である。$\mathbb{Z}/12\mathbb{Z} \supset \langle [3] \rangle \supset \langle [6] \rangle \supset \{[0]\}$ なら、3, 2, 2 となる。順序は違うが、中身は同じで、$12 = 2 \cdot 2 \cdot 3$ という素因数分解になっている。</li>
+    <li>$S_4 \supset A_4 \supset V \supset \langle (1\ 2)(3\ 4) \rangle \supset \{e\}$ は組成列で、組成因子の位数は 2, 3, 2, 2 である。</li>
+    <li>$S_5 \supset A_5 \supset \{e\}$ は組成列で、組成因子は $\mathbb{Z}/2\mathbb{Z}$ と $A_5$ である。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-jh">
+  <p class="box-title"><span class="box-kind">定理 5.13</span>ジョルダン・ヘルダーの定理</p>
+  <p>有限群 $G$ の 2 つの組成列は、長さが等しく、組成因子は、順序を除いて互いに同型である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 位数についての帰納法で示す。1 段目の $H$ と $K$ が違うとき、$H \cap K$ を通る 2 つの組成列を仲立ちにする。</p>
+  <p>
+    <span class="proof-head">証明</span>$|G|$ についての強い帰納法で示す。$|G| = 1$ なら明らかである。2 つの組成列の 1 段目を、$G \supset H \supset \cdots$ と $G \supset K \supset \cdots$ とする。$H = K$ なら、$H$ に帰納法の仮定を使えばよい。</p>
+  <p>
+    $H \ne K$ とする。$HK$ は $G$ の正規部分群で、$H$ と $K$ を含む。$G/H$ は単純なので、$H$ を含む $G$ の正規部分群は $H$ と $G$ だけである。$HK = H$ なら $K \subset H \subsetneq G$ だが、$K$ についても同じことがいえるので $H = K$ となり、矛盾する。よって $HK = G$ である。$L = H \cap K$ とおくと、定理 3.14 により、次が成り立つ。</p>
+  $$H/L \cong G/K, \qquad K/L \cong G/H$$
+  <p>
+    $L$ の組成列を 1 つとる。$H \supset L \supset \cdots$ と $K \supset L \supset \cdots$ は、いま見た同型により、$H$ と $K$ の組成列である。帰納法の仮定を $H$ と $K$ に使うと、初めの組成列の組成因子は、$G/H$, $H/L$ と $L$ の組成因子であり、もう一方は、$G/K$, $K/L$ と $L$ の組成因子である。$H/L \cong G/K$, $K/L \cong G/H$ なので、2 つは順序を除いて一致する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  有限群を理解する問題は、こうして 2 つに分かれる。部品である単純群をすべて見つけることと、部品の組み立て方を調べることである。1 つ目は、歴史の節で述べた分類によって解決した。有限単純群は、素数位数の巡回群、交代群 $A_n$（$n \ge 5$）、リー型の群とよばれる、行列の群などから作られる 16 の系列、そして、どの系列にも入らない 26 個の群に限られる。26 個のうち最大の「モンスター」の位数は、約 $8 \times 10^{53}$ である。2 つ目の組み立て方の問題は、いまも一般には解けていない。</p>
+
+<!-- ================================================================ -->
+<h2 id="solvable"><span class="sec-no">6</span>可解群</h2>
+
+<p>部品がどれも可換である群は、とくに扱いやすい。名前は、方程式が「解ける」ことに由来する。</p>
+
+<div class="box def" id="def-solvable">
+  <p class="box-title"><span class="box-kind">定義 5.14</span>可解群</p>
+  <p>群 $G$ の部分群の列 $G = G_0 \supset G_1 \supset \dots \supset G_r = \{e\}$ で、$G_{i+1}$ が $G_i$ の正規部分群であり、$G_i/G_{i+1}$ がどれも可換であるものがあるとき、$G$ を<span class="term">可解群</span>という。</p>
+</div>
+
+<div class="box ex" id="ex-solvable">
+  <p class="box-title"><span class="box-kind">例 5.15</span>可解群の例</p>
+  <ul>
+    <li>可換群は、$G \supset \{e\}$ という列により、可解である。</li>
+    <li>$D_n$ は、$D_n \supset \langle r \rangle \supset \{e\}$ により、可解である。商群の位数は 2 で、$\langle r \rangle$ は巡回群である。$S_3 \cong D_3$ も可解である。</li>
+    <li>$S_4$ は、$S_4 \supset A_4 \supset V \supset \{e\}$ により、可解である。商群の位数は 2 と 3 で、$V$ は可換である。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-solvable">
+  <p class="box-title"><span class="box-kind">定理 5.16</span>可解群の性質</p>
+  <p>$G$ を群、$H$ を部分群、$N$ を正規部分群とする。</p>
+  <ul>
+    <li>(1) $G$ が可解なら、$H$ も $G/N$ も可解である。</li>
+    <li>(2) $N$ と $G/N$ が可解なら、$G$ も可解である。</li>
+    <li>(3) $G$ が有限な可解群なら、定義 5.14 の列を、$G_i/G_{i+1}$ がどれも素数位数の巡回群になるようにとれる。つまり、組成因子はすべて素数位数の巡回群である。</li>
+    <li>(4) 位数が素数の累乗の群は、可解である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $G = G_0 \supset \dots \supset G_r = \{e\}$ を定義の列とする。$H_i = H \cap G_i$ とする。$H_i \to G_i/G_{i+1}$, $h \mapsto hG_{i+1}$ は準同型写像で、核は $H_{i+1}$ である。よって、$H_{i+1}$ は $H_i$ の正規部分群で、$H_i/H_{i+1}$ は、可換群 $G_i/G_{i+1}$ の部分群と同型なので、可換である。</p>
+  <p>
+    $\pi : G \to G/N$ を射影とする。$\pi(G_{i+1})$ は $\pi(G_i)$ の正規部分群である。$G_i/G_{i+1}$ は可換なので、$a, b \in G_i$ なら $aba^{-1}b^{-1} \in G_{i+1}$ である。これを $\pi$ で移すと、$\pi(G_i)/\pi(G_{i+1})$ も可換であることが分かる。</p>
+  <p>
+    (2) $G/N$ の列は、定理 3.13 により、$N$ を含む部分群の列 $G = G_0 \supset \dots \supset G_s = N$ で、$G_i/N$ の形に書ける。$(G_i/N)/(G_{i+1}/N) \cong G_i/G_{i+1}$ なので、商群はどれも可換である。この後に $N$ の列をつなげばよい。</p>
+  <p>
+    (3) 有限な可換群 $A \ne \{e\}$ には、商群が素数位数になる列がある。実際、コーシーの定理により、素数位数の部分群 $B$ がとれる。$A/B$ の位数は小さいので、帰納法により、$A/B$ にはそのような列があり、(2) と同じようにして $A$ の列ができる。定義の列の $G_i/G_{i+1}$ に、この列をとり、定理 3.13 で $G_i$ と $G_{i+1}$ の間に部分群をはさめばよい。</p>
+  <p>
+    (4) 位数についての帰納法で示す。$|G| = p^k$（$k \ge 1$）なら、定理 4.15 により $Z(G) \ne \{e\}$ である。$Z(G)$ は可換なので可解で、$G/Z(G)$ は位数が $p$ の累乗で、$|G|$ より小さいので可解である。(2) により、$G$ は可解である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-sn-unsolvable">
+  <p class="box-title"><span class="box-kind">定理 5.17</span>$S_n$ が可解であるための条件</p>
+  <p>$n \le 4$ なら、$S_n$ は可解である。$n \ge 5$ なら、$S_n$ は可解でない。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$n \le 4$ のとき、$S_n$ は $S_4$ の部分群と同型なので、例 5.15 と定理 5.16 (1) により可解である。$n \ge 5$ のとき、$S_n$ は $A_5$ と同型な部分群をもつ。$A_5$ が可解なら、商群が可換になる、$A_5$ と異なる正規部分群がある。$A_5$ は単純なので、それは $\{e\}$ しかなく、$A_5$ が可換になってしまう。$(1\ 2\ 3)(3\ 4\ 5) \ne (3\ 4\ 5)(1\ 2\ 3)$ なので、これは矛盾である。よって、$A_5$ は可解でなく、定理 5.16 (1) により、$S_n$ も可解でない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 640 330" width="640" role="img" aria-label="S4 は小さな可換群の積み重ねに、S5 は位数 2 の群と A5 に分かれる"><rect class="panel" x="1" y="1" width="638" height="328" stroke-width="1"/><text x="130" y="30" font-size="16" text-anchor="middle" font-weight="700">S₄</text><rect class="c1" x="70" y="44.0" width="120" height="42.0" rx="5" stroke-width="1.8" style="fill:var(--shade)"/><text x="130" y="70.0" font-size="15" text-anchor="middle">ℤ/2ℤ</text><text class="muted" x="62" y="50.0" font-size="14" text-anchor="end">S₄</text><rect class="c1" x="70" y="89.0" width="120" height="63.1" rx="5" stroke-width="1.8" style="fill:var(--shade)"/><text x="130" y="125.5" font-size="15" text-anchor="middle">ℤ/3ℤ</text><text class="muted" x="62" y="95.0" font-size="14" text-anchor="end">A₄</text><rect class="c1" x="70" y="155.1" width="120" height="42.0" rx="5" stroke-width="1.8" style="fill:var(--shade)"/><text x="130" y="181.1" font-size="15" text-anchor="middle">ℤ/2ℤ</text><text class="muted" x="62" y="161.1" font-size="14" text-anchor="end">V</text><rect class="c1" x="70" y="200.1" width="120" height="42.0" rx="5" stroke-width="1.8" style="fill:var(--shade)"/><text x="130" y="226.1" font-size="15" text-anchor="middle">ℤ/2ℤ</text><text class="muted" x="62" y="206.1" font-size="14" text-anchor="end">位数 2</text><text class="muted" x="62" y="249.1" font-size="14" text-anchor="end">{e}</text><text x="345" y="30" font-size="16" text-anchor="middle" font-weight="700">S₅</text><rect class="c1" x="285" y="44.0" width="120" height="42.0" rx="5" stroke-width="1.8" style="fill:var(--shade)"/><text x="345" y="70.0" font-size="15" text-anchor="middle">ℤ/2ℤ</text><text class="muted" x="277" y="50.0" font-size="14" text-anchor="end">S₅</text><rect class="c2" x="285" y="89.0" width="120" height="218.6" rx="5" stroke-width="1.8" style="fill:var(--shade-2)"/><text x="345" y="203.3" font-size="15" text-anchor="middle">A₅（単純）</text><text class="muted" x="277" y="95.0" font-size="14" text-anchor="end">A₅</text><text class="muted" x="277" y="314.6" font-size="14" text-anchor="end">{e}</text><text x="545" y="30" font-size="16" text-anchor="middle" font-weight="700">ℤ/24ℤ</text><rect class="c1" x="485" y="44.0" width="120" height="42.0" rx="5" stroke-width="1.8" style="fill:var(--shade)"/><text x="545" y="70.0" font-size="15" text-anchor="middle">ℤ/2ℤ</text><text class="muted" x="477" y="50.0" font-size="14" text-anchor="end">ℤ/24ℤ</text><rect class="c1" x="485" y="89.0" width="120" height="63.1" rx="5" stroke-width="1.8" style="fill:var(--shade)"/><text x="545" y="125.5" font-size="15" text-anchor="middle">ℤ/3ℤ</text><text class="muted" x="477" y="95.0" font-size="14" text-anchor="end">⟨[2]⟩</text><rect class="c1" x="485" y="155.1" width="120" height="42.0" rx="5" stroke-width="1.8" style="fill:var(--shade)"/><text x="545" y="181.1" font-size="15" text-anchor="middle">ℤ/2ℤ</text><text class="muted" x="477" y="161.1" font-size="14" text-anchor="end">⟨[6]⟩</text><rect class="c1" x="485" y="200.1" width="120" height="42.0" rx="5" stroke-width="1.8" style="fill:var(--shade)"/><text x="545" y="226.1" font-size="15" text-anchor="middle">ℤ/2ℤ</text><text class="muted" x="477" y="206.1" font-size="14" text-anchor="end">⟨[12]⟩</text><text class="muted" x="477" y="249.1" font-size="14" text-anchor="end">{e}</text></svg></div>
+  <figcaption>
+    <b>図 5.5</b>$S_4$ と $\mathbb{Z}/24\mathbb{Z}$ は、どちらも位数 2, 3, 2, 2 の部品に分かれる。部品は同じでも、組み立て方が違う。$S_5$ の中には、どうしても分けられない大きな部品 $A_5$ がある。</figcaption>
+</figure>
+
+<p>
+  4 と 5 のあいだにあるこの境目は、方程式の歴史にそのまま現れている。2 次、3 次、4 次方程式には、係数から四則計算と累乗根で解を求める公式がある。5 次方程式には、ない。その理由が $S_4$ と $S_5$ の違いであることを、第 13 章で証明する。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>単純群とは、部分群をもたない群である</p>
+  <p>
+    正しくない。もたないのは、$\{e\}$ と自分自身以外の<strong>正規</strong>部分群である。$A_5$ は単純だが、$A_4$ と同型な部分群をはじめ、たくさんの部分群をもつ。部分群が $\{e\}$ と自分自身だけの群（$\{e\}$ を除く）は、素数位数の巡回群しかない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>$n_p$ の候補は、どれも実際に起こる</p>
+  <p>
+    正しくない。シローの定理の (3) は、必要条件を述べているだけである。位数 30 の群では、$n_3$ の候補は 1 と 10、$n_5$ の候補は 1 と 6 である。ところが、実際には、どの群でも $n_3 = n_5 = 1$ になる。候補が 2 つ以上残ったときは、別の方法で調べなければならない（問 6）。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>組成因子が同じなら、群は同型である</p>
+  <p>
+    正しくない。$\mathbb{Z}/6\mathbb{Z}$ と $S_3$ の組成因子は、どちらも位数 2 と位数 3 の巡回群である。整数なら素因数を掛け合わせれば元に戻るが、群では、組み立て方がいくつもある。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$|G|$ が 2 つの違う素数で割り切れれば、シロー部分群の直積に分かれる</p>
+  <p>
+    正しくない。$S_3$ のシロー 2 部分群とシロー 3 部分群の位数を掛けると 6 になるが、$S_3$ は可換でないので、2 つの巡回群の直積ではない。分かれるのは、どのシロー部分群も正規のときである。可換群なら、いつも分かれる（問 7）。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の位数の群について、シロー部分群の個数の候補を求め、単純でないことを示せ。</p>
+  <ol type="a">
+    <li>42</li>
+    <li>45</li>
+    <li>100</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $42 = 2 \cdot 3 \cdot 7$ である。$n_7$ は 6 の約数 1, 2, 3, 6 のうち、7 で割ると 1 余るものなので、$n_7 = 1$ である。$n_3$ は 14 の約数で、1 か 7、$n_2$ は 21 の約数で、1, 3, 7, 21 のどれかである。位数 7 の正規部分群があるので、単純でない。</p>
+      <p>(b) $45 = 3^2 \cdot 5$ である。$n_5$ は 9 の約数なので 1, 3, 9 のうち、5 で割ると 1 余るのは 1 だけである。$n_3$ は 5 の約数で、3 で割ると 1 余るので、1 である。位数 5 と位数 9 の正規部分群がある。</p>
+      <p>(c) $100 = 2^2 \cdot 5^2$ である。$n_5$ は 4 の約数で、5 で割ると 1 余るので、1 である。$n_2$ は 25 の約数 1, 5, 25 のどれかである。位数 25 の正規部分群があるので、単純でない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>正六角形の群 $D_6$ の、シロー 2 部分群とシロー 3 部分群をすべて求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>位数は $12 = 2^2 \cdot 3$ である。裏返しの位数は 2 なので、位数 3 の要素は $r^2$ と $r^4$ だけである。シロー 3 部分群は $\langle r^2 \rangle$ の 1 つである。</p>
+      <p>$r^3$ は $sr^3 = r^{-3}s = r^3s$ を満たし、すべての要素と交換できる。よって、$\{e, r^3, r^is, r^{i+3}s\}$（$i = 0, 1, 2$）は位数 4 の部分群である。$n_2$ は 3 の約数で、すでに 3 つ見つかったので、これで全部である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$\mathbb{Z}/12\mathbb{Z}$ の組成列をすべて挙げ、組成因子の位数を並べよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>位数 $m$ の部分群は 1 つずつなので、位数だけを書く。商の位数が素数になるように、12 から 1 まで約数をたどればよい。$12, 6, 3, 1$（因子 2, 2, 3）、$12, 6, 2, 1$（因子 2, 3, 2）、$12, 4, 2, 1$（因子 3, 2, 2）の 3 つである。どれも、2, 2, 3 の並べ替えになっている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>可換な単純群は、素数位数の巡回群に限ることを示せ。（無限群も考えること。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$G$ を可換な単純群とし、$e$ でない $a \in G$ をとる。可換群の部分群はすべて正規なので、$\langle a \rangle = G$ である。$G$ が無限巡回群なら、$\langle a^2 \rangle$ が $\{e\}$ とも $G$ とも違う部分群になり、矛盾する。よって $G$ は有限巡回群で、位数の約数ごとに部分群がある（定理 1.19）ので、位数は素数である。逆に、素数位数の群には、ラグランジュの定理により、$\{e\}$ と自分自身以外の部分群がない。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$H$ を $S_n$ の部分群とし、奇置換を 1 つ以上含むとする。</p>
+  <ol type="a">
+    <li>$H$ の要素のうち、ちょうど半分が偶置換であることを示せ。</li>
+    <li>$\sigma \in A_n$ の $S_n$ での共役類は、$\sigma$ と交換できる奇置換があれば、$A_n$ でも 1 つの共役類のままであり、なければ、同じ大きさの 2 つの共役類に分かれることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\operatorname{sgn} : H \to \{1, -1\}$ は準同型写像で、奇置換を含むので全射である。核は $H \cap A_n$ なので、準同型定理により、$|H \cap A_n| = \frac{|H|}{2}$ である。</p>
+      <p>
+        (b) $C$ を $S_n$ での $\sigma$ の中心化群とし、$S_n$ での共役類の大きさを $c = \frac{n!}{|C|}$ とする。$A_n$ での中心化群は $C \cap A_n$ である。$C$ が奇置換を含めば、(a) により $|C \cap A_n| = \frac{|C|}{2}$ なので、$A_n$ での共役類の大きさは $\frac{n!/2}{|C|/2} = c$ となり、全体に一致する。</p>
+      <p>
+        $C$ が奇置換を含まなければ、$C \cap A_n = C$ なので、大きさは $\frac{c}{2}$ である。このことは、同じ $S_n$ の共役類に属する、どの $\tau\sigma\tau^{-1}$ についても成り立つ（中心化群は $\tau C\tau^{-1}$ で、やはり奇置換を含まない）。よって、大きさ $\frac{c}{2}$ の共役類 2 つに分かれる。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>次の位数の群は、単純でないことを示せ。（ヒント: 単純だと仮定して、要素の個数を数える。）</p>
+  <ol type="a">
+    <li>30</li>
+    <li>56</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $30 = 2 \cdot 3 \cdot 5$ である。$n_5$ は 1 か 6、$n_3$ は 1 か 10 である。どちらも 1 でないとする。位数が素数の違う部分群は $e$ だけを共有するので、位数 5 の要素が $6 \cdot 4 = 24$ 個、位数 3 の要素が $10 \cdot 2 = 20$ 個ある。合わせて 44 個となり、30 を超えてしまう。よって、どちらかは 1 で、正規部分群がある。</p>
+      <p>
+        (b) $56 = 2^3 \cdot 7$ である。$n_7$ は 1 か 8 である。$n_7 = 1$ なら、正規部分群がある。$n_7 = 8$ なら、位数 7 の要素が $8 \cdot 6 = 48$ 個ある。残りは 8 個である。シロー 2 部分群の要素の位数は 7 でないので、この 8 個の中に入る。シロー 2 部分群の位数は 8 なので、この 8 個に一致し、1 つしかない。よって、正規である。<span class="qed">∎</span>
+      </p>
+      <p>(a) の続きとして、位数 30 の群では $n_3 = n_5 = 1$ であることも示せる。どちらか一方が正規なら、シロー 3 部分群とシロー 5 部分群の積は、位数 15 の部分群 $M$ になる（定理 3.14）。$M$ は指数 2 なので正規で、定理 5.5 により巡回群である。$M$ の中に、位数 3 の部分群も位数 5 の部分群も 1 つずつしかない。$M$ を共役で動かしても $M$ のままなので、これらは $G$ でも正規である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$G$ を有限な可換群とし、$|G| = mn$, $\gcd(m, n) = 1$ とする。$G_m = \{x \in G \mid x^m = e\}$, $G_n = \{x \in G \mid x^n = e\}$ とする。</p>
+  <ol type="a">
+    <li>$G \cong G_m \times G_n$ であることを示せ。</li>
+    <li>$|G_m| = m$, $|G_n| = n$ であることを示せ。</li>
+    <li>有限な可換群は、そのシロー部分群の直積と同型であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $G$ は可換なので、$G_m$ と $G_n$ は部分群で、正規である。$mx + ny = 1$ となる整数 $x, y$ をとる。$g \in G$ について、$g = g^{ny}g^{mx}$ であり、$(g^{ny})^m = (g^{mn})^y = e$、$(g^{mx})^n = e$ なので、$G = G_mG_n$ である。$g \in G_m \cap G_n$ なら、$g = (g^m)^x(g^n)^y = e$ である。定理 3.17 を使えばよい。</p>
+      <p>
+        (b) 素数 $p$ が $|G_m|$ を割り切るなら、コーシーの定理により、$G_m$ は位数 $p$ の要素をもち、$p$ は $m$ を割り切る。よって、$|G_m|$ の素因数はすべて $m$ の素因数で、$\gcd(|G_m|, n) = 1$ である。同じように、$\gcd(|G_n|, m) = 1$ である。(a) により $|G_m||G_n| = mn$ なので、$|G_m|$ は $mn$ を割り切り、$n$ との最大公約数は 1 なので、$m$ を割り切る。同じように、$|G_n|$ は $n$ を割り切る。積が $mn$ なので、$|G_m| = m$, $|G_n| = n$ である。</p>
+      <p>(c) $|G| = p_1^{a_1} \cdots p_k^{a_k}$ とする。$m = p_1^{a_1}$ とすると、$G_m$ はシロー $p_1$ 部分群である。$G_n$ に同じことを繰り返せばよい。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（交換子群の列）群 $G$ について、$D^0 = G$ とし、$D^{i+1}$ を $D^i$ の交換子群 $[D^i, D^i]$（第 3 章の問 8）とする。</p>
+  <ol type="a">
+    <li>$G$ が可解であることは、ある $k$ について $D^k = \{e\}$ となることと同値であることを示せ。</li>
+    <li>$S_4$ と $S_5$ について、この列を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $D^i/D^{i+1}$ は可換なので、$D^k = \{e\}$ となれば、$G = D^0 \supset D^1 \supset \dots \supset D^k$ が定義の列になる。逆に、$G = G_0 \supset \dots \supset G_r = \{e\}$ を定義の列とし、$D^i \subset G_i$ であることを帰納法で示す。$i = 0$ なら明らかである。$D^i \subset G_i$ なら、$D^{i+1} = [D^i, D^i] \subset [G_i, G_i]$ である。$G_i/G_{i+1}$ は可換なので、第 3 章の問 8 (b) により $[G_i, G_i] \subset G_{i+1}$ である。よって $D^r \subset G_r = \{e\}$ となる。<span class="qed">∎</span>
+      </p>
+      <p>
+        (b) $S_n/A_n$ は可換なので、$[S_n, S_n] \subset A_n$ である。$(1\ 2)(1\ 3)(1\ 2)^{-1}(1\ 3)^{-1}$ を計算すると、$1 \mapsto 3 \mapsto 3 \mapsto 1 \mapsto 2$ などから、長さ 3 の巡回置換 $(1\ 2\ 3)$ になる。$[S_n, S_n]$ は正規部分群なので、長さ 3 の巡回置換をすべて含む。</p>
+      <p>
+        $S_4$ では、$[S_4, S_4]$ は 8 個の巡回置換と $e$ を含む $A_4$ の部分群なので、$A_4$ である。$A_4/V$ の位数は 3 で可換なので、$[A_4, A_4] \subset V$ である。$A_4$ は可換でないので、$[A_4, A_4]$ は $\{e\}$ でない正規部分群で、$V$ の $e$ 以外の 3 つの要素は $A_4$ で共役なので、$[A_4, A_4] = V$ である。$V$ は可換なので、$[V, V] = \{e\}$ である。列は $S_4, A_4, V, \{e\}$ となる。</p>
+      <p>$S_5$ では、$[S_5, S_5]$ は 20 個の巡回置換と $e$ を含む $A_5$ の部分群で、$S_5$ の正規部分群なので $A_5$ の正規部分群でもある。$A_5$ は単純なので、$A_5$ に等しい。$[A_5, A_5]$ も、$\{e\}$ でない正規部分群なので $A_5$ である。列は $S_5, A_5, A_5, A_5, \dots$ と続き、$\{e\}$ に届かない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（行列の群のシロー部分群）$p$ を素数とし、$\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$ を、第 2 章までに見たとおり、0 以外で割り算のできる数の世界とみる。$\mathbb{F}_p$ の要素を成分とする $2 \times 2$ の正則行列の群を $G = GL_2(\mathbb{F}_p)$ とする。</p>
+  <ol type="a">
+    <li>$|G| = (p^2 - 1)(p^2 - p)$ であることを示せ。</li>
+    <li>$U = \left\{\begin{pmatrix} 1 & b \\ 0 & 1 \end{pmatrix} \;\middle|\; b \in \mathbb{F}_p\right\}$ は、シロー $p$ 部分群であることを示せ。</li>
+    <li>$n_p = p + 1$ であることを示せ。（ヒント: $U$ の $I$ 以外の要素が動かさない方向を考える。）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 第 1 列は $\boldsymbol{0}$ でないベクトルで、$p^2 - 1$ 通りある。第 2 列は、第 1 列のスカラー倍でないベクトルで、$p^2 - p$ 通りある。</p>
+      <p>
+        (b) $|G| = p(p - 1)^2(p + 1)$ で、$(p - 1)^2(p + 1)$ は $p$ で割り切れない。よって、シロー $p$ 部分群の位数は $p$ である。$b$ と $b'$ の行列の積は $b + b'$ の行列なので、$U$ は位数 $p$ の部分群である。</p>
+      <p>
+        (c) $U$ の $I$ 以外の要素の固有ベクトルは、$(1, 0)$ の方向だけで、固有値は 1 である。$gUg^{-1}$ の $I$ 以外の要素の固有ベクトルは、$g(1, 0)$ の方向だけである。シロー $p$ 部分群はすべて $gUg^{-1}$ の形なので、それぞれに 1 つの方向（$\mathbb{F}_p^2$ の 1 次元の部分空間）が対応する。$g(1, 0)$ は、0 でないどのベクトルにもなるので、どの方向も現れる。</p>
+      <p>
+        同じ方向に対応するものは等しいことを示す。$g(1, 0)$ と $h(1, 0)$ の方向が同じなら、$k = g^{-1}h$ は $(1, 0)$ をそのスカラー倍に移すので、上三角行列である。上三角行列 $\begin{pmatrix} a & c \\ 0 & d \end{pmatrix}$ について $kUk^{-1} = U$ であることは、計算すれば分かる（$b$ が $\frac{ab}{d}$ に替わる）。よって $hUh^{-1} = gkUk^{-1}g^{-1} = gUg^{-1}$ である。方向の個数は $\frac{p^2 - 1}{p - 1} = p + 1$ なので、$n_p = p + 1$ である。<span class="qed">∎</span>
+      </p>
+      <p>$n_p \equiv 1 \pmod p$ であり、$(p - 1)^2(p + 1)$ の約数でもある。シローの定理と、確かに合っている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（$A_n$ の単純性）$n \ge 6$ とし、$A_{n-1}$ は単純であるとする。$N \ne \{e\}$ を $A_n$ の正規部分群とする。文字 $i$ を動かさない $A_n$ の要素の全体を $H_i$ とすると、$H_i \cong A_{n-1}$ である。</p>
+  <ol type="a">
+    <li>$n \ge 5$ のとき、長さ 3 の巡回置換は $A_n$ の中ですべて共役であり、$A_n$ は長さ 3 の巡回置換で生成されることを示せ。</li>
+    <li>ある $i$ について $N \cap H_i \ne \{e\}$ なら、$N = A_n$ であることを示せ。</li>
+    <li>すべての $i$ について $N \cap H_i = \{e\}$ とすると、$N$ の違う 2 つの要素は、どの文字も違う文字に移すことを示し、矛盾を導け。（ヒント: $\sigma \in N$ と、$\tau\sigma\tau^{-1}$ を比べる。）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $(1\ 2\ 3)$ は奇置換 $(4\ 5)$ と交換できるので、問 5 により、長さ 3 の巡回置換の全体は $A_n$ でも 1 つの共役類である。$A_n$ の要素は偶数個の互換の積なので、互換 2 つの積が、長さ 3 の巡回置換の積で書ければよい。$(a\ b)(b\ c) = (a\ b\ c)$ であり、$(a\ b)(c\ d) = (a\ b)(b\ c)(b\ c)(c\ d) = (a\ b\ c)(b\ c\ d)$ である。同じ互換 2 つの積は $e$ である。</p>
+      <p>
+        (b) $N \cap H_i$ は $H_i$ の正規部分群で、$\{e\}$ でない。$H_i$ は単純なので、$N \cap H_i = H_i$ である。よって、$N$ は長さ 3 の巡回置換を含み、正規なので、(a) によりすべての長さ 3 の巡回置換を含む。したがって、$N = A_n$ である。</p>
+      <p>
+        (c) $\sigma, \sigma' \in N$ が、ある $i$ について $\sigma(i) = \sigma'(i)$ なら、$\sigma^{-1}\sigma' \in N \cap H_i = \{e\}$ なので、$\sigma = \sigma'$ である。$e$ でない $\sigma \in N$ をとる。$N$ は正規なので、$\tau \in A_n$ なら $\tau\sigma\tau^{-1} \in N$ である。</p>
+      <p>
+        $\sigma$ が長さ 3 以上の輪を含むとき、文字の名前を付け替えて、$\sigma(1) = 2$, $\sigma(2) = 3$ とする。$\tau = (3\ 4\ 5)$ とし、$\sigma' = \tau\sigma\tau^{-1}$ とする。$\sigma'(1) = \tau(\sigma(1)) = 2 = \sigma(1)$ だが、$\sigma'(2) = \tau(3) = 4 \ne 3 = \sigma(2)$ である。これは矛盾である。</p>
+      <p>
+        そうでないとき、$\sigma$ は互換の積で、偶置換なので、互換を 2 つ以上含む。$\sigma(1) = 2$, $\sigma(3) = 4$ とする。$n \ge 6$ なので、$\tau = (3\ 5\ 6)$ とし、$\sigma' = \tau\sigma\tau^{-1}$ とする。$\sigma'(1) = 2 = \sigma(1)$ だが、$\sigma'(5) = \tau(\sigma(3)) = \tau(4) = 4$ である。$\sigma(3) = 4$ なので $\sigma(5) \ne 4$ となり、$\sigma' \ne \sigma$ である。これも矛盾である。<span class="qed">∎</span>
+      </p>
+      <p>$A_5$ が単純であること（定理 5.8）から始めて、帰納法により、すべての $n \ge 5$ について $A_n$ が単純であることが分かる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>$|G| = p^am$（$m$ は $p$ で割り切れない）のとき、位数 $p^a$ のシロー $p$ 部分群があり、互いに共役で、個数 $n_p$ は $m$ の約数で $n_p \equiv 1 \pmod p$ を満たす。$n_p = 1$ は、シロー $p$ 部分群が正規であることと同値である。</li>
+    <li>単純群は、$\{e\}$ と自分自身以外の正規部分群をもたない群である。$A_n$（$n \ge 5$）は単純で、$A_5$ は正十二面体の回転の群と同型である。</li>
+    <li>有限群は、組成列によって単純群に分解される。組成因子は、分解のしかたによらない（ジョルダン・ヘルダーの定理）。</li>
+    <li>可解群は、商群がどれも可換になる列をもつ群である。部分群、商群も可解で、$N$ と $G/N$ が可解なら $G$ も可解である。</li>
+    <li>$S_n$ が可解なのは、$n \le 4$ のときだけである。</li>
+  </ul>
+</div>
+
+<p>
+  ここまでで、群の話はひと区切りである。群には演算が 1 つしかない。しかし、整数にも、多項式にも、行列にも、足し算と掛け算の 2 つがある。次の章からは、演算が 2 つある世界、環を調べる。準同型写像、核、商という道具は、そのまま通用する。正規部分群の役割を果たすのは、イデアルである。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "Peter Ludwig Mejdell Sylow", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Sylow/">mathshistory.st-andrews.ac.uk</a><span class="supports">生年、1858 年から 1898 年までの教師生活、1862 年の講義、1872 年の論文、アーベル全集の編集、大学の教授職。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "The development of group theory", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Development_group_theory/">mathshistory.st-andrews.ac.uk</a><span class="supports">ガロアが、可換でない単純群の最小の位数が 60 であると知っていたこと、ジョルダンが置換の群について、ヘルダーが 1889 年に一般の群について、定理を示したこと。</span></li>
+  <li>"Simple group", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Simple_group">en.wikipedia.org</a><span class="supports">ガロアが、5 個以上の文字の交代群の単純性を示したこと。</span></li>
+  <li>"Classification of finite simple groups", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Classification_of_finite_simple_groups">en.wikipedia.org</a><span class="supports">分類の内容（16 の系列と 26 個の群）、1983 年の発表と 2004 年の補完、著者の数と証明の長さ。</span></li>
+  <li>"Feit–Thompson theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Feit%E2%80%93Thompson_theorem">en.wikipedia.org</a><span class="supports">1963 年の論文と、255 ページで雑誌の 1 号を占めたこと。</span></li>
+  <li>"Burnside's theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Burnside%27s_theorem">en.wikipedia.org</a><span class="supports">1904 年の、表現論による証明。</span></li>
+  <li>"Monster group", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Monster_group">en.wikipedia.org</a><span class="supports">モンスターの位数。</span></li>
+</ul>
+
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="04-actions.html">第 4 章 群の作用</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 6 章 環とイデアル（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 5.1: シロー部分群の個数の候補 ---- */
+(function () {
+  var range = document.getElementById("sylow-n"), box = document.getElementById("sylow-table"), verdict = document.getElementById("sylow-verdict");
+  function draw() {
+    var n = +range.value, rest = n, rows = [], p, d;
+    document.getElementById("sylow-nv").textContent = n;
+    for (p = 2; rest > 1; p++) {
+      if (rest % p) continue;
+      var q = 1;
+      while (rest % p === 0) { rest /= p; q *= p; }
+      var m = n / q, c = [];
+      for (d = 1; d <= m; d++) if (m % d === 0 && d % p === 1) c.push(d);
+      rows.push({ p: p, q: q, m: m, c: c });
+    }
+    box.innerHTML = "<table><thead><tr><th>素数 p</th><th>部分群の位数</th><th>m</th><th>個数の候補</th></tr></thead><tbody>" +
+      rows.map(function (r) {
+        return "<tr><td>" + r.p + "</td><td>" + r.q + "</td><td>" + r.m + '</td><td class="' + (r.c.length === 1 ? "one" : "") + '">' + r.c.join(", ") + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    var normal = rows.filter(function (r) { return r.c.length === 1; });
+    verdict.className = "verdict";
+    if (rows.length === 1) {
+      verdict.textContent = rows[0].p === n
+        ? n + " は素数なので、群は巡回群である。"
+        : n + " は素数 " + rows[0].p + " の累乗である。群全体がシロー部分群で、中心が正規部分群として役に立つ（定理 4.15）。";
+    } else if (normal.length === rows.length) {
+      verdict.className = "verdict ok";
+      verdict.textContent = "どのシロー部分群も正規なので、群はそれらの直積に分かれる。" +
+        (rows.every(function (r) { return r.q === r.p; }) ? "位数がどれも素数なので、この位数の群は巡回群だけである。" : "");
+    } else if (normal.length) {
+      verdict.className = "verdict ok";
+      verdict.textContent = "位数 " + normal.map(function (r) { return r.q; }).join(", ") + " の正規部分群が必ずある。この位数の単純群はない。";
+    } else {
+      verdict.textContent = "個数の候補だけでは、正規部分群があるかどうか決まらない。別の方法で調べる必要がある。";
+    }
+  }
+  range.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 5.3: 共役類を集める ---- */
+(function () {
+  var sel = document.getElementById("a5-g"), box = document.getElementById("a5-buttons"), verdict = document.getElementById("a5-verdict");
+  var DATA = {
+    5: { n: 60, c: [[20, "長さ 3 の輪"], [15, "互換 2 つの積"], [12, "長さ 5 の輪（その 1）"], [12, "長さ 5 の輪（その 2）"]] },
+    4: { n: 12, c: [[3, "互換 2 つの積"], [4, "長さ 3 の輪（その 1）"], [4, "長さ 3 の輪（その 2）"]] }
+  };
+  var on = [];
+  function show() {
+    var g = DATA[sel.value], parts = [1], sum;
+    g.c.forEach(function (c, i) { if (on[i]) parts.push(c[0]); });
+    sum = parts.reduce(function (a, b) { return a + b; });
+    var ok = g.n % sum === 0, name = sel.value === "5" ? "A₅" : "A₄";
+    verdict.className = "verdict " + (ok ? "ok" : "ng");
+    verdict.textContent = parts.join(" + ") + (parts.length > 1 ? " = " + sum : "") + "。" + (ok
+      ? g.n + " の約数である。" + (sum === 1 ? "これは {e} である。" : sum === g.n ? "これは " + name + " 全体である。" : "この集まりは、正規部分群 V になっている。")
+      : g.n + " の約数でないので、部分群にならない。");
+  }
+  function setup() {
+    on = [];
+    box.innerHTML = "";
+    DATA[sel.value].c.forEach(function (c, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = c[1] + ": " + c[0] + " 個";
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        on[i] = !on[i];
+        b.setAttribute("aria-pressed", String(on[i]));
+        show();
+      });
+      box.appendChild(b);
+    });
+    show();
+  }
+  sel.addEventListener("change", setup);
+  setup();
+})();
+
+/* ---- 図 5.4: 正十二面体の中の立方体 ---- */
+(function () {
+  var svg = document.getElementById("dode-svg"), sel = document.getElementById("dode-k");
+  var F = (1 + Math.sqrt(5)) / 2, V = [], AXIS = [0, F, 1];   /* AXIS は面の中心を通る軸 */
+  var COLOR = ["var(--accent)", "var(--accent-2)", "var(--thm)", "var(--hist)", "var(--ex)"];
+  [1, -1].forEach(function (a) { [1, -1].forEach(function (b) { [1, -1].forEach(function (c) { V.push([a, b, c]); }); }); });
+  [1, -1].forEach(function (a) { [1, -1].forEach(function (b) {
+    V.push([0, a / F, b * F], [a / F, b * F, 0], [b * F, 0, a / F]);
+  }); });
+  function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+  function rotate(v, t) {
+    var l = Math.hypot.apply(null, AXIS), k = AXIS.map(function (x) { return x / l; }), c = Math.cos(t), s = Math.sin(t);
+    var d = k[0] * v[0] + k[1] * v[1] + k[2] * v[2];
+    var x = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]];
+    return v.map(function (_, i) { return v[i] * c + x[i] * s + k[i] * d * (1 - c); });
+  }
+  function view(v) {
+    var a = 0.33, b = 0.24, x = v[0] * Math.cos(a) - v[1] * Math.sin(a), y = v[0] * Math.sin(a) + v[1] * Math.cos(a);
+    return [300 + 82 * x, 160 - 82 * (v[2] * Math.cos(b) + y * Math.sin(b)), v[2] * Math.sin(b) - y * Math.cos(b)];
+  }
+  function line(a, b, style) {
+    var p = view(a), q = view(b);
+    return '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" style="' + style + '"/>';
+  }
+  function draw() {
+    var out = '<rect class="panel" x="1" y="1" width="598" height="318" stroke-width="1"/>', k = +sel.value, i, j, m;
+    var edge = 2 / F;                        /* 正十二面体の辺の長さ。立方体の辺は 2 */
+    for (i = 0; i < 20; i++) for (j = i + 1; j < 20; j++) {
+      if (Math.abs(dist(V[i], V[j]) - edge) > 1e-6) continue;
+      var back = view(V[i])[2] + view(V[j])[2] < 0;
+      out += line(V[i], V[j], "stroke:var(--text);stroke-width:" + (back ? 1 : 1.8) + (back ? ";stroke-dasharray:4 4;opacity:0.6" : ""));
+    }
+    for (m = 0; m < 5; m++) {
+      if (k < 5 && m !== k) continue;
+      var C = V.slice(0, 8).map(function (v) { return rotate(v, 2 * Math.PI * m / 5); });
+      for (i = 0; i < 8; i++) for (j = i + 1; j < 8; j++) {
+        if (Math.abs(dist(C[i], C[j]) - 2) > 1e-6) continue;
+        var hide = view(C[i])[2] + view(C[j])[2] < 0;
+        out += line(C[i], C[j], "stroke:" + COLOR[m] + ";stroke-width:" + (k === 5 ? 2 : 3) + (hide ? ";opacity:0.5" : ""));
+      }
+      if (k < 5) C.forEach(function (v) {
+        var p = view(v);
+        out += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" style="fill:' + COLOR[m] + '"/>';
+      });
+    }
+    svg.innerHTML = out;
+  }
+  sel.addEventListener("change", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
