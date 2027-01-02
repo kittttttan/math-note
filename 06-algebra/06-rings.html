@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第6章 環とイデアル | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="整数、多項式、行列、余りの世界。どれも、足し算と掛け算ができる。しかし、計算の規則は少しずつ違い、0 でないもの同士を掛けて 0 になることもある。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/06-rings.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第6章 環とイデアル | 数学ノート">
+<meta property="og:description" content="整数、多項式、行列、余りの世界。どれも、足し算と掛け算ができる。しかし、計算の規則は少しずつ違い、0 でないもの同士を掛けて 0 になることもある。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/06-rings.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #gauss-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #table .slide {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #table .slide input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #table-box table {
+    width: auto;
+    margin: 0.6rem auto;
+    border-collapse: collapse;
+  }
+  #table-box th,
+  #table-box td {
+    min-width: 2.1rem;
+    padding: 0.25rem;
+    border: 1px solid var(--rule);
+    text-align: center;
+  }
+  #table-box td.zero { background: var(--shade-2); font-weight: 700; }
+  #table-box td.one { background: var(--shade); font-weight: 700; }
+  #table-box th.unit { color: var(--accent); }
+  #table-box th.zd { color: var(--accent-2); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 掛けて 0 なら、どちらかは 0 か</a></li>
+  <li><a href="#history">2 歴史: 理想の数からイデアルへ</a></li>
+  <li><a href="#rings">3 環、整域、体</a></li>
+  <li><a href="#ideals">4 準同型写像とイデアル</a></li>
+  <li><a href="#quotient">5 剰余環と準同型定理</a></li>
+  <li><a href="#crt">6 中国剰余定理</a></li>
+  <li><a href="#prime">7 素イデアルと極大イデアル</a></li>
+  <li><a href="#pitfalls">8 よくある誤解と反例</a></li>
+  <li><a href="#exercises">9 演習</a></li>
+  <li><a href="#summary">10 まとめ</a></li>
+  <li><a href="#refs">11 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 6 章</p>
+  <h1>環とイデアル</h1>
+  <p class="subtitle">足し算と掛け算のある世界を、まとめて扱う</p>
+  <p class="lead">
+    整数、多項式、行列、余りの世界。どれも、足し算と掛け算ができる。しかし、計算の規則は少しずつ違い、0 でないもの同士を掛けて 0 になることもある。この章では、足し算と掛け算をもつ集合を「環」としてまとめて扱い、そのどこを 0 とみなせるかを決める部分集合、イデアルを調べる。古代の数当ての問題も、新しい体の作り方も、同じ 1 つの定理から出てくる。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>環、整域、体を区別し、単元と零因子を見分けられる</li>
+      <li>ある部分集合がイデアルかどうかを判定し、剰余環で計算できる</li>
+      <li>準同型定理を使って、剰余環がどんな環かを見抜ける</li>
+      <li>中国剰余定理を証明し、連立合同式を解ける</li>
+      <li>素イデアルと極大イデアルを、剰余環の性質で言い換えられる</li>
+      <li>ツォルンの補題を使って、極大イデアルの存在を示せる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 掛けて 0 なら、どちらかは 0 か</h2>
+
+<p>
+  方程式 $x^2 = x$ を解いてみよう。$x(x - 1) = 0$ と変形し、「掛けて 0 なら、どちらかは 0」を使って、$x = 0, 1$ とする。高校で何度も使った方法である。</p>
+<p>
+  同じ方程式を、6 で割った余りの世界 $\mathbb{Z}/6\mathbb{Z}$ で解くと、どうなるだろうか。$3^2 = 9$ を 6 で割ると 3 余り、$4^2 = 16$ を 6 で割ると 4 余る。解は、$[0], [1], [3], [4]$ の 4 つもある。$[3][2] = [0]$ のように、0 でないもの同士を掛けて 0 になるので、高校の方法は使えない。</p>
+
+<div class="widget" id="table">
+  <p class="widget-title"><span class="tag">図 6.1 操作できます</span>余りの世界の掛け算</p>
+  <p class="note">$\mathbb{Z}/n\mathbb{Z}$ の掛け算の表である。$n$ を変えて、0 と 1 の現れ方を見てみよう。$n$ が素数のとき、何が起こるだろうか。</p>
+  <div class="row">
+    <label class="slide">n <input type="range" id="table-n" min="2" max="15" value="6"><b id="table-nv">6</b></label>
+  </div>
+  <div class="scroll" id="table-box"></div>
+  <p class="verdict" id="table-verdict" role="status"></p>
+</div>
+
+<p>
+  解が 4 つになる理由は、$6 = 2 \cdot 3$ にある。6 で割った余りを知ることは、2 で割った余りと 3 で割った余りの両方を知ることと同じである。それぞれの世界では、解は 0 と 1 の 2 つしかない。組み合わせると、$2 \times 2 = 4$ 通りになる。</p>
+<p>
+  <strong>足し算と掛け算のある世界を、もっと簡単な世界に分けるには、どうすればよいか。</strong>群では、正規部分群が分け方を教えてくれた。環で同じ役目を果たすものを探そう。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 理想の数からイデアルへ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>3〜5 世紀</time>
+    中国の算術書『孫子算経』に、3, 5, 7 で割った余りから、もとの数を当てる問題が載る。1247 年には、秦九韶が『数書九章』で、このような問題を解く一般的な方法を述べる。</li>
+  <li>
+    <time>1801 年</time>
+    ガウスが『整数論研究』を出版し、合同式の理論を体系立てる。</li>
+  <li>
+    <time>1840 年代</time>
+    クンマーが、整数を広げた数の世界では、素因数分解が 1 通りとは限らないことに気づき、「理想的な複素数」を補って、一意性を取り戻そうとする。1847 年には、ラメがフェルマーの最終定理の証明を発表したが、素因数分解の一意性を前提にしていることを、リウヴィルが指摘した。</li>
+  <li>
+    <time>1871 年</time>
+    デデキントが、「理想の数」を、実際の数の集まりとしてとらえ直した「イデアル」の理論の中で、素イデアルを導入する。</li>
+  <li>
+    <time>1897 年</time>
+    ヒルベルトの「数環（Zahlring）」という言葉が、論文に載る。「環」という名の始まりである。</li>
+  <li>
+    <time>1915 年、1921 年</time>
+    フレンケルが、環の公理を述べる。続いてネーターが、多項式の環と数の環を、1 つの抽象的な可換環の理論にまとめる。</li>
+  <li>
+    <time>1929 年</time>
+    クルルが、0 だけでない環には、必ず極大イデアルがあることを証明する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>ほかの人の名前で告知された講義</p>
+  <p>
+    エミー・ネーターは、1882 年にドイツのエルランゲンに生まれた。ゲッティンゲン大学で教えるための資格は、大学当局との長い争いの末、1919 年にようやく認められた。それまでの講義は、ヒルベルトの名前で告知されていた。1916 年から 17 年の冬学期の案内には、「数理物理学演習: ヒルベルト教授、助手ネーター博士」と書かれている。</p>
+  <p>
+    1921 年の論文『環におけるイデアル論』は、現代の代数学の出発点の 1 つになった。計算の工夫ではなく、少数の性質から構造を導き出すという、この科目の進め方そのものが、ネーターに多くを負っている。1933 年 4 月、ユダヤ人であることを理由に、ナチスによって大学を追われた。その年の秋に米国のブリンマー大学へ移り、1935 年に亡くなった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="rings"><span class="sec-no">3</span>環、整域、体</h2>
+
+<div class="box def" id="def-ring">
+  <p class="box-title"><span class="box-kind">定義 6.1</span>環</p>
+  <p>集合 $R$ に和 $a + b$ と積 $ab$ が定まっていて、次を満たすとき、$R$ を<span class="term">環</span>という。$a, b, c$ は $R$ の任意の要素である。</p>
+  <ul>
+    <li>(1) $R$ は、和について可換群である。単位元を 0、$a$ の逆元を $-a$ と書く。</li>
+    <li>(2) $(ab)c = a(bc)$ である。</li>
+    <li>(3) $1a = a1 = a$ となる要素 $1 \in R$ がある。</li>
+    <li>(4) $a(b + c) = ab + ac$, $(a + b)c = ac + bc$ である。</li>
+  </ul>
+  <p>さらに、つねに $ab = ba$ であるとき、$R$ を<span class="term">可換環</span>という。</p>
+</div>
+
+<p>
+  引き算は、$a - b = a + (-b)$ と定める。割り算は、できるとは限らない。なお、(3) を求めずに環を定義する本もある。この科目では、環はいつも 1 をもつとする。</p>
+
+<div class="box ex" id="ex-rings">
+  <p class="box-title"><span class="box-kind">例 6.2</span>環の例</p>
+  <ul>
+    <li><strong>数。</strong>$\mathbb{Z}$, $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ は可換環である。$\mathbb{N}$ は、引き算ができないので環でない。</li>
+    <li><strong>余り。</strong>$\mathbb{Z}/n\mathbb{Z}$ は可換環である（「集合と写像」の定理 3.15）。</li>
+    <li><strong>多項式。</strong>可換環 $R$ の要素を係数とする多項式の全体 $R[x]$ は、可換環である。</li>
+    <li><strong>関数。</strong>閉区間 $[0, 1]$ 上の実数値連続関数の全体 $C([0, 1])$ は、値の和と積によって可換環になる。0 と 1 は、定数関数である。</li>
+    <li><strong>行列。</strong>実数を成分とする $n$ 次正方行列の全体 $M_n(\mathbb{R})$ は環である。$n \ge 2$ なら可換でない。</li>
+    <li><strong>整数に新しい数を足したもの。</strong>$\mathbb{Z}[i] = \{a + bi \mid a, b \in \mathbb{Z}\}$ は、和、差、積で閉じているので可換環である。この要素を<span class="term">ガウス整数</span>という。$\mathbb{Z}[\sqrt{-5}] = \{a + b\sqrt{-5} \mid a, b \in \mathbb{Z}\}$ も可換環である。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-basic">
+  <p class="box-title"><span class="box-kind">定理 6.3</span>環の計算の基本</p>
+  <p>環 $R$ の要素 $a, b$ について、次が成り立つ。</p>
+  <ul>
+    <li>(1) $0a = a0 = 0$</li>
+    <li>(2) $(-a)b = a(-b) = -(ab)$。とくに、$(-1)(-1) = 1$</li>
+    <li>(3) $1 = 0$ となるのは、$R = \{0\}$ のときだけである。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $0a = (0 + 0)a = 0a + 0a$ の両辺から $0a$ を引くと、$0 = 0a$ である。$a0$ も同じである。(2) $(-a)b + ab = (-a + a)b = 0b = 0$ なので、$(-a)b = -(ab)$ である。$a(-b)$ も同じである。$(-1)(-1) = -(1 \cdot (-1)) = -(-1) = 1$ である。(3) $1 = 0$ なら、どの $a$ についても $a = 1a = 0a = 0$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>「負の数に負の数を掛けると正になる」という中学校以来の規則は、分配法則から避けようがなく出てくる。$R = \{0\}$ は環だが、例外的なので<span class="term">零環</span>とよんで区別する。</p>
+
+<p>次に、割り算のできる要素と、「掛けて 0」を引き起こす要素に、名前をつける。</p>
+
+<div class="box def" id="def-unit">
+  <p class="box-title"><span class="box-kind">定義 6.4</span>単元、零因子、整域</p>
+  <p>$R$ を、零環でない可換環とし、$a \in R$ とする。</p>
+  <ul>
+    <li>$ab = 1$ となる $b \in R$ があるとき、$a$ を<span class="term">単元</span>という。単元の全体を $R^\times$ と書く。これは、積について可換群になる。</li>
+    <li>$a \ne 0$ であり、$ab = 0$ となる $b \ne 0$ があるとき、$a$ を<span class="term">零因子</span>という。</li>
+    <li>零因子がないとき、$R$ を<span class="term">整域</span>という。</li>
+  </ul>
+</div>
+
+<p>
+  整域は、「掛けて 0 なら、どちらかは 0」が使える環である。したがって、$a \ne 0$ で $ab = ac$ なら、$a(b - c) = 0$ から $b = c$ となり、割り算ができなくても約分はできる。「線形代数」の定義 3.1 の体は、0 でない要素がすべて単元である、零環でない可換環のことである。</p>
+
+<div class="box thm" id="thm-domain">
+  <p class="box-title"><span class="box-kind">定理 6.5</span>整域と体</p>
+  <ul>
+    <li>(1) 体は整域である。</li>
+    <li>(2) 要素が有限個の整域は、体である。</li>
+    <li>(3) $n \ge 2$ のとき、$\mathbb{Z}/n\mathbb{Z}$ について、整域であること、体であること、$n$ が素数であることは、互いに同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $ab = 0$ で $a \ne 0$ なら、両辺に $a^{-1}$ を掛けて $b = 0$ である。</p>
+  <p>
+    (2) $R$ を有限個の要素からなる整域とし、$a \ne 0$ とする。写像 $R \to R$, $x \mapsto ax$ は、約分ができるので単射である。有限集合から自分自身への単射は全射なので、$ax = 1$ となる $x$ がある。</p>
+  <p>
+    (3) (1) と (2) により、整域であることと体であることは同値である。$n$ が素数でなければ、$n = ab$（$1 \lt a, b \lt n$）と書け、$[a][b] = [0]$ なので、$[a]$ は零因子である。$n$ が素数なら、$[a][b] = [0]$ は $n$ が $ab$ を割り切ることなので、定理 1.13 (3) により、$[a] = [0]$ か $[b] = [0]$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>$p$ が素数のとき、体 $\mathbb{Z}/p\mathbb{Z}$ を $\mathbb{F}_p$ と書く。図 6.1 で $n$ が素数のとき、0 が縁にしか現れなかったのは、このためである。</p>
+
+<div class="box ex" id="ex-units">
+  <p class="box-title"><span class="box-kind">例 6.6</span>単元を求める</p>
+  <ul>
+    <li>$\mathbb{Z}$ の単元は $1$ と $-1$ だけである。$\mathbb{Z}/n\mathbb{Z}$ の単元は、$\gcd(a, n) = 1$ となる $[a]$ である。</li>
+    <li>$M_n(\mathbb{R})$ は可換でないが、積の逆元をもつ要素は正則行列である。その全体が $GL_n(\mathbb{R})$ だった。</li>
+    <li>$\mathbb{Z}[i]$ は、$\mathbb{C}$ の中にあるので整域である。$\alpha = a + bi$ について $N(\alpha) = \alpha\overline{\alpha} = a^2 + b^2$ とおくと、$N(\alpha\beta) = N(\alpha)N(\beta)$ である。$\alpha\beta = 1$ なら、$N(\alpha)N(\beta) = 1$ なので $a^2 + b^2 = 1$ である。よって、単元は $1, -1, i, -i$ の 4 つである。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="ideals"><span class="sec-no">4</span>準同型写像とイデアル</h2>
+
+<div class="box def" id="def-hom">
+  <p class="box-title"><span class="box-kind">定義 6.7</span>環の準同型写像、部分環</p>
+  <p>環 $R$ から環 $R'$ への写像 $f$ が、すべての $a, b \in R$ について</p>
+  $$f(a + b) = f(a) + f(b), \qquad f(ab) = f(a)f(b), \qquad f(1) = 1$$
+  <p>を満たすとき、$f$ を環の<span class="term">準同型写像</span>という。全単射でもあるとき、<span class="term">同型写像</span>といい、$R$ と $R'$ は<span class="term">同型</span>であるといって $R \cong R'$ と書く。</p>
+  <p>$R$ の部分集合で、1 を含み、差と積で閉じているものを、$R$ の<span class="term">部分環</span>という。</p>
+</div>
+
+<div class="box ex" id="ex-hom">
+  <p class="box-title"><span class="box-kind">例 6.8</span>準同型写像の例</p>
+  <ul>
+    <li>$\mathbb{Z} \to \mathbb{Z}/n\mathbb{Z}$, $a \mapsto [a]$ は準同型写像である。</li>
+    <li><strong>代入。</strong>$R$ を可換環とし、$c \in R$ とする。$R[x] \to R$, $f(x) \mapsto f(c)$ は準同型写像である。「計算してから代入しても、代入してから計算しても同じ」ということである。</li>
+    <li>$C([0, 1]) \to \mathbb{R}$, $f \mapsto f(c)$ も準同型写像である。</li>
+    <li>複素共役 $\mathbb{C} \to \mathbb{C}$, $z \mapsto \overline{z}$ は、同型写像である。</li>
+  </ul>
+</div>
+
+<p>
+  準同型写像 $f : R \to R'$ で 0 に移るものの全体、核 $\operatorname{Ker}f$ は、どんな集合だろうか。$a, b \in \operatorname{Ker}f$ なら、$f(a - b) = 0$ である。また、$a \in \operatorname{Ker}f$ なら、<strong>どんな</strong> $r \in R$ についても、$f(ra) = f(r) \cdot 0 = 0$ である。0 とみなされたものは、何を掛けても 0 とみなされる。この性質を取り出す。</p>
+
+<div class="box def" id="def-ideal">
+  <p class="box-title"><span class="box-kind">定義 6.9</span>イデアル</p>
+  <p>環 $R$ の空でない部分集合 $I$ が、次を満たすとき、$I$ を $R$ の<span class="term">イデアル</span>という。</p>
+  <ul>
+    <li>(1) $a, b \in I$ なら、$a - b \in I$ である。</li>
+    <li>(2) $a \in I$ と $r \in R$ について、$ra \in I$ かつ $ar \in I$ である。</li>
+  </ul>
+  <p>$R$ が可換環のとき、$a_1, \dots, a_k \in R$ について、$\{r_1a_1 + \dots + r_ka_k \mid r_1, \dots, r_k \in R\}$ は、$a_1, \dots, a_k$ を含む最小のイデアルである。これを $(a_1, \dots, a_k)$ と書き、$a_1, \dots, a_k$ で生成されるイデアルという。1 つの要素で生成されるイデアル $(a)$ を、<span class="term">単項イデアル</span>という。</p>
+</div>
+
+<div class="box ex" id="ex-ideal">
+  <p class="box-title"><span class="box-kind">例 6.10</span>イデアルの例</p>
+  <ul>
+    <li>どの環でも、$(0) = \{0\}$ と $R$ 自身は、イデアルである。</li>
+    <li>$\mathbb{Z}$ のイデアルは、和についての部分群なので、定理 1.12 により $n\mathbb{Z} = (n)$ の形に限る。逆に、$(n)$ はイデアルである。定理 1.13 は、$(a, b) = (\gcd(a, b))$ と書ける。</li>
+    <li>$\mathbb{R}[x]$ で、$f(c) = 0$ となる多項式の全体は、イデアル $(x - c)$ である（因数定理）。</li>
+    <li>$\mathbb{Z}[x]$ で、定数項が偶数の多項式の全体は、イデアル $(2, x)$ である。これは、単項イデアルでない。$(2, x) = (g)$ とすると、$g$ は 2 を割り切るので定数で、$\pm 1, \pm 2$ のどれかである。$\pm 1$ は定数項が奇数なので $(2, x)$ に属さず、$\pm 2$ は $x$ を割り切らない。</li>
+    <li>$\mathbb{Q}$ の中の $\mathbb{Z}$ は、部分環だが、イデアルでない。$\frac{1}{2} \cdot 1 \notin \mathbb{Z}$ だからである。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-field-ideal">
+  <p class="box-title"><span class="box-kind">定理 6.11</span>単元とイデアル</p>
+  <ul>
+    <li>(1) イデアル $I$ が単元を含めば、$I = R$ である。</li>
+    <li>(2) 零環でない可換環 $R$ が体であることは、$R$ のイデアルが $(0)$ と $R$ だけであることと同値である。</li>
+    <li>(3) 体から、零環でない環への準同型写像は、単射である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 単元 $u \in I$ について、$1 = u^{-1}u \in I$ である。よって、どの $r \in R$ についても $r = r \cdot 1 \in I$ である。(2) $R$ が体なら、$(0)$ でないイデアルは 0 でない要素、つまり単元を含むので、(1) により $R$ である。逆に、イデアルが $(0)$ と $R$ だけとする。$a \ne 0$ なら $(a) = R$ なので、$1 \in (a)$、つまり $ra = 1$ となる $r$ がある。(3) 核はイデアルで、$f(1) = 1 \ne 0$ なので、全体ではない。(2) により核は $(0)$ である。よって、$f(a) = f(b)$ なら $a - b = 0$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="quotient"><span class="sec-no">5</span>剰余環と準同型定理</h2>
+
+<p>イデアル $I$ は、和についての部分群で、和は可換なので正規部分群である。よって、商群 $R/I$ がある。その要素を $[a] = a + I$ と書く。$[a] = [b]$ は、$a - b \in I$ ということである。</p>
+
+<div class="box thm" id="thm-quotient">
+  <p class="box-title"><span class="box-kind">定理と定義 6.12</span>剰余環</p>
+  <p>$I$ を環 $R$ のイデアルとする。$R/I$ は、$[a] + [b] = [a + b]$, $[a][b] = [ab]$ によって環になる。これを、$R$ の $I$ による<span class="term">剰余環</span>という。$R \to R/I$, $a \mapsto [a]$ は全射の準同型写像で、核は $I$ である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>和については、定理 3.9 で示した。積が代表元の選び方によらないことを示す。$[a] = [a']$, $[b] = [b']$ とする。</p>
+  $$ab - a'b' = a(b - b') + (a - a')b'$$
+  <p>
+    $b - b' \in I$ に $a$ を左から掛けたものも、$a - a' \in I$ に $b'$ を右から掛けたものも、$I$ に属する。よって、$[ab] = [a'b']$ である。結合法則や分配法則は、$R$ の法則からすぐに分かる。$[1]$ が積の単位元である。残りは、定義から明らかである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>定義 6.9 の (2) で、$I$ の要素だけでなく、$R$ のどの要素を掛けてもよいとした理由が、この証明で分かる。部分環では足りないのである。</p>
+
+<div class="box thm" id="thm-iso">
+  <p class="box-title"><span class="box-kind">定理 6.13</span>環の準同型定理</p>
+  <ul>
+    <li>(1) 環の準同型写像 $f : R \to R'$ の核 $\operatorname{Ker}f$ は $R$ のイデアル、像 $f(R)$ は $R'$ の部分環で、$[a] \mapsto f(a)$ によって $R/\operatorname{Ker}f \cong f(R)$ である。</li>
+    <li>(2) $I$ を $R$ のイデアルとする。$J \mapsto J/I$ は、$I$ を含む $R$ のイデアルの全体から、$R/I$ のイデアルの全体への全単射である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 核がイデアルであることは、すでに見た。$f(1) = 1$ であり、$f(a) - f(b) = f(a - b)$, $f(a)f(b) = f(ab)$ なので、像は部分環である。群の準同型定理（定理 3.11）により、$[a] \mapsto f(a)$ は、和についての群の同型写像 $R/\operatorname{Ker}f \to f(R)$ を定める。$[a][b] = [ab] \mapsto f(ab) = f(a)f(b)$, $[1] \mapsto 1$ なので、環の同型写像でもある。</p>
+  <p>
+    (2) 定理 3.13 により、$I$ を含む、和についての部分群 $J$ と、$R/I$ の部分群 $J/I$ が、1 対 1 に対応する。$J$ が $R$ の要素を掛けることで閉じていれば、$J/I$ もそうである。逆に、$J/I$ がそうなら、$a \in J$, $r \in R$ について $[ra] \in J/I$ なので、ある $b \in J$ について $ra - b \in I \subset J$ となり、$ra \in J$ である。$ar$ も同じである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-quotient">
+  <p class="box-title"><span class="box-kind">例 6.14</span>剰余環を見抜く</p>
+  <ul>
+    <li><strong>代入。</strong>$\mathbb{R}[x] \to \mathbb{R}$, $f(x) \mapsto f(c)$ は全射で、核は $(x - c)$ なので、$\mathbb{R}[x]/(x - c) \cong \mathbb{R}$ である。</li>
+    <li><strong>複素数を作る。</strong>$\mathbb{R}[x] \to \mathbb{C}$, $f(x) \mapsto f(i)$ は全射の準同型写像である。$f(x)$ を $x^2 + 1$ で割った余りを $ax + b$ とすると、$f(i) = ai + b$ なので、$f(i) = 0$ となるのは、$x^2 + 1$ で割り切れるときである。よって、$\mathbb{R}[x]/(x^2 + 1) \cong \mathbb{C}$ である。$[x]^2 = [-1]$ なので、$[x]$ が $i$ の役をする。「2 乗して $-1$ になる数」は、想像しなくても、剰余環の中に実際に作れる。</li>
+    <li><strong>ガウス整数。</strong>$\mathbb{Z}[i]/(2 + i)$ では、$[i] = [-2]$ なので、$[a + bi] = [a - 2b]$ となり、どの要素も整数で表せる。つまり、$\mathbb{Z} \to \mathbb{Z}[i]/(2 + i)$, $n \mapsto [n]$ は全射である。整数 $n$ が核に属するのは、$\frac{n}{2 + i} = \frac{2n - ni}{5}$ がガウス整数のとき、つまり、$n$ が 5 の倍数のときである。よって、$\mathbb{Z}[i]/(2 + i) \cong \mathbb{Z}/5\mathbb{Z}$ である。</li>
+  </ul>
+</div>
+
+<div class="widget" id="gauss">
+  <p class="widget-title"><span class="tag">図 6.2 操作できます</span>ガウス整数を、イデアルで分ける</p>
+  <p class="note">格子点がガウス整数である。同じ番号の点は、$\mathbb{Z}[i]/(\alpha)$ で同じ要素になる。番号 0 の点の全体が、イデアル $(\alpha)$ である。正方形は、$\alpha$ と $i\alpha$ を 2 辺とする。</p>
+  <div class="row">
+    <label for="gauss-a">α</label>
+    <select id="gauss-a">
+      <option value="1,1">1 + i</option>
+      <option value="2,0">2</option>
+      <option value="2,1" selected>2 + i</option>
+      <option value="2,2">2 + 2i</option>
+      <option value="3,0">3</option>
+      <option value="3,1">3 + i</option>
+      <option value="3,2">3 + 2i</option>
+    </select>
+    <label for="gauss-k">目立たせる類</label>
+    <select id="gauss-k"></select>
+  </div>
+  <svg id="gauss-svg" viewBox="0 0 600 360" role="img" aria-label="複素数平面の格子点を、イデアルによる類に分けた図"></svg>
+  <p class="verdict" id="gauss-verdict" role="status"></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="crt"><span class="sec-no">6</span>中国剰余定理</h2>
+
+<p>最初の問いに戻ろう。$\mathbb{Z}/6\mathbb{Z}$ が $\mathbb{Z}/2\mathbb{Z}$ と $\mathbb{Z}/3\mathbb{Z}$ に分かれる仕組みを、イデアルの言葉で述べる。2 つの環 $R_1, R_2$ の<span class="term">直積</span> $R_1 \times R_2$ は、成分ごとの和と積によって環になる。単位元は $(1, 1)$ である。</p>
+
+<div class="box def" id="def-sum">
+  <p class="box-title"><span class="box-kind">定義 6.15</span>イデアルの和と積</p>
+  <p>可換環 $R$ のイデアル $I, J$ について、次のように定める。どれもイデアルである。</p>
+  <ul>
+    <li><strong>和。</strong>$I + J = \{a + b \mid a \in I, b \in J\}$</li>
+    <li><strong>積。</strong>$IJ$ は、$a_1b_1 + \dots + a_kb_k$（$a_i \in I$, $b_i \in J$）の形の要素の全体</li>
+    <li><strong>共通部分。</strong>$I \cap J$</li>
+  </ul>
+  <p>$I + J = R$ であるとき、$I$ と $J$ は<span class="term">互いに素</span>であるという。</p>
+</div>
+
+<p>$\mathbb{Z}$ では、$(m) + (n) = (\gcd(m, n))$ なので、$(m)$ と $(n)$ が互いに素であることは、$\gcd(m, n) = 1$ であることと同じである。$(m)(n) = (mn)$ であり、$(m) \cap (n)$ は、最小公倍数で生成される。</p>
+
+<div class="box thm" id="thm-crt">
+  <p class="box-title"><span class="box-kind">定理 6.16</span>中国剰余定理</p>
+  <p>可換環 $R$ のイデアル $I, J$ が互いに素であるとする。このとき、$I \cap J = IJ$ であり、次の同型がある。</p>
+  $$R/IJ \cong R/I \times R/J, \qquad [x] \mapsto ([x], [x])$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $u + v = 1$ となる $u \in I$, $v \in J$ をとる。$u$ は「$I$ では 0、$J$ では 1」、$v$ はその逆である。この 2 つを混ぜれば、どんな余りの組も作れる。</p>
+  <p>
+    <span class="proof-head">証明</span>$I + J = R$ なので、$u + v = 1$ となる $u \in I$, $v \in J$ がある。</p>
+  <p>
+    $IJ \subset I \cap J$ は明らかである。$c \in I \cap J$ なら、$c = c \cdot 1 = uc + cv$ で、$uc \in IJ$, $cv \in IJ$ なので、$c \in IJ$ である。よって $I \cap J = IJ$ である。</p>
+  <p>
+    $f : R \to R/I \times R/J$ を $f(x) = ([x], [x])$ で定めると、準同型写像で、核は $I \cap J = IJ$ である。全射であることを示す。$a, b \in R$ に対して、$x = av + bu$ とおく。$v = 1 - u$ なので、$x - a = -au + bu = (b - a)u \in I$ である。$u = 1 - v$ なので、$x - b = av - bv = (a - b)v \in J$ である。よって、$f(x) = ([a], [b])$ である。準同型定理を使えばよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>定理 3.16 では、$\gcd(m, n) = 1$ なら、和についての群として $\mathbb{Z}/mn\mathbb{Z} \cong \mathbb{Z}/m\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$ であることを、個数を数えて示した。今度は、積も保たれ、しかも $x$ を実際に求める方法がついている。</p>
+
+<div class="box thm" id="thm-crt-z">
+  <p class="box-title"><span class="box-kind">定理 6.17</span>整数の中国剰余定理</p>
+  <p>$n_1, \dots, n_k$ を、どの 2 つも最大公約数が 1 の自然数とし、$n = n_1 \cdots n_k$ とする。</p>
+  <ul>
+    <li>(1) どんな整数 $a_1, \dots, a_k$ についても、連立合同式 $x \equiv a_i \pmod{n_i}$（$i = 1, \dots, k$）は解をもち、解は、$n$ を法としてただ 1 つである。</li>
+    <li>(2) 環として $\mathbb{Z}/n\mathbb{Z} \cong \mathbb{Z}/n_1\mathbb{Z} \times \dots \times \mathbb{Z}/n_k\mathbb{Z}$ である。</li>
+    <li>(3) $\varphi(n) = \varphi(n_1) \cdots \varphi(n_k)$ である。とくに、$n$ の違う素因数を $p_1, \dots, p_r$ とすると、次が成り立つ。</li>
+  </ul>
+  $$\varphi(n) = n\left(1 - \frac{1}{p_1}\right) \cdots \left(1 - \frac{1}{p_r}\right)$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$n_k$ の素因数は、$n_1, \dots, n_{k-1}$ のどれも割り切らないので、$n_1 \cdots n_{k-1}$ と $n_k$ の最大公約数は 1 である。定理 6.16 を繰り返し使えば、(2) が分かる。(1) は、(2) の写像が全単射であることを言い換えたものである。</p>
+  <p>
+    (3) 直積の環の要素 $(x_1, \dots, x_k)$ が単元であることは、すべての $x_i$ が単元であることと同値である。よって、(2) の両辺の単元の個数を比べると、前半が分かる。$n = p_1^{e_1} \cdots p_r^{e_r}$ と素因数分解すると、定理 2.13 により $\varphi(p_i^{e_i}) = p_i^{e_i}\left(1 - \frac{1}{p_i}\right)$ なので、掛け合わせて後半を得る。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 240" width="600" role="img" aria-label="0 から 14 までの数を、3 で割った余りと 5 で割った余りで並べた表"><rect class="panel" x="1" y="1" width="598" height="238" stroke-width="1"/><text class="muted" x="360" y="24" font-size="14" text-anchor="middle">5 で割った余り</text><text x="208" y="52" font-size="16" font-weight="700" text-anchor="middle">0</text><text x="284" y="52" font-size="16" font-weight="700" text-anchor="middle">1</text><text x="360" y="52" font-size="16" font-weight="700" text-anchor="middle">2</text><text x="436" y="52" font-size="16" font-weight="700" text-anchor="middle">3</text><text x="512" y="52" font-size="16" font-weight="700" text-anchor="middle">4</text><text x="150" y="96" font-size="16" font-weight="700" text-anchor="middle">0</text><text x="150" y="144" font-size="16" font-weight="700" text-anchor="middle">1</text><text x="150" y="192" font-size="16" font-weight="700" text-anchor="middle">2</text><text class="muted" x="128" y="143" font-size="14" text-anchor="end">3 で割った余り</text><rect class="c1" x="170" y="66" width="76" height="48" stroke-width="1.6" style="fill:var(--surface)"/><text x="208" y="96" font-size="18" text-anchor="middle">0</text><rect class="c1" x="246" y="114" width="76" height="48" stroke-width="1.6" style="fill:var(--shade)"/><text x="284" y="144" font-size="18" text-anchor="middle" font-weight="700">1</text><rect class="c1" x="322" y="162" width="76" height="48" stroke-width="1.6" style="fill:var(--shade)"/><text x="360" y="192" font-size="18" text-anchor="middle" font-weight="700">2</text><rect class="c1" x="398" y="66" width="76" height="48" stroke-width="1.6" style="fill:var(--surface)"/><text x="436" y="96" font-size="18" text-anchor="middle">3</text><rect class="c1" x="474" y="114" width="76" height="48" stroke-width="1.6" style="fill:var(--shade)"/><text x="512" y="144" font-size="18" text-anchor="middle" font-weight="700">4</text><rect class="c1" x="170" y="162" width="76" height="48" stroke-width="1.6" style="fill:var(--surface)"/><text x="208" y="192" font-size="18" text-anchor="middle">5</text><rect class="c1" x="246" y="66" width="76" height="48" stroke-width="1.6" style="fill:var(--surface)"/><text x="284" y="96" font-size="18" text-anchor="middle">6</text><rect class="c1" x="322" y="114" width="76" height="48" stroke-width="1.6" style="fill:var(--shade)"/><text x="360" y="144" font-size="18" text-anchor="middle" font-weight="700">7</text><rect class="c1" x="398" y="162" width="76" height="48" stroke-width="1.6" style="fill:var(--shade)"/><text x="436" y="192" font-size="18" text-anchor="middle" font-weight="700">8</text><rect class="c1" x="474" y="66" width="76" height="48" stroke-width="1.6" style="fill:var(--surface)"/><text x="512" y="96" font-size="18" text-anchor="middle">9</text><rect class="c1" x="170" y="114" width="76" height="48" stroke-width="1.6" style="fill:var(--surface)"/><text x="208" y="144" font-size="18" text-anchor="middle">10</text><rect class="c1" x="246" y="162" width="76" height="48" stroke-width="1.6" style="fill:var(--shade)"/><text x="284" y="192" font-size="18" text-anchor="middle" font-weight="700">11</text><rect class="c1" x="322" y="66" width="76" height="48" stroke-width="1.6" style="fill:var(--surface)"/><text x="360" y="96" font-size="18" text-anchor="middle">12</text><rect class="c1" x="398" y="114" width="76" height="48" stroke-width="1.6" style="fill:var(--shade)"/><text x="436" y="144" font-size="18" text-anchor="middle" font-weight="700">13</text><rect class="c1" x="474" y="162" width="76" height="48" stroke-width="1.6" style="fill:var(--shade)"/><text x="512" y="192" font-size="18" text-anchor="middle" font-weight="700">14</text></svg></div>
+  <figcaption>
+    <b>図 6.3</b>0 から 14 までの数を、3 で割った余りの行、5 で割った余りの列に置く。どのマスにも、ちょうど 1 つの数が入る。色をつけたのは、15 との最大公約数が 1 の数で、$2 \times 4 = 8$ 個ある。$\varphi(15) = \varphi(3)\varphi(5)$ が、面積の計算に見える。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-sunzi">
+  <p class="box-title"><span class="box-kind">例 6.18</span>孫子の問題</p>
+  <p>
+    3 で割ると 2 余り、5 で割ると 3 余り、7 で割ると 2 余る数を求めよう。「1 つの余りだけが 1 で、残りの余りが 0」の数を、3 つ用意する。</p>
+  <ul>
+    <li>$35 = 5 \cdot 7$ の倍数で、3 で割ると 1 余る数: 70</li>
+    <li>$21 = 3 \cdot 7$ の倍数で、5 で割ると 1 余る数: 21</li>
+    <li>$15 = 3 \cdot 5$ の倍数で、7 で割ると 1 余る数: 15</li>
+  </ul>
+  <p>
+    これらを、余りの分だけ混ぜる。$2 \cdot 70 + 3 \cdot 21 + 2 \cdot 15 = 233$ が解の 1 つで、105 を法としてただ 1 つなので、解は $233 \equiv 23 \pmod{105}$ である。</p>
+</div>
+
+<div class="widget" id="sunzi">
+  <p class="widget-title"><span class="tag">図 6.4 操作できます</span>年齢を当てる</p>
+  <p class="note">0 から 104 までの数を 1 つ思い浮かべて、3, 5, 7 で割った余りを選ぶと、数が当たる。</p>
+  <div class="row">
+    <label for="sunzi-3">3 で割った余り</label>
+    <select id="sunzi-3"></select>
+    <label for="sunzi-5">5 で割った余り</label>
+    <select id="sunzi-5"></select>
+    <label for="sunzi-7">7 で割った余り</label>
+    <select id="sunzi-7"></select>
+  </div>
+  <p class="verdict" id="sunzi-verdict" role="status"></p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="prime"><span class="sec-no">7</span>素イデアルと極大イデアル</h2>
+
+<p>
+  剰余環 $R/I$ が、整域や体になるのは、どんなときだろうか。$\mathbb{Z}$ なら、$n$ が素数のときだった。「素数」の性質を、イデアルの言葉に移す。この節の環は、すべて可換とする。</p>
+
+<div class="box def" id="def-prime">
+  <p class="box-title"><span class="box-kind">定義 6.19</span>素イデアル、極大イデアル</p>
+  <p>可換環 $R$ の、$R$ と異なるイデアルについて、次のように定める。</p>
+  <ul>
+    <li>イデアル $P$ が、「$ab \in P$ なら、$a \in P$ または $b \in P$」を満たすとき、$P$ を<span class="term">素イデアル</span>という。</li>
+    <li>イデアル $M$ について、$M \subsetneq I \subsetneq R$ となるイデアル $I$ がないとき、$M$ を<span class="term">極大イデアル</span>という。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-prime">
+  <p class="box-title"><span class="box-kind">定理 6.20</span>剰余環による言い換え</p>
+  <p>$I$ を可換環 $R$ のイデアルとする。</p>
+  <ul>
+    <li>(1) $I$ が素イデアルであることは、$R/I$ が整域であることと同値である。</li>
+    <li>(2) $I$ が極大イデアルであることは、$R/I$ が体であることと同値である。</li>
+    <li>(3) 極大イデアルは、素イデアルである。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$I \ne R$ は、$R/I$ が零環でないことと同じである。(1) $a \in I$ は、$[a] = [0]$ ということである。よって、素イデアルの条件は、「$[a][b] = [0]$ なら、$[a] = [0]$ または $[b] = [0]$」と同じである。(2) 定理 6.13 (2) により、$I$ を含むイデアルは、$R/I$ のイデアルと 1 対 1 に対応する。よって、$I$ が極大であることは、$R/I$ のイデアルが $(0)$ と全体の 2 つだけであることと同じで、定理 6.11 (2) により、$R/I$ が体であることと同じである。(3) 体は整域なので、(1) と (2) から分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-prime">
+  <p class="box-title"><span class="box-kind">例 6.21</span>素イデアルと極大イデアルの例</p>
+  <ul>
+    <li>$\mathbb{Z}$ の極大イデアルは、素数 $p$ による $(p)$ である。素イデアルは、これらと $(0)$ である。$(0)$ は、$\mathbb{Z}/(0) \cong \mathbb{Z}$ が整域だが体でないので、素イデアルだが極大でない。</li>
+    <li>$\mathbb{R}[x]$ で、$(x - c)$ と $(x^2 + 1)$ は極大イデアルである。剰余環が、体 $\mathbb{R}$ と $\mathbb{C}$ だからである。</li>
+    <li>$\mathbb{Z}[x]$ で、$(x)$ は素イデアルだが、極大でない。定数項を取り出す写像により、$\mathbb{Z}[x]/(x) \cong \mathbb{Z}$ である。$(x) \subsetneq (2, x) \subsetneq \mathbb{Z}[x]$ となっている。$\mathbb{Z}[x]/(2, x) \cong \mathbb{F}_2$ なので、$(2, x)$ は極大である。</li>
+    <li>$C([0, 1])$ で、$M_c = \{f \mid f(c) = 0\}$ は極大イデアルである。$f \mapsto f(c)$ により、$C([0, 1])/M_c \cong \mathbb{R}$ となる。点 $c$ が、極大イデアルとして姿を現している（問 10）。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 285" width="600" role="img" aria-label="12 の約数で生成される整数のイデアルの包含関係"><rect class="panel" x="1" y="1" width="598" height="283" stroke-width="1"/><line class="line" x1="300" y1="40" x2="210" y2="105" stroke-width="1.6"/><line class="line" x1="300" y1="40" x2="390" y2="105" stroke-width="1.6"/><line class="line" x1="210" y1="105" x2="120" y2="175" stroke-width="1.6"/><line class="line" x1="210" y1="105" x2="300" y2="175" stroke-width="1.6"/><line class="line" x1="390" y1="105" x2="300" y2="175" stroke-width="1.6"/><line class="line" x1="120" y1="175" x2="210" y2="245" stroke-width="1.6"/><line class="line" x1="300" y1="175" x2="210" y2="245" stroke-width="1.6"/><rect x="268" y="23" width="64" height="34" rx="7" style="fill:var(--surface)"/><rect class="c1" x="268" y="23" width="64" height="34" rx="7" stroke-width="1.4" style="fill:var(--surface)"/><text x="300" y="46" font-size="17" text-anchor="middle">(1)</text><rect x="178" y="88" width="64" height="34" rx="7" style="fill:var(--surface)"/><rect class="c1" x="178" y="88" width="64" height="34" rx="7" stroke-width="2.4" style="fill:var(--shade)"/><text x="210" y="111" font-size="17" text-anchor="middle" font-weight="700">(2)</text><rect x="358" y="88" width="64" height="34" rx="7" style="fill:var(--surface)"/><rect class="c1" x="358" y="88" width="64" height="34" rx="7" stroke-width="2.4" style="fill:var(--shade)"/><text x="390" y="111" font-size="17" text-anchor="middle" font-weight="700">(3)</text><rect x="88" y="158" width="64" height="34" rx="7" style="fill:var(--surface)"/><rect class="c1" x="88" y="158" width="64" height="34" rx="7" stroke-width="1.4" style="fill:var(--surface)"/><text x="120" y="181" font-size="17" text-anchor="middle">(4)</text><rect x="268" y="158" width="64" height="34" rx="7" style="fill:var(--surface)"/><rect class="c1" x="268" y="158" width="64" height="34" rx="7" stroke-width="1.4" style="fill:var(--surface)"/><text x="300" y="181" font-size="17" text-anchor="middle">(6)</text><rect x="178" y="228" width="64" height="34" rx="7" style="fill:var(--surface)"/><rect class="c1" x="178" y="228" width="64" height="34" rx="7" stroke-width="1.4" style="fill:var(--surface)"/><text x="210" y="251" font-size="17" text-anchor="middle">(12)</text><text class="muted" x="346" y="45" font-size="14">全体 ℤ</text><text class="muted" x="434" y="110" font-size="14">極大イデアル</text></svg></div>
+  <figcaption>
+    <b>図 6.5</b>$\mathbb{Z}$ の、$(12)$ を含むイデアル。線の上にあるほうが、下のものを含む。これは、$\mathbb{Z}/12\mathbb{Z}$ のイデアルの図でもある。色をつけた $(2)$ と $(3)$ が極大イデアルで、そのすぐ上には全体 $(1)$ しかない。</figcaption>
+</figure>
+
+<p>「集合と写像」第 5 章で予告した定理を証明しよう。</p>
+
+<div class="box thm" id="thm-krull">
+  <p class="box-title"><span class="box-kind">定理 6.22</span>極大イデアルの存在</p>
+  <p>可換環 $R$ の、$R$ と異なるイデアル $I$ は、ある極大イデアルに含まれる。とくに、零環でない可換環は、極大イデアルをもつ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 「1 を含まない」という条件のおかげで、大きくなっていくイデアルをまとめても、全体にはならない。</p>
+  <p>
+    <span class="proof-head">証明</span><strong>手順 1。</strong>$I$ を含み、$R$ と異なるイデアルの全体を $\mathcal{X}$ とし、包含関係で順序を入れる。$I \in \mathcal{X}$ である。$\mathcal{X}$ の極大元は、$R$ の極大イデアルである。</p>
+  <p>
+    <strong>手順 2。</strong>$\mathcal{C} \subset \mathcal{X}$ を鎖とする。$\mathcal{C} = \varnothing$ なら、$I$ が上界である。$\mathcal{C} \ne \varnothing$ なら、$\mathcal{C}$ に属するイデアルすべての和集合を $U$ とする。$a, b \in U$ なら、$a \in J$, $b \in J'$ となる $J, J' \in \mathcal{C}$ があり、鎖なので一方が他方を含む。大きいほうに $a$ も $b$ も属するので、$a - b$ もそこに属し、$a - b \in U$ である。$r \in R$ について $ra \in J \subset U$ である。よって、$U$ はイデアルである。定理 6.11 (1) により、$\mathcal{C}$ のどのイデアルも 1 を含まないので、$1 \notin U$ であり、$U \ne R$ である。したがって、$U \in \mathcal{X}$ で、$U$ は $\mathcal{C}$ の上界である。</p>
+  <p>
+    <strong>手順 3。</strong>ツォルンの補題（「集合と写像」の定理 5.14）により、$\mathcal{X}$ は極大元をもつ。後半は、$I = (0)$ とすればよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<h3>整域から体を作る</h3>
+
+<p>剰余環とは逆に、環を広げて体を作る方法もある。整数から有理数を作った手順（「集合と写像」第 3 章）は、どんな整域にも通用する。</p>
+
+<div class="box thm" id="thm-frac">
+  <p class="box-title"><span class="box-kind">定理と定義 6.23</span>商体</p>
+  <p>$R$ を整域とする。$a, b \in R$, $b \ne 0$ の組 $(a, b)$ の全体に、$(a, b) \sim (c, d) \iff ad = bc$ で関係を定めると、同値関係になる。$(a, b)$ の類を $\frac{a}{b}$ と書くと、類の全体は、</p>
+  $$\frac{a}{b} + \frac{c}{d} = \frac{ad + bc}{bd}, \qquad \frac{a}{b} \cdot \frac{c}{d} = \frac{ac}{bd}$$
+  <p>によって体になる。これを $R$ の<span class="term">商体</span>という。$a \mapsto \frac{a}{1}$ は単射の準同型写像で、これによって $R$ を商体の部分環とみなす。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>推移律だけを確かめる。$ad = bc$, $cf = de$ なら、$(af)d = (ad)f = bcf = b(de) = (be)d$ である。$d \ne 0$ で、$R$ は整域なので、約分して $af = be$ となる。</p>
+  <p>
+    $b, d \ne 0$ なら、整域なので $bd \ne 0$ であり、和と積の右辺には意味がある。代表元によらないことを確かめる。$ab' = a'b$ とする。$(ad + bc)b'd = a'bd^2 + bb'cd = (a'd + b'c)bd$ なので、和は $\frac{a}{b}$ の代表元によらない。$(ac)(b'd) = (a'c)(bd)$ なので、積もよらない。$\frac{c}{d}$ のほうも同じである。環の法則は、「集合と写像」の有理数の場合と同じ計算で確かめられる。0 は $\frac{0}{1}$、1 は $\frac{1}{1}$ である。$\frac{a}{b} \ne 0$ なら $a \ne 0$ で、逆元は $\frac{b}{a}$ である。$\frac{a}{1} = \frac{c}{1}$ なら $a = c$ なので、最後の写像は単射である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-frac">
+  <p class="box-title"><span class="box-kind">例 6.24</span>商体の例</p>
+  <p>
+    $\mathbb{Z}$ の商体は $\mathbb{Q}$ である。体 $K$ を係数とする多項式の環 $K[x]$ は、最高次の係数を掛けても 0 にならないので整域で、その商体は、分数式の全体 $K(x)$ である。$\mathbb{F}_p(x)$ は、要素が無限にあり、しかも 1 を $p$ 回足すと 0 になる体である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>$n$ 次方程式の解は、どんな環でも $n$ 個以下である</p>
+  <p>
+    正しくない。$\mathbb{Z}/6\mathbb{Z}$ で、$x^2 = x$ の解は 4 個ある。$\mathbb{Z}/8\mathbb{Z}$ で、$x^2 = 1$ の解は $[1], [3], [5], [7]$ の 4 個である。「$n$ 個以下」が正しいのは、整域の中で考えるときである。第 8 章で証明する。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>イデアルは、部分環の一種である</p>
+  <p>
+    この科目の約束では、正しくない。部分環は 1 を含むが、1 を含むイデアルは $R$ 全体しかない。部分環は、中で計算が完結する場所であり、イデアルは、まとめて 0 とみなせる場所である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$f(1) = 1$ は、ほかの 2 つの条件から自動的に出てくる</p>
+  <p>
+    正しくない。群では $f(e) = e$ が自動的に成り立った。しかし、環の積には逆元があるとは限らない。$\mathbb{Z} \to \mathbb{Z} \times \mathbb{Z}$, $a \mapsto (a, 0)$ は、和と積を保つが、1 を $(1, 0)$ に移す。これは、$\mathbb{Z} \times \mathbb{Z}$ の単位元 $(1, 1)$ ではない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>最大公約数が 1 でなくても、余りの組は自由に選べる</p>
+  <p>
+    正しくない。4 で割ると 1 余り、6 で割ると 2 余る数はない。前者は奇数で、後者は偶数だからである。$\mathbb{Z}/24\mathbb{Z}$ と $\mathbb{Z}/4\mathbb{Z} \times \mathbb{Z}/6\mathbb{Z}$ は、要素の個数は同じだが、同型でない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$\mathbb{Z}/12\mathbb{Z}$ について、単元、零因子、$x^2 = x$ の解をすべて求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>単元は、12 との最大公約数が 1 の $[1], [5], [7], [11]$ である。零因子は、0 と単元を除いた $[2], [3], [4], [6], [8], [9], [10]$ である。たとえば $[2][6] = [3][4] = [0]$, $[8][3] = [0]$, $[9][4] = [0]$, $[10][6] = [0]$ である。</p>
+      <p>$x^2 = x$ は、4 を法とすると $x \equiv 0, 1$、3 を法としても $x \equiv 0, 1$ である。組み合わせると、$[0], [1], [4], [9]$ の 4 つである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の連立合同式を解け。解がなければ、その理由を述べよ。</p>
+  <ol type="a">
+    <li>$x \equiv 3 \pmod 4$, $x \equiv 5 \pmod 7$, $x \equiv 2 \pmod 9$</li>
+    <li>$x \equiv 1 \pmod 6$, $x \equiv 4 \pmod 9$</li>
+    <li>$x \equiv 1 \pmod 6$, $x \equiv 3 \pmod 9$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 初めの 2 つを満たす数を探すと、$5, 12, 19$ のうち 19 が、4 で割ると 3 余る。よって $x = 19 + 28k$ である。$19 + 28k \equiv 1 + k \pmod 9$ なので、$k \equiv 1 \pmod 9$ である。答えは $x \equiv 47 \pmod{252}$ である。</p>
+      <p>(b) 6 と 9 の最大公約数は 3 で、中国剰余定理はそのままでは使えない。$x = 4 + 9k$ とすると、$4 + 9k \equiv 1 \pmod 6$、つまり $9k \equiv -3 \pmod 6$ である。$9k + 3 = 3(3k + 1)$ が 6 の倍数なのは、$3k + 1$ が偶数、つまり $k$ が奇数のときである。よって $x \equiv 13 \pmod{18}$ である。</p>
+      <p>(c) 1 つ目からは $x \equiv 1 \pmod 3$、2 つ目からは $x \equiv 0 \pmod 3$ となり、両立しない。解はない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の集合は、$\mathbb{Z}[x]$ のイデアルか。</p>
+  <ol type="a">
+    <li>$f(1) = 0$ となる $f(x)$ の全体</li>
+    <li>1 次の係数が 0 の $f(x)$ の全体</li>
+    <li>係数がすべて 3 の倍数の $f(x)$ の全体</li>
+    <li>次数が 2 以下の $f(x)$（0 を含む）の全体</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) イデアルである。代入の準同型写像 $f(x) \mapsto f(1)$ の核である。</p>
+      <p>(b) イデアルでない。1 は属するが、$x \cdot 1 = x$ は属さない。（部分環ではある。）</p>
+      <p>(c) イデアルである。3 で生成されるイデアル $(3)$ である。</p>
+      <p>(d) イデアルでない。$x^2$ は属するが、$x \cdot x^2 = x^3$ は属さない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$\mathbb{Z}$ のイデアル $I = (12)$, $J = (18)$ について、$I + J$, $I \cap J$, $IJ$ を、それぞれ 1 つの数で生成されるイデアルとして表せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$I + J = (6)$（最大公約数）、$I \cap J = (36)$（最小公倍数）、$IJ = (216)$（積）である。互いに素でないので、$I \cap J \ne IJ$ である。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$R$ を、零環でない可換環とする。</p>
+  <ol type="a">
+    <li>単元は、零因子でないことを示せ。</li>
+    <li>$R$ の要素が有限個なら、0 でない要素は、単元か零因子のどちらかであることを示せ。</li>
+    <li>要素が無限にあるとき、(b) が成り立たない例を挙げよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $a$ が単元で $ab = 0$ なら、$b = a^{-1}ab = 0$ である。(b) $a \ne 0$ が零因子でないとする。$ax = ay$ なら $a(x - y) = 0$ なので、$x = y$ である。よって、$x \mapsto ax$ は単射で、$R$ は有限集合なので全射である。$ax = 1$ となる $x$ があるので、$a$ は単元である。<span class="qed">∎</span>
+      </p>
+      <p>(c) $\mathbb{Z}$ の 2 は、単元でも零因子でもない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>（べき零元）可換環 $R$ の要素 $a$ について、$a^k = 0$ となる自然数 $k$ があるとき、$a$ をべき零元という。</p>
+  <ol type="a">
+    <li>べき零元の全体 $N$ は、$R$ のイデアルであることを示せ。</li>
+    <li>$a$ がべき零元なら、$1 - a$ は単元であることを示せ。</li>
+    <li>$\mathbb{Z}/72\mathbb{Z}$ のべき零元は、何個あるか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $0 \in N$ である。$a^k = 0$, $b^l = 0$ とする。$R$ は可換なので、二項定理が使える。$(a - b)^{k+l}$ を展開した各項は、$a^ib^{k+l-i}$ の整数倍である。$i \ge k$ なら $a^i = 0$ で、$i \lt k$ なら $k + l - i > l$ なので $b^{k+l-i} = 0$ である。よって $(a - b)^{k+l} = 0$ である。$r \in R$ について、$(ra)^k = r^ka^k = 0$ である。(b) $(1 - a)(1 + a + \dots + a^{k-1}) = 1 - a^k = 1$ である。<span class="qed">∎</span>
+      </p>
+      <p>(c) $72 = 2^3 \cdot 3^2$ である。$a^k$ が 72 の倍数になる $k$ があることは、$a$ が 2 でも 3 でも割り切れることと同値である。よって、べき零元は 6 の倍数の類で、$72 \div 6 = 12$ 個ある。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$n \ge 2$ の違う素因数が $r$ 個であるとき、$\mathbb{Z}/n\mathbb{Z}$ での $x^2 = x$ の解は、ちょうど $2^r$ 個であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$n = p_1^{e_1} \cdots p_r^{e_r}$ とする。定理 6.17 (2) により、各 $\mathbb{Z}/p_i^{e_i}\mathbb{Z}$ での解の個数を掛ければよい。$x(x - 1)$ が $p^e$ で割り切れるとする。$x$ と $x - 1$ の最大公約数は 1 なので、$p$ は一方しか割り切らない。よって、$p^e$ が $x$ か $x - 1$ を割り切る。つまり、解は $[0]$ と $[1]$ の 2 つである。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$f : R \to S$ を、可換環の準同型写像とする。</p>
+  <ol type="a">
+    <li>$P$ が $S$ の素イデアルなら、$f^{-1}(P)$ は $R$ の素イデアルであることを示せ。</li>
+    <li>$M$ が $S$ の極大イデアルでも、$f^{-1}(M)$ が極大イデアルとは限らないことを、例で示せ。</li>
+    <li>$f$ が全射なら、(b) のようなことは起こらないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$g : R \to S/P$ を、$f$ と $S \to S/P$ の合成とする。核は $f^{-1}(P)$ である。準同型定理により、$R/f^{-1}(P)$ は、$S/P$ の部分環 $g(R)$ と同型である。(a) 整域の部分環は整域なので、$f^{-1}(P)$ は素イデアルである。(c) $P = M$ が極大なら、$S/M$ は体である。$f$ が全射なら、$g$ も全射なので、$R/f^{-1}(M) \cong S/M$ は体で、$f^{-1}(M)$ は極大である。<span class="qed">∎</span>
+      </p>
+      <p>(b) 包含写像 $\mathbb{Z} \to \mathbb{Q}$ を考える。$\mathbb{Q}$ は体なので、$(0)$ は極大イデアルである。その逆像 $(0) \subset \mathbb{Z}$ は、極大でない。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（ガウス整数の剰余環）$a, b$ を、最大公約数が 1 の整数とし、$\alpha = a + bi$, $N = a^2 + b^2$ とする。$N \ge 2$ とする。</p>
+  <ol type="a">
+    <li>$\gcd(b, N) = 1$ であることを示せ。</li>
+    <li>$\mathbb{Z}[i]/(\alpha) \cong \mathbb{Z}/N\mathbb{Z}$ であることを示せ。</li>
+    <li>$\mathbb{Z}[i]/(3)$ は、要素が 9 個の体であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 素数 $p$ が $b$ と $N$ を割り切るなら、$a^2 = N - b^2$ を割り切るので、$a$ も割り切る。これは $\gcd(a, b) = 1$ に反する。</p>
+      <p>
+        (b) $N = \alpha\overline{\alpha} \in (\alpha)$ である。(a) により、$bc \equiv 1 \pmod N$ となる整数 $c$ がある。$\mathbb{Z}[i]/(\alpha)$ で、$[a] + [b][i] = [0]$ に $[c]$ を掛けると、$[N] = [0]$ なので $[bc] = [1]$ であり、$[i] = [-ac]$ となる。よって、どの要素も整数で表せ、$\mathbb{Z} \to \mathbb{Z}[i]/(\alpha)$ は全射である。整数 $n$ が核に属するのは、$\frac{n}{\alpha} = \frac{na - nbi}{N}$ がガウス整数のとき、つまり、$N$ が $na$ と $nb$ を割り切るときである。(a) と定理 1.13 (3) により、これは $N$ が $n$ を割り切ることと同値である。核は $N\mathbb{Z}$ なので、準同型定理を使えばよい。</p>
+      <p>
+        (c) $[x + yi]$ は、$x, y$ を 3 で割った余りで決まるので、9 個ある。$[x + yi] \ne [0]$ とする。$x, y$ の一方は 3 の倍数でない。3 の倍数でない数の 2 乗は 3 で割ると 1 余るので、$M = x^2 + y^2$ を 3 で割った余りは 1 か 2 で、$Mc \equiv 1 \pmod 3$ となる整数 $c$ がある。$[x + yi][c(x - yi)] = [cM] = [1]$ なので、$[x + yi]$ は単元である。<span class="qed">∎</span>
+      </p>
+      <p>$\mathbb{Z}/9\mathbb{Z}$ は体でないので、(c) の体は、これとは別のものである。一方、5 は素数だが、$[2 + i][2 - i] = [5] = [0]$ なので、$\mathbb{Z}[i]/(5)$ は体でない。素数 3 と 5 のこの違いを、次の章で調べる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（点とイデアル）$R = C([0, 1])$ とし、$M_c = \{f \in R \mid f(c) = 0\}$ とする。</p>
+  <ol type="a">
+    <li>$f_1, \dots, f_k \in R$ が、どの点 $c \in [0, 1]$ でも、少なくとも 1 つは 0 でない値をとるなら、$(f_1, \dots, f_k) = R$ であることを示せ。</li>
+    <li>$I$ を、$R$ と異なるイデアルとする。ある $c \in [0, 1]$ について、$I \subset M_c$ であることを示せ。（ヒント: 閉区間のコンパクト性を使う。）</li>
+    <li>$R$ の極大イデアルは、$M_c$（$c \in [0, 1]$）に限ることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $g = f_1^2 + \dots + f_k^2$ は、イデアル $(f_1, \dots, f_k)$ に属する。仮定により、$g$ はどの点でも正なので、$\frac{1}{g}$ は連続で、$g$ は $R$ の単元である。定理 6.11 (1) を使えばよい。</p>
+      <p>
+        (b) どの $c$ についても $I \not\subset M_c$ と仮定する。各 $c$ に対して、$f_c(c) \ne 0$ となる $f_c \in I$ がある。連続なので、$c$ を含むある開集合 $U_c$ の上で、$f_c$ は 0 にならない。$[0, 1]$ はコンパクト（「位相空間」の定理 6.3）なので、有限個の $U_{c_1}, \dots, U_{c_k}$ で覆われる。$f_{c_1}, \dots, f_{c_k}$ に (a) を使うと、$R = (f_{c_1}, \dots, f_{c_k}) \subset I$ となり、$I \ne R$ に矛盾する。</p>
+      <p>
+        (c) $M$ を極大イデアルとすると、(b) により、$M \subset M_c$ となる $c$ がある。$M_c \ne R$ で、$M$ は極大なので、$M = M_c$ である。$M_c$ が極大であることは、例 6.21 で見た。<span class="qed">∎</span>
+      </p>
+      <p>$c \ne d$ なら、$x - c$ は $M_c$ に属するが $M_d$ に属さないので、$M_c \ne M_d$ である。つまり、区間の点と、環の極大イデアルは、1 対 1 に対応する。関数の環だけを知っていれば、もとの空間の点を取り戻せるのである。環を「空間の上の関数の集まり」とみるこの見方は、代数幾何学の出発点になっている。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>環は、足し算、引き算、掛け算のできる集合である。零因子のない可換環が整域、0 でない要素がすべて単元である可換環が体である。$\mathbb{Z}/n\mathbb{Z}$ が体であることは、$n$ が素数であることと同値である。</li>
+    <li>イデアルは、差で閉じ、環のどの要素を掛けても外に出ない部分集合である。準同型写像の核はイデアルで、剰余環 $R/I$ が作れる。$R/\operatorname{Ker}f \cong f(R)$ である。</li>
+    <li>$I + J = R$ なら、$R/IJ \cong R/I \times R/J$ である。とくに、$\gcd(m, n) = 1$ なら $\varphi(mn) = \varphi(m)\varphi(n)$ である。</li>
+    <li>$I$ が素イデアルであることは $R/I$ が整域であること、極大イデアルであることは $R/I$ が体であることと同値である。$R$ と異なるイデアルは、ある極大イデアルに含まれる。</li>
+    <li>整域は、分数を作ることで、商体に埋め込める。</li>
+  </ul>
+</div>
+
+<p>
+  $\mathbb{Z}$ のイデアルは、すべて 1 つの数で生成された。$\mathbb{Z}[x]$ には、そうでないイデアル $(2, x)$ があった。この違いは、素因数分解と深く関わっている。次の章では、素因数分解がただ 1 通りであることを証明し、それが崩れる世界も見る。そして、ガウス整数を使って、どんな素数が 2 つの平方数の和で書けるかを突き止める。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "The development of Ring Theory", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Ring_theory/">mathshistory.st-andrews.ac.uk</a><span class="supports">クンマーの理想的な複素数、1847 年のラメの発表とリウヴィルの指摘、1871 年の素イデアル、ヒルベルトと「環」の名、ネーターの仕事。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Ernst Eduard Kummer", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Kummer/">mathshistory.st-andrews.ac.uk</a><span class="supports">理想の数を導入した動機。年は、この伝記では 1843 年、上の資料では 1846 年とあるので、本文では「1840 年代」とした。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Emmy Amalie Noether", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Noether_Emmy/">mathshistory.st-andrews.ac.uk</a><span class="supports">生没年、1919 年の資格取得とそれまでの経緯、ヒルベルトの名前による告知、1921 年の論文、1933 年の追放と渡米。</span></li>
+  <li>"Ring (mathematics)", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Ring_(mathematics)">en.wikipedia.org</a><span class="supports">「数環」の語の発表年、フレンケルの公理の年、1 を求めない定義もあること。</span></li>
+  <li>"Chinese remainder theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Chinese_remainder_theorem">en.wikipedia.org</a><span class="supports">『孫子算経』の時期と問題、秦九韶の 1247 年の著作、ガウスの 1801 年の著作。</span></li>
+  <li>"Krull's theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Krull%27s_theorem">en.wikipedia.org</a><span class="supports">極大イデアルの存在定理の年。</span></li>
+</ul>
+
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="05-structure.html">第 5 章 群の構造</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 7 章 素因数分解の一意性（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 6.1: 掛け算の表 ---- */
+(function () {
+  var range = document.getElementById("table-n"), box = document.getElementById("table-box"), verdict = document.getElementById("table-verdict");
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function draw() {
+    var n = +range.value, a, b, units = [], zd = [], idem = [], h, cls = [];
+    for (a = 0; a < n; a++) {
+      if (gcd(a, n) === 1) { units.push(a); cls[a] = "unit"; }
+      else if (a) { zd.push(a); cls[a] = "zd"; }
+      else cls[a] = "";
+      if (a * a % n === a) idem.push(a);
+    }
+    h = "<table><tbody><tr><th>×</th>";
+    for (a = 0; a < n; a++) h += '<th class="' + cls[a] + '">' + a + "</th>";
+    h += "</tr>";
+    for (a = 0; a < n; a++) {
+      h += '<tr><th class="' + cls[a] + '">' + a + "</th>";
+      for (b = 0; b < n; b++) {
+        var c = a * b % n;
+        h += '<td class="' + (c === 0 && a && b ? "zero" : c === 1 ? "one" : "") + '">' + c + "</td>";
+      }
+      h += "</tr>";
+    }
+    box.innerHTML = h + "</tbody></table>";
+    document.getElementById("table-nv").textContent = n;
+    verdict.className = "verdict " + (zd.length ? "ng" : "ok");
+    verdict.textContent = "逆数をもつもの: " + units.join(", ") + "。0 でない相手と掛けて 0 になるもの: " +
+      (zd.length ? zd.join(", ") : "なし") + "。x² = x の解: " + idem.join(", ") + "。";
+  }
+  range.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 6.2: ガウス整数の剰余類 ---- */
+(function () {
+  var svg = document.getElementById("gauss-svg"), sel = document.getElementById("gauss-a"), cls = document.getElementById("gauss-k"), verdict = document.getElementById("gauss-verdict");
+  var a, b, N, names, number;
+  function mod(x, m) { return (x % m + m) % m; }
+  function key(x, y) { return mod(x * a + y * b, N) + "," + mod(y * a - x * b, N); }   /* (x + yi)/α の分子を N で割った余り */
+  function setup() {
+    var p = sel.value.split(",").map(Number), x, y;
+    a = p[0]; b = p[1]; N = a * a + b * b;
+    number = {}; names = [];
+    for (y = 0; names.length < N; y++) for (x = 0; x < N; x++) {
+      var k = key(x, y);
+      if (k in number) continue;
+      number[k] = names.length;
+      names.push(y === 0 ? String(x) : (x ? x + " + " : "") + (y === 1 ? "" : y) + "i");
+    }
+    cls.innerHTML = names.map(function (s, i) { return '<option value="' + i + '">' + i + "（代表元 " + s + "）</option>"; }).join("");
+    draw();
+  }
+  function X(x) { return 300 + 40 * x; }
+  function Y(y) { return 180 - 40 * y; }
+  function draw() {
+    var out = '<rect class="panel" x="1" y="1" width="598" height="358" stroke-width="1"/>', x, y, u, v, on = +cls.value;
+    out += '<clipPath id="gauss-clip"><rect x="2" y="2" width="596" height="356"/></clipPath><g clip-path="url(#gauss-clip)">';
+    out += '<path class="line-muted" d="M0 180H600M300 0V360" stroke-width="1" fill="none"/>';
+    out += '<polygon points="' + [[0, 0], [a, b], [a - b, a + b], [-b, a]].map(function (p) { return X(p[0]) + "," + Y(p[1]); }).join(" ") + '" style="fill:var(--shade);stroke:none"/>';
+    for (u = -12; u <= 12; u++) {
+      out += '<line class="c1" stroke-width="1.2" x1="' + X(u * a - 20 * -b) + '" y1="' + Y(u * b - 20 * a) + '" x2="' + X(u * a + 20 * -b) + '" y2="' + Y(u * b + 20 * a) + '"/>';
+      out += '<line class="c1" stroke-width="1.2" x1="' + X(-u * b - 20 * a) + '" y1="' + Y(u * a - 20 * b) + '" x2="' + X(-u * b + 20 * a) + '" y2="' + Y(u * a + 20 * b) + '"/>';
+    }
+    for (x = -7; x <= 7; x++) for (y = -4; y <= 4; y++) {
+      var k = number[key(x, y)], hit = k === on;
+      out += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="12" style="fill:' + (hit ? "var(--accent-2)" : "var(--surface)") + ";stroke:" + (hit ? "var(--accent-2)" : "var(--muted)") + ';stroke-width:1.2"/>' +
+        '<text x="' + X(x) + '" y="' + (Y(y) + 4.5) + '" font-size="13" text-anchor="middle" style="fill:' + (hit ? "var(--surface)" : "var(--text)") + (hit ? ";font-weight:700" : "") + '">' + k + "</text>";
+    }
+    svg.innerHTML = out + "</g>";
+    verdict.textContent = "類の個数は " + N + " で、正方形の面積 " + a + "² + " + b + "² = " + N + " に等しい。" +
+      (names[N - 1] === String(N - 1) ? "どの類も整数で代表され、剰余環は ℤ/" + N + "ℤ と同型である。" : "整数だけでは、すべての類を代表できない。");
+  }
+  sel.addEventListener("change", setup);
+  cls.addEventListener("change", draw);
+  setup();
+})();
+
+/* ---- 図 6.4: 余りから数を当てる ---- */
+(function () {
+  var S = [3, 5, 7].map(function (m, i) {
+    var s = document.getElementById("sunzi-" + m), r;
+    for (r = 0; r < m; r++) s.add(new Option(r, r));
+    s.value = [2, 3, 2][i];
+    s.addEventListener("change", draw);
+    return s;
+  });
+  function draw() {
+    var r = S.map(function (s) { return +s.value; }), t = 70 * r[0] + 21 * r[1] + 15 * r[2];
+    document.getElementById("sunzi-verdict").textContent =
+      "70 × " + r[0] + " + 21 × " + r[1] + " + 15 × " + r[2] + " = " + t + (t >= 105 ? "。105 で割った余りをとると、" + t % 105 : "") + "。答えは " + t % 105 + " である。";
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
