@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第8章 孤立特異点 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="正則関数が 1 点だけで定義されないとき、その点のそばでのふるまいは 3 種類しかない。値を決め直せば正則になるか、絶対値が無限大に近づくか、どんな複素数のそばにも行くかである。">
+<link rel="canonical" href="https://math.kittttttan.info/07-complex/08-singularities.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第8章 孤立特異点 | 数学ノート">
+<meta property="og:description" content="正則関数が 1 点だけで定義されないとき、その点のそばでのふるまいは 3 種類しかない。値を決め直せば正則になるか、絶対値が無限大に近づくか、どんな複素数のそばにも行くかである。">
+<meta property="og:url" content="https://math.kittttttan.info/07-complex/08-singularities.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #near-svg,
+  #sol-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #near label,
+  #sol label {
+    min-width: 6rem;
+  }
+  #near input,
+  #sol input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #near output,
+  #sol output {
+    min-width: 3.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">複素解析</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 0 のすぐそばで、何が起こるか</a></li>
+  <li><a href="#history">2 歴史: 受理されなかった論文</a></li>
+  <li><a href="#laurent">3 ローラン展開</a></li>
+  <li><a href="#classify">4 3 つの特異点</a></li>
+  <li><a href="#meromorphic">5 有理型関数</a></li>
+  <li><a href="#sphere">6 無限遠点とリーマン球面</a></li>
+  <li><a href="#pitfalls">7 よくある誤解と反例</a></li>
+  <li><a href="#exercises">8 演習</a></li>
+  <li><a href="#summary">9 まとめ</a></li>
+  <li><a href="#refs">10 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">複素解析 第 8 章</p>
+  <h1>孤立特異点</h1>
+  <p class="subtitle">関数が定義されない点の、すぐそばで起こること</p>
+  <p class="lead">
+    正則関数が 1 点だけで定義されないとき、その点のそばでのふるまいは 3 種類しかない。値を決め直せば正則になるか、絶対値が無限大に近づくか、どんな複素数のそばにも行くかである。この章では、負のべきも許したローラン級数を作り、それを使ってこの分類を証明する。最後に、平面に無限遠点を加えたリーマン球面を導入し、有理関数が、球面全体で考えたときの自然な関数であることを示す。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>円環の上の正則関数を、ローラン級数に展開できる</li>
+      <li>孤立特異点を、除去可能特異点、極、真性特異点に分類できる</li>
+      <li>極の位数と主要部を求められる</li>
+      <li>真性特異点のまわりで、値がどこにでも近づくことを説明できる</li>
+      <li>無限遠点でのふるまいを調べ、有理関数を特徴づけられる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 0 のすぐそばで、何が起こるか</h2>
+
+<p>次の 3 つの関数は、どれも $\mathbb{C} \setminus \{0\}$ で正則で、0 では定義されない。</p>
+$$\frac{\sin z}{z}, \qquad \frac{1}{z}, \qquad e^{\frac{1}{z}}$$
+<p>0 を中心とする小さな円の上で、値がどこにあるかを見てみよう。</p>
+
+<div class="widget" id="near">
+  <p class="widget-title"><span class="tag">図 8.1 操作できます</span>小さな円の上の値</p>
+  <p class="note">左は半径 $r$ の円、右はその上での $f$ の値。$r$ を小さくしていくと、値はどこへ行くか。</p>
+  <div class="row">
+    <label for="near-f">関数</label>
+    <select id="near-f">
+      <option value="A">A:（sin z）÷ z</option>
+      <option value="B">B: 1/z</option>
+      <option value="C" selected>C: exp（1/z）</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="near-r">半径 $r$</label><input type="range" id="near-r" min="5" max="150" step="1" value="60"><output id="near-r-out" for="near-r"></output>
+  </div>
+  <svg id="near-svg" viewBox="0 0 600 300" role="img" aria-label="左に 0 を中心とする円、右にその像"></svg>
+  <p class="verdict" id="near-verdict" role="status"></p>
+</div>
+
+<ul>
+  <li>A では、値は 1 に集まる。0 での値を 1 と決めれば、何事もなかったように正則になる。</li>
+  <li>B では、値はすべて遠くへ去る。</li>
+  <li>C では、ある部分は遠くへ去り、ある部分は 0 に近づき、その間をぐるぐると回る。</li>
+</ul>
+<p>
+  C のようなふるまいは、どれほど乱雑なのだろうか。また、この 3 つのほかに、ふるまい方はあるのだろうか。答えは「ない」で、しかも C の乱雑さには、はっきりした形がある。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 受理されなかった論文</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1841 年</time>
+    ワイエルシュトラスが、円環の上の関数を、正と負のべきの級数に展開する論文を書く。出版されたのは、1894 年の全集である。</li>
+  <li>
+    <time>1843 年</time>
+    ローランが、変分法の論文の中で、同じ展開定理を述べる。コーシーがアカデミーに報告したが、論文は出版されなかった。</li>
+  <li>
+    <time>1859 年</time>
+    ブリオとブーケが、本の初版で、真性特異点のまわりの値についての定理を載せる。この定理は、1875 年の第 2 版で消える。</li>
+  <li>
+    <time>1868 年</time>
+    カゾラーティとソホツキーが、それぞれ、この定理を発表する。</li>
+  <li>
+    <time>1876 年</time>
+    ワイエルシュトラスも、この定理を発表する。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>港を作る技師の定理</p>
+  <p>
+    ローランは、軍の技術将校だった。ル・アーヴルの港を広げる工事を指揮しながら、数学の論文を書き始める。1842 年のアカデミーの懸賞に応募したが、締め切りに間に合わなかった。その論文を審査したのがコーシーである。コーシーは、ローランの定理を評価して出版を勧めた。しかし同時に、自分の 1840 年の定理からも導けると主張する注をつけた。</p>
+  <p>
+    論文は出版されず、ローランの次の論文も同じ運命をたどった。落胆したローランは、研究の題材を変えたという。それでも、定理には名前が残った。同じ定理を 2 年早く証明していたワイエルシュトラスは、発表しようとしなかった。受理されなかった論文の著者と、発表しなかった著者のうち、名前が残ったのは前者だった。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="laurent"><span class="sec-no">3</span>ローラン展開</h2>
+
+<p>
+  $a$ を中心とする<span class="term">円環</span> $A = \{z \mid r_1 \lt |z - a| \lt r_2\}$ を考える。$0 \le r_1 \lt r_2 \le \infty$ とし、$r_1 = 0$ のときは、中心を除いた円板とみなす。両側に無限に続く級数 $\sum_{n=-\infty}^{\infty} c_n(z - a)^n$ が収束するとは、$n \ge 0$ の部分と $n \lt 0$ の部分が、どちらも収束することをいう。</p>
+
+<div class="box thm" id="thm-laurent">
+  <p class="box-title"><span class="box-kind">定理 8.1</span>ローラン展開</p>
+  <p>$f$ を円環 $A$ の上の正則関数とする。$A$ の上で、$f$ は次のように展開できる。</p>
+  $$f(z) = \sum_{n=-\infty}^{\infty} c_n(z - a)^n, \qquad c_n = \frac{1}{2\pi i}\oint_{|\zeta-a|=\rho} \frac{f(\zeta)}{(\zeta - a)^{n+1}}\,d\zeta$$
+  <p>$\rho$ は、$r_1 \lt \rho \lt r_2$ のどれでもよい。級数は絶対収束し、$A$ に含まれるコンパクト集合の上で一様収束する。また、このような展開は 1 通りである。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $z$ の内側と外側に 2 つの円をとり、$f(z)$ を 2 つの積分の差で表す。外側の円では $z - a$ の正のべきに、内側の円では負のべきに展開する。</p>
+  <p>
+    <span class="proof-head">証明</span>平行移動して、$a = 0$ とする。$z \in A$ とし、$r_1 \lt \rho_1 \lt |z| \lt \rho_2 \lt r_2$ となる $\rho_1$, $\rho_2$ をとる。$f(\zeta) - f(z)$ は $\zeta = z$ を零点とするので、定理 7.1 により、$f(\zeta) - f(z) = (\zeta - z)g(\zeta)$ となる $A$ の上の正則関数 $g$ がある。定理 5.10 により、$\oint_{|\zeta|=\rho_2} g\,d\zeta = \oint_{|\zeta|=\rho_1} g\,d\zeta$ である。$z$ は大きい円の内側、小さい円の外側にあるので、$\oint \frac{d\zeta}{\zeta - z}$ は、それぞれ $2\pi i$ と 0 である。よって、次のようになる。</p>
+  $$f(z) = \frac{1}{2\pi i}\oint_{|\zeta|=\rho_2} \frac{f(\zeta)}{\zeta - z}\,d\zeta - \frac{1}{2\pi i}\oint_{|\zeta|=\rho_1} \frac{f(\zeta)}{\zeta - z}\,d\zeta$$
+  <p>1 つめは、定理 6.4 の証明と同じ計算で、$\sum_{n=0}^{\infty} c_nz^n$ になる。2 つめでは、$|\zeta| \lt |z|$ なので、</p>
+  $$-\frac{1}{\zeta - z} = \frac{1}{z} \cdot \frac{1}{1 - \frac{\zeta}{z}} = \sum_{k=0}^{\infty} \frac{\zeta^k}{z^{k+1}}$$
+  <p>
+    と展開する。これは円 $|\zeta| = \rho_1$ の上で一様収束するので、項ごとに積分すると、$\sum_{k=0}^{\infty} z^{-(k+1)} \cdot \frac{1}{2\pi i}\oint f(\zeta)\zeta^k\,d\zeta$ となる。$n = -(k + 1)$ とおけば、これは $\sum_{n \lt 0} c_nz^n$ である。$c_n$ が円の選び方によらないことは、定理 5.10 による。</p>
+  <p>
+    $n \ge 0$ の部分は $|z| \lt r_2$ で収束するべき級数で、$n \lt 0$ の部分は、$\frac{1}{z}$ のべき級数で、$\left|\frac{1}{z}\right| \lt \frac{1}{r_1}$ で収束する。よって、定理 3.2 (1) により、絶対収束し、$r_1 \lt s_1 \le |z| \le s_2 \lt r_2$ の上で一様収束する。$A$ のコンパクト集合は、このような範囲に含まれる。</p>
+  <p>
+    最後に、$f(z) = \sum b_nz^n$ とも展開できたとする。同じ理由で円の上で一様収束するので、$z^{-m-1}$ を掛けて項ごとに積分すると、例 4.4 により $2\pi ib_m = \oint f(z)z^{-m-1}\,dz = 2\pi ic_m$ となる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  係数は、ふつうは積分で求めない。1 通りしかないので、<strong>どんな方法で見つけた展開でも、それがローラン展開である</strong>。</p>
+
+<div class="box ex" id="ex-three">
+  <p class="box-title"><span class="box-kind">例 8.2</span>同じ関数の、3 つの展開</p>
+  <p>$f(z) = \frac{1}{(z - 1)(z - 2)} = \frac{1}{z - 2} - \frac{1}{z - 1}$ を、0 を中心に展開する。正則でない点は 1 と 2 なので、3 つの範囲に分かれる。</p>
+  <ul>
+    <li>$|z| \lt 1$: どちらの分数も $z$ のべきに展開する。$f(z) = \displaystyle\sum_{n=0}^{\infty} \left(1 - \frac{1}{2^{n+1}}\right)z^n$</li>
+    <li>$1 \lt |z| \lt 2$: $\frac{1}{z - 1} = \frac{1}{z} \cdot \frac{1}{1 - \frac{1}{z}}$ とみる。$f(z) = -\displaystyle\sum_{n=0}^{\infty} \frac{z^n}{2^{n+1}} - \sum_{n=1}^{\infty} \frac{1}{z^n}$</li>
+    <li>$|z| \gt 2$: どちらも $\frac{1}{z}$ のべきに展開する。$f(z) = \displaystyle\sum_{n=1}^{\infty} \frac{2^{n-1} - 1}{z^n}$</li>
+  </ul>
+  <p>ローラン展開は、関数と中心だけでなく、<strong>どの円環で考えるか</strong>によって決まる。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 320" width="600" role="img" aria-label="0 を中心とする半径 1 と 2 の円で、平面が 3 つの範囲に分かれる"><rect class="panel" x="120" y="10" width="360" height="300" stroke-width="1"/><circle cx="280" cy="160" r="62" style="fill:var(--shade)"/><path fill-rule="evenodd" style="fill:var(--shade-2);opacity:.45" d="M156 160a124 124 0 1 0 248 0a124 124 0 1 0 -248 0M218 160a62 62 0 1 0 124 0a62 62 0 1 0 -124 0"/><line class="line-muted" x1="120" y1="160" x2="480" y2="160" stroke-width="1"/><line class="line-muted" x1="280" y1="10" x2="280" y2="310" stroke-width="1"/><circle class="c1" cx="280" cy="160" r="62" fill="none" stroke-width="2" stroke-dasharray="5 4"/><circle class="c1" cx="280" cy="160" r="124" fill="none" stroke-width="2" stroke-dasharray="5 4"/><circle class="f2" cx="342" cy="160" r="5"/><text x="353" y="178" font-size="15" text-anchor="middle">1</text><circle class="f2" cx="404" cy="160" r="5"/><text x="415" y="178" font-size="15" text-anchor="middle">2</text><text x="256" y="140" font-size="18" text-anchor="middle">A</text><text x="214" y="94" font-size="18" text-anchor="middle">B</text><text x="440" y="50" font-size="18" text-anchor="middle">C</text></svg></div>
+  <figcaption>
+    <b>図 8.2</b>例 8.2 の 3 つの範囲。正則でない点 1 と 2 を通る円が、展開の変わり目になる。A では正のべきだけ、B では両方、C では負のべきだけが現れる。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="classify"><span class="sec-no">4</span>3 つの特異点</h2>
+
+<div class="box def" id="def-singular">
+  <p class="box-title"><span class="box-kind">定義 8.3</span>孤立特異点の分類</p>
+  <p>$f$ が、$a$ を中心とする円板から $a$ を除いた範囲 $0 \lt |z - a| \lt r$ で正則なとき、$a$ を $f$ の<span class="term">孤立特異点</span>という。そこでのローラン展開 $\sum c_n(z - a)^n$ のうち、負のべきの部分 $\sum_{n \lt 0} c_n(z - a)^n$ を<span class="term">主要部</span>という。</p>
+  <ul>
+    <li>主要部が 0 のとき、$a$ を<span class="term">除去可能特異点</span>という。$f(a) = c_0$ と決めれば、$f$ は $a$ でも正則になる。</li>
+    <li>主要部が 0 でない有限個の項からなり、$c_{-m} \ne 0$ が最も低いべきの係数のとき、$a$ を、$m$ 位の<span class="term">極</span>という。</li>
+    <li>主要部に 0 でない項が無限個あるとき、$a$ を<span class="term">真性特異点</span>という。</li>
+  </ul>
+</div>
+
+<p>
+  最初の 3 つの関数を調べると、$\frac{\sin z}{z} = 1 - \frac{z^2}{6} + \cdots$ は除去可能、$\frac{1}{z}$ は 1 位の極、$e^{\frac{1}{z}} = 1 + \frac{1}{z} + \frac{1}{2z^2} + \cdots$ は真性特異点である。級数による分類が、値のふるまいの分類と一致することを示そう。</p>
+
+<div class="box thm" id="thm-removable">
+  <p class="box-title"><span class="box-kind">定理 8.4</span>リーマンの除去可能特異点定理</p>
+  <p>$a$ を $f$ の孤立特異点とする。$a$ が除去可能であるのは、$a$ の近くで $f$ が有界なとき、またそのときに限る。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>除去可能なら、$z \to a$ のとき $f(z) \to c_0$ なので、近くで有界である。逆に、$0 \lt |z - a| \lt r$ で $|f| \le M$ とする。$n \ge 1$ のとき、$0 \lt \rho \lt r$ となるどの $\rho$ についても、長さによる評価により、</p>
+  $$|c_{-n}| = \left|\frac{1}{2\pi i}\oint_{|\zeta-a|=\rho} f(\zeta)(\zeta - a)^{n-1}\,d\zeta\right| \le \frac{1}{2\pi} \cdot M\rho^{n-1} \cdot 2\pi\rho = M\rho^n$$
+  <p>である。$\rho \to 0$ とすると、$c_{-n} = 0$ となる。<span class="qed">∎</span></p>
+</div>
+
+<p>
+  実数の関数 $\sin\frac{1}{x}$ は、0 の近くで有界なのに、0 での値をどう決めても連続にならない。正則関数では、有界なら必ず穴が埋まる。</p>
+
+<div class="box thm" id="thm-pole">
+  <p class="box-title"><span class="box-kind">定理 8.5</span>極の特徴づけ</p>
+  <p>$a$ を $f$ の孤立特異点とし、$m$ を正の整数とする。次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) $a$ は $f$ の $m$ 位の極である。</li>
+    <li>(2) $a$ を中心とする円板の上の正則関数 $g$ で、$g(a) \ne 0$ となるものがあって、$z \ne a$ で $f(z) = \dfrac{g(z)}{(z - a)^m}$ である。</li>
+    <li>(3) $\dfrac{1}{f}$ は、$a$ での値を 0 と決めれば、$a$ の近くで正則で、$a$ はその $m$ 位の零点である。</li>
+  </ul>
+  <p>また、$a$ が極であるのは、$z \to a$ のとき $|f(z)| \to \infty$ となるとき、またそのときに限る。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) と (2) の同値は、ローラン展開に $(z - a)^m$ を掛けるか、$g$ のテイラー展開を $(z - a)^m$ で割ればよい。(2) なら、$a$ の近くで $g \ne 0$ なので、$\frac{1}{f} = (z - a)^m \cdot \frac{1}{g}$ となり、(3) が成り立つ。(3) なら、定理 7.1 により $\frac{1}{f} = (z - a)^mh(z)$, $h(a) \ne 0$ と書けるので、$g = \frac{1}{h}$ とすれば (2) になる。</p>
+  <p>
+    後半。(2) なら $|f(z)| \to \infty$ である。逆に $|f(z)| \to \infty$ なら、$a$ の近くで $f \ne 0$ で、$\frac{1}{f} \to 0$ なので、定理 8.4 により、$\frac{1}{f}$ は $a$ での値を 0 として正則になる。$\frac{1}{f}$ は $a$ の近くで、$a$ 以外では 0 でないので、$a$ は位数の決まる零点で、(3) が成り立つ。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>極は、零点をひっくり返したものにすぎない。残るのは、真性特異点である。</p>
+
+<div class="box thm" id="thm-casorati">
+  <p class="box-title"><span class="box-kind">定理 8.6</span>カゾラーティ・ワイエルシュトラスの定理</p>
+  <p>$a$ を $f$ の真性特異点とする。どんなに小さい $\delta \gt 0$ をとっても、$0 \lt |z - a| \lt \delta$ での $f$ の値の全体は、$\mathbb{C}$ で稠密である。つまり、どの $w \in \mathbb{C}$ とどの $\varepsilon \gt 0$ についても、$0 \lt |z - a| \lt \delta$, $|f(z) - w| \lt \varepsilon$ となる $z$ がある。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $w$ に近づけないとすると、$\frac{1}{f - w}$ が有界になり、除去可能特異点定理が使えてしまう。</p>
+  <p>
+    <span class="proof-head">証明</span>ある $w$, $\varepsilon$, $\delta$ について、$0 \lt |z - a| \lt \delta$ でつねに $|f(z) - w| \ge \varepsilon$ とする。$g(z) = \frac{1}{f(z) - w}$ は、そこで正則で、$|g| \le \frac{1}{\varepsilon}$ である。定理 8.4 により、$g$ は $a$ でも正則な関数になる。$g(a) \ne 0$ なら、$f = w + \frac{1}{g}$ は $a$ の近くで有界なので、$a$ は除去可能である。$g(a) = 0$ なら、$z \to a$ で $|f(z)| \to \infty$ となり、$a$ は極である。どちらも、真性特異点であることに反する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  これで、<strong>有界か、無限大に近づくか、どこにでも近づくか</strong>、という 3 つに、もれなく分かれた。$e^{\frac{1}{z}}$ では、もっと強いことがいえる。0 でないどの $w$ についても、$e^{\frac{1}{z}} = w$ は、0 のいくらでも近くに無限個の解をもつ。</p>
+
+<div class="widget" id="sol">
+  <p class="widget-title"><span class="tag">図 8.3 操作できます</span>同じ値を、何度でもとる</p>
+  <p class="note">左で選んだ $w = Re^{i\theta}$ について、$e^{\frac{1}{z}} = w$ の解を右に示す。解は、どれも 1 つの円（または虚軸）の上に並び、0 に集まる。</p>
+  <div class="row">
+    <label for="sol-m">$\log R$</label><input type="range" id="sol-m" min="-40" max="40" step="1" value="12"><output id="sol-m-out" for="sol-m"></output>
+  </div>
+  <div class="row">
+    <label for="sol-t">偏角 $\theta$</label><input type="range" id="sol-t" min="-180" max="180" step="5" value="40"><output id="sol-t-out" for="sol-t"></output>
+  </div>
+  <svg id="sol-svg" viewBox="0 0 600 300" role="img" aria-label="左に w の向き、右に 0 に集まる解の列"></svg>
+  <p class="verdict" id="sol-verdict" role="status"></p>
+</div>
+
+<p>
+  一般の真性特異点でも、<strong>高々 1 つの例外を除くすべての値を、どんなに近くでも無限回とる</strong>ことが知られている。ピカールの大定理という。$e^{\frac{1}{z}}$ の例外の値は 0 である。この科目では証明しない。</p>
+
+<div class="box ex" id="ex-classify">
+  <p class="box-title"><span class="box-kind">例 8.7</span>分類する</p>
+  <ul>
+    <li>$\frac{1}{\sin z}$ の特異点は $n\pi$ である。$\sin z$ の 1 位の零点なので、どれも 1 位の極である。</li>
+    <li>$\frac{e^z - 1}{z^3} = \frac{1}{z^2} + \frac{1}{2z} + \frac{1}{6} + \cdots$ なので、0 は 2 位の極である。分母の次数の 3 位ではない。</li>
+    <li>第 2 章の問 9 の $e^{-\frac{1}{z^4}}$ では、0 は真性特異点である。実軸と虚軸に沿って近づくと 0 に収束するのに、ほかの向きからは限りなく大きくなる、という奇妙さの正体が、これである。</li>
+    <li>$\operatorname{Log} z$ の 0 は、孤立特異点ではない。0 を囲む円環の全体で正則にはならないからである。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="meromorphic"><span class="sec-no">5</span>有理型関数</h2>
+
+<div class="box def" id="def-meromorphic">
+  <p class="box-title"><span class="box-kind">定義 8.8</span>有理型関数</p>
+  <p>$D$ を領域とする。$D$ の中に集積点をもたない点の集合 $P \subset D$ を除いて正則で、$P$ の各点が極である関数を、$D$ の上の<span class="term">有理型関数</span>という。除去可能な特異点では、値を決め直しておく。</p>
+</div>
+
+<p>
+  有理関数や $\tan z$ は、$\mathbb{C}$ の上の有理型関数である。極をもたない正則関数も、有理型関数に含める。恒等的に 0 でない有理型関数 $f$ は、各点 $a$ の近くで、$f(z) = (z - a)^kg(z)$, $g(a) \ne 0$ と表せる。整数 $k$ を $\operatorname{ord}_a f$ と書く。零点なら正、極なら負、どちらでもなければ 0 である。</p>
+
+<div class="box thm" id="thm-field">
+  <p class="box-title"><span class="box-kind">定理 8.9</span>有理型関数は四則で閉じている</p>
+  <p>領域 $D$ の上の有理型関数の和、差、積、商（分母は恒等的に 0 でないとする）は、有理型関数である。つまり、$D$ の上の有理型関数の全体は体をなす。また、$f$, $g$ がどちらも恒等的に 0 でないとき、次が成り立つ。</p>
+  $$\operatorname{ord}_a(fg) = \operatorname{ord}_a f + \operatorname{ord}_a g, \qquad \operatorname{ord}_a \frac{1}{f} = -\operatorname{ord}_a f$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>各点の近くで、有限個の負のべきをもつローラン級数の和と積を考えれば、和、差、積は有理型である。積の位数は、$(z - a)^kg \cdot (z - a)^lh = (z - a)^{k+l}gh$ と $g(a)h(a) \ne 0$ から分かる。$f$ が恒等的に 0 でないとする。$D$ から極を除いた集合は領域なので、一致の定理により、$f$ の零点は、そこに集積点をもたない。極の近くでは $|f|$ は大きいので、極にも集積しない。よって、$\frac{1}{f}$ の特異点は $D$ の中に集積せず、定理 8.5 により、除去可能か極である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>「群・環・体」の言葉でいえば、正則関数のなす整域（定理 7.5）を含む体である。整数から有理数を作るのに似ている。</p>
+
+<!-- ================================================================ -->
+<h2 id="sphere"><span class="sec-no">6</span>無限遠点とリーマン球面</h2>
+
+<p>
+  極では $|f(z)| \to \infty$ となる。「値が $\infty$ になる」といえるように、$\infty$ を 1 つの点として加えてしまおう。</p>
+
+<div class="box def" id="def-sphere">
+  <p class="box-title"><span class="box-kind">定義 8.10</span>リーマン球面</p>
+  <p>
+    $\widehat{\mathbb{C}} = \mathbb{C} \cup \{\infty\}$ を、$\mathbb{C}$ の 1 点コンパクト化（「位相空間」第 6 章の問 8）とし、<span class="term">リーマン球面</span>という。$|z_n| \to \infty$ となる点の列は、$\infty$ に収束する。</p>
+  <p>
+    $f$ が、ある $R$ について $|z| \gt R$ で正則なとき、$g(w) = f\left(\frac{1}{w}\right)$ は $0 \lt |w| \lt \frac{1}{R}$ で正則である。$g$ の 0 での様子によって、$f$ が $\infty$ で正則である、$\infty$ が極、真性特異点である、などという。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 700 285" width="700" role="img" aria-label="球面の北極 N から出た直線が、球面の点と平面の点を結ぶ"><path class="line-muted" stroke-width="1.2" style="fill:var(--shade);fill-opacity:.55" d="M110 230H10L110 110H690L590 230Z"/><circle class="c1" cx="300" cy="170" r="95" stroke-width="2.2" style="fill:var(--surface);fill-opacity:.55"/><ellipse class="c1" cx="300" cy="170" rx="95" ry="26" fill="none" stroke-width="1.3" stroke-dasharray="5 4"/><circle class="f1" cx="300" cy="75" r="5.5"/><text x="300" y="61" font-size="15" text-anchor="middle">N （∞ に対応）</text><line class="c2" x1="300" y1="75" x2="475" y2="170" stroke-width="1.8"/><circle class="f1" cx="379.7" cy="118.2" r="5"/><circle class="f2" cx="475" cy="170" r="5"/><text x="478" y="192" font-size="17" text-anchor="middle">z</text><line class="c2" x1="300" y1="75" x2="562" y2="170" stroke-width="1.8"/><circle class="f1" cx="360.9" cy="97.1" r="5"/><circle class="f2" cx="562" cy="170" r="5"/><text x="565" y="192" font-size="17" text-anchor="middle">z′</text><text x="292" y="188" font-size="14" text-anchor="middle">0</text><circle class="f1" cx="300" cy="170" r="3"/><text x="70" y="222" font-size="17" text-anchor="middle">ℂ</text></svg></div>
+  <figcaption>
+    <b>図 8.4</b>立体射影。北極 $N$ から球面の点を通る直線が、平面と交わる点を対応させる。$|z|$ が大きいほど、対応する点は $N$ に近い。$N$ に対応させるのが $\infty$ である。</figcaption>
+</figure>
+
+<p>
+  「位相空間」第 3 章の立体射影により、$\widehat{\mathbb{C}}$ は球面と同相である。平面では限りなく遠い場所が、球面では、ほかと変わらない 1 点になる。極をもつ関数は、$\widehat{\mathbb{C}}$ への連続写像とみなせる。</p>
+<ul>
+  <li>$n$ 次の多項式（$n \ge 1$）では、$\infty$ は $n$ 位の極である。$f\left(\frac{1}{w}\right)$ の最も低いべきが $w^{-n}$ だからである。</li>
+  <li>$e^z$ では、$\infty$ は真性特異点である。$e^{\frac{1}{w}}$ になるからである。</li>
+  <li>$\frac{1}{z}$ は、$\infty$ で正則で、値は 0 である。</li>
+</ul>
+
+<div class="box thm" id="thm-rational">
+  <p class="box-title"><span class="box-kind">定理 8.11</span>球面の上の有理型関数</p>
+  <p>$f$ が $\mathbb{C}$ の上の有理型関数で、$\infty$ でも正則か極であるとする。このとき、$f$ は有理関数である。さらに、$f$ は、多項式と、各極での主要部の和で表せる。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 極は有限個しかない。主要部をすべて引くと整関数になり、増え方が多項式程度なので、多項式である。</p>
+  <p>
+    <span class="proof-head">証明</span>$\infty$ は正則な点か孤立した極なので、ある $R$ について、$|z| \gt R$ に極はない。閉円板 $|z| \le R$ はコンパクトで、極は集積しないので、極は有限個である。それを $a_1, \dots, a_k$ とし、$a_j$ での主要部を $p_j$ とする。$p_j$ は、$\frac{1}{z - a_j}$ の、定数項のない多項式である。$h = f - p_1 - \cdots - p_k$ の特異点は、すべて除去可能なので、$h$ は整関数とみなせる。</p>
+  <p>
+    $\infty$ は $f$ の正則な点か極なので、$N$ と $C$ があって、$|z|$ が大きい所で $|f(z)| \le C|z|^N$ である。また、$z \to \infty$ で $p_j(z) \to 0$ である。よって、$|h(z)| \le A|z|^N + B$ となる定数 $A$, $B$ がある。第 6 章の問 5 により、$h$ は多項式である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  後半は、有理関数が<strong>部分分数に分けられる</strong>ことの証明にもなっている。分母が $(z - a)^m$ の項は、極 $a$ での主要部である。逆に、有理関数はこの定理の仮定を満たすので、<strong>有理関数とは、球面全体の上の有理型関数のことである</strong>。代数の言葉で定めた関数が、解析の言葉だけで言い直せた。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">7</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>分母が 0 になる点は、極である</p>
+  <p>
+    正しいとは限らない。$\frac{\sin z}{z}$ の 0 は除去可能である。また、位数も、分母だけでは決まらない。$\frac{1 - \cos z}{z^3}$ の 0 は、3 位ではなく 1 位の極である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>ローラン展開に負のべきが無限個あれば、真性特異点である</p>
+  <p>
+    正しくない。特異点の分類に使うのは、その点のすぐそば $0 \lt |z - a| \lt r$ での展開である。例 8.2 の $1 \lt |z| \lt 2$ での展開には、負のべきが無限個ある。しかし、$f$ は 0 で正則である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>真性特異点に近づくと、$|f(z)| \to \infty$ となる</p>
+  <p>
+    正しくない。それは極である。真性特異点では、近づき方によって、どんな値の近くにも行く。$e^{\frac{1}{z}}$ は、正の実数から 0 に近づくと限りなく大きくなり、負の実数から近づくと 0 に収束する。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>特異点は、すべて孤立している</p>
+  <p>
+    正しくない。$\frac{1}{\sin\frac{1}{z}}$ は、$z = \frac{1}{n\pi}$ に極をもち、極が 0 に集まる。0 は孤立特異点ではないので、3 つの分類のどれにも入らない。$\operatorname{Log} z$ の切り込みの上の点も、孤立していない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">8</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>$f(z) = \dfrac{1}{z(z - 1)}$ を、次の範囲でローラン展開せよ。</p>
+  <ol type="a">
+    <li>$0 \lt |z| \lt 1$（中心 0）</li>
+    <li>$|z| \gt 1$（中心 0）</li>
+    <li>$0 \lt |z - 1| \lt 1$（中心 1）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $-\frac{1}{z} \cdot \frac{1}{1 - z} = -\frac{1}{z} - 1 - z - z^2 - \cdots$</p>
+      <p>(b) $\frac{1}{z^2} \cdot \frac{1}{1 - \frac{1}{z}} = \frac{1}{z^2} + \frac{1}{z^3} + \frac{1}{z^4} + \cdots$</p>
+      <p>(c) $w = z - 1$ とすると、$\frac{1}{w} \cdot \frac{1}{1 + w} = \frac{1}{w} - 1 + w - w^2 + \cdots$ である。よって、$\frac{1}{z - 1} - 1 + (z - 1) - (z - 1)^2 + \cdots$ となる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>次の関数の、指定された点での特異点の種類を答えよ。極なら、位数も答えよ。</p>
+  <ol type="a">
+    <li>$\dfrac{1 - \cos z}{z^2}$（$z = 0$）</li>
+    <li>$\dfrac{z}{e^z - 1}$（$z = 0$ と $z = 2\pi i$）</li>
+    <li>$z^2\sin\dfrac{1}{z}$（$z = 0$）</li>
+    <li>$\dfrac{z^2 - 1}{(z - 1)^3}$（$z = 1$）</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $\frac{1}{2} - \frac{z^2}{24} + \cdots$ なので、除去可能。(b) $z = 0$ では、分子も分母も 1 位の零点なので、除去可能。$z = 2\pi i$ では、分子は 0 でなく、分母は 1 位の零点なので、1 位の極。(c) $z - \frac{1}{6z} + \frac{1}{120z^3} - \cdots$ なので、真性特異点。(d) $\frac{z + 1}{(z - 1)^2}$ なので、2 位の極。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の関数の、0 での主要部を求めよ。</p>
+  <ol type="a">
+    <li>$\dfrac{e^z}{z^3}$</li>
+    <li>$\dfrac{1}{z^2\sin z}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $\frac{1}{z^3} + \frac{1}{z^2} + \frac{1}{2z}$ である。</p>
+      <p>(b) $\frac{1}{z^3} \cdot \frac{1}{1 - \frac{z^2}{6} + \cdots} = \frac{1}{z^3}\left(1 + \frac{z^2}{6} + \cdots\right)$ なので、$\frac{1}{z^3} + \frac{1}{6z}$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>次の関数について、$\infty$ は正則な点か、極か、真性特異点か。</p>
+  <ol type="a">
+    <li>$z^3 + 1$</li>
+    <li>$\dfrac{z^2}{z^2 + 1}$</li>
+    <li>$\sin z$</li>
+    <li>$\dfrac{z^3 + 1}{z + 2}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$z = \frac{1}{w}$ とおく。(a) $\frac{1}{w^3} + 1$ なので、3 位の極。(b) $\frac{1}{1 + w^2}$ なので、正則で、値は 1。(c) $\sin\frac{1}{w}$ なので、真性特異点。(d) $\frac{1 + w^3}{w^2(1 + 2w)}$ なので、2 位の極。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$f$ は $0 \lt |z| \lt 1$ で正則とする。</p>
+  <ol type="a">
+    <li>定数 $C$ があって $|f(z)| \le \dfrac{C}{\sqrt{|z|}}$ なら、0 は除去可能であることを示せ。</li>
+    <li>正の整数 $m$ と定数 $C$ があって $|f(z)| \le \dfrac{C}{|z|^m}$ なら、0 は除去可能か、$m$ 位以下の極であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>どちらも、定理 8.4 の証明と同じ評価をする。$0 \lt \rho \lt 1$, $n \ge 1$ とする。</p>
+      <p>(a) $|c_{-n}| \le C\rho^{-\frac{1}{2}}\rho^n = C\rho^{n-\frac{1}{2}} \to 0$（$\rho \to 0$）なので、$c_{-n} = 0$ である。(b) $|c_{-n}| \le C\rho^{n-m}$ なので、$n \gt m$ なら $c_{-n} = 0$ である。<span class="qed">∎</span></p>
+      <p>(a) によれば、$|f|$ が $\frac{1}{\sqrt{|z|}}$ くらいの速さで大きくなることはできない。正則関数が無限大になる速さは、$\frac{1}{|z|^m}$ という飛び飛びのものに限られる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>（ベッセル関数）$t$ を実数とし、$e^{\frac{t}{2}\left(z - \frac{1}{z}\right)} = \displaystyle\sum_{n=-\infty}^{\infty} J_n(t)z^n$ とローラン展開する。次を示せ。</p>
+  <ol type="a">
+    <li>$J_n(t) = \displaystyle\frac{1}{2\pi}\int_0^{2\pi} \cos(n\theta - t\sin\theta)\,d\theta$</li>
+    <li>$n \ge 0$ のとき、$J_n(t) = \displaystyle\sum_{k=0}^{\infty} \frac{(-1)^k}{k!\,(n + k)!}\left(\frac{t}{2}\right)^{n+2k}$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 係数の公式で、$\rho = 1$, $z = e^{i\theta}$ とする。$z - \frac{1}{z} = 2i\sin\theta$ なので、$J_n(t) = \frac{1}{2\pi}\int_0^{2\pi} e^{i(t\sin\theta - n\theta)}\,d\theta$ となる。虚部 $\sin(t\sin\theta - n\theta)$ は、$\theta$ を $2\pi - \theta$ に変えると符号だけが変わるので、その積分は 0 である。</p>
+      <p>
+        (b) $e^{\frac{tz}{2}} = \sum_j \frac{1}{j!}\left(\frac{t}{2}\right)^jz^j$ と $e^{-\frac{t}{2z}} = \sum_k \frac{(-1)^k}{k!}\left(\frac{t}{2}\right)^kz^{-k}$ の積を考える。どちらも絶対収束するので、掛けて並べかえてよい。$z^n$ の係数は、$j = n + k$ となる項の和である。展開は 1 通りなので、これが $J_n(t)$ である。<span class="qed">∎</span>
+      </p>
+      <p>$J_n$ を、ベッセル関数という。丸い太鼓の振動や、惑星の運動に現れる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$a$ が $f$ の極なら、$a$ は $e^f$ の真性特異点であることを示せ。（ヒント: $g = e^f$ とすると、$\frac{g'}{g} = f'$）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$a$ が $g = e^f$ の除去可能特異点か極だとする。$g$ は恒等的に 0 ではないので、$a$ の近くで $g = (z - a)^kh$, $h(a) \ne 0$ と書ける。$\frac{g'}{g} = \frac{k}{z - a} + \frac{h'}{h}$ なので、$a$ は $f' = \frac{g'}{g}$ の除去可能特異点か 1 位の極である。一方、$a$ が $f$ の $m$ 位の極（$m \ge 1$）なら、ローラン展開を項ごとに微分すると、$a$ は $f'$ の $m + 1$ 位の極である。$m + 1 \ge 2$ なので、矛盾する。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>$f$ を、単射である整関数とする。</p>
+  <ol type="a">
+    <li>$\infty$ は $f$ の真性特異点でないことを示せ。</li>
+    <li>$f(z) = az + b$（$a \ne 0$）であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f$ は定数でないので、$f'(z_0) \ne 0$ となる $z_0$ がある。定理 2.13 により、$z_0$ を含む有界な開集合 $V$ で、$f(V)$ が開集合であるものがある。$V$ が $|z| \lt R$ に含まれるとする。$\infty$ が真性特異点なら、定理 8.6 により、$|z| \gt R$ での $f$ の値は稠密なので、開集合 $f(V)$ の点をとる。これは単射であることに反する。</p>
+      <p>
+        (b) $\infty$ は除去可能か極なので、定理 8.11 により $f$ は有理関数で、極がないので多項式である。次数を $n$ とすると、定数でないので $n \ge 1$ である。$f'$ の根は有限個なので、そこでの $f$ の値と異なる $w$ をとる。$f(z) = w$ の根では $f' \ne 0$ なので、重根はなく、$n$ 個の異なる根がある。単射なので、$n = 1$ である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（主要部から関数を作る）$f(z) = \displaystyle\sum_{n=-\infty}^{\infty} \frac{1}{(z - n)^2}$ とおく。</p>
+  <ol type="a">
+    <li>$f$ は $\mathbb{C}$ の上の有理型関数で、各整数 $n$ での主要部は $\dfrac{1}{(z - n)^2}$ であることを示せ。</li>
+    <li>$f(z) = \dfrac{\pi^2}{\sin^2\pi z}$ であることを示せ。（ヒント: 差は有界な整関数である。）</li>
+    <li>$\displaystyle\sum_{n=1}^{\infty} \frac{1}{(2n - 1)^2}$ を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $|z| \le R$ とする。$|n| \ge 2R$ なら $|z - n| \ge \frac{|n|}{2}$ なので、項は $\frac{4}{n^2}$ 以下である。よって、$|n| \ge 2R$ の部分は一様収束し、$|z| \lt R$ で正則である（定理 6.11）。残りは有限個の項で、極は $|n| \lt 2R$ の整数だけである。$R$ は任意なので、主張が成り立つ。</p>
+      <p>
+        (b) $g(z) = \frac{\pi^2}{\sin^2\pi z}$ とおく。$\sin\pi z$ の零点は整数だけである。0 の近くで $\sin^2\pi z = \pi^2z^2\left(1 - \frac{\pi^2z^2}{3} + \cdots\right)$ なので、$g(z) = \frac{1}{z^2} + \frac{\pi^2}{3} + \cdots$ となり、0 での主要部は $\frac{1}{z^2}$ である。$g(z + 1) = g(z)$ なので、整数 $n$ での主要部は $\frac{1}{(z - n)^2}$ である。よって $h = f - g$ は整関数で、$h(z + 1) = h(z)$ である。</p>
+      <p>
+        $z = x + yi$, $0 \le x \le 1$, $|y| \ge 1$ とする。$|z - n|^2 = (x - n)^2 + y^2$ なので、$|f(z)| \le \sum_n \frac{1}{(x - n)^2 + y^2}$ である。$n \ge 1$ なら $|x - n| \ge n - 1$、$n \le 0$ なら $|x - n| \ge |n|$ なので、右辺は $2\sum_{k=0}^{\infty} \frac{1}{k^2 + y^2}$ 以下である。これは $|y| \ge 1$ で有界で、$|y| \to \infty$ のとき 0 に収束する。また、$|\sin\pi z|^2 = \sin^2\pi x + \sinh^2\pi y \ge \sinh^2\pi y$ なので、$g$ も同じ性質をもつ。よって $h$ は、$0 \le x \le 1$, $|y| \ge 1$ で有界である。コンパクトな $0 \le x \le 1$, $|y| \le 1$ でも有界なので、周期性により $\mathbb{C}$ 全体で有界である。リウヴィルの定理により $h$ は定数で、$|y| \to \infty$ の極限が 0 なので、$h = 0$ である。</p>
+      <p>(c) $z = \frac{1}{2}$ とすると、$\sum_n \frac{4}{(2n - 1)^2} = \pi^2$ である。$n$ はすべての整数を動くので、正の奇数と負の奇数が 1 回ずつ現れる。よって、求める和は $\frac{\pi^2}{8}$ である。<span class="qed">∎</span></p>
+      <p>主要部を足し合わせるだけで、よく知っている関数になった。定理 8.11 の部分分数分解を、無限個の極に広げたものとみることができる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（ローラン級数とフーリエ級数）$b \gt 0$ とし、$f$ は帯 $|\operatorname{Im} z| \lt b$ で正則で、$f(z + 1) = f(z)$ を満たすとする。</p>
+  <ol type="a">
+    <li>円環 $e^{-2\pi b} \lt |w| \lt e^{2\pi b}$ の上の正則関数 $F$ で、$f(z) = F(e^{2\pi iz})$ となるものがあることを示せ。</li>
+    <li>$f(z) = \displaystyle\sum_{n=-\infty}^{\infty} c_ne^{2\pi inz}$ と展開でき、$c_n = \displaystyle\int_0^1 f(x)e^{-2\pi inx}\,dx$ であることを示せ。</li>
+    <li>$0 \lt b' \lt b$ なら、定数 $C$ があって、$|c_n| \le Ce^{-2\pi b'|n|}$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $z = x + yi$ とすると、$|e^{2\pi iz}| = e^{-2\pi y}$ なので、$w = e^{2\pi iz}$ は帯を円環の全体に写す。$e^{2\pi iz} = e^{2\pi iz'}$ となるのは $z - z'$ が整数のときなので、周期性により、$F(w) = f(z)$ は $z$ の選び方によらず決まる。円環の各点の近くでは、対数の枝を使って $z = \frac{1}{2\pi i}\log w$ と正則に選べるので、$F$ は正則である。</p>
+      <p>
+        (b) $F(w) = \sum c_nw^n$ とローラン展開し、$w = e^{2\pi iz}$ を代入する。$\rho = 1$, $w = e^{2\pi ix}$ とすると、$\frac{dw}{w} = 2\pi i\,dx$ なので、$c_n = \frac{1}{2\pi i}\oint_{|w|=1} \frac{F(w)}{w^{n+1}}\,dw = \int_0^1 f(x)e^{-2\pi inx}\,dx$ となる。</p>
+      <p>
+        (c) $\rho = e^{\pm 2\pi b'}$ の 2 つの円の上での $|F|$ の最大値を $C$ とする。$n \ge 0$ なら大きいほうの円を、$n \lt 0$ なら小さいほうの円を使うと、$|c_n| \le C\rho^{-n} = Ce^{-2\pi b'|n|}$ である。<span class="qed">∎</span>
+      </p>
+      <p>(b) の級数を、フーリエ級数という。正則な範囲が実軸から遠くまで広がっているほど、係数は速く小さくなる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">9</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>円環の上の正則関数は、$\sum_{n=-\infty}^{\infty} c_n(z - a)^n$ と 1 通りに展開できる。展開は、どの円環で考えるかによって変わる。</li>
+    <li>孤立特異点は 3 種類に分かれる。近くで有界なら除去可能、$|f| \to \infty$ なら極、どちらでもなければ真性特異点である。</li>
+    <li>$m$ 位の極は、$\frac{1}{f}$ の $m$ 位の零点である。</li>
+    <li>真性特異点のどんなに近くでも、$f$ の値は $\mathbb{C}$ で稠密である。</li>
+    <li>リーマン球面 $\widehat{\mathbb{C}}$ の全体で有理型な関数は、有理関数だけである。</li>
+  </ul>
+</div>
+
+<p>
+  ローラン展開を、特異点を囲む円に沿って積分してみよう。$(z - a)^n$ の積分は、$n = -1$ のほかはすべて 0 だった。だから、残るのは $2\pi ic_{-1}$ だけである。無限に続く級数のうち、たった 1 つの係数が、積分の値を決める。この係数を留数という。次の章では、留数を使って、実数の範囲では手の出なかった定積分や、無限級数の和を計算する。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">10</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>"Pierre Alphonse Laurent", MacTutor History of Mathematics, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Laurent_Pierre/">mathshistory.st-andrews.ac.uk</a><span class="supports">ローランの経歴と、懸賞に遅れた論文、コーシーの報告と注、論文が出版されなかったこと、ワイエルシュトラスの 1841 年の論文と 1894 年の出版。</span></li>
+  <li>"Casorati–Weierstrass theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Casorati%E2%80%93Weierstrass_theorem">en.wikipedia.org</a><span class="supports">ブリオとブーケの 1859 年の初版と 1875 年の第 2 版、カゾラーティとソホツキーの 1868 年、ワイエルシュトラスの 1876 年の発表。</span></li>
+</ul>
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="07-maximum-principle.html">第 7 章 零点と最大値の原理</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 9 章 留数定理（準備中）</span>
+  </div>
+</nav>
+<!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 2 つの図で共通に使う部品 ---- */
+var FX = {
+  num: function (v) { return (Math.round(v * 100) / 100 || 0).toFixed(2).replace("-", "−"); },
+  cpx: function (p) { var t = Math.round(p[1] * 100) / 100 || 0; return FX.num(p[0]) + (t < 0 ? " − " : " + ") + Math.abs(t).toFixed(2) + "i"; },
+  text: function (x, y, t, size, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + size + '" text-anchor="' + (anchor || "middle") + '">' + t + "</text>"; },
+  line: function (x1, y1, x2, y2, cls, w) { return '<line class="' + cls + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke-width="' + w + '"/>'; },
+  dot: function (p, cls, r, extra) { return '<circle class="' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '"' + (extra || "") + "/>"; },
+  path: function (P) { return P.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(""); },
+  axes: function (x, y, w, h, cx, cy) { return '<rect class="panel" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" stroke-width="1"/>' + FX.line(x, cy, x + w, cy, "line-muted", 0.9) + FX.line(cx, y, cx, y + h, "line-muted", 0.9); }
+};
+
+/* ---- 図 8.1: 小さな円の上の値 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, PI = Math.PI;
+  var F = {
+    A: function (x, y) { var m = x * x + y * y, a = Math.sin(x) * Math.cosh(y), b = Math.cos(x) * Math.sinh(y); return [(a * x + b * y) / m, (b * x - a * y) / m]; },
+    B: function (x, y) { var m = x * x + y * y; return [x / m, -y / m]; },
+    C: function (x, y) { var m = x * x + y * y, e = Math.exp(x / m); return [e * Math.cos(y / m), -e * Math.sin(y / m)]; }
+  };
+  /* 大きすぎる値と小さすぎる値は、10 の何乗くらいかで表す */
+  function size(v) { var e = Math.log10(v); return e > 3 || e < -2 ? "約 10 の " + String(Math.round(e)).replace("-", "−") + " 乗" : v.toFixed(2); }
+  function draw() {
+    var k = $("near-f").value, r = $("near-r").value / 100, f = F[k], P = [], i, t, w, m, lo = 1e300, hi = 0, g, W = 42, n = 4000;
+    var Y = function (p) { return [450 + W * p[0], 150 - W * p[1]]; };
+    for (i = 0; i <= n; i++) {
+      t = 2 * PI * i / n; w = f(r * Math.cos(t), r * Math.sin(t)); m = Math.hypot(w[0], w[1]); lo = Math.min(lo, m); hi = Math.max(hi, m);
+      if (m > 12) w = [w[0] * 12 / m, w[1] * 12 / m];
+      P.push(Y(w));
+    }
+    g = FX.axes(20, 20, 260, 260, 150, 150) + FX.axes(320, 20, 260, 260, 450, 150);
+    g += '<circle class="c1" cx="150" cy="150" r="' + (80 * r).toFixed(1) + '" fill="none" stroke-width="2.4"/>' + FX.dot([150, 150], "c2", 4, ' stroke-width="1.8" style="fill:var(--bg)"');
+    g += '<svg x="320" y="20" width="260" height="260" viewBox="320 20 260 260"><path class="c1" fill="none" stroke-width="2" d="' + FX.path(P) + '"/></svg>';
+    g += FX.line(230, 146, 230, 154, "line-muted", 1.2) + FX.text(230, 170, "1", 13) + FX.line(450 + W, 146, 450 + W, 154, "line-muted", 1.2) + FX.text(450 + W, 170, "1", 13) + FX.text(150, 297, "z", 15) + FX.text(450, 297, "f(z)", 15);
+    $("near-svg").innerHTML = g;
+    $("near-r-out").textContent = r.toFixed(2);
+    $("near-verdict").textContent = "円の上での |f(z)| の最小値は " + size(lo) + "、最大値は " + size(hi) + "。" + (k === "A" ? "r を小さくすると、どちらも 1 に近づく。" : k === "B" ? "r を小さくすると、どちらも大きくなる。" : "r を小さくすると、最小値は 0 に、最大値は無限大に近づく。");
+  }
+  $("near-f").addEventListener("change", draw);
+  $("near-r").addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 8.3: exp(1/z) = w の解 ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, PI = Math.PI;
+  function draw() {
+    var L = $("sol-m").value / 10, d = +$("sol-t").value, t = d * PI / 180, g, k, x, y, m, U = 480, Z = [], c, n = 0, q;
+    var X = function (p) { return [450 + U * p[0], 150 - U * p[1]]; };
+    for (k = -400; k <= 400; k++) { y = t + 2 * PI * k; m = L * L + y * y; if (m > 1e-9) { Z.push([L / m, -y / m]); if (m > 400) n++; } }
+    g = FX.axes(20, 20, 260, 260, 150, 150) + FX.axes(320, 20, 260, 260, 450, 150);
+    /* 左: 1 の長さは 60。長すぎる矢印は枠の中で止める */
+    m = Math.exp(L); q = Math.min(m * 60, 120); c = [150 + q * Math.cos(t), 150 - q * Math.sin(t)];
+    g += '<circle class="line-muted" cx="150" cy="150" r="60" stroke-width="1" stroke-dasharray="3 4" fill="none"/>' + FX.line(150, 150, c[0], c[1], "c1", 2.2) + (m * 60 > 120 ? "" : FX.dot(c, "f1", 6)) + FX.text(218, 166, "1", 13);
+    g += '<svg x="320" y="20" width="260" height="260" viewBox="320 20 260 260">';
+    if (Math.abs(L) > 1e-9) g += '<circle class="line-muted" cx="' + (450 + U / (2 * L)).toFixed(1) + '" cy="150" r="' + (U / (2 * Math.abs(L))).toFixed(1) + '" stroke-width="1" fill="none"/>';
+    g += '<circle class="c2" cx="450" cy="150" r="' + (U * 0.05).toFixed(1) + '" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>';
+    Z.forEach(function (z) { var r = Math.hypot(z[0], z[1]); if (r > 0.004) g += FX.dot(X(z), "f2", r > 0.05 ? 4.5 : Math.max(1.5, 60 * r).toFixed(1)); });
+    g += "</svg>" + FX.text(150, 297, m * 60 > 120 ? "w（枠の外にある）" : "w", 15) + FX.text(450, 297, "z", 15) + FX.line(450 + U * 0.2, 146, 450 + U * 0.2, 154, "line-muted", 1.2) + FX.text(450 + U * 0.2, 170, "0.2", 13);
+    $("sol-svg").innerHTML = g;
+    $("sol-m-out").textContent = L.toFixed(1).replace("-", "−"); $("sol-t-out").textContent = String(d).replace("-", "−") + "°";
+    Z.sort(function (a, b) { return Math.hypot(b[0], b[1]) - Math.hypot(a[0], a[1]); });
+    $("sol-verdict").textContent = "|w| = " + (m >= 0.1 ? m.toFixed(2) : m.toFixed(3)) + "。0 から最も遠い解の 1 つは z = " + FX.cpx(Z[0]) + "。点線の円（半径 0.05）の中にも、解が無限個ある。";
+  }
+  ["sol-m", "sol-t"].forEach(function (i) { $(i).addEventListener("input", draw); });
+  draw();
+})();
+</script>
+</body>
+</html>
