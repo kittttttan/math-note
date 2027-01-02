@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第4章 群の作用 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="群は、何かを動かすものとして生まれた。この章では、群がものの集まりを動かすようすを、作用という言葉でとらえる。動かして移り合うものをひとまとめにし、動かないものを数える。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/04-actions.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第4章 群の作用 | 数学ノート">
+<meta property="og:description" content="群は、何かを動かすものとして生まれた。この章では、群がものの集まりを動かすようすを、作用という言葉でとらえる。動かして移り合うものをひとまとめにし、動かないものを数える。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/04-actions.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #neck-svg,
+  #cube-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #cube .slide {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #cube .slide input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: 首飾りは何種類できるか</a></li>
+  <li><a href="#history">2 歴史: 名前を間違えられた補題</a></li>
+  <li><a href="#action">3 群の作用</a></li>
+  <li><a href="#orbit">4 軌道と固定群</a></li>
+  <li><a href="#count">5 軌道の個数を数える</a></li>
+  <li><a href="#class">6 共役類と類等式</a></li>
+  <li><a href="#poly">7 正多面体の回転の群</a></li>
+  <li><a href="#pitfalls">8 よくある誤解と反例</a></li>
+  <li><a href="#exercises">9 演習</a></li>
+  <li><a href="#summary">10 まとめ</a></li>
+  <li><a href="#refs">11 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 4 章</p>
+  <h1>群の作用</h1>
+  <p class="subtitle">動かして、数える</p>
+  <p class="lead">
+    群は、何かを動かすものとして生まれた。この章では、群がものの集まりを動かすようすを、作用という言葉でとらえる。動かして移り合うものをひとまとめにし、動かないものを数える。たったこれだけのことから、塗り分けが何通りあるかが計算でき、群の中心や位数についての深い定理が導かれ、正多面体の回転の群が、文字の並べ替えの群として姿を現す。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>作用の公理を確かめ、軌道と固定群を求められる</li>
+      <li>軌道の大きさと固定群の位数の関係を使って、群の位数を数えられる</li>
+      <li>回転や裏返しで移り合うものを同じとみなして、塗り分けを数えられる</li>
+      <li>共役類を求め、類等式から群の性質を導ける</li>
+      <li>正四面体と立方体の回転の群が、どんな置換の群と同型かを説明できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: 首飾りは何種類できるか</h2>
+
+<p>
+  青と白の玉を 4 つ、輪につないで首飾りを作る。回して同じになるものは、同じ首飾りとみなす。何種類できるだろうか。</p>
+<p>
+  机に固定して塗り分けるなら、$2^4 = 16$ 通りである。回し方は 4 通りなので、$16 \div 4 = 4$ 種類、と答えたくなる。しかし、正しい答えは 6 種類である。なぜ割り算ではいけないのだろうか。</p>
+
+<div class="widget" id="neck">
+  <p class="widget-title"><span class="tag">図 4.1 操作できます</span>首飾りをすべて並べる</p>
+  <p class="note">互いに移り合う塗り方をまとめて、1 つずつ代表を描いた。下の数は、その首飾りが、机に固定した塗り方の何通り分にあたるかを表す。</p>
+  <div class="row">
+    <label for="neck-n">玉の数</label>
+    <select id="neck-n">
+      <option>3</option>
+      <option selected>4</option>
+      <option>5</option>
+      <option>6</option>
+    </select>
+    <label for="neck-g">同じとみなすもの</label>
+    <select id="neck-g">
+      <option value="0">回して移り合うもの</option>
+      <option value="1">回したり裏返したりして移り合うもの</option>
+    </select>
+  </div>
+  <svg id="neck-svg" viewBox="0 0 600 190" role="img" aria-label="首飾りの一覧"></svg>
+  <p class="verdict" id="neck-verdict" role="status"></p>
+</div>
+
+<p>
+  4 通りの塗り方がまとまって 1 種類になるものもあるが、全部が青の首飾りは、どう回しても変わらないので、1 通りで 1 種類である。<strong>対称性の高い塗り方ほど、移り合う仲間が少ない。</strong>この「仲間の数」と「対称性」の関係を、正確に述べることはできるだろうか。そして、玉が 10 個、色が 5 色でも、並べずに数える方法はあるだろうか。</p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 名前を間違えられた補題</h2>
+
+<ol class="timeline">
+  <li>
+    <time>紀元前 4 世紀から</time>
+    プラトンが『ティマイオス』で、正多面体を、火や水などの元素に結びつける。ユークリッドは『原論』第 13 巻で、5 つの正多面体を作図し、ほかにはないと論じる。</li>
+  <li>
+    <time>1845 年</time>
+    コーシーが、素数 $p$ が群の位数を割り切れば、位数 $p$ の要素があることを示す。塗り分けを数える公式にあたるものも、この年に得ていた。</li>
+  <li>
+    <time>1854 年</time>
+    ケイリーが、どんな有限群も置換の群とみなせることを述べる。</li>
+  <li>
+    <time>1872 年、1884 年</time>
+    クラインが、幾何学を変換の群によって分類する「エルランゲン・プログラム」を発表する。1884 年には、正二十面体の回転の群を使って 5 次方程式を論じる本を出版する。</li>
+  <li>
+    <time>1887 年、1897 年</time>
+    フロベニウスが、数え上げの公式を証明する。10 年後、バーンサイドが著書でこれを紹介する。</li>
+  <li>
+    <time>1927 年、1937 年</time>
+    レッドフィールドが、続いてポリアが独立に、公式を大きく一般化する。ポリアは、化学の異性体の数え上げに応用した。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>「バーンサイドのではない補題」</p>
+  <p>
+    この章の定理 4.9 は、ふつう「バーンサイドの補題」と呼ばれる。しかし、バーンサイドは 1897 年の著書で、この公式をフロベニウスのものだと書いていた。さらに、コーシーは 1845 年に、すでに知っていた。</p>
+  <p>
+    1979 年、数学者のピーター・ノイマンは、「バーンサイドのものではない補題」という題の論文で、この経緯を指摘した。それ以来、この補題は、冗談まじりに「バーンサイドのではない補題」とも呼ばれている。</p>
+  <p>
+    ケイリーの定理にも、似た話がある。バーンサイドは、著書の初版ではディックの、第 2 版ではジョルダンの定理としていた。実際には、ケイリーがジョルダンより 16 年ほど早く述べている。定理につく名前は、最初に見つけた人の名前とは限らない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="action"><span class="sec-no">3</span>群の作用</h2>
+
+<div class="box def" id="def-action">
+  <p class="box-title"><span class="box-kind">定義 4.1</span>作用</p>
+  <p>$G$ を群、$X$ を集合とする。$g \in G$ と $x \in X$ の組に $X$ の要素 $g \cdot x$ を対応させる写像 $G \times X \to X$ が、次の 2 つを満たすとき、$G$ は $X$ に<span class="term">作用</span>するという。</p>
+  <ul>
+    <li>(1) すべての $x \in X$ について、$e \cdot x = x$</li>
+    <li>(2) すべての $g, h \in G$, $x \in X$ について、$g \cdot (h \cdot x) = (gh) \cdot x$</li>
+  </ul>
+</div>
+
+<p>(2) は、$h$ で動かしてから $g$ で動かすことが、積 $gh$ で一度に動かすのと同じだ、という条件である。積では右にあるものを先に行う、という約束に合っている。</p>
+
+<div class="box ex" id="ex-action">
+  <p class="box-title"><span class="box-kind">例 4.2</span>作用の例</p>
+  <ul>
+    <li><strong>置換と行列。</strong>$S_n$ は $\{1, \dots, n\}$ に $\sigma \cdot i = \sigma(i)$ で作用する。$GL_n(\mathbb{R})$ は $\mathbb{R}^n$ に $A \cdot \boldsymbol{x} = A\boldsymbol{x}$ で作用する。</li>
+    <li><strong>図形の部品。</strong>$D_n$ は、正 $n$ 角形の頂点の集合にも、辺の集合にも、対角線の集合にも作用する。1 つの群が、いろいろな集合に作用する。</li>
+    <li><strong>塗り方。</strong>$G$ が $X$ に作用し、$X$ の各要素に色を塗るとする。塗り方は、色の集合 $C$ への写像 $c : X \to C$ である。塗ったまま $g$ で動かすと、場所 $x$ には、もと $g^{-1} \cdot x$ にあった色がくる。そこで、$(g \cdot c)(x) = c(g^{-1} \cdot x)$ と定めると、$G$ は塗り方の全体に作用する。逆元を使わないと、(2) の順序が逆になってしまう。</li>
+    <li><strong>左からの掛け算。</strong>$G$ は $G$ 自身に $g \cdot x = gx$ で作用する。部分群 $H$ の左剰余類の集合 $G/H$ にも、$g \cdot aH = gaH$ で作用する。</li>
+    <li><strong>共役。</strong>$G$ は $G$ 自身に $g \cdot x = gxg^{-1}$ でも作用する。$g(hxh^{-1})g^{-1} = (gh)x(gh)^{-1}$ だからである。</li>
+  </ul>
+</div>
+
+<p>作用は、「$G$ の要素 1 つ 1 つに、$X$ の並べ替えを割り当てる準同型写像」と言い換えられる。</p>
+
+<div class="box thm" id="thm-action">
+  <p class="box-title"><span class="box-kind">定理 4.3</span>作用は、対称群への準同型写像である</p>
+  <p>$G$ が $X$ に作用するとき、$\rho(g)(x) = g \cdot x$ で定まる $\rho(g)$ は $X$ から $X$ への全単射であり、$\rho$ は $G$ から $X$ の対称群への準同型写像である。逆に、このような準同型写像 $\rho$ があれば、$g \cdot x = \rho(g)(x)$ により、$G$ は $X$ に作用する。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>条件 (2) は $\rho(g) \circ \rho(h) = \rho(gh)$ と、条件 (1) は $\rho(e) = \mathrm{id}_X$ と書ける。よって、$\rho(g)$ と $\rho(g^{-1})$ は互いに逆写像であり、$\rho(g)$ は全単射である。$\rho$ が準同型写像であることは、いま見た式そのものである。逆も、同じ 2 つの式から分かる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>$\rho$ の核は、$X$ のどの要素も動かさない $g$ の全体である。核が $\{e\}$ のとき、作用は<span class="term">忠実</span>であるという。</p>
+
+<div class="box thm" id="thm-cayley">
+  <p class="box-title"><span class="box-kind">定理 4.4</span>ケイリーの定理</p>
+  <p>どの群 $G$ も、ある対称群の部分群と同型である。とくに、位数 $n$ の群は、$S_n$ の部分群と同型である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$G$ を、左からの掛け算で $G$ 自身に作用させる。$g$ がどの要素も動かさないなら、$ge = e$ なので $g = e$ である。よって、$\rho$ は単射の準同型写像であり、$G$ は、$G$ の対称群の部分群 $\rho(G)$ と同型である（定理 3.11）。$|G| = n$ なら、要素に番号をつければ、$G$ の対称群は $S_n$ になる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>公理で定めた抽象的な群も、実は、すべて並べ替えの群だった。群の理論は、ガロアやコーシーの置換の理論から、外に出てしまったわけではない。</p>
+
+<!-- ================================================================ -->
+<h2 id="orbit"><span class="sec-no">4</span>軌道と固定群</h2>
+
+<div class="box def" id="def-orbit">
+  <p class="box-title"><span class="box-kind">定義 4.5</span>軌道、固定群</p>
+  <p>$G$ が $X$ に作用しているとし、$x \in X$ とする。</p>
+  <ul>
+    <li>(1) $Gx = \{g \cdot x \mid g \in G\}$ を、$x$ の<span class="term">軌道</span>という。</li>
+    <li>(2) $G_x = \{g \in G \mid g \cdot x = x\}$ を、$x$ の<span class="term">固定群</span>という。</li>
+  </ul>
+  <p>$X$ 全体が 1 つの軌道であるとき、作用は<span class="term">推移的</span>であるという。</p>
+</div>
+
+<p>
+  軌道は $X$ の部分集合、固定群は $G$ の部分群である。$e$ は $x$ を動かさず、$g, h$ が $x$ を動かさなければ $gh$ も $g^{-1}$ も動かさないからである。また、「ある $g$ について $y = g \cdot x$」という関係は同値関係で、軌道はその同値類である。だから、<strong>$X$ は、軌道に重なりなく分かれる</strong>。</p>
+
+<div class="box ex" id="ex-orbit">
+  <p class="box-title"><span class="box-kind">例 4.6</span>正方形の中の点</p>
+  <p>
+    $D_4$ を、正方形の点の集合に作用させる。中心の軌道は 1 点で、固定群は $D_4$ 全体である。対称軸の上の、中心以外の点の軌道は 4 点で、固定群は、恒等変換とその軸についての裏返しの 2 つである。対称軸の上にない点の軌道は 8 点で、固定群は $\{e\}$ である。</p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 420 300" width="420" role="img" aria-label="正方形の中の点が、D4 でどう移り合うか"><rect class="panel" x="1" y="1" width="418" height="298" stroke-width="1"/><rect class="line" x="90" y="30" width="240" height="240" stroke-width="2"/><line class="line-muted" x1="75" y1="150" x2="345" y2="150" stroke-width="1" stroke-dasharray="5 5"/><line class="line-muted" x1="210" y1="15" x2="210" y2="285" stroke-width="1" stroke-dasharray="5 5"/><line class="line-muted" x1="75" y1="15" x2="345" y2="285" stroke-width="1" stroke-dasharray="5 5"/><line class="line-muted" x1="75" y1="285" x2="345" y2="15" stroke-width="1" stroke-dasharray="5 5"/><circle cx="115" cy="112" r="7" style="fill:var(--accent)"/><circle cx="115" cy="188" r="7" style="fill:var(--accent)"/><circle cx="172" cy="55" r="7" style="fill:var(--accent)"/><circle cx="172" cy="245" r="7" style="fill:var(--accent)"/><circle cx="248" cy="55" r="7" style="fill:var(--accent)"/><circle cx="248" cy="245" r="7" style="fill:var(--accent)"/><circle cx="305" cy="112" r="7" style="fill:var(--accent)"/><circle cx="305" cy="188" r="7" style="fill:var(--accent)"/><rect x="133" y="73" width="13" height="13" style="fill:var(--accent-2)"/><rect x="133" y="213" width="13" height="13" style="fill:var(--accent-2)"/><rect x="273" y="73" width="13" height="13" style="fill:var(--accent-2)"/><rect x="273" y="213" width="13" height="13" style="fill:var(--accent-2)"/><path d="M150 141l8 14h-16z" style="fill:var(--thm)"/><path d="M210 81l8 14h-16z" style="fill:var(--thm)"/><path d="M210 201l8 14h-16z" style="fill:var(--thm)"/><path d="M270 141l8 14h-16z" style="fill:var(--thm)"/><circle cx="210" cy="150" r="7" style="fill:var(--text)"/></svg></div>
+  <figcaption>
+    <b>図 4.2</b>正方形の中の、4 つの軌道。同じ形の印が 1 つの軌道である。軌道の大きさは、中心が 1、対称軸の上の四角と三角がそれぞれ 4、軸から外れた青い丸が 8 である。</figcaption>
+</figure>
+
+<p>どの場合も、軌道の大きさと固定群の位数を掛けると 8 になる。これが、いつでも成り立つ。</p>
+
+<div class="box thm" id="thm-orbit">
+  <p class="box-title"><span class="box-kind">定理 4.7</span>軌道と固定群</p>
+  <p>$G$ が $X$ に作用しているとし、$x \in X$ とする。$gG_x \mapsto g \cdot x$ は、$G/G_x$ から $Gx$ への全単射である。とくに、$G$ が有限群なら、次が成り立つ。</p>
+  $$|G| = |Gx| \cdot |G_x|$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$g \cdot x = h \cdot x$ は、両辺を $g^{-1}$ で動かすと、$x = (g^{-1}h) \cdot x$、つまり $g^{-1}h \in G_x$ と同値である。定理 2.3 により、これは $gG_x = hG_x$ と同値である。よって、この写像は代表元によらずに定まり、単射である。全射であることは、軌道の定義から明らかである。$G$ が有限なら、ラグランジュの定理により、$|Gx| = [G : G_x] = \frac{|G|}{|G_x|}$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>つまり、<strong>軌道の大きさは、いつも群の位数の約数である</strong>。この定理は、群の位数を求めるのにも使える。</p>
+
+<div class="box ex" id="ex-cube24">
+  <p class="box-title"><span class="box-kind">例 4.8</span>立方体の回転は、いくつあるか</p>
+  <p>
+    中心が原点にある立方体を自分自身に移す、行列式 1 の直交行列の全体を $G$ とする。3 次元の、行列式 1 の直交行列 $A$ は、ある軸のまわりの回転である。$\det(A - I) = \det(A - AA^{\mathsf{T}}) = \det A \det(I - A^{\mathsf{T}}) = \det(I - A) = -\det(A - I)$ なので、$\det(A - I) = 0$ となり、$A$ が動かさない軸があるからである。</p>
+  <p>
+    $G$ を 6 つの面の集合に作用させる。どの面もどの面にも回して移せるので、軌道は 6 つの面全体である。1 つの面の固定群は、その面の中心を通る軸のまわりの、0°, 90°, 180°, 270° の回転 4 つである。よって、$|G| = 6 \cdot 4 = 24$ である。</p>
+  <p>頂点で数えても、$8 \cdot 3 = 24$、辺で数えても、$12 \cdot 2 = 24$ となる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="count"><span class="sec-no">5</span>軌道の個数を数える</h2>
+
+<p>首飾りの種類とは、塗り方の集合に回転の群を作用させたときの、軌道の個数である。軌道の大きさがまちまちなので、割り算では求められなかった。次の定理は、軌道を見ずに、「動かないもの」を数えるだけで答えを出す。</p>
+
+<div class="box thm" id="thm-burnside">
+  <p class="box-title"><span class="box-kind">定理 4.9</span>軌道の数え上げ（コーシー・フロベニウス）</p>
+  <p>有限群 $G$ が有限集合 $X$ に作用しているとする。$g \in G$ が動かさない要素の全体を $X^g = \{x \in X \mid g \cdot x = x\}$ と書くと、次が成り立つ。</p>
+  $$\text{軌道の個数} = \frac{1}{|G|}\sum_{g \in G}|X^g|$$
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: $g \cdot x = x$ となる組 $(g, x)$ の個数を、2 通りに数える。</p>
+  <p>
+    <span class="proof-head">証明</span>$g$ ごとに数えると、組の個数は $\sum_{g}|X^g|$ である。$x$ ごとに数えると、$\sum_{x}|G_x|$ で、定理 4.7 により、これは $\sum_x \frac{|G|}{|Gx|}$ に等しい。1 つの軌道 $O$ に属する $x$ だけで足すと、$|O|$ 個の $\frac{|G|}{|O|}$ を足すので、$|G|$ になる。よって、全体の和は、$|G|$ に軌道の個数を掛けたものである。両辺を $|G|$ で割ればよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 680 262" width="680" role="img" aria-label="4 つの回転と 16 通りの塗り方について、動かないところに印をつけた表"><rect class="panel" x="1" y="1" width="678" height="260" stroke-width="1"/><circle class="c1" cx="108.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="117.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="108.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="99.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><rect x="92" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="108.0" cy="98" r="5"/><rect x="92" y="114" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="108.0" cy="130" r="5"/><rect x="92" y="146" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="108.0" cy="162" r="5"/><rect x="92" y="178" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="108.0" cy="194" r="5"/><line class="line" x1="124" y1="26" x2="124" y2="220" stroke-width="1.4"/><text class="muted" x="108" y="232" font-size="13" text-anchor="middle">1</text><circle class="c1" cx="140.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="149.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="140.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="131.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><rect x="124" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="140.0" cy="98" r="5"/><rect x="124" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="124" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="124" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><circle class="c1" cx="172.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="181.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="172.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="163.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><rect x="156" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="172.0" cy="98" r="5"/><rect x="156" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="156" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="156" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><circle class="c1" cx="204.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="213.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="204.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="195.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><rect x="188" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="204.0" cy="98" r="5"/><rect x="188" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="188" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="188" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><circle class="c1" cx="236.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="245.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="236.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="227.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><rect x="220" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="236.0" cy="98" r="5"/><rect x="220" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="220" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="220" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><line class="line" x1="252" y1="26" x2="252" y2="220" stroke-width="1.4"/><text class="muted" x="188" y="232" font-size="13" text-anchor="middle">4</text><circle class="c1" cx="268.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="277.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="268.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="259.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><rect x="252" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="268.0" cy="98" r="5"/><rect x="252" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="252" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="252" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><circle class="c1" cx="300.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="309.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="300.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="291.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><rect x="284" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="300.0" cy="98" r="5"/><rect x="284" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="284" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="284" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><circle class="c1" cx="332.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="341.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="332.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="323.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><rect x="316" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="332.0" cy="98" r="5"/><rect x="316" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="316" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="316" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><circle class="c1" cx="364.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="373.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="364.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="355.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><rect x="348" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="364.0" cy="98" r="5"/><rect x="348" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="348" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="348" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><line class="line" x1="380" y1="26" x2="380" y2="220" stroke-width="1.4"/><text class="muted" x="316" y="232" font-size="13" text-anchor="middle">4</text><circle class="c1" cx="396.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="405.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="396.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="387.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><rect x="380" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="396.0" cy="98" r="5"/><rect x="380" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="380" y="146" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="396.0" cy="162" r="5"/><rect x="380" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><circle class="c1" cx="428.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="437.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="428.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="419.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><rect x="412" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="428.0" cy="98" r="5"/><rect x="412" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="412" y="146" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="428.0" cy="162" r="5"/><rect x="412" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><line class="line" x1="444" y1="26" x2="444" y2="220" stroke-width="1.4"/><text class="muted" x="412" y="232" font-size="13" text-anchor="middle">2</text><circle class="c1" cx="460.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="469.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="460.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="451.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><rect x="444" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="460.0" cy="98" r="5"/><rect x="444" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="444" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="444" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><circle class="c1" cx="492.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="501.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="492.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="483.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><rect x="476" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="492.0" cy="98" r="5"/><rect x="476" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="476" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="476" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><circle class="c1" cx="524.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="533.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="524.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="515.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><rect x="508" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="524.0" cy="98" r="5"/><rect x="508" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="508" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="508" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><circle class="c1" cx="556.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="565.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--surface)"/><circle class="c1" cx="556.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="547.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><rect x="540" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="556.0" cy="98" r="5"/><rect x="540" y="114" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="540" y="146" width="32" height="32" style="fill:none;stroke:var(--rule)"/><rect x="540" y="178" width="32" height="32" style="fill:none;stroke:var(--rule)"/><line class="line" x1="572" y1="26" x2="572" y2="220" stroke-width="1.4"/><text class="muted" x="508" y="232" font-size="13" text-anchor="middle">4</text><circle class="c1" cx="588.0" cy="37.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="597.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="588.0" cy="55.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><circle class="c1" cx="579.0" cy="46.0" r="4.6" stroke-width="1.4" style="fill:var(--accent)"/><rect x="572" y="82" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="588.0" cy="98" r="5"/><rect x="572" y="114" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="588.0" cy="130" r="5"/><rect x="572" y="146" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="588.0" cy="162" r="5"/><rect x="572" y="178" width="32" height="32" style="fill:var(--shade-2);stroke:var(--rule)"/><circle class="f2" cx="588.0" cy="194" r="5"/><text class="muted" x="588" y="232" font-size="13" text-anchor="middle">1</text><text x="70" y="104" font-size="16" text-anchor="middle" style="font-style:italic">e</text><text x="620" y="104" font-size="15" font-weight="700">16</text><text x="70" y="136" font-size="16" text-anchor="middle" style="font-style:italic">r</text><text x="620" y="136" font-size="15" font-weight="700">2</text><text x="70" y="168" font-size="16" text-anchor="middle" style="font-style:italic">r²</text><text x="620" y="168" font-size="15" font-weight="700">4</text><text x="70" y="200" font-size="16" text-anchor="middle" style="font-style:italic">r³</text><text x="620" y="200" font-size="15" font-weight="700">2</text><text class="muted" x="52" y="232" font-size="13" text-anchor="middle">軌道の大きさ</text><text class="muted" x="612" y="52" font-size="13">動かない</text><text class="muted" x="612" y="68" font-size="13">塗り方</text></svg></div>
+  <figcaption>
+    <b>図 4.3</b>4 つの玉の 16 通りの塗り方（列）と、4 つの回転（行）。塗り方が回転で変わらないところに印をつけた。縦線は軌道の区切りである。どの軌道の区画にも、印がちょうど 4 つある。印は全部で $16 + 2 + 4 + 2 = 24$ 個なので、軌道は $24 \div 4 = 6$ 個である。</figcaption>
+</figure>
+
+<div class="box ex" id="ex-necklace">
+  <p class="box-title"><span class="box-kind">例 4.10</span>首飾りの公式</p>
+  <p>
+    $n$ 個の玉を、$k$ 色で塗る。$j$ 個分だけ回しても変わらない塗り方では、$j$ 個離れた玉どうしが同じ色である。$\mathbb{Z}/n\mathbb{Z}$ の中で $[j]$ の生成する部分群の位数は $\frac{n}{\gcd(n, j)}$ なので、玉は $\gcd(n, j)$ 個の組に分かれ、組ごとに色を選べばよい。よって、回転で移り合うものを同じとみなした首飾りの種類は、次の式で与えられる。</p>
+  $$\frac{1}{n}\sum_{j=1}^{n} k^{\gcd(n, j)}$$
+  <p>
+    $n = 4$, $k = 2$ なら、$\frac{1}{4}(2 + 4 + 2 + 16) = 6$ である。$n$ が素数 $p$ なら、$\frac{1}{p}(k^p + (p - 1)k)$ となる。種類の数は整数なので、$k^p - k$ は $p$ で割り切れる。フェルマーの小定理が、首飾りを数えるだけで証明できてしまった。</p>
+</div>
+
+<div class="box ex" id="ex-cubecolor">
+  <p class="box-title"><span class="box-kind">例 4.11</span>立方体の面を塗り分ける</p>
+  <p>立方体の 6 つの面を、$k$ 色で塗る。24 個の回転を種類ごとに分け、変わらない塗り方を数える。同じ輪の中の面が、すべて同じ色であればよい。</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>回転</th><th>個数</th><th>面の移り方</th><th>変わらない塗り方</th></tr></thead>
+    <tbody>
+      <tr><td>動かさない</td><td>1</td><td>6 つとも動かない</td><td>$k^6$</td></tr>
+      <tr><td>面の中心を通る軸で ±90°</td><td>6</td><td>2 つは動かず、4 つが輪になる</td><td>$k^3$</td></tr>
+      <tr><td>面の中心を通る軸で 180°</td><td>3</td><td>2 つは動かず、2 つずつ入れ替わる</td><td>$k^4$</td></tr>
+      <tr><td>頂点を通る軸で ±120°</td><td>8</td><td>3 つずつの輪が 2 つ</td><td>$k^2$</td></tr>
+      <tr><td>辺の中点を通る軸で 180°</td><td>6</td><td>2 つずつ 3 組が入れ替わる</td><td>$k^3$</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>よって、塗り分けは $\frac{1}{24}(k^6 + 3k^4 + 12k^3 + 8k^2)$ 通りである。2 色なら 10 通り、3 色なら 57 通りになる。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="class"><span class="sec-no">6</span>共役類と類等式</h2>
+
+<p>今度は、群を自分自身に作用させて、群の内部を調べる。例 4.2 の最後の作用、$g \cdot x = gxg^{-1}$ を使う。</p>
+
+<div class="box def" id="def-conj">
+  <p class="box-title"><span class="box-kind">定義 4.12</span>共役、共役類、中心化群</p>
+  <p>群 $G$ の要素 $x, y$ について、$y = gxg^{-1}$ となる $g \in G$ があるとき、$x$ と $y$ は<span class="term">共役</span>であるという。$x$ と共役な要素の全体を、$x$ の<span class="term">共役類</span>という。また、$x$ と交換できる要素の全体 $C_G(x) = \{g \in G \mid gx = xg\}$ を、$x$ の<span class="term">中心化群</span>という。</p>
+</div>
+
+<p>
+  共役類は、この作用の軌道であり、中心化群は固定群である。よって、共役類の大きさは $[G : C_G(x)]$ で、$|G|$ の約数である。$x$ だけで 1 つの共役類をなすことは、$x$ がすべての要素と交換できること、つまり $x$ が中心 $Z(G)$（第 3 章の問 5）に属することと同値である。$gx^kg^{-1} = (gxg^{-1})^k$ なので、共役な要素の位数は等しい。また、正規部分群とは、いくつかの共役類を合わせた形の部分群である。</p>
+<p>「線形代数」で、行列 $A$ と $PAP^{-1}$ を相似と呼んだ。相似とは、$GL_n$ の中での共役のことである。共役な要素は、視点を変えれば同じ動きに見える。</p>
+
+<div class="box thm" id="thm-sn">
+  <p class="box-title"><span class="box-kind">定理 4.13</span>対称群の共役類</p>
+  <p>$\tau \in S_n$ について、次が成り立つ。</p>
+  $$\tau(i_1\ i_2\ \dots\ i_k)\tau^{-1} = (\tau(i_1)\ \tau(i_2)\ \dots\ \tau(i_k))$$
+  <p>したがって、$S_n$ の 2 つの要素が共役であることは、巡回置換に分けたときの輪の長さの組が一致することと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>左辺は、$\tau(i_1)$ を $i_1$ に、$i_2$ に、$\tau(i_2)$ にと移す。ほかの $i_j$ についても同じである。$i_1, \dots, i_k$ のどれでもない $m$ については、$\tau(m)$ は $m$ に戻され、動かず、$\tau(m)$ に戻る。よって、右辺に等しい。</p>
+  <p>
+    $\sigma = c_1 \cdots c_t$ なら、$\tau\sigma\tau^{-1} = (\tau c_1\tau^{-1}) \cdots (\tau c_t\tau^{-1})$ なので、共役なら、輪の長さの組は一致する。逆に、輪の長さの組が一致する $\sigma$ と $\sigma'$ を、動かない文字も長さ 1 の輪として、長さの順に縦にそろえて書く。上の文字を、真下の文字に移す置換を $\tau$ とすれば、$\tau\sigma\tau^{-1} = \sigma'$ となる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>$S_4$ の共役類は、次の 5 つである。個数の合計は 24 になる。</p>
+
+<div class="scroll">
+<table>
+  <thead><tr><th>輪の長さ</th><th>1, 1, 1, 1</th><th>2, 1, 1</th><th>2, 2</th><th>3, 1</th><th>4</th></tr></thead>
+  <tbody>
+    <tr><td>例</td><td>$e$</td><td>$(1\ 2)$</td><td>$(1\ 2)(3\ 4)$</td><td>$(1\ 2\ 3)$</td><td>$(1\ 2\ 3\ 4)$</td></tr>
+    <tr><td>個数</td><td>1</td><td>6</td><td>3</td><td>8</td><td>6</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>1, 6, 3, 8, 6 という数は、例 4.11 の立方体の回転の個数と、同じ組み合わせになっている。これは偶然ではない。次の節で理由が分かる。</p>
+
+<div class="box thm" id="thm-classeq">
+  <p class="box-title"><span class="box-kind">定理 4.14</span>類等式</p>
+  <p>有限群 $G$ の、要素が 2 個以上の共役類から、1 つずつ代表 $x_1, \dots, x_r$ をとると、次が成り立つ。右辺の $[G : C_G(x_i)]$ は、どれも 1 より大きい $|G|$ の約数である。</p>
+  $$|G| = |Z(G)| + \sum_{i=1}^{r}[G : C_G(x_i)]$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$G$ は共役類に分かれる。要素が 1 個の共役類を合わせると $Z(G)$ になり、残りの共役類の大きさは、定理 4.7 により $[G : C_G(x_i)]$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>約数の足し算という、ただの数の条件が、群の構造を強くしばる。</p>
+
+<div class="box thm" id="thm-pgroup">
+  <p class="box-title"><span class="box-kind">定理 4.15</span>位数が素数の累乗である群</p>
+  <p>$p$ を素数とする。</p>
+  <ul>
+    <li>(1) $|G| = p^k$（$k \ge 1$）なら、$G$ の中心は $\{e\}$ ではない。</li>
+    <li>(2) 位数 $p^2$ の群は、可換である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) 1 より大きい $p^k$ の約数は、$p$ の倍数である。類等式で、$|G|$ も、$[G : C_G(x_i)]$ も $p$ の倍数なので、$|Z(G)|$ も $p$ の倍数である。$e \in Z(G)$ なので、$|Z(G)| \ge p$ である。</p>
+  <p>
+    (2) (1) により、$|Z(G)|$ は $p$ か $p^2$ である。$p$ だとすると、$G/Z(G)$ の位数は素数 $p$ なので、巡回群である。第 3 章の問 5 (b) により、$G$ は可換となり、$Z(G) = G$ となって、位数が $p$ であることに矛盾する。よって $|Z(G)| = p^2$、つまり $G$ は可換である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  ラグランジュの定理の逆は成り立たなかった。しかし、約数が素数なら、成り立つ。次の証明では、群 $G$ とは別の、とても小さな群 $\mathbb{Z}/p\mathbb{Z}$ を、うまく選んだ集合に作用させる。</p>
+
+<div class="box thm" id="thm-cauchy">
+  <p class="box-title"><span class="box-kind">定理 4.16</span>コーシーの定理</p>
+  <p>$G$ を有限群とし、素数 $p$ が $|G|$ を割り切るとする。$G$ は、位数 $p$ の要素をもつ。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 積が $e$ になる $p$ 個の要素の列を、ぐるぐる回す。動かない列は、同じ要素を $p$ 個並べたものである。首飾りの数え上げと同じ考え方である。</p>
+  <p>
+    <span class="proof-head">証明</span>$X = \{(a_1, \dots, a_p) \mid a_i \in G,\ a_1a_2 \cdots a_p = e\}$ とする。$a_1, \dots, a_{p-1}$ は自由に選べ、$a_p$ は残りの積の逆元に決まるので、$|X| = |G|^{p-1}$ で、これは $p$ の倍数である。</p>
+  <p>
+    $a_1(a_2 \cdots a_p) = e$ なら、$a_2 \cdots a_p = a_1^{-1}$ なので、$(a_2 \cdots a_p)a_1 = e$ でもある。よって、列を 1 つずらした $(a_2, \dots, a_p, a_1)$ も $X$ に属する。$p$ 回ずらすと元に戻るので、$\mathbb{Z}/p\mathbb{Z}$ が $X$ に作用する。軌道の大きさは $p$ の約数、つまり 1 か $p$ である。$|X|$ は $p$ の倍数なので、大きさ 1 の軌道の個数も $p$ の倍数である。</p>
+  <p>
+    大きさ 1 の軌道は、ずらしても変わらない列 $(a, a, \dots, a)$ で、$a^p = e$ を満たす。$(e, \dots, e)$ がその 1 つなので、個数は 0 でなく、$p$ 個以上ある。よって、$e$ でない $a$ で $a^p = e$ となるものがある。$p$ は素数なので、$a$ の位数は $p$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="poly"><span class="sec-no">7</span>正多面体の回転の群</h2>
+
+<p>正多面体は、正四面体、立方体、正八面体、正十二面体、正二十面体の 5 つである。それぞれの中心を原点に置き、自分自身に移す回転の全体を考える。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 700 210" width="700" role="img" aria-label="5 つの正多面体"><rect class="panel" x="1" y="1" width="698" height="208" stroke-width="1"/><line class="line-muted" x1="94.3" y1="48.5" x2="35.3" y2="118.1" stroke-width="1" stroke-dasharray="3 4"/><line class="c1" x1="94.3" y1="48.5" x2="120.7" y2="127.7" stroke-width="2.2"/><line class="c1" x1="120.7" y1="127.7" x2="35.3" y2="118.1" stroke-width="2.2"/><line class="c1" x1="94.3" y1="48.5" x2="61.7" y2="73.7" stroke-width="2.2"/><line class="c1" x1="120.7" y1="127.7" x2="61.7" y2="73.7" stroke-width="2.2"/><line class="c1" x1="35.3" y1="118.1" x2="61.7" y2="73.7" stroke-width="2.2"/><text x="78" y="176" font-size="15" text-anchor="middle">正四面体</text><text class="muted" x="78" y="196" font-size="13" text-anchor="middle">回転 12 個</text><line class="line-muted" x1="230.3" y1="48.5" x2="230.3" y2="110.3" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="230.3" y1="110.3" x2="256.7" y2="127.7" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="230.3" y1="110.3" x2="171.3" y2="118.1" stroke-width="1" stroke-dasharray="3 4"/><line class="c1" x1="230.3" y1="48.5" x2="256.7" y2="65.9" stroke-width="2.2"/><line class="c1" x1="256.7" y1="65.9" x2="256.7" y2="127.7" stroke-width="2.2"/><line class="c1" x1="230.3" y1="48.5" x2="171.3" y2="56.3" stroke-width="2.2"/><line class="c1" x1="171.3" y1="56.3" x2="171.3" y2="118.1" stroke-width="2.2"/><line class="c1" x1="256.7" y1="65.9" x2="197.7" y2="73.7" stroke-width="2.2"/><line class="c1" x1="171.3" y1="56.3" x2="197.7" y2="73.7" stroke-width="2.2"/><line class="c1" x1="256.7" y1="127.7" x2="197.7" y2="135.5" stroke-width="2.2"/><line class="c1" x1="171.3" y1="118.1" x2="197.7" y2="135.5" stroke-width="2.2"/><line class="c1" x1="197.7" y1="73.7" x2="197.7" y2="135.5" stroke-width="2.2"/><text x="214" y="176" font-size="15" text-anchor="middle">立方体</text><text class="muted" x="214" y="196" font-size="13" text-anchor="middle">回転 24 個</text><line class="line-muted" x1="401.1" y1="85.3" x2="327.2" y2="76.9" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="350.0" y1="38.5" x2="327.2" y2="76.9" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="327.2" y1="76.9" x2="350.0" y2="145.5" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="327.2" y1="76.9" x2="298.9" y2="98.7" stroke-width="1" stroke-dasharray="3 4"/><line class="c1" x1="401.1" y1="85.3" x2="350.0" y2="38.5" stroke-width="2.2"/><line class="c1" x1="401.1" y1="85.3" x2="372.8" y2="107.1" stroke-width="2.2"/><line class="c1" x1="350.0" y1="38.5" x2="372.8" y2="107.1" stroke-width="2.2"/><line class="c1" x1="401.1" y1="85.3" x2="350.0" y2="145.5" stroke-width="2.2"/><line class="c1" x1="350.0" y1="145.5" x2="372.8" y2="107.1" stroke-width="2.2"/><line class="c1" x1="350.0" y1="38.5" x2="298.9" y2="98.7" stroke-width="2.2"/><line class="c1" x1="298.9" y1="98.7" x2="372.8" y2="107.1" stroke-width="2.2"/><line class="c1" x1="298.9" y1="98.7" x2="350.0" y2="145.5" stroke-width="2.2"/><text x="350" y="176" font-size="15" text-anchor="middle">正八面体</text><text class="muted" x="350" y="196" font-size="13" text-anchor="middle">回転 24 個</text><line class="line-muted" x1="502.3" y1="48.5" x2="482.9" y2="75.5" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="533.8" y1="104.8" x2="502.3" y2="110.3" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="502.3" y1="110.3" x2="482.9" y2="75.5" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="482.9" y1="75.5" x2="446.4" y2="80.3" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="443.3" y1="56.3" x2="446.4" y2="80.3" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="502.3" y1="110.3" x2="477.9" y2="136.6" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="494.1" y1="147.4" x2="477.9" y2="136.6" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="443.3" y1="118.1" x2="446.4" y2="80.3" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="477.9" y1="136.6" x2="443.3" y2="118.1" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="438.2" y1="117.4" x2="443.3" y2="118.1" stroke-width="1" stroke-dasharray="3 4"/><line class="c1" x1="502.3" y1="48.5" x2="533.8" y2="66.6" stroke-width="2.2"/><line class="c1" x1="533.8" y1="104.8" x2="533.8" y2="66.6" stroke-width="2.2"/><line class="c1" x1="502.3" y1="48.5" x2="477.9" y2="36.6" stroke-width="2.2"/><line class="c1" x1="528.7" y1="65.9" x2="533.8" y2="66.6" stroke-width="2.2"/><line class="c1" x1="528.7" y1="65.9" x2="494.1" y2="47.4" stroke-width="2.2"/><line class="c1" x1="477.9" y1="36.6" x2="494.1" y2="47.4" stroke-width="2.2"/><line class="c1" x1="477.9" y1="36.6" x2="443.3" y2="56.3" stroke-width="2.2"/><line class="c1" x1="533.8" y1="104.8" x2="528.7" y2="127.7" stroke-width="2.2"/><line class="c1" x1="494.1" y1="147.4" x2="528.7" y2="127.7" stroke-width="2.2"/><line class="c1" x1="528.7" y1="65.9" x2="525.6" y2="103.7" stroke-width="2.2"/><line class="c1" x1="528.7" y1="127.7" x2="525.6" y2="103.7" stroke-width="2.2"/><line class="c1" x1="489.1" y1="108.5" x2="525.6" y2="103.7" stroke-width="2.2"/><line class="c1" x1="469.7" y1="73.7" x2="494.1" y2="47.4" stroke-width="2.2"/><line class="c1" x1="489.1" y1="108.5" x2="469.7" y2="73.7" stroke-width="2.2"/><line class="c1" x1="494.1" y1="147.4" x2="469.7" y2="135.5" stroke-width="2.2"/><line class="c1" x1="489.1" y1="108.5" x2="469.7" y2="135.5" stroke-width="2.2"/><line class="c1" x1="443.3" y1="56.3" x2="438.2" y2="79.2" stroke-width="2.2"/><line class="c1" x1="438.2" y1="117.4" x2="438.2" y2="79.2" stroke-width="2.2"/><line class="c1" x1="438.2" y1="79.2" x2="469.7" y2="73.7" stroke-width="2.2"/><line class="c1" x1="438.2" y1="117.4" x2="469.7" y2="135.5" stroke-width="2.2"/><text x="486" y="176" font-size="15" text-anchor="middle">正十二面体</text><text class="muted" x="486" y="196" font-size="13" text-anchor="middle">回転 60 個</text><line class="line-muted" x1="610.0" y1="38.5" x2="629.5" y2="75.6" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="629.5" y1="75.6" x2="665.5" y2="58.1" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="610.0" y1="38.5" x2="575.7" y2="82.7" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="629.5" y1="75.6" x2="575.7" y2="82.7" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="665.5" y1="114.4" x2="629.5" y2="75.6" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="665.5" y1="114.4" x2="665.5" y2="58.1" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="629.5" y1="75.6" x2="610.0" y2="129.6" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="610.0" y1="129.6" x2="575.7" y2="82.7" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="665.5" y1="114.4" x2="610.0" y2="129.6" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="610.0" y1="129.6" x2="578.5" y2="125.9" stroke-width="1" stroke-dasharray="3 4"/><line class="line-muted" x1="634.0" y1="145.5" x2="610.0" y2="129.6" stroke-width="1" stroke-dasharray="3 4"/><line class="c1" x1="610.0" y1="38.5" x2="665.5" y2="58.1" stroke-width="2.2"/><line class="c1" x1="610.0" y1="38.5" x2="634.0" y2="54.4" stroke-width="2.2"/><line class="c1" x1="665.5" y1="58.1" x2="634.0" y2="54.4" stroke-width="2.2"/><line class="c1" x1="610.0" y1="38.5" x2="578.5" y2="69.6" stroke-width="2.2"/><line class="c1" x1="578.5" y1="69.6" x2="634.0" y2="54.4" stroke-width="2.2"/><line class="c1" x1="578.5" y1="69.6" x2="575.7" y2="82.7" stroke-width="2.2"/><line class="c1" x1="665.5" y1="58.1" x2="668.3" y2="101.3" stroke-width="2.2"/><line class="c1" x1="668.3" y1="101.3" x2="634.0" y2="54.4" stroke-width="2.2"/><line class="c1" x1="665.5" y1="114.4" x2="668.3" y2="101.3" stroke-width="2.2"/><line class="c1" x1="578.5" y1="125.9" x2="575.7" y2="82.7" stroke-width="2.2"/><line class="c1" x1="665.5" y1="114.4" x2="634.0" y2="145.5" stroke-width="2.2"/><line class="c1" x1="634.0" y1="145.5" x2="578.5" y2="125.9" stroke-width="2.2"/><line class="c1" x1="614.5" y1="108.4" x2="668.3" y2="101.3" stroke-width="2.2"/><line class="c1" x1="614.5" y1="108.4" x2="634.0" y2="54.4" stroke-width="2.2"/><line class="c1" x1="634.0" y1="145.5" x2="668.3" y2="101.3" stroke-width="2.2"/><line class="c1" x1="634.0" y1="145.5" x2="614.5" y2="108.4" stroke-width="2.2"/><line class="c1" x1="614.5" y1="108.4" x2="578.5" y2="69.6" stroke-width="2.2"/><line class="c1" x1="578.5" y1="125.9" x2="578.5" y2="69.6" stroke-width="2.2"/><line class="c1" x1="614.5" y1="108.4" x2="578.5" y2="125.9" stroke-width="2.2"/><text x="622" y="176" font-size="15" text-anchor="middle">正二十面体</text><text class="muted" x="622" y="196" font-size="13" text-anchor="middle">回転 60 個</text></svg></div>
+  <figcaption>
+    <b>図 4.4</b>5 つの正多面体と、回転の個数（動かさないものも含む）。立方体の面の中心を結ぶと正八面体ができ、正十二面体の面の中心を結ぶと正二十面体ができる。だから、それぞれ同じ回転の群をもつ。</figcaption>
+</figure>
+
+<p>
+  回転の個数は、例 4.8 のように、頂点の数に、1 つの頂点を動かさない回転の数を掛ければ求められる。正四面体は $4 \cdot 3 = 12$、正二十面体は $12 \cdot 5 = 60$ である。</p>
+<p>立方体の回転が、対角線をどう動かすかを見てみよう。</p>
+
+<div class="widget" id="cube">
+  <p class="widget-title"><span class="tag">図 4.5 操作できます</span>立方体を回して、4 本の対角線を追う</p>
+  <p class="note">つまみで、点線の軸のまわりに回す。右端まで動かすと、立方体はもとの場所に重なる。4 本の対角線が、どう入れ替わったかを見てほしい。</p>
+  <div class="row">
+    <label for="cube-type">回転の種類</label>
+    <select id="cube-type">
+      <option value="0">面の中心を通る軸で 90°</option>
+      <option value="1">面の中心を通る軸で 180°</option>
+      <option value="2">頂点を通る軸で 120°</option>
+      <option value="3">辺の中点を通る軸で 180°</option>
+    </select>
+  </div>
+  <div class="row">
+    <label class="slide">回す <input type="range" id="cube-t" min="0" max="100" value="0"></label>
+  </div>
+  <svg id="cube-svg" viewBox="0 0 600 300" role="img" aria-label="立方体と、その 4 本の対角線"></svg>
+  <p class="verdict" id="cube-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-poly">
+  <p class="box-title"><span class="box-kind">定理 4.17</span>正四面体と立方体の回転の群</p>
+  <ul>
+    <li>(1) 立方体（正八面体）の回転の群は、$S_4$ と同型である。</li>
+    <li>(2) 正四面体の回転の群は、$A_4$ と同型である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 立方体の 4 本の対角線、正四面体の 4 つの頂点に作用させる。どちらでも、核が単位元だけであることを、ベクトルの線形関係から示す。</p>
+  <p>
+    <span class="proof-head">証明</span>次の 4 つのベクトルを考える。</p>
+  $$\begin{gathered} \boldsymbol{d}_1 = (1, 1, 1), \quad \boldsymbol{d}_2 = (1, -1, -1), \\ \boldsymbol{d}_3 = (-1, 1, -1), \quad \boldsymbol{d}_4 = (-1, -1, 1) \end{gathered}$$
+  <p>
+    $\boldsymbol{d}_1 + \boldsymbol{d}_2 + \boldsymbol{d}_3 + \boldsymbol{d}_4 = \boldsymbol{0}$ で、このうちどの 3 つも線形独立である。頂点が $(\pm 1, \pm 1, \pm 1)$ の立方体の 4 本の対角線は、$\boldsymbol{d}_i$ と $-\boldsymbol{d}_i$ を結ぶ線分である。また、$\boldsymbol{d}_1, \dots, \boldsymbol{d}_4$ を頂点とする四面体は、正四面体である。</p>
+  <p>
+    (1) 立方体の回転の群 $G$ は、4 本の対角線に作用するので、準同型写像 $\rho : G \to S_4$ が定まる。$A \in \operatorname{Ker}\rho$ とすると、$A\boldsymbol{d}_i = \varepsilon_i\boldsymbol{d}_i$（$\varepsilon_i$ は 1 か $-1$）である。$\boldsymbol{d}_i$ の和は $\boldsymbol{0}$ なので、$\sum \varepsilon_i\boldsymbol{d}_i = \boldsymbol{0}$ である。$\varepsilon_4$ 倍の関係式 $\sum \varepsilon_4\boldsymbol{d}_i = \boldsymbol{0}$ を引くと、$\boldsymbol{d}_1, \boldsymbol{d}_2, \boldsymbol{d}_3$ は線形独立なので、$\varepsilon_1 = \varepsilon_2 = \varepsilon_3 = \varepsilon_4$ である。よって $A = I$ か $A = -I$ だが、3 次元では $\det(-I) = -1$ なので、$A = I$ である。$\rho$ は単射で、$|G| = 24 = |S_4|$ なので、同型写像である。</p>
+  <p>
+    (2) 正四面体の回転の群 $T$ は、4 つの頂点に作用し、準同型写像 $\rho : T \to S_4$ が定まる。4 つの頂点を動かさない線形変換は $I$ だけなので、$\rho$ は単射である。$|T| = 12$ なので、$\rho(T)$ は $S_4$ の指数 2 の部分群である。1 つの頂点を通る軸のまわりの ±120° の回転は、長さ 3 の巡回置換になり、4 つの頂点で合わせて 8 個ある。$\rho(T) \cap A_4$ は、これらと $e$ を含むので、9 個以上の要素をもつ。その位数は 12 の約数なので、12 である。よって、$\rho(T) = A_4$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-correspond">
+  <p class="box-title"><span class="box-kind">例 4.18</span>回転の種類と、共役類</p>
+  <p>
+    立方体の回転で、共役な 2 つは、同じ種類の動きを、違う軸で行うものである。$S_4$ と同型なので、回転の種類は共役類と対応する。図 4.5 で見たように、面の軸の 90° の回転は長さ 4 の巡回置換（6 個）、180° の回転は互換 2 つの積（3 個）、頂点の軸の回転は長さ 3 の巡回置換（8 個）、辺の軸の回転は互換（6 個）になる。</p>
+</div>
+
+<p>
+  残る正十二面体と正二十面体の回転の群は、位数 60 である。これは $A_5$ と同型で、5 つのものの偶置換とみなせる。正十二面体の中に、頂点を使って 5 つの立方体を埋め込むことができ、回転はその 5 つを入れ替えるのである。証明は、$A_5$ の構造を調べる第 5 章で行う。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>軌道の個数は、$|X| \div |G|$ である</p>
+  <p>
+    正しいのは、どの要素の固定群も $\{e\}$ のときだけである。4 つの玉の首飾りでは、$16 \div 4 = 4$ だが、軌道は 6 個ある。5 つの玉なら $32 \div 5$ は整数ですらない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>同じ軌道に属する要素の固定群は、等しい</p>
+  <p>
+    正しくない。$D_4$ が正方形の頂点に作用するとき、隣り合う 2 つの頂点の固定群は、別々の対角線についての裏返しを含む。等しくはないが、<strong>共役</strong>である。一般に、$G_{g \cdot x} = gG_xg^{-1}$ が成り立つ（問 6）。位数は等しい。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>群が作用していれば、群の要素は、動き方で区別できる</p>
+  <p>
+    正しくない。作用が忠実とは限らないからである。$D_4$ を、正方形の 2 本の対角線の集合に作用させると、180° の回転 $r^2$ は、どちらの対角線も動かさず、$e$ と区別できない。群を、動き方だけから知ることができるのは、忠実な作用のときである。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>$A_n$ の要素は、輪の長さの組が同じなら、$A_n$ の中で共役である</p>
+  <p>
+    正しくない。$(1\ 2\ 3)$ と $(1\ 3\ 2)$ は、$S_4$ では共役だが、$A_4$ では共役でない。$S_4$ での $(1\ 2\ 3)$ の共役類は 8 個なので、中心化群の位数は $24 \div 8 = 3$ で、$\langle (1\ 2\ 3) \rangle$ に等しい。これは $A_4$ に含まれるので、$A_4$ での共役類の大きさは $12 \div 3 = 4$ である。8 個の仲間が、4 個ずつの 2 つに分かれてしまう。共役の相手を、どの群の中で探すかが大切である。なお、$(1\ 3\ 2) = \tau(1\ 2\ 3)\tau^{-1}$ となる $\tau$ は、1, 2, 3 を 1, 3, 2 か、3, 2, 1 か、2, 1, 3 に移し、4 を動かさないので、どれも互換、つまり奇置換である。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>正六角形の群 $D_6$（位数 12）を、次の集合に作用させる。軌道の大きさと、1 つの要素の固定群の位数を求めよ。</p>
+  <ol type="a">
+    <li>6 つの頂点の集合</li>
+    <li>中心を通る 3 本の対角線の集合</li>
+    <li>9 本の対角線の集合</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 回転でどの頂点にも移るので、軌道の大きさは 6、固定群の位数は $12 \div 6 = 2$ である。$e$ と、その頂点を通る軸での裏返しである。</p>
+      <p>(b) 3 本は回転で移り合うので、軌道の大きさは 3、固定群の位数は 4 である。$e$、180° の回転、その対角線を軸とする裏返し、それに垂直な軸での裏返しである。</p>
+      <p>(c) 長さの違う対角線は移り合わない。中心を通る 3 本が 1 つの軌道で、固定群の位数は 4 である。残りの短い 6 本は回転で移り合い、軌道の大きさは 6、固定群の位数は 2 である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>5 つの玉を 3 色で塗って首飾りを作る。</p>
+  <ol type="a">
+    <li>回して移り合うものを同じとみなすと、何種類あるか。</li>
+    <li>裏返して移り合うものも同じとみなすと、何種類あるか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 動かさない回転では $3^5 = 243$ 通り、ほかの 4 つの回転では、すべて同じ色の 3 通りが変わらない。$\frac{1}{5}(243 + 4 \cdot 3) = 51$ 種類である。</p>
+      <p>(b) 群は $D_5$ で、位数は 10 である。裏返しの軸は、どれも 1 つの玉を通り、残りの 4 つを 2 組ずつ入れ替えるので、変わらない塗り方は $3^3 = 27$ 通りである。$\frac{1}{10}(243 + 4 \cdot 3 + 5 \cdot 27) = \frac{390}{10} = 39$ 種類である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$S_5$ の共役類をすべて挙げ、それぞれの要素の個数を求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>輪の長さの組は、5 を自然数の和に分ける分け方で、7 通りある。長さ $k$ の輪は、$k$ 個の文字の選び方それぞれについて $(k - 1)!$ 通りある。</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>輪の長さ</th><th>個数</th></tr></thead>
+        <tbody>
+          <tr><td>1, 1, 1, 1, 1</td><td>1</td></tr>
+          <tr><td>2, 1, 1, 1</td><td>${}_5\mathrm{C}_2 = 10$</td></tr>
+          <tr><td>2, 2, 1</td><td>$5 \cdot 3 = 15$</td></tr>
+          <tr><td>3, 1, 1</td><td>${}_5\mathrm{C}_3 \cdot 2 = 20$</td></tr>
+          <tr><td>3, 2</td><td>${}_5\mathrm{C}_3 \cdot 2 = 20$</td></tr>
+          <tr><td>4, 1</td><td>$5 \cdot 6 = 30$</td></tr>
+          <tr><td>5</td><td>$4! = 24$</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>合計は 120 で、$|S_5|$ に等しい。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$D_4$ の共役類をすべて求め、類等式を書け。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$e$ と $r^2$ は中心に属するので、それぞれ 1 つで共役類をなす。$srs^{-1} = r^{-1} = r^3$ なので、$\{r, r^3\}$ は 1 つの共役類である（回転どうしは交換できるので、これ以上は増えない）。$r(r^is)r^{-1} = r^{i+2}s$ であり、$s(r^is)s^{-1} = r^{-i}s$ なので、$\{s, r^2s\}$ と $\{rs, r^3s\}$ がそれぞれ共役類である。類等式は $8 = 2 + 2 + 2 + 2$ で、初めの 2 が中心の位数である。</p>
+      <p>$\{s, r^2s\}$ と $\{rs, r^3s\}$ の違いは、軸が頂点を通るか、辺の中点を通るかの違いである。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>正四面体の 4 つの面を $k$ 色で塗る。回転で移り合うものを同じとみなすと、何通りあるか。$k = 2, 3$ の場合の値も求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        回転は 12 個ある。動かさないもの 1 個では $k^4$ 通りが変わらない。頂点を通る軸の ±120° の回転 8 個では、1 つの面が動かず、3 つの面が輪になるので、$k^2$ 通りである。残りの 3 個は、向かい合う辺の中点を通る軸の 180° の回転で、面が 2 つずつ入れ替わるので、$k^2$ 通りである。よって、$\frac{1}{12}(k^4 + 11k^2)$ 通りである。</p>
+      <p>$k = 2$ なら $\frac{16 + 44}{12} = 5$、$k = 3$ なら $\frac{81 + 99}{12} = 15$ である。2 色の場合は、一方の色の面の数が 0, 1, 2, 3, 4 の 5 通りで、塗る面の数だけで種類が決まる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$G$ が $X$ に作用しているとする。</p>
+  <ol type="a">
+    <li>$G_{g \cdot x} = gG_xg^{-1}$ を示せ。</li>
+    <li>$G$ が可換で、作用が推移的かつ忠実なら、どの $x$ についても $G_x = \{e\}$ であることを示せ。</li>
+    <li>$S_n$（$n \ge 3$）の可換な部分群で、$\{1, \dots, n\}$ に推移的に作用するものの位数は、$n$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $h \in G_{g \cdot x}$ は、$h \cdot (g \cdot x) = g \cdot x$、つまり $(g^{-1}hg) \cdot x = x$ と同値である。これは $g^{-1}hg \in G_x$、つまり $h \in gG_xg^{-1}$ と同値である。</p>
+      <p>
+        (b) $G$ は可換なので、(a) により $G_{g \cdot x} = G_x$ である。作用は推移的なので、すべての $y \in X$ について $G_y = G_x$ である。よって、$G_x$ の要素は $X$ のどの要素も動かさない。作用は忠実なので、$G_x = \{e\}$ である。</p>
+      <p>(c) 置換の群の作用は忠実なので、(b) により、固定群の位数は 1 である。定理 4.7 により、位数は軌道の大きさ $n$ に等しい。<span class="qed">∎</span></p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$p$ を素数とする。位数 $p^2$ の群は、$\mathbb{Z}/p^2\mathbb{Z}$ か $\mathbb{Z}/p\mathbb{Z} \times \mathbb{Z}/p\mathbb{Z}$ と同型であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>位数 $p^2$ の要素があれば、巡回群で、$\mathbb{Z}/p^2\mathbb{Z}$ と同型である。なければ、$e$ 以外の要素の位数はすべて $p$ である。$a \ne e$ をとり、$H = \langle a \rangle$ とする。$b \notin H$ をとり、$K = \langle b \rangle$ とする。$|H| = |K| = p$ である。$H \cap K$ の位数は $p$ の約数で、$p$ なら $K = H$ となって $b \notin H$ に反するので、$H \cap K = \{e\}$ である。第 3 章の問 7 により、$|HK| = p^2$ なので、$HK = G$ である。定理 4.15 により $G$ は可換なので、$H$ も $K$ も正規部分群である。よって、定理 3.17 により $G \cong H \times K$ である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>有限群 $G$ の共役類がちょうど 2 つなら、$|G| = 2$ であることを示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$|G| = n$ とする。$\{e\}$ が 1 つの共役類なので、もう 1 つは、残りの $n - 1$ 個すべてからなる。共役類の大きさは $n$ の約数なので、$n - 1$ は $n$ を割り切る。よって、$n - 1$ は $n - (n - 1) = 1$ も割り切り、$n = 2$ である。<span class="qed">∎</span>
+      </p>
+      <p>つまり、3 個以上の要素をもつ有限群には、単位元以外の要素どうしを見分ける、何らかの違いが必ずある。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（最小の素数の指数）$G$ を有限群、$p$ を $|G|$ の最小の素因数とし、$H$ を指数 $p$ の部分群とする。$H$ は正規部分群であることを示せ。（ヒント: $G$ を $G/H$ に作用させ、$\rho : G \to S_p$ の核を調べる。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$G$ を、$p$ 個の左剰余類の集合 $G/H$ に、左からの掛け算で作用させる。準同型写像 $\rho : G \to S_p$ の核を $K$ とする。$g \in K$ なら、$gH = H$ なので $g \in H$ である。よって $K \subset H$ である。</p>
+      <p>
+        準同型定理により、$[G : K] = |\rho(G)|$ は、$|S_p| = p!$ の約数である。また、第 2 章の問 5 により、$[G : K] = [G : H][H : K] = p[H : K]$ なので、$[H : K]$ は $(p - 1)!$ の約数である。$[H : K] \gt 1$ だとすると、その素因数は $p$ より小さい。一方、$[H : K]$ は $|G|$ の約数なので、その素因数は $p$ 以上である。これは矛盾なので、$[H : K] = 1$、つまり $H = K$ である。$K$ は核なので、正規部分群である。<span class="qed">∎</span>
+      </p>
+      <p>$p = 2$ の場合が、「指数 2 の部分群は正規である」という第 2 章の問 6 である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（空間の有限な回転の群）$G$ を、3 次元空間の回転からなる位数 $N \ge 2$ の有限群とする。$e$ でない回転の軸が、原点を中心とする単位球面と交わる 2 点を、その回転の極という。すべての極の集合を $P$ とする。</p>
+  <ol type="a">
+    <li>$G$ は $P$ に作用することを示せ。</li>
+    <li>軌道の個数を $t$ とし、それぞれの軌道に属する極の固定群の位数を $n_1, \dots, n_t$ とする。次の式を示せ。$$2\left(1 - \frac{1}{N}\right) = \sum_{i=1}^{t}\left(1 - \frac{1}{n_i}\right)$$</li>
+    <li>$t$ は 2 か 3 であり、$t = 3$ なら、$(n_1, n_2, n_3; N)$ は、並べ替えを除いて $(2, 2, n; 2n)$, $(2, 3, 3; 12)$, $(2, 3, 4; 24)$, $(2, 3, 5; 60)$ のどれかであることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $x$ が $h \ne e$ の極なら、$h\boldsymbol{x} = \boldsymbol{x}$ なので、$ghg^{-1}(g\boldsymbol{x}) = g\boldsymbol{x}$ である。$ghg^{-1} \ne e$ なので、$g\boldsymbol{x}$ も極である。</p>
+      <p>
+        (b) $e$ でない回転が動かさない極は、その回転自身の軸の上の 2 つだけである。$e$ は $|P|$ 個すべてを動かさない。定理 4.9 により、$t = \frac{1}{N}\bigl(|P| + 2(N - 1)\bigr)$ である。定理 4.7 により、$i$ 番目の軌道の大きさは $\frac{N}{n_i}$ なので、$|P| = \sum \frac{N}{n_i}$ である。代入すると、$t = \sum \frac{1}{n_i} + 2\left(1 - \frac{1}{N}\right)$ となり、移項すればよい。</p>
+      <p>
+        (c) 極は、$e$ でない回転で固定されるので、$n_i \ge 2$ であり、右辺の各項は $\frac{1}{2}$ 以上、1 未満である。左辺は 1 以上、2 未満である。よって、$t = 1$ ではありえず、$\frac{t}{2} \lt 2$ なので $t \le 3$ である。</p>
+      <p>
+        $t = 3$ とする。式を整理すると、$\frac{1}{n_1} + \frac{1}{n_2} + \frac{1}{n_3} = 1 + \frac{2}{N} \gt 1$ である。$n_1 \le n_2 \le n_3$ とする。$n_1 \ge 3$ なら左辺は 1 以下になるので、$n_1 = 2$ で、$\frac{1}{n_2} + \frac{1}{n_3} \gt \frac{1}{2}$ である。$n_2 \ge 4$ ならこれは成り立たないので、$n_2$ は 2 か 3 である。$n_2 = 2$ なら、$\frac{1}{n_3} = \frac{2}{N}$ なので、$N = 2n_3$ である。$n_2 = 3$ なら、$\frac{1}{n_3} \gt \frac{1}{6}$ なので、$n_3 = 3, 4, 5$ である。$\frac{2}{N} = \frac{1}{n_3} - \frac{1}{6}$ から、順に $N = 12, 24, 60$ となる。<span class="qed">∎</span>
+      </p>
+      <p>$t = 2$ の場合は、1 つの軸のまわりの回転だけからなる巡回群である。$t = 3$ の場合は、正多角形の板を空間で回したり裏返したりする群と、正四面体、立方体、正二十面体の回転の群にあたる。正多面体が 5 つしかないという『原論』の結論が、分数の足し算から見えてくる。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>群 $G$ の $X$ への作用とは、$e \cdot x = x$ と $g \cdot (h \cdot x) = (gh) \cdot x$ を満たす動かし方で、$X$ の対称群への準同型写像と同じものである。どの群も、ある対称群の部分群と同型である。</li>
+    <li>$X$ は軌道に分かれ、$|G| = |Gx| \cdot |G_x|$ が成り立つ。軌道の大きさは、$|G|$ の約数である。</li>
+    <li>軌道の個数は、各 $g$ が動かさない要素の個数の平均に等しい。</li>
+    <li>共役類は、共役による作用の軌道である。$S_n$ では、輪の長さの組が共役類を決める。類等式から、位数が素数の累乗の群は、$\{e\}$ でない中心をもつことが分かる。</li>
+    <li>素数 $p$ が $|G|$ を割り切れば、位数 $p$ の要素がある。</li>
+    <li>回転の群は、正四面体では $A_4$、立方体と正八面体では $S_4$ と同型である。</li>
+  </ul>
+</div>
+
+<p>
+  コーシーの定理は、約数が素数のときに、ラグランジュの定理の逆が成り立つことを示した。では、素数の累乗のときはどうか。次の章では、作用をさらに使って、シローの定理を証明する。そして、正規部分群によって群を分解していくと、どこで止まるのかを調べる。これ以上分解できない群 $A_5$ が、5 次方程式に解の公式がない理由の、半分を担うことになる。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>"Burnside's lemma", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Burnside%27s_lemma">en.wikipedia.org</a><span class="supports">コーシー 1845 年、フロベニウス 1887 年、バーンサイド 1897 年の関係と、ノイマンの 1979 年の論文。</span></li>
+  <li>"Pólya enumeration theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/P%C3%B3lya_enumeration_theorem">en.wikipedia.org</a><span class="supports">レッドフィールド 1927 年とポリア 1937 年、化合物の数え上げへの応用。</span></li>
+  <li>"Cayley's theorem", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Cayley%27s_theorem">en.wikipedia.org</a><span class="supports">ケイリー 1854 年、ジョルダン 1870 年、ディック 1882 年と、バーンサイドの著書の初版と第 2 版での帰属。</span></li>
+  <li>"Cauchy's theorem (group theory)", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Cauchy%27s_theorem_(group_theory)">en.wikipedia.org</a><span class="supports">コーシーの 1845 年の発見。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Felix Christian Klein", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Klein/">mathshistory.st-andrews.ac.uk</a><span class="supports">1872 年のエルランゲン・プログラムと、1884 年の正二十面体の本、5 次方程式との関係。</span></li>
+  <li>"Platonic solid", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Platonic_solid">en.wikipedia.org</a><span class="supports">プラトン『ティマイオス』と元素、ユークリッド『原論』第 13 巻の作図と、5 つしかないという議論。</span></li>
+</ul>
+
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="03-quotient.html">第 3 章 商群と準同型定理</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 5 章 群の構造（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 4.1: 首飾り ---- */
+(function () {
+  var svg = document.getElementById("neck-svg"), verdict = document.getElementById("neck-verdict");
+  var sn = document.getElementById("neck-n"), sg = document.getElementById("neck-g");
+  function draw() {
+    var n = +sn.value, flip = sg.value === "1", all = 1 << n, seen = {}, orbits = [], c, j;
+    function rot(v) { return (v >> 1) | ((v & 1) << (n - 1)); }
+    function rev(v) { for (var w = 0, i = 0; i < n; i++) if (v >> i & 1) w |= 1 << (n - 1 - i); return w; }
+    for (c = 0; c < all; c++) {
+      if (seen[c]) continue;
+      var size = 0, v = c;
+      [c, flip ? rev(c) : c].forEach(function (s) {
+        for (v = s, j = 0; j < n; j++, v = rot(v)) if (!seen[v]) { seen[v] = true; size++; }
+      });
+      orbits.push({ c: c, size: size });
+    }
+    var per = 7, rows = Math.ceil(orbits.length / per), h = 20 + 92 * rows;
+    svg.setAttribute("viewBox", "0 0 600 " + h);
+    var out = '<rect class="panel" x="1" y="1" width="598" height="' + (h - 2) + '" stroke-width="1"/>';
+    orbits.forEach(function (o, i) {
+      var row = Math.floor(i / per), inRow = Math.min(per, orbits.length - row * per);
+      var x = 300 + 80 * (i % per - (inRow - 1) / 2), y = 44 + 92 * row;
+      out += '<circle class="line-muted" cx="' + x + '" cy="' + y + '" r="23" stroke-width="1.4"/>';
+      for (var k = 0; k < n; k++) {
+        var a = -Math.PI / 2 + 2 * Math.PI * k / n;
+        out += '<circle class="c1" cx="' + (x + 23 * Math.cos(a)).toFixed(1) + '" cy="' + (y + 23 * Math.sin(a)).toFixed(1) + '" r="8" stroke-width="1.8" style="fill:' + (o.c >> k & 1 ? "var(--accent)" : "var(--surface)") + '"/>';
+      }
+      out += '<text class="muted" x="' + x + '" y="' + (y + 52) + '" font-size="14" text-anchor="middle">' + o.size + " 通り</text>";
+    });
+    svg.innerHTML = out;
+    var order = flip ? 2 * n : n, q = all / order;
+    verdict.textContent = all + " 通りの塗り方が、" + orbits.length + " 種類の首飾りにまとまる。群の位数 " + order + " で割ると " +
+      (q === Math.floor(q) ? q : "約 " + q.toFixed(1)) + " で、実際の種類の数とは合わない。";
+  }
+  sn.addEventListener("change", draw);
+  sg.addEventListener("change", draw);
+  draw();
+})();
+
+/* ---- 図 4.5: 立方体の回転と対角線 ---- */
+(function () {
+  var svg = document.getElementById("cube-svg"), verdict = document.getElementById("cube-verdict");
+  var st = document.getElementById("cube-type"), sr = document.getElementById("cube-t");
+  var KIND = [
+    { axis: [0, 0, 1], deg: 90, n: 6, far: 1.75 },
+    { axis: [0, 0, 1], deg: 180, n: 3, far: 1.75 },
+    { axis: [1, 1, 1], deg: 120, n: 8, far: 2.15 },
+    { axis: [1, 0, 1], deg: 180, n: 6, far: 2 }
+  ];
+  var DIAG = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+  var COLOR = ["var(--accent)", "var(--accent-2)", "var(--thm)", "var(--hist)"];
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function rotate(v, u, t) {
+    var l = Math.sqrt(dot(u, u)), k = u.map(function (x) { return x / l; }), c = Math.cos(t), s = Math.sin(t), d = dot(k, v);
+    var x = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]];
+    return v.map(function (_, i) { return v[i] * c + x[i] * s + k[i] * d * (1 - c); });
+  }
+  function view(v) {                         /* 斜め上から見る。返り値は x, y, 手前ほど大きい深さ */
+    var a = 0.5, b = 0.42;
+    var x = v[0] * Math.cos(a) - v[1] * Math.sin(a), y = v[0] * Math.sin(a) + v[1] * Math.cos(a);
+    return [300 + 72 * x, 150 - 72 * (v[2] * Math.cos(b) + y * Math.sin(b)), v[2] * Math.sin(b) - y * Math.cos(b)];
+  }
+  function line(a, b, style) {
+    return '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" style="' + style + '"/>';
+  }
+  function cycles(map) {
+    var seen = [], out = [];
+    map.forEach(function (_, i) {
+      if (seen[i]) return;
+      for (var c = [], j = i; !seen[j]; j = map[j]) { seen[j] = true; c.push(j + 1); }
+      if (c.length > 1) out.push("(" + c.join(" ") + ")");
+    });
+    return out.join("");
+  }
+  function draw() {
+    var K = KIND[+st.value], full = K.deg * Math.PI / 180, t = sr.value / 100 * full, i, j;
+    function R(v) { return rotate(v, K.axis, t); }
+    var out = '<rect class="panel" x="1" y="1" width="598" height="298" stroke-width="1"/>';
+    var l = K.far / Math.sqrt(dot(K.axis, K.axis)), p = view(K.axis.map(function (x) { return x * l; })), q = view(K.axis.map(function (x) { return -x * l; }));
+    out += line(q, p, "stroke:var(--muted);stroke-width:1.6;stroke-dasharray:6 5");
+    /* 面: 法線の向きで、手前か奥かを決める */
+    var front = {};
+    for (i = 0; i < 3; i++) [1, -1].forEach(function (s) {
+      var n = [0, 0, 0]; n[i] = s;
+      front[i + "," + s] = view(R(n))[2] > 0;
+    });
+    for (i = 0; i < 3; i++) for (j = 0; j < 4; j++) {
+      var a = [0, 0, 0], b, u = (i + 1) % 3, w = (i + 2) % 3, su = j & 1 ? 1 : -1, sw = j & 2 ? 1 : -1;
+      a[i] = -1; a[u] = su; a[w] = sw;
+      b = a.slice(); b[i] = 1;
+      var vis = front[u + "," + su] || front[w + "," + sw];
+      out += line(view(R(a)), view(R(b)), "stroke:var(--text);stroke-width:" + (vis ? 2 : 1.2) + (vis ? "" : ";stroke-dasharray:4 4;opacity:0.6"));
+    }
+    DIAG.forEach(function (d, k) {
+      var e = R(d), m = e.map(function (x) { return -x; });
+      out += line(view(e), view(m), "stroke:" + COLOR[k] + ";stroke-width:3");
+      [e, m].forEach(function (v) {
+        var s = view(v), w = Math.atan2(s[1] - 150, s[0] - 300) + 0.7, g = [s[0] + 17 * Math.cos(w), s[1] + 17 * Math.sin(w)];   /* 軸に重ならないよう、少しずらす */
+        out += '<circle cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="5" style="fill:' + COLOR[k] + '"/>' +
+          '<text x="' + g[0].toFixed(1) + '" y="' + (g[1] + 6).toFixed(1) + '" font-size="17" font-weight="700" text-anchor="middle" style="fill:' + COLOR[k] + '">' + (k + 1) + "</text>";
+      });
+    });
+    svg.innerHTML = out;
+    var map = DIAG.map(function (d) {
+      var e = rotate(d, K.axis, full);
+      for (var k = 0; k < 4; k++) if (Math.abs(Math.abs(dot(e, DIAG[k])) - 3) < 1e-6) return k;
+    });
+    var c = cycles(map);
+    verdict.textContent = (+sr.value === 100 ? "もとの場所に重なった。" : "つまみを右端まで動かすと、もとの場所に重なる。") +
+      "対角線の移り方は、置換 " + c + " である。この種類の回転は " + K.n + " 個ある。";
+  }
+  st.addEventListener("change", function () { sr.value = 0; draw(); });
+  sr.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
