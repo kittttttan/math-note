@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第8章 多項式環 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="「これ以上因数分解できない」と、どうすれば言い切れるだろうか。多項式の環は整数の環とそっくりで、割り算ができ、素数にあたる既約多項式があり、分解は 1 通りに決まる。この章では、多項式が既約であることを確かめる方法を整える。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/08-polynomials.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第8章 多項式環 | 数学ノート">
+<meta property="og:description" content="「これ以上因数分解できない」と、どうすれば言い切れるだろうか。多項式の環は整数の環とそっくりで、割り算ができ、素数にあたる既約多項式があり、分解は 1 通りに決まる。この章では、多項式が既約であることを確かめる方法を整える。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/08-polynomials.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #eis .slide {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #eis .slide input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  #fac-box table,
+  #eis-box table,
+  #gf-box table {
+    width: auto;
+    margin: 0.6rem auto;
+  }
+  #fac-box td.irr { color: var(--accent-2); font-weight: 700; }
+  #gf-box th,
+  #gf-box td {
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--rule);
+    font-size: 0.85rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #gf-box td.one { background: var(--shade); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: もう分けられない、と言い切るには</a></li>
+  <li><a href="#history">2 歴史: 先に見つけた人の名</a></li>
+  <li><a href="#roots">3 多項式の割り算と、根の個数</a></li>
+  <li><a href="#irreducible">4 既約多項式</a></li>
+  <li><a href="#gauss">5 ガウスの補題</a></li>
+  <li><a href="#criteria">6 既約性の判定法</a></li>
+  <li><a href="#fields">7 既約多項式から、体を作る</a></li>
+  <li><a href="#pitfalls">8 よくある誤解と反例</a></li>
+  <li><a href="#exercises">9 演習</a></li>
+  <li><a href="#summary">10 まとめ</a></li>
+  <li><a href="#refs">11 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 8 章</p>
+  <h1>多項式環</h1>
+  <p class="subtitle">因数分解の限界を見きわめ、新しい数を作る</p>
+  <p class="lead">
+    「これ以上因数分解できない」と、どうすれば言い切れるだろうか。多項式の環は整数の環とそっくりで、割り算ができ、素数にあたる既約多項式があり、分解は 1 通りに決まる。この章では、多項式が既約であることを確かめる方法を整える。そして、既約多項式で割った余りの世界が体になることを使って、方程式の根を、必要なだけ作り出す。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>整域の上で、$n$ 次方程式の根が $n$ 個以下であることを証明し、$(\mathbb{Z}/p\mathbb{Z})^\times$ が巡回群であることを導ける</li>
+      <li>ガウスの補題を使って、有理数係数の因数分解を、整数係数の因数分解に置き換えられる</li>
+      <li>有理根の判定、素数を法とする還元、アイゼンシュタインの判定法で、既約であることを示せる</li>
+      <li>$\mathbb{Z}[x]$ や $K[x, y]$ が一意分解整域であることを説明できる</li>
+      <li>既約多項式から新しい体を作り、その中で逆元を計算できる</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: もう分けられない、と言い切るには</h2>
+
+<p>次の 2 つの多項式は、よく似ている。有理数の係数で、因数分解できるだろうか。</p>
+$$x^4 + 4, \qquad x^4 + 1$$
+<p>
+  どちらも実数の根をもたないので、1 次式の因数はない。しかし、だからといって、分けられないとは限らない。実際、$x^4 + 4 = (x^2 + 2)^2 - (2x)^2 = (x^2 + 2x + 2)(x^2 - 2x + 2)$ と分かれる。一方、$x^4 + 1$ は、いくら試しても分かれない。しかし、「試したけれどできなかった」は、証明ではない。</p>
+
+<div class="widget" id="fac">
+  <p class="widget-title"><span class="tag">図 8.1 操作できます</span>係数の世界を変えて、因数分解する</p>
+  <p class="note">同じ多項式でも、使ってよい係数によって、分かれ方が変わる。$\mathbb{F}_p$ は、$p$ で割った余りの体である。</p>
+  <div class="row">
+    <label for="fac-f">多項式</label>
+    <select id="fac-f">
+      <option value="0">x² + 1</option>
+      <option value="1">x³ − 2</option>
+      <option value="2">x⁴ + 4</option>
+      <option value="3" selected>x⁴ + 1</option>
+      <option value="4">x⁴ + x³ + x² + x + 1</option>
+    </select>
+  </div>
+  <div class="scroll" id="fac-box"></div>
+  <p class="verdict" id="fac-verdict" role="status"></p>
+</div>
+
+<p>
+  $x^4 + 1$ は、表にあるどの $\mathbb{F}_p$ の上でも分かれるのに、$\mathbb{Q}$ の上では分かれないらしい。<strong>分かれないことを、どうやって証明するか。そして、分かれない多項式は、何の役に立つか。</strong></p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 先に見つけた人の名</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1801 年</time>
+    ガウスが『整数論研究』で、多項式の係数についての補題（第 42 条）を示す。素数を法とする原始根の存在を、初めて厳密に証明したのも、$x^{p-1} + \dots + x + 1$ が既約であることを証明したのも、この本である。</li>
+  <li>
+    <time>1846 年</time>
+    シェーネマンが、係数が素数で割り切れるかどうかを見る、既約性の判定法を発表する。</li>
+  <li>
+    <time>1847 年</time>
+    コーシーが、多項式を $x^2 + 1$ で割った余りとして、複素数を定義する。</li>
+  <li>
+    <time>1850 年</time>
+    アイゼンシュタインが、シェーネマンのものと少し違う形の判定法を、同じ雑誌に発表する。きっかけは、レムニスケートとよばれる曲線の弧を等分する問題に現れる、ガウス整数を係数とする多項式だった。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>29 年の生涯</p>
+  <p>
+    アイゼンシュタインは、1823 年にベルリンで生まれた。生涯、健康に恵まれなかった。1843 年の秋にベルリン大学に入り、翌年の 6 月にはガウスを訪ねている。めったに人をほめないことで知られたガウスが、アイゼンシュタインを高く評価した。1847 年から大学で講義をしたが、1852 年、肺結核のため 29 歳で亡くなった。</p>
+  <p>
+    いま「アイゼンシュタインの判定法」とよばれる定理は、シェーネマンのほうが 4 年早い。20 世紀の初めには、2 人の名を並べてよぶこともあった。2 人とも、この判定法をすぐに $x^{p-1} + \dots + x + 1$ に使い、ガウスが長い議論で示した既約性を、数行で証明している。その証明は、この章の例 8.18 で見る。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="roots"><span class="sec-no">3</span>多項式の割り算と、根の個数</h2>
+
+<div class="box def" id="def-poly">
+  <p class="box-title"><span class="box-kind">定義 8.1</span>多項式環</p>
+  <p>$R$ を可換環とする。$R$ の要素の列 $(a_0, a_1, a_2, \dots)$ で、有限個を除いて 0 であるものを、$f(x) = a_0 + a_1x + a_2x^2 + \cdots$ と書き、$R$ を係数とする<span class="term">多項式</span>という。その全体 $R[x]$ は、ふつうの和と積によって可換環になる。</p>
+  <p>$f \ne 0$ のとき、$a_n \ne 0$ となる最大の $n$ を $f$ の<span class="term">次数</span>といい、$\deg f$ と書く。$a_n$ を最高次の係数という。それが 1 の多項式を、<span class="term">モニック</span>であるという。</p>
+</div>
+
+<p>
+  多項式は、関数ではなく、係数の列である。この区別は、有限の体の上で大切になる。$\mathbb{F}_2$ の上で、$x^2 + x$ は、$x = 0$ でも $x = 1$ でも値が 0 だが、係数が 0 でないので、多項式としては 0 でない。</p>
+
+<div class="box thm" id="thm-deg">
+  <p class="box-title"><span class="box-kind">定理 8.2</span>整域の上の多項式</p>
+  <p>$R$ を整域とする。0 でない $f, g \in R[x]$ について、$\deg(fg) = \deg f + \deg g$ である。とくに、$R[x]$ は整域で、その単元は $R$ の単元だけである。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f, g$ の最高次の係数を $a, b$ とすると、$fg$ の $\deg f + \deg g$ 次の係数は $ab \ne 0$ で、それより高い次数の項はない。$fg = 1$ なら、$\deg f = \deg g = 0$ なので、$f, g$ は $R$ の要素で、単元である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box thm" id="thm-division">
+  <p class="box-title"><span class="box-kind">定理 8.3</span>多項式の割り算</p>
+  <p>$R$ を可換環とし、$g \in R[x]$ の最高次の係数は単元であるとする。どの $f \in R[x]$ についても、$f = qg + r$ で、$r = 0$ または $\deg r \lt \deg g$ となる $q, r \in R[x]$ が、ただ 1 組ある。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>存在を、$\deg f$ についての帰納法で示す。$f = 0$ または $\deg f \lt \deg g$ なら、$q = 0$, $r = f$ とする。$n = \deg f \ge m = \deg g$ なら、$f, g$ の最高次の係数を $a, b$ として、$f_1 = f - ab^{-1}x^{n-m}g$ とおく。$n$ 次の項が消えるので、$f_1 = 0$ または $\deg f_1 \lt n$ である。帰納法の仮定により $f_1 = q_1g + r$ と書けるので、$f = (ab^{-1}x^{n-m} + q_1)g + r$ である。</p>
+  <p>
+    $qg + r = q'g + r'$ なら、$(q - q')g = r' - r$ である。$q \ne q'$ なら、$g$ の最高次の係数は単元で、零因子でないので、左辺の次数は $\deg g$ 以上である。右辺は 0 か、次数が $\deg g$ より小さいので、矛盾する。よって $q = q'$, $r = r'$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>$K$ が体なら、0 でないどんな多項式でも割れる。前の章で $K[x]$ をユークリッド整域としたのは、このことによる。</p>
+
+<div class="box thm" id="thm-roots">
+  <p class="box-title"><span class="box-kind">定理 8.4</span>因数定理と根の個数</p>
+  <ul>
+    <li>(1) $R$ を可換環とし、$f \in R[x]$, $c \in R$ とする。$f(c) = 0$ であることは、$f$ が $x - c$ で割り切れることと同値である。</li>
+    <li>(2) $R$ が整域で、$f \ne 0$ の次数が $n$ なら、$R$ の中にある $f$ の根は $n$ 個以下である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $f = q(x - c) + r$（$r \in R$）と割り算をして、$x = c$ を代入すると、$f(c) = r$ である。(2) $n$ についての帰納法で示す。$n = 0$ なら、$f$ は 0 でない定数なので、根はない。$n \ge 1$ とする。根がなければ、それでよい。根 $c$ があれば、$f = (x - c)q$, $\deg q = n - 1$ と書ける。$c$ と異なる根 $d$ があれば、$0 = (d - c)q(d)$ で、$R$ は整域なので、$q(d) = 0$ である。帰納法の仮定により、$q$ の根は $n - 1$ 個以下なので、$f$ の根は $n$ 個以下である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>(2) により、無限個の要素をもつ整域の上では、関数として等しい 2 つの多項式は、係数も等しい。差の根が、無限にあるからである。</p>
+
+<div class="box ex" id="ex-fermat">
+  <p class="box-title"><span class="box-kind">例 8.5</span>$x^p - x$ の因数分解</p>
+  <p>
+    $p$ を素数とする。フェルマーの小定理（定理 2.11）により、$\mathbb{F}_p$ のすべての要素 $a$ は、$a^p = a$ を満たす。$p$ 個の要素が、$p$ 次の多項式 $x^p - x$ の根になるので、因数定理を繰り返し使って、次のように分解できる。</p>
+  $$x^p - x = x(x - 1)(x - 2) \cdots (x - (p - 1)) \quad (\mathbb{F}_p[x] \text{ で})$$
+</div>
+
+<p>根の個数の制限は、掛け算の群の形まで決めてしまう。第 2 章の問 10 で先送りにした事実を、ここで証明する。</p>
+
+<div class="box thm" id="thm-cyclic">
+  <p class="box-title"><span class="box-kind">定理 8.6</span>体の掛け算の群</p>
+  <p>体 $K$ の乗法群 $K^\times$ の有限部分群は、巡回群である。とくに、素数 $p$ について、$\mathbb{F}_p^\times = (\mathbb{Z}/p\mathbb{Z})^\times$ は位数 $p - 1$ の巡回群である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$G$ を $K^\times$ の位数 $n$ の部分群とし、$d$ を $n$ の約数とする。$x^d = 1$ を満たす $x \in G$ は、$d$ 次の多項式 $x^d - 1$ の根なので、定理 8.4 (2) により $d$ 個以下である。よって、第 2 章の問 10 (b) により、$G$ は巡回群である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $\mathbb{F}_p^\times$ の生成元を代表する整数を、$p$ を法とする<span class="term">原始根</span>という。たとえば 3 は、7 を法とする原始根である。$3, 3^2, \dots, 3^6$ を 7 で割った余りは、$3, 2, 6, 4, 5, 1$ と、すべてを 1 回ずつ通る。</p>
+
+<!-- ================================================================ -->
+<h2 id="irreducible"><span class="sec-no">4</span>既約多項式</h2>
+
+<div class="box def" id="def-irr">
+  <p class="box-title"><span class="box-kind">定義 8.7</span>既約多項式</p>
+  <p>$K$ を体とする。1 次以上の多項式 $f \in K[x]$ が、次数が 1 以上の 2 つの多項式 $g, h \in K[x]$ の積 $f = gh$ に書けないとき、$f$ は $K$ の上で<span class="term">既約</span>であるという。書けるときは、<span class="term">可約</span>であるという。</p>
+</div>
+
+<p>
+  $K[x]$ の単元は 0 でない定数なので、これは、環 $K[x]$ の既約元のことである。$K[x]$ は単項イデアル整域なので、定理 7.11 により、どんな多項式も、既約多項式の積に、順序と定数倍を除いて 1 通りに分解される。</p>
+
+<div class="box thm" id="thm-deg23">
+  <p class="box-title"><span class="box-kind">定理 8.8</span>2 次と 3 次の多項式</p>
+  <p>次数が 2 か 3 の $f \in K[x]$ が $K$ の上で既約であることは、$f$ が $K$ の中に根をもたないことと同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>根 $c$ があれば、$x - c$ で割り切れるので可約である。可約なら、$f = gh$ の次数の和が 2 か 3 なので、$g$ か $h$ は 1 次式である。1 次式 $ax + b$ は、根 $-\frac{b}{a} \in K$ をもつ。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>4 次以上では、根がなくても可約なことがある。$x^4 + 4$ がその例だった。</p>
+
+<div class="box ex" id="ex-f2">
+  <p class="box-title"><span class="box-kind">例 8.9</span>$\mathbb{F}_2$ の上の既約多項式</p>
+  <p>
+    $\mathbb{F}_2$ の係数は 0 と 1 だけなので、多項式は有限個ずつしかない。$f(0) \ne 0$ は定数項が 1 であること、$f(1) \ne 0$ は項の個数が奇数であることなので、2 次の既約多項式は $x^2 + x + 1$ だけである。3 次では $x^3 + x + 1$ と $x^3 + x^2 + 1$ の 2 つである。4 次で根のないものは、$x^4 + x + 1$, $x^4 + x^3 + 1$, $x^4 + x^3 + x^2 + x + 1$, $x^4 + x^2 + 1$ の 4 つだが、最後のものは $(x^2 + x + 1)^2$ である。ほかの 3 つは、2 次の既約多項式どうしの積でないので、既約である。</p>
+</div>
+
+<div class="box thm" id="thm-rational">
+  <p class="box-title"><span class="box-kind">定理 8.10</span>有理数の根の候補</p>
+  <p>$f(x) = a_nx^n + \dots + a_0$ を、$a_n \ne 0$, $a_0 \ne 0$ である整数係数の多項式とする。既約分数 $\frac{r}{s}$ が $f$ の根なら、$r$ は $a_0$ の約数、$s$ は $a_n$ の約数である。とくに、$f$ がモニックなら、有理数の根はすべて整数である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f\left(\frac{r}{s}\right) = 0$ に $s^n$ を掛けると、$a_nr^n + a_{n-1}r^{n-1}s + \dots + a_0s^n = 0$ である。初めの項以外は $s$ で割り切れるので、$s \mid a_nr^n$ である。$\gcd(r, s) = 1$ なので、$s \mid a_n$ である。同じように、最後の項以外は $r$ で割り切れるので、$r \mid a_0$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  たとえば、$x^3 - 2$ の有理数の根の候補は $\pm 1, \pm 2$ で、どれも根でない。よって、$x^3 - 2$ は $\mathbb{Q}$ の上で既約である。$\sqrt[3]{2}$ が無理数であることも、これで分かる。</p>
+
+<!-- ================================================================ -->
+<h2 id="gauss"><span class="sec-no">5</span>ガウスの補題</h2>
+
+<p>
+  4 次以上の多項式では、2 次式などの因数も調べなければならない。有理数の係数の候補は無限にあるので、困る。そこで、整数係数の多項式は、<strong>有理数係数で分かれるなら、整数係数でも分かれる</strong>ことを示す。整数なら、割り切れるかどうかという手がかりが使える。</p>
+<p>この節では、$R$ を一意分解整域、$K$ をその商体とする。$R = \mathbb{Z}$, $K = \mathbb{Q}$ と思って読んでよい。</p>
+
+<div class="box def" id="def-primitive">
+  <p class="box-title"><span class="box-kind">定義 8.11</span>内容、原始多項式</p>
+  <p>0 でない $f \in R[x]$ の、すべての係数の最大公約元を $f$ の<span class="term">内容</span>といい、$c(f)$ と書く。$c(f)$ が単元であるとき、$f$ を<span class="term">原始多項式</span>という。</p>
+</div>
+
+<p>
+  内容は、単元倍を除いて決まる。$f = c(f)f_0$ と書くと、$f_0$ は原始多項式である。$6x^2 + 4x - 10$ の内容は 2 で、$f_0 = 3x^2 + 2x - 5$ である。0 でない $h \in K[x]$ も、分母を払ってから内容をくくり出せば、$h = \frac{a}{b}h_0$（$a, b \in R$ は互いに素で、$h_0 \in R[x]$ は原始多項式）と書ける。</p>
+
+<div class="box thm" id="thm-gauss">
+  <p class="box-title"><span class="box-kind">定理 8.12</span>ガウスの補題</p>
+  <ul>
+    <li>(1) 原始多項式の積は、原始多項式である。</li>
+    <li>(2) $f \in R[x]$ を原始多項式とし、$g \in R[x]$ とする。$K[x]$ で $f \mid g$ なら、$R[x]$ でも $f \mid g$ である。</li>
+    <li>(3) 1 次以上の原始多項式 $f \in R[x]$ が、$R[x]$ の既約元であることは、$K$ の上で既約であることと同値である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: (1) は、素元 $p$ で割った余りの世界に移すと、「整域では、0 でないものの積は 0 でない」ということにすぎない。</p>
+  <p>
+    <span class="proof-head">証明</span>(1) $f, g$ を原始多項式とする。$fg$ が原始的でなければ、すべての係数を割り切る既約元 $p$ がある。$R$ は一意分解整域なので、$p$ は素元で、$R/(p)$ は整域である。係数を $R/(p)$ に移す写像 $R[x] \to (R/(p))[x]$, $f \mapsto \overline{f}$ は、準同型写像である。$f, g$ は原始的なので、$\overline{f} \ne 0$, $\overline{g} \ne 0$ である。定理 8.2 により、$(R/(p))[x]$ は整域なので、$\overline{fg} = \overline{f}\,\overline{g} \ne 0$ である。これは、$p$ が $fg$ のすべての係数を割り切ることに反する。</p>
+  <p>
+    (2) $g = 0$ なら明らかである。$g = fh$（$h \in K[x]$）とし、$h = \frac{a}{b}h_0$ と書く。$bg = afh_0$ である。(1) により $fh_0$ は原始的なので、右辺の内容は $a$ である。左辺の内容は $b \cdot c(g)$ なので、$b \mid a$ である。よって、$h = \frac{a}{b}h_0 \in R[x]$ である。</p>
+  <p>
+    (3) $f$ が $K$ の上で既約とし、$R[x]$ で $f = gh$ とする。$g$ か $h$ は定数である。その定数は、$f$ のすべての係数を割り切るので、単元である。よって、$f$ は $R[x]$ の既約元である。逆に、$f$ が $K$ の上で可約とし、$f = gh$（次数は 1 以上）とする。$g = \frac{a}{b}g_0$（$g_0$ は原始多項式）と書くと、$K[x]$ で $g_0 \mid f$ である。(2) により、$R[x]$ で $f = g_0k$ と書ける。$g_0$ も $k$ も次数が 1 以上なので、$R[x]$ の単元でない。よって、$f$ は $R[x]$ の既約元でない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 290" width="600" role="img" aria-label="多項式の積の係数を、係数の積の表で表した図"><rect class="panel" x="1" y="1" width="598" height="288" stroke-width="1"/><text x="193" y="38" font-size="16" font-weight="700" text-anchor="middle">b₀</text><text x="279" y="38" font-size="16" font-weight="700" text-anchor="middle">b₁</text><text x="365" y="38" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">b₂</text><text x="451" y="38" font-size="16" font-weight="700" text-anchor="middle">b₃</text><text x="126" y="83" font-size="16" font-weight="700" text-anchor="middle">a₀</text><rect x="150" y="52" width="86" height="50" style="fill:var(--shade);stroke:var(--rule);stroke-width:1"/><text class="muted" x="193" y="83" font-size="16" text-anchor="middle">a₀b₀</text><rect x="236" y="52" width="86" height="50" style="fill:var(--shade);stroke:var(--rule);stroke-width:1"/><text class="muted" x="279" y="83" font-size="16" text-anchor="middle">a₀b₁</text><rect x="322" y="52" width="86" height="50" style="fill:var(--shade);stroke:var(--rule);stroke-width:1"/><text class="muted" x="365" y="83" font-size="16" text-anchor="middle">a₀b₂</text><rect x="408" y="52" width="86" height="50" style="fill:var(--shade);stroke:var(--rule);stroke-width:1"/><text x="451" y="83" font-size="16" text-anchor="middle" font-weight="700">a₀b₃</text><text x="126" y="133" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--accent-2)">a₁</text><rect x="150" y="102" width="86" height="50" style="fill:var(--shade);stroke:var(--rule);stroke-width:1"/><text class="muted" x="193" y="133" font-size="16" text-anchor="middle">a₁b₀</text><rect x="236" y="102" width="86" height="50" style="fill:var(--shade);stroke:var(--rule);stroke-width:1"/><text class="muted" x="279" y="133" font-size="16" text-anchor="middle">a₁b₁</text><rect x="322" y="102" width="86" height="50" style="fill:var(--surface);stroke:var(--rule);stroke-width:1"/><text x="365" y="133" font-size="16" text-anchor="middle" font-weight="700">a₁b₂</text><rect x="408" y="102" width="86" height="50" style="fill:var(--surface);stroke:var(--rule);stroke-width:1"/><text class="muted" x="451" y="133" font-size="16" text-anchor="middle">a₁b₃</text><text x="126" y="183" font-size="16" font-weight="700" text-anchor="middle">a₂</text><rect x="150" y="152" width="86" height="50" style="fill:var(--shade);stroke:var(--rule);stroke-width:1"/><text class="muted" x="193" y="183" font-size="16" text-anchor="middle">a₂b₀</text><rect x="236" y="152" width="86" height="50" style="fill:var(--shade);stroke:var(--rule);stroke-width:1"/><text x="279" y="183" font-size="16" text-anchor="middle" font-weight="700">a₂b₁</text><rect x="322" y="152" width="86" height="50" style="fill:var(--surface);stroke:var(--rule);stroke-width:1"/><text class="muted" x="365" y="183" font-size="16" text-anchor="middle">a₂b₂</text><rect x="408" y="152" width="86" height="50" style="fill:var(--surface);stroke:var(--rule);stroke-width:1"/><text class="muted" x="451" y="183" font-size="16" text-anchor="middle">a₂b₃</text><text x="126" y="233" font-size="16" font-weight="700" text-anchor="middle">a₃</text><rect x="150" y="202" width="86" height="50" style="fill:var(--shade);stroke:var(--rule);stroke-width:1"/><text x="193" y="233" font-size="16" text-anchor="middle" font-weight="700">a₃b₀</text><rect x="236" y="202" width="86" height="50" style="fill:var(--shade);stroke:var(--rule);stroke-width:1"/><text class="muted" x="279" y="233" font-size="16" text-anchor="middle">a₃b₁</text><rect x="322" y="202" width="86" height="50" style="fill:var(--surface);stroke:var(--rule);stroke-width:1"/><text class="muted" x="365" y="233" font-size="16" text-anchor="middle">a₃b₂</text><rect x="408" y="202" width="86" height="50" style="fill:var(--surface);stroke:var(--rule);stroke-width:1"/><text class="muted" x="451" y="233" font-size="16" text-anchor="middle">a₃b₃</text><rect x="412" y="56" width="78" height="42" rx="6" style="fill:none;stroke:var(--accent);stroke-width:2"/><rect x="326" y="106" width="78" height="42" rx="6" style="fill:none;stroke:var(--accent-2);stroke-width:3.2"/><rect x="240" y="156" width="78" height="42" rx="6" style="fill:none;stroke:var(--accent);stroke-width:2"/><rect x="154" y="206" width="78" height="42" rx="6" style="fill:none;stroke:var(--accent);stroke-width:2"/><text class="muted" x="300" y="276" font-size="14" text-anchor="middle">色のついたマスは p の倍数。太い枠の 4 マスの和が x³ の係数</text></svg></div>
+  <figcaption>
+    <b>図 8.2</b>係数で見た (1) の証明。$f$ と $g$ の係数のうち、$p$ で割り切れない最初のものを $a_1$, $b_2$ とする。積の $x^3$ の係数は、斜めの 4 マスの和である。$a_1b_2$ のほかは、$p$ の倍数になる（色のついたマス）ので、和は $p$ で割り切れない。</figcaption>
+</figure>
+
+<div class="box thm" id="thm-ufd-poly">
+  <p class="box-title"><span class="box-kind">定理 8.13</span>多項式環は一意分解整域である</p>
+  <p>$R$ が一意分解整域なら、$R[x]$ も一意分解整域である。とくに、$\mathbb{Z}[x]$ や、体 $K$ の上の多変数の多項式環 $K[x_1, \dots, x_n]$ は、一意分解整域である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定理 7.6 により、既約元の積への分解が存在することと、既約元が素元であることを示せばよい。</p>
+  <p>
+    存在: $f = c(f)f_0$ と書く。$c(f)$ は、単元か、$R$ の既約元の積である。$R$ の既約元は、次数を見れば、$R[x]$ でも既約元である。1 次以上の原始多項式 $f_0$ は、既約元でなければ、$f_0 = gh$ と単元でない 2 つの積に書ける。$g$ が定数なら、$f_0$ のすべての係数を割り切るので単元になってしまう。$h$ も同じなので、$g, h$ の次数は 1 以上で、$\deg f_0$ より小さい。$g, h$ も原始的なので、次数についての帰納法で、$f_0$ は既約元の積になる。</p>
+  <p>
+    素元であること: $R[x]$ の既約元は、$R$ の既約元であるか、1 次以上の原始多項式である。$p \in R$ が既約元なら、$R/(p)$ は整域である。係数を $R/(p)$ に移す写像の核は $pR[x]$ なので、$R[x]/pR[x] \cong (R/(p))[x]$ は整域で、$p$ は $R[x]$ の素元である。$f$ が 1 次以上の原始多項式で、$R[x]$ の既約元であるとする。$R[x]$ で $f \mid gh$ とする。定理 8.12 (3) により、$f$ は $K$ の上で既約なので、$K[x]$ の素元である。よって、$K[x]$ で $f \mid g$ か $f \mid h$ であり、定理 8.12 (2) により、$R[x]$ でもそうである。</p>
+  <p>
+    後半は、$K[x_1, \dots, x_n] = (K[x_1, \dots, x_{n-1}])[x_n]$ とみて、帰納法を使えばよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>$\mathbb{Z}[x]$ は、単項イデアル整域でないのに、一意分解整域である。前の章の図 7.3 で約束した証明が、これでついた。</p>
+
+<!-- ================================================================ -->
+<h2 id="criteria"><span class="sec-no">6</span>既約性の判定法</h2>
+
+<div class="box thm" id="thm-reduction">
+  <p class="box-title"><span class="box-kind">定理 8.14</span>素数を法とする還元</p>
+  <p>$f \in \mathbb{Z}[x]$ を 1 次以上の多項式とし、$p$ を、$f$ の最高次の係数を割り切らない素数とする。係数を $\mathbb{F}_p$ に移した $\overline{f}$ が $\mathbb{F}_p$ の上で既約なら、$f$ は $\mathbb{Q}$ の上で既約である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f$ の内容は $p$ で割り切れないので、内容で割っておいて、$f$ は原始的としてよい。$f$ が $\mathbb{Q}$ の上で可約なら、定理 8.12 (3) とその証明により、次数が 1 以上の $g, h \in \mathbb{Z}[x]$ によって $f = gh$ と書ける。$g$ と $h$ の最高次の係数の積は、$p$ で割り切れない。よって、$\overline{g}, \overline{h}$ の次数は下がらず、$\overline{f} = \overline{g}\,\overline{h}$ は可約である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-reduction">
+  <p class="box-title"><span class="box-kind">例 8.15</span>奇数ばかりの 4 次式</p>
+  <p>
+    $x^4 + 3x^3 - 5x^2 + 7x + 9$ の係数はすべて奇数なので、$\mathbb{F}_2$ の上では $x^4 + x^3 + x^2 + x + 1$ になる。例 8.9 により、これは既約なので、もとの多項式は $\mathbb{Q}$ の上で既約である。</p>
+</div>
+
+<div class="box thm" id="thm-eisenstein">
+  <p class="box-title"><span class="box-kind">定理 8.16</span>アイゼンシュタインの判定法</p>
+  <p>$f(x) = a_nx^n + \dots + a_1x + a_0 \in \mathbb{Z}[x]$（$n \ge 1$）とする。ある素数 $p$ について、次の 3 つが成り立てば、$f$ は $\mathbb{Q}$ の上で既約である。</p>
+  <ul>
+    <li>(1) $p$ は $a_n$ を割り切らない。</li>
+    <li>(2) $p$ は $a_0, a_1, \dots, a_{n-1}$ をすべて割り切る。</li>
+    <li>(3) $p^2$ は $a_0$ を割り切らない。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f$ の内容は $p$ で割り切れないので、内容で割っても条件は変わらない。よって、$f$ は原始的としてよい。可約なら、$f = gh$ となる $g, h \in \mathbb{Z}[x]$ があり、$r = \deg g \ge 1$, $s = \deg h \ge 1$ である。$\mathbb{F}_p[x]$ に移すと、(2) により $\overline{g}\,\overline{h} = \overline{f} = \overline{a_n}x^n$ である。$\mathbb{F}_p[x]$ では分解が 1 通りで、$x$ は既約なので、$\overline{g} = bx^r$, $\overline{h} = cx^s$ の形である。$r, s \ge 1$ なので、$g$ と $h$ の定数項は、どちらも $p$ で割り切れる。すると、$a_0 = g(0)h(0)$ は $p^2$ で割り切れ、(3) に反する。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-eis">
+  <p class="box-title"><span class="box-kind">例 8.17</span>そのまま使える例</p>
+  <p>
+    $x^n - 2$ は、$p = 2$ として条件を満たすので、どの $n \ge 1$ についても $\mathbb{Q}$ の上で既約である。つまり、$\mathbb{Q}$ の上には、どんな次数の既約多項式もある。$\mathbb{R}$ の上では、既約多項式の次数は 1 か 2 に限られるので（代数学の基本定理による）、大きな違いである。$2x^5 - 15x^2 + 10$ も、$p = 5$ として既約である。</p>
+</div>
+
+<div class="box ex" id="ex-cyclo">
+  <p class="box-title"><span class="box-kind">例 8.18</span>変数をずらす</p>
+  <p>
+    $f(x)$ が既約であることと、$f(x + c)$ が既約であることは、同値である。一方が分かれれば、ずらして他方も分かれるからである。そこで、判定法が使えるように、ずらしてみる。</p>
+  <ul>
+    <li>$f(x) = x^4 + 1$ では、$f(x + 1) = x^4 + 4x^3 + 6x^2 + 4x + 2$ となり、$p = 2$ として条件を満たす。よって、$x^4 + 1$ は $\mathbb{Q}$ の上で既約である。最初の問いの答えが、これで出た。</li>
+    <li>$p$ を素数とし、$f(x) = x^{p-1} + x^{p-2} + \dots + x + 1 = \frac{x^p - 1}{x - 1}$ とする。ずらすと、次のようになる。$$f(x + 1) = \frac{(x + 1)^p - 1}{x} = x^{p-1} + \binom{p}{1}x^{p-2} + \dots + \binom{p}{p-2}x + \binom{p}{p-1}$$
+    $1 \le k \le p - 1$ なら、$\binom{p}{k} = \frac{p!}{k!(p - k)!}$ の分子は $p$ で割り切れ、分母は割り切れないので、$\binom{p}{k}$ は $p$ の倍数である。定数項は $p$ で、$p^2$ で割り切れない。よって、$f$ は既約である。この多項式の根は、1 以外の 1 の $p$ 乗根で、正 $p$ 角形の作図と深く関わる（第 10 章）。</li>
+  </ul>
+</div>
+
+<div class="widget" id="eis">
+  <p class="widget-title"><span class="tag">図 8.3 操作できます</span>ずらして、判定法にかける</p>
+  <p class="note">$f(x + c)$ の係数を計算し、アイゼンシュタインの判定法の条件を満たす素数を探す。</p>
+  <div class="row">
+    <label for="eis-f">多項式</label>
+    <select id="eis-f">
+      <option value="1,0,0,0,1">x⁴ + 1</option>
+      <option value="1,1,1,1,1">x⁴ + x³ + x² + x + 1</option>
+      <option value="1,1,1,1,1,1,1">x⁶ + x⁵ + ⋯ + x + 1</option>
+      <option value="1,0,-3,1">x³ − 3x + 1</option>
+      <option value="1,0,1,1">x³ + x + 1</option>
+      <option value="4,0,0,0,1">x⁴ + 4</option>
+    </select>
+    <label class="slide">c <input type="range" id="eis-c" min="-6" max="6" value="0"><b id="eis-cv">0</b></label>
+  </div>
+  <div class="scroll" id="eis-box"></div>
+  <p class="verdict" id="eis-verdict" role="status"></p>
+</div>
+
+<p>
+  判定法が使えないからといって、可約だとは限らない。逆に、$x^4 + 1$ のように既約なのに、どの素数で還元しても可約になる多項式もある（問 9）。その理由は、4 つの根の組分けに見える。</p>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 660 290" width="660" role="img" aria-label="x の 4 乗足す 1 の 4 つの根を 2 つずつ組にする 3 通りの方法"><rect class="panel" x="1" y="1" width="658" height="288" stroke-width="1"/><circle class="line-muted" cx="115" cy="118" r="76" fill="none" stroke-width="1.2"/><path class="line-muted" d="M27 118h176M115 30v176" stroke-width="1" fill="none"/><line x1="168.7" y1="64.3" x2="168.7" y2="171.7" style="stroke:var(--accent);stroke-width:3"/><circle cx="168.7" cy="64.3" r="6.5" style="fill:var(--accent)"/><circle cx="168.7" cy="171.7" r="6.5" style="fill:var(--accent)"/><line x1="61.3" y1="64.3" x2="61.3" y2="171.7" style="stroke:var(--accent-2);stroke-width:3"/><circle cx="61.3" cy="64.3" r="6.5" style="fill:var(--accent-2)"/><circle cx="61.3" cy="171.7" r="6.5" style="fill:var(--accent-2)"/><text x="115" y="240" font-size="13" text-anchor="middle">(x² − √2x + 1)(x² + √2x + 1)</text><text class="muted" x="115" y="266" font-size="14" text-anchor="middle">√2 が必要</text><circle class="line-muted" cx="330" cy="118" r="76" fill="none" stroke-width="1.2"/><path class="line-muted" d="M242 118h176M330 30v176" stroke-width="1" fill="none"/><line x1="383.7" y1="64.3" x2="276.3" y2="171.7" style="stroke:var(--accent);stroke-width:3"/><circle cx="383.7" cy="64.3" r="6.5" style="fill:var(--accent)"/><circle cx="276.3" cy="171.7" r="6.5" style="fill:var(--accent)"/><line x1="276.3" y1="64.3" x2="383.7" y2="171.7" style="stroke:var(--accent-2);stroke-width:3"/><circle cx="276.3" cy="64.3" r="6.5" style="fill:var(--accent-2)"/><circle cx="383.7" cy="171.7" r="6.5" style="fill:var(--accent-2)"/><text x="330" y="240" font-size="13" text-anchor="middle">(x² − i)(x² + i)</text><text class="muted" x="330" y="266" font-size="14" text-anchor="middle">√−1 が必要</text><circle class="line-muted" cx="545" cy="118" r="76" fill="none" stroke-width="1.2"/><path class="line-muted" d="M457 118h176M545 30v176" stroke-width="1" fill="none"/><line x1="598.7" y1="64.3" x2="491.3" y2="64.3" style="stroke:var(--accent);stroke-width:3"/><circle cx="598.7" cy="64.3" r="6.5" style="fill:var(--accent)"/><circle cx="491.3" cy="64.3" r="6.5" style="fill:var(--accent)"/><line x1="491.3" y1="171.7" x2="598.7" y2="171.7" style="stroke:var(--accent-2);stroke-width:3"/><circle cx="491.3" cy="171.7" r="6.5" style="fill:var(--accent-2)"/><circle cx="598.7" cy="171.7" r="6.5" style="fill:var(--accent-2)"/><text x="545" y="240" font-size="13" text-anchor="middle">(x² − √−2x − 1)(x² + √−2x − 1)</text><text class="muted" x="545" y="266" font-size="14" text-anchor="middle">√−2 が必要</text></svg></div>
+  <figcaption>
+    <b>図 8.4</b>$x^4 + 1$ の 4 つの複素数の根を、2 つずつ組にする 3 通りの方法。組ごとに 2 次式ができるが、係数に、それぞれ $\sqrt{2}$, $\sqrt{-1}$, $\sqrt{-2}$ が必要になる。有理数だけでは、どれも作れない。$\mathbb{F}_p$ では、この 3 つのうち少なくとも 1 つが必ず作れる。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="fields"><span class="sec-no">7</span>既約多項式から、体を作る</h2>
+
+<p>
+  既約多項式は、分けられないという消極的な存在ではない。第 6 章では、$\mathbb{R}[x]/(x^2 + 1)$ が複素数の体になることを見た。$x^2 + 1$ の代わりに、どんな既約多項式も使える。</p>
+
+<div class="box thm" id="thm-adjoin">
+  <p class="box-title"><span class="box-kind">定理 8.19</span>根をつけ加えた体</p>
+  <p>$K$ を体、$f \in K[x]$ を $n$ 次の既約多項式とし、$L = K[x]/(f)$, $t = [x]$ とする。</p>
+  <ul>
+    <li>(1) $L$ は体であり、$a \mapsto [a]$ によって $K$ を含む。</li>
+    <li>(2) $L$ の中で $f(t) = 0$ である。つまり、$L$ は $f$ の根をもつ。</li>
+    <li>(3) $L$ の要素は、$a_0 + a_1t + \dots + a_{n-1}t^{n-1}$（$a_i \in K$）の形に、ただ 1 通りに書ける。つまり、$L$ は $K$ の上の $n$ 次元のベクトル空間で、$1, t, \dots, t^{n-1}$ が基底である。</li>
+    <li>(4) $K = \mathbb{F}_p$ なら、$L$ の要素は $p^n$ 個である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $K[x]$ は単項イデアル整域なので、定理 7.11 (2) により $L$ は体である。体からの準同型写像 $K \to L$ は単射である（定理 6.11 (3)）ので、$K$ を $L$ の一部とみなせる。(2) $f(x) = \sum a_ix^i$ とすると、$f(t) = \sum a_i[x]^i = [f(x)] = [0]$ である。(3) $g \in K[x]$ を $f$ で割った余りを $r$ とすると、$[g] = [r]$ で、$r$ は $n - 1$ 次以下（または 0）である。$n - 1$ 次以下の $r, r'$ について $[r] = [r']$ なら、$f \mid r - r'$ で、次数を比べて $r = r'$ である。(4) 係数 $a_0, \dots, a_{n-1}$ の選び方は、$p^n$ 通りである。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-fields">
+  <p class="box-title"><span class="box-kind">例 8.20</span>新しい体での計算</p>
+  <ul>
+    <li><strong>4 個の要素の体。</strong>$\mathbb{F}_4 = \mathbb{F}_2[x]/(x^2 + x + 1)$ の要素は、$0, 1, t, t + 1$ である。$t^2 = t + 1$ と置き換えて計算する。$t(t + 1) = t^2 + t = 1$ なので、$t$ と $t + 1$ は、互いに逆元である。$\mathbb{Z}/4\mathbb{Z}$ とは、まったく違う。</li>
+    <li><strong>$\sqrt[3]{2}$ を含む体。</strong>$\mathbb{Q}[x]/(x^3 - 2)$ の要素は、$a + bt + ct^2$ で、$t^3 = 2$ である。$1 + t$ の逆元を求めよう。$(1 + t)(1 - t + t^2) = 1 + t^3 = 3$ なので、$\frac{1}{1 + t} = \frac{1 - t + t^2}{3}$ である。分母の有理化は、体 $K[x]/(f)$ での逆元の計算だった。一般には、$K[x]$ での互除法で $gu + fv = 1$ となる $u, v$ を求めれば、$[u]$ が $[g]$ の逆元になる。</li>
+  </ul>
+</div>
+
+<div class="widget" id="gf">
+  <p class="widget-title"><span class="tag">図 8.5 操作できます</span>小さな体の掛け算</p>
+  <p class="note">0 を除いた掛け算の表である。要素を選ぶと、その累乗をたどる。すべての要素を通るものが、乗法群の生成元である。</p>
+  <div class="row">
+    <label for="gf-k">体</label>
+    <select id="gf-k">
+      <option value="0">4 個の体（t² = t + 1）</option>
+      <option value="1">8 個の体（t³ = t + 1）</option>
+      <option value="2">9 個の体（t² = −1）</option>
+    </select>
+    <label for="gf-g">要素</label>
+    <select id="gf-g"></select>
+  </div>
+  <div class="scroll" id="gf-box"></div>
+  <p class="verdict" id="gf-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-split">
+  <p class="box-title"><span class="box-kind">定理 8.21</span>根は、いつでも作れる</p>
+  <p>$K$ を体とし、$f \in K[x]$ を 1 次以上の多項式とする。$K$ を含む体 $L$ で、$f$ が $L[x]$ で 1 次式の積に分解されるものがある。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$\deg f$ についての帰納法で示す。1 次なら、$L = K$ でよい。$\deg f \ge 2$ とし、$f$ の既約因子の 1 つを $p$ とする。$K_1 = K[x]/(p)$ は $p$ の根 $t$ を含むので、$t$ は $f$ の根でもある。よって、$K_1[x]$ で $f = (x - t)g$ と書ける。$\deg g = \deg f - 1$ なので、帰納法の仮定により、$K_1$ を含む体 $L$ の上で、$g$ は 1 次式の積になる。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  この証明には、実数も複素数も、極限も出てこない。根は、どこかにあるものを探すのではなく、割り算の余りだけを使って、その場で作れる。有限の体の上の方程式でも、事情は同じである。</p>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>根がなければ、既約である</p>
+  <p>
+    2 次と 3 次でしか正しくない。$x^4 + 4$ や $(x^2 + 1)^2$ は、有理数の根をもたないが、可約である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>すべての点で値が 0 の多項式は、0 である</p>
+  <p>
+    無限個の要素をもつ整域の上では正しいが、一般には正しくない。$\mathbb{F}_p$ の上の $x^p - x$ は、どの点でも値が 0 だが、多項式としては 0 でない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>アイゼンシュタインの判定法が使えなければ、可約である</p>
+  <p>
+    正しくない。判定法は十分条件である。$x^3 + x + 1$ は、どの素数でも条件を満たさないが、有理数の根の候補 $\pm 1$ がどちらも根でないので、既約である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>要素が 4 個の体は、$\mathbb{Z}/4\mathbb{Z}$ である</p>
+  <p>
+    正しくない。$\mathbb{Z}/4\mathbb{Z}$ では $[2][2] = [0]$ なので、体でない。$\mathbb{F}_4$ では、どの要素も 2 倍すると 0 になる。$\mathbb{F}_p$ と $\mathbb{Z}/p\mathbb{Z}$ が同じものであるのは、$p$ が素数のときだけである。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の多項式は、$\mathbb{Q}$ の上で既約か。可約なら、因数分解せよ。</p>
+  <ol type="a">
+    <li>$x^3 - 3x + 1$</li>
+    <li>$2x^3 - x^2 + 2x - 1$</li>
+    <li>$x^5 - 6x + 3$</li>
+    <li>$x^4 + x^2 + 1$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 有理数の根の候補は $\pm 1$ で、値は $-1$ と $3$ なので、根はない。3 次なので、既約である。</p>
+      <p>(b) 候補は $\pm 1, \pm\frac{1}{2}$ で、$x = \frac{1}{2}$ が根である。$2x^3 - x^2 + 2x - 1 = (2x - 1)(x^2 + 1)$ で、可約である。</p>
+      <p>(c) $p = 3$ として、アイゼンシュタインの判定法の条件を満たすので、既約である。</p>
+      <p>(d) $x^4 + x^2 + 1 = (x^2 + 1)^2 - x^2 = (x^2 + x + 1)(x^2 - x + 1)$ で、可約である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$\mathbb{F}_3$ の上の、モニックな 2 次の既約多項式をすべて求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$x^2 + ax + b$ が $0, 1, 2$ のどれも根にもたないものを探す。$b \ne 0$, $1 + a + b \ne 0$, $1 + 2a + b \ne 0$ である。$a = 0$ なら $b \ne 0, 2$ なので $b = 1$、$a = 1$ なら $b \ne 0, 1$ なので $b = 2$（$1 + 2 + 2 = 5 \ne 0$）、$a = 2$ なら、$b \ne 0$, $b \ne 1$ なので $b = 2$（$1 + 2 + 2 \ne 0$）である。よって、$x^2 + 1$, $x^2 + x + 2$, $x^2 + 2x + 2$ の 3 つである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>次の体で、逆元を求めよ。</p>
+  <ol type="a">
+    <li>$\mathbb{F}_2[x]/(x^3 + x + 1)$ での、$t$ と $t + 1$ の逆元</li>
+    <li>$\mathbb{Q}[x]/(x^3 - 2)$ での、$1 + t + t^2$ の逆元</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $t^3 + t = 1$（$-1 = 1$ に注意）なので、$t(t^2 + 1) = 1$ である。よって $t^{-1} = t^2 + 1$ である。また、$t^3 + t = t(t + 1)^2$ とも書けるので、$(t + 1)(t^2 + t) = 1$ であり、$(t + 1)^{-1} = t^2 + t$ である。</p>
+      <p>(b) $(t - 1)(t^2 + t + 1) = t^3 - 1 = 1$ なので、逆元は $t - 1$ である。つまり、$\frac{1}{1 + \sqrt[3]{2} + \sqrt[3]{4}} = \sqrt[3]{2} - 1$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$x^4 + 1$ が有理数係数の 2 次式の積に分かれないことを、係数を比べて直接示せ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>ガウスの補題により、整数係数で $x^4 + 1 = (x^2 + ax + b)(x^2 + cx + d)$ となる場合だけを調べればよい（最高次の係数は、符号をそろえて 1 にできる）。係数を比べると、$a + c = 0$, $b + d + ac = 0$, $ad + bc = 0$, $bd = 1$ である。$c = -a$, $b = d = \pm 1$ なので、$a^2 = 2b = \pm 2$ となり、整数の $a$ はない。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>$p$ を素数とする。</p>
+  <ol type="a">
+    <li>$\mathbb{F}_p$ の上の、モニックな 2 次の既約多項式は $\frac{p(p-1)}{2}$ 個、3 次の既約多項式は $\frac{p^3 - p}{3}$ 個であることを示せ。</li>
+    <li>要素が $p^2$ 個の体と、$p^3$ 個の体があることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) モニックな 2 次式は $p^2$ 個ある。可約なものは $(x - a)(x - b)$ で、$a = b$ のものが $p$ 個、$a \ne b$ のものが $\frac{p(p-1)}{2}$ 個ある。分解は 1 通りなので、重複はない。よって、既約なものは $p^2 - p - \frac{p(p-1)}{2} = \frac{p(p-1)}{2}$ 個である。</p>
+      <p>
+        モニックな 3 次式は $p^3$ 個ある。可約なものは、1 次式と 2 次の既約多項式の積か、1 次式 3 つの積である。前者は $p \cdot \frac{p(p-1)}{2}$ 個、後者は $p$ 個のものから重複を許して 3 個選ぶので $\frac{p(p+1)(p+2)}{6}$ 個である。よって、既約なものは次の個数である。</p>
+      $$p^3 - \frac{p^3 - p^2}{2} - \frac{p^3 + 3p^2 + 2p}{6} = \frac{6p^3 - 3p^3 + 3p^2 - p^3 - 3p^2 - 2p}{6} = \frac{p^3 - p}{3}$$
+      <p>(b) (a) の個数はどちらも正なので、2 次と 3 次の既約多項式がある。定理 8.19 (4) を使えばよい。<span class="qed">∎</span></p>
+      <p>どの $n$ についても $p^n$ 個の体があることを、第 11 章で示す。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>（関数と多項式）$K$ を体とし、$c_1, \dots, c_n \in K$ を互いに異なる要素とする。</p>
+  <ol type="a">
+    <li>どんな $b_1, \dots, b_n \in K$ についても、$f(c_i) = b_i$（$i = 1, \dots, n$）となる、0 または $n - 1$ 次以下の多項式 $f$ が、ただ 1 つあることを示せ。</li>
+    <li>$\mathbb{F}_p$ から $\mathbb{F}_p$ へのどんな関数も、多項式で表されることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $e_i(x) = \prod_{j \ne i}\frac{x - c_j}{c_i - c_j}$ とおくと、$e_i(c_i) = 1$ で、$j \ne i$ なら $e_i(c_j) = 0$ である。$f = \sum_i b_ie_i$ とすればよい。2 つあれば、その差は、$n$ 個の根をもつ $n - 1$ 次以下の多項式なので、定理 8.4 (2) により 0 である。(b) $c_1, \dots, c_p$ を $\mathbb{F}_p$ の全要素として、(a) を使う。<span class="qed">∎</span>
+      </p>
+      <p>(a) は、$K[x]$ での中国剰余定理でもある。$x - c_i$ で割った余りが $b_i$ である多項式を求めているからである。$e_i$ は、孫子の問題で使った「1 つの余りだけが 1 の数」にあたる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>（平方になる余り）$p$ を奇数の素数とし、$a$ を $p$ で割り切れない整数とする。</p>
+  <ol type="a">
+    <li>$\mathbb{F}_p^\times$ の要素のうち、ちょうど半分が平方であることを示せ。</li>
+    <li>$a$ が $p$ を法として平方であることは、$a^{\frac{p-1}{2}} \equiv 1 \pmod p$ と同値であり、そうでなければ $a^{\frac{p-1}{2}} \equiv -1 \pmod p$ であることを示せ。</li>
+    <li>平方でないもの 2 つの積は、平方であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$g$ を $\mathbb{F}_p^\times$ の生成元とし、$m = \frac{p-1}{2}$ とする。(a) $g^k$ が平方 $(g^j)^2$ であることは、$k \equiv 2j \pmod{p - 1}$ となる $j$ があることで、$p - 1$ は偶数なので、$k$ が偶数であることと同値である。$k = 0, 1, \dots, p - 2$ の半分が偶数である。</p>
+      <p>
+        (b) $g^m$ は、2 乗すると 1 になり、1 ではないので、$-1$ である。$a = g^k$ なら、$a^m = (g^m)^k = (-1)^k$ である。(c) $(-1)(-1) = 1$ なので、(b) から分かる。<span class="qed">∎</span>
+      </p>
+      <p>(b) で $a = -1$ とすると、$-1$ が平方であることは、$\frac{p-1}{2}$ が偶数であること、つまり $p \equiv 1 \pmod 4$ と同値である。定理 7.12 (2) の別証明になっている。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（2 変数の多項式）</p>
+  <ol type="a">
+    <li>アイゼンシュタインの判定法は、$\mathbb{Z}$ と素数 $p$ を、一意分解整域 $R$ とその素元に替えても成り立つことを、証明を見直して確かめよ。</li>
+    <li>$x^2 + y^2 - 1$ は、$\mathbb{C}[x, y]$ の既約元であることを示せ。</li>
+    <li>$\mathbb{C}[x, y]$ は、単項イデアル整域でないことを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 証明で変わるのは、$\mathbb{F}_p[x]$ が $(R/(p))[x]$ になることだけである。$R/(p)$ は整域だが、体とは限らない。しかし、その商体の上の多項式環で考えれば、$\overline{g}\,\overline{h} = \overline{a_n}x^n$ から $\overline{g} = bx^r$, $\overline{h} = cx^s$ が分かる。残りは同じである。結論は、$R$ の商体の上で既約、となる。</p>
+      <p>
+        <span class="proof-head">証明</span>(b) $R = \mathbb{C}[y]$ とし、$x$ の多項式 $x^2 + (y - 1)(y + 1)$ とみる。$y - 1$ は $R$ の素元で、定数項 $(y - 1)(y + 1)$ を割り切るが、$(y - 1)^2$ は割り切らない。最高次の係数は 1 である。(a) により、$R$ の商体の上で既約である。モニックなので原始的で、定理 8.12 (3) により、$R[x] = \mathbb{C}[x, y]$ の既約元である。</p>
+      <p>
+        (c) イデアル $(x, y)$ は、定数項が 0 の多項式の全体である。$(x, y) = (g)$ なら、$g \mid x$ なので、$g$ は $y$ を含まない。$g \mid y$ なので、$x$ も含まない。よって $g$ は 0 でない定数で、$(g)$ は全体になる。これは $1 \notin (x, y)$ に反する。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（どこでも分かれるのに、分かれない）$x^4 + 1$ は、どの素数 $p$ についても、$\mathbb{F}_p$ の上で可約であることを示せ。（ヒント: 図 8.4 の 3 つの組分けと、問 7 を使う。）</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>$p = 2$ なら、$x^4 + 1 = (x + 1)^4$ である。$p$ を奇数とする。次の 3 つの場合に、それぞれ分解できる。</p>
+      <ul>
+        <li>$-1 = a^2$ のとき、$x^4 + 1 = x^4 - a^2 = (x^2 + a)(x^2 - a)$</li>
+        <li>$2 = b^2$ のとき、$x^4 + 1 = (x^2 + 1)^2 - (bx)^2 = (x^2 + bx + 1)(x^2 - bx + 1)$</li>
+        <li>$-2 = c^2$ のとき、$x^4 + 1 = (x^2 - 1)^2 - (cx)^2 = (x^2 + cx - 1)(x^2 - cx - 1)$</li>
+      </ul>
+      <p>$-1$ も 2 も平方でなければ、問 7 (c) により、積 $-2$ は平方である。よって、3 つの場合のどれかが必ず起こる。<span class="qed">∎</span></p>
+      <p>$x^4 + 1$ は $\mathbb{Q}$ の上で既約なので、定理 8.14 の逆は成り立たない。素数を 1 つずつ調べる方法では、この多項式の既約性は決して証明できない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>$a_1, \dots, a_n$ を、互いに異なる整数とする。次の多項式は、$\mathbb{Q}$ の上で既約であることを示せ。</p>
+  $$f(x) = (x - a_1)(x - a_2) \cdots (x - a_n) - 1$$
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>可約であるとする。$f$ はモニックなので、ガウスの補題により、次数が 1 以上で $n$ より小さい $g, h \in \mathbb{Z}[x]$ によって $f = gh$ と書ける。最高次の係数の積は 1 なので、必要なら両方の符号を変えて、$g, h$ はモニックとしてよい。$g(a_i)h(a_i) = f(a_i) = -1$ で、$g(a_i), h(a_i)$ は整数なので、一方が 1、他方が $-1$ である。よって、$g(a_i) + h(a_i) = 0$ である。$g + h$ は、0 でなければ次数が $n$ より小さいのに、$n$ 個の根 $a_1, \dots, a_n$ をもつことになる。したがって、定理 8.4 (2) により、$g + h = 0$ である。しかし、$g$ も $h$ もモニックなので、$h = -g$ ではありえない。これは矛盾である。<span class="qed">∎</span>
+      </p>
+      <p>$-1$ を $+1$ に替えると、成り立たないことがある。$(x - 1)(x + 1) + 1 = x^2$ が例である。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>整域の上では、$n$ 次の多項式の根は $n$ 個以下である。このことから、体の乗法群の有限部分群は巡回群であり、$\mathbb{F}_p^\times$ には生成元（原始根）がある。</li>
+    <li>ガウスの補題: 整数係数の原始多項式が $\mathbb{Q}$ の上で既約であることは、$\mathbb{Z}[x]$ の中で分けられないことと同値である。$R$ が一意分解整域なら、$R[x]$ もそうである。</li>
+    <li>既約性は、次の方法で確かめられる。2 次と 3 次なら根を調べる。素数を法として還元する。アイゼンシュタインの判定法を、必要なら変数をずらして使う。</li>
+    <li>$f$ が $K$ の上で既約なら、$K[x]/(f)$ は、$f$ の根を含む体である。$K$ の上のベクトル空間としての次元は、$\deg f$ である。</li>
+    <li>どんな多項式も、体を広げれば、1 次式の積に分解できる。</li>
+  </ul>
+</div>
+
+<p>
+  体を広げると、もとの体の上のベクトル空間が現れた。ベクトル空間の理論は、係数が体であることに支えられている。では、係数を、体ではなく環にしたら、どこまで同じことができるだろうか。次の章では、「環の上のベクトル空間」にあたる加群を調べる。有限生成の可換群の分類と、ジョルダン標準形が、1 つの定理にまとまる。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>"Eisenstein's criterion", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Eisenstein%27s_criterion">en.wikipedia.org</a><span class="supports">1846 年のシェーネマンと 1850 年のアイゼンシュタインの論文、2 人の名を並べたよび方、円周等分の多項式への応用、レムニスケートとの関わり、ガウスの先行する証明。</span></li>
+  <li>"Gauss's lemma (polynomials)", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Gauss%27s_lemma_(polynomials)">en.wikipedia.org</a><span class="supports">補題が『整数論研究』第 42 条にあること。</span></li>
+  <li>"Primitive root modulo n", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Primitive_root_modulo_n">en.wikipedia.org</a><span class="supports">素数を法とする原始根の存在を、ガウスが初めて厳密に証明したこと。</span></li>
+  <li>"Splitting field", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Splitting_field">en.wikipedia.org</a><span class="supports">1847 年のコーシーによる複素数の定義。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Ferdinand Gotthold Max Eisenstein", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Eisenstein/">mathshistory.st-andrews.ac.uk</a><span class="supports">生没年、健康、1843 年の入学、1844 年のガウス訪問と評価、1847 年からの講義。</span></li>
+</ul>
+
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="07-factorization.html">第 7 章 素因数分解の一意性</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 9 章 加群（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* 多項式は、低い次数から並べた係数の配列で表す。 */
+var POLY = {
+  sup: function (n) { return String(n).split("").map(function (c) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]; }).join(""); },
+  text: function (a, v) {
+    var out = "", i;
+    for (i = a.length - 1; i >= 0; i--) {
+      if (!a[i]) continue;
+      var c = Math.abs(a[i]), m = i ? v + (i > 1 ? POLY.sup(i) : "") : "";
+      out += (out ? (a[i] < 0 ? " − " : " + ") : a[i] < 0 ? "−" : "") + (c === 1 && i ? "" : c) + m;
+    }
+    return out || "0";
+  }
+};
+
+/* ---- 図 8.1: 係数の体を変えた因数分解 ---- */
+(function () {
+  var sel = document.getElementById("fac-f"), box = document.getElementById("fac-box"), verdict = document.getElementById("fac-verdict");
+  var DATA = [
+    [[1, 0, 1], "", "", "(x + i)(x − i)"],
+    [[-2, 0, 0, 1], "", "(x − ∛2)(x² + ∛2 x + ∛4)", "(x − ∛2)(x − ω∛2)(x − ω²∛2)"],
+    [[4, 0, 0, 0, 1], "(x² + 2x + 2)(x² − 2x + 2)", "(x² + 2x + 2)(x² − 2x + 2)", "(x − 1 − i)(x − 1 + i)(x + 1 − i)(x + 1 + i)"],
+    [[1, 0, 0, 0, 1], "", "(x² + √2 x + 1)(x² − √2 x + 1)", "(x − ζ)(x − ζ³)(x − ζ⁵)(x − ζ⁷)（ζ は 1 の 8 乗根）"],
+    [[1, 1, 1, 1, 1], "", "2 次式 2 つの積（係数に √5 が現れる）", "(x − ζ)(x − ζ²)(x − ζ³)(x − ζ⁴)（ζ は 1 の 5 乗根）"]
+  ];
+  function divide(a, g, p) {                  /* g はモニック。割り切れれば商、そうでなければ null */
+    var r = a.slice(), q = [], i, j;
+    for (i = r.length - g.length; i >= 0; i--) {
+      q[i] = r[i + g.length - 1];
+      for (j = 0; j < g.length; j++) r[i + j] = ((r[i + j] - q[i] * g[j]) % p + p) % p;
+    }
+    return r.every(function (c) { return c === 0; }) ? q : null;
+  }
+  function factor(f, p) {
+    var a = f.map(function (c) { return (c % p + p) % p; }), out = [], d, k, q;
+    for (d = 1; 2 * d <= a.length - 1; d++) for (k = 0; k < Math.pow(p, d) && 2 * d <= a.length - 1; k++) {
+      var g = [], t = k, i;
+      for (i = 0; i < d; i++) { g.push(t % p); t = Math.floor(t / p); }
+      g.push(1);
+      while (2 * d <= a.length - 1 && (q = divide(a, g, p))) { out.push(g); a = q; }
+    }
+    if (a.length > 1) out.push(a);
+    return out;
+  }
+  function draw() {
+    var D = DATA[+sel.value], rows = [], all = true;
+    ["ℚ", "ℝ", "ℂ"].forEach(function (n, i) { rows.push([n, D[i + 1]]); });
+    [2, 3, 5, 7, 11, 13, 17, 19].forEach(function (p) {
+      var f = factor(D[0], p), s = [], i;
+      if (f.length === 1) { all = false; rows.push(["𝔽" + sub(p), ""]); return; }
+      for (i = 0; i < f.length; i++) {
+        var t = POLY.text(f[i], "x"), e = 1;
+        while (i + 1 < f.length && POLY.text(f[i + 1], "x") === t) { e++; i++; }
+        s.push((t === "x" ? "x" : "(" + t + ")") + (e > 1 ? POLY.sup(e) : ""));
+      }
+      rows.push(["𝔽" + sub(p), s.join("")]);
+    });
+    box.innerHTML = "<table><thead><tr><th>係数</th><th>因数分解</th></tr></thead><tbody>" + rows.map(function (r) {
+      return "<tr><td>" + r[0] + '</td><td class="' + (r[1] ? "" : "irr") + '">' + (r[1] || "分かれない") + "</td></tr>";
+    }).join("") + "</tbody></table>";
+    verdict.textContent = (D[1] ? "ℚ の上で分かれる。" : "ℚ の上では分かれない。") +
+      (all ? "表にある素数では、どの 𝔽 の上でも分かれる。" : "分かれない 𝔽 もある。");
+  }
+  function sub(n) { return String(n).split("").map(function (c) { return "₀₁₂₃₄₅₆₇₈₉"[c]; }).join(""); }
+  sel.addEventListener("change", draw);
+  draw();
+})();
+
+/* ---- 図 8.3: アイゼンシュタインの判定法 ---- */
+(function () {
+  var sel = document.getElementById("eis-f"), range = document.getElementById("eis-c"), box = document.getElementById("eis-box"), verdict = document.getElementById("eis-verdict");
+  function shift(a, c) {                      /* 組立除法を繰り返して f(x + c) を求める */
+    a = a.slice();
+    for (var i = 0; i < a.length; i++) for (var j = a.length - 2; j >= i; j--) a[j] += c * a[j + 1];
+    return a;
+  }
+  function draw() {
+    var c = +range.value, a = shift(sel.value.split(",").map(Number), c), n = a.length - 1, ps = [], m = Math.abs(a[0]), p;
+    for (p = 2; m > 1; p++) if (m % p === 0) { ps.push(p); while (m % p === 0) m /= p; }
+    var good = ps.filter(function (q) {
+      return a[n] % q && a[0] % (q * q) && a.slice(0, n).every(function (t) { return t % q === 0; });
+    });
+    document.getElementById("eis-cv").textContent = String(c).replace("-", "−");
+    box.innerHTML = "<table><thead><tr>" + a.map(function (_, i) { var k = n - i; return "<th>" + (k ? "x" + (k > 1 ? POLY.sup(k) : "") : "定数項") + "</th>"; }).join("") +
+      "</tr></thead><tbody><tr>" + a.slice().reverse().map(function (t) { return "<td>" + String(t).replace("-", "−") + "</td>"; }).join("") + "</tr></tbody></table>";
+    verdict.className = "verdict" + (good.length ? " ok" : "");
+    verdict.textContent = good.length ? "p = " + good.join(", ") + " で条件を満たす。f(x) は ℚ の上で既約である。"
+      : a[0] === 0 ? "定数項が 0 なので、x で割り切れる。" : "この c では、条件を満たす素数がない。既約かどうかは、まだ分からない。";
+  }
+  sel.addEventListener("change", draw);
+  range.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---- 図 8.5: 有限体の掛け算 ---- */
+(function () {
+  var sel = document.getElementById("gf-k"), elem = document.getElementById("gf-g"), box = document.getElementById("gf-box"), verdict = document.getElementById("gf-verdict");
+  var DATA = [{ p: 2, n: 2, r: [1, 1] }, { p: 2, n: 3, r: [1, 1, 0] }, { p: 3, n: 2, r: [2, 0] }];   /* r: tⁿ を低い次数で表したもの */
+  var F, size;
+  function vec(k) { var v = [], i; for (i = 0; i < F.n; i++) { v.push(k % F.p); k = Math.floor(k / F.p); } return v; }
+  function num(v) { return v.reduceRight(function (s, c) { return s * F.p + c; }, 0); }
+  function mul(x, y) {
+    var a = vec(x), b = vec(y), c = [], i, j;
+    for (i = 0; i < 2 * F.n - 1; i++) c[i] = 0;
+    for (i = 0; i < F.n; i++) for (j = 0; j < F.n; j++) c[i + j] += a[i] * b[j];
+    for (i = 2 * F.n - 2; i >= F.n; i--) for (j = 0; j < F.n; j++) c[i - F.n + j] += c[i] * F.r[j];
+    return num(c.slice(0, F.n).map(function (t) { return t % F.p; }));
+  }
+  function name(k) { return POLY.text(vec(k), "t"); }
+  function setup() {
+    F = DATA[+sel.value]; size = Math.pow(F.p, F.n);
+    var h = "<table><tbody><tr><th>×</th>", a, b;
+    elem.innerHTML = "";
+    for (a = 1; a < size; a++) { h += "<th>" + name(a) + "</th>"; elem.add(new Option(name(a), a)); }
+    h += "</tr>";
+    for (a = 1; a < size; a++) {
+      h += "<tr><th>" + name(a) + "</th>";
+      for (b = 1; b < size; b++) { var c = mul(a, b); h += '<td class="' + (c === 1 ? "one" : "") + '">' + name(c) + "</td>"; }
+      h += "</tr>";
+    }
+    box.innerHTML = h + "</tbody></table>";
+    elem.value = F.p;
+    powers();
+  }
+  function powers() {
+    var g = +elem.value, k = g, list = [name(g)];
+    while (k !== 1) { k = mul(k, g); list.push(name(k)); }
+    var gen = list.length === size - 1;
+    verdict.className = "verdict" + (gen ? " ok" : "");
+    verdict.textContent = name(g) + " の累乗: " + list.join(", ") + "。位数は " + list.length + " で、" + (gen ? "乗法群の生成元である。" : "生成元ではない（乗法群の位数は " + (size - 1) + "）。");
+  }
+  sel.addEventListener("change", setup);
+  elem.addEventListener("change", powers);
+  setup();
+})();
+</script>
+</body>
+</html>
