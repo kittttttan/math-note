@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3章 商群と準同型定理 | 数学ノート</title>
+<!-- site:head (tools/site.py が生成。手で編集しない) -->
+<meta name="description" content="整数を偶数と奇数に分けると、「偶数 + 奇数 = 奇数」のように、2 つのかたまりどうしで計算ができる。剰余類を 1 つの要素とみなして計算する世界が、商群である。ただし、どの部分群で切り分けても計算ができるわけではない。">
+<link rel="canonical" href="https://math.kittttttan.info/06-algebra/03-quotient.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="数学ノート">
+<meta property="og:title" content="第3章 商群と準同型定理 | 数学ノート">
+<meta property="og:description" content="整数を偶数と奇数に分けると、「偶数 + 奇数 = 奇数」のように、2 つのかたまりどうしで計算ができる。剰余類を 1 つの要素とみなして計算する世界が、商群である。ただし、どの部分群で切り分けても計算ができるわけではない。">
+<meta property="og:url" content="https://math.kittttttan.info/06-algebra/03-quotient.html">
+<meta property="og:image" content="https://math.kittttttan.info/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- /site:head -->
+<script>
+  try {
+    var t = localStorage.getItem("math-note-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* この章だけで使う部品 */
+  #mix-svg,
+  #grid-svg {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+  }
+  #grid label {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #grid input {
+    flex: 1;
+    min-width: 6rem;
+    accent-color: var(--accent);
+  }
+  .cayley th,
+  .cayley td {
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--rule);
+  }
+  .cayley th.edge,
+  .cayley td.edge { border-left: 2px solid var(--muted); }
+  .cayley tr.edge > * { border-top: 2px solid var(--muted); }
+  .cayley .k0 { background: var(--shade); }
+  .cayley .k1 { background: var(--shade-2); }
+  .cayley .k2 { background: var(--thm-bg); }
+  .cayley .k3 { background: var(--ex-bg); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="../index.html">数学ノート</a>
+  <span class="crumb">群・環・体</span>
+  <button id="theme-toggle" type="button">配色</button>
+</header>
+<!-- site:noscript (tools/site.py が生成。手で編集しない) -->
+<noscript><p class="noscript">このページは、数式の表示に JavaScript を使う。無効になっていると、数式は TeX の記法のまま表示される。</p></noscript>
+<!-- /site:noscript -->
+
+<div class="layout">
+<!-- site:toc (tools/site.py が生成。手で編集しない) -->
+<nav class="toc" id="toc" aria-label="この章の内容">
+<p class="toc-title">この章の内容</p>
+<ol>
+  <li><a href="#question">1 問い: かたまりどうしを、掛けられるか</a></li>
+  <li><a href="#history">2 歴史: 要素から、構造へ</a></li>
+  <li><a href="#hom">3 準同型写像</a></li>
+  <li><a href="#normal">4 正規部分群</a></li>
+  <li><a href="#quotient">5 商群</a></li>
+  <li><a href="#theorem">6 準同型定理</a></li>
+  <li><a href="#product">7 直積</a></li>
+  <li><a href="#pitfalls">8 よくある誤解と反例</a></li>
+  <li><a href="#exercises">9 演習</a></li>
+  <li><a href="#summary">10 まとめ</a></li>
+  <li><a href="#refs">11 出典</a></li>
+</ol>
+</nav>
+<!-- /site:toc -->
+
+<main>
+
+<header class="chapter-head">
+  <p class="chapter-no">群・環・体 第 3 章</p>
+  <h1>商群と準同型定理</h1>
+  <p class="subtitle">細部をつぶして、残った構造を見る</p>
+  <p class="lead">
+    整数を偶数と奇数に分けると、「偶数 + 奇数 = 奇数」のように、2 つのかたまりどうしで計算ができる。剰余類を 1 つの要素とみなして計算する世界が、商群である。ただし、どの部分群で切り分けても計算ができるわけではない。この章では、うまくいく条件を突き止め、それが、計算を保つ写像で単位元に移る要素の集まりと同じものであることを示す。</p>
+  <div class="goals">
+    <p>この章を終えるとできること</p>
+    <ul>
+      <li>写像が準同型写像であるかどうかを判定し、核と像を求められる</li>
+      <li>部分群が正規部分群であるかどうかを判定できる</li>
+      <li>商群を作り、積が代表元の選び方によらない理由を説明できる</li>
+      <li>準同型定理を使って、商群がどんな群と同型かを見抜ける</li>
+      <li>群が 2 つの部分群の直積に分かれるための条件を使える</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<h2 id="question"><span class="sec-no">1</span>問い: かたまりどうしを、掛けられるか</h2>
+
+<p>
+  時刻の計算では、10 時の 5 時間後を 3 時と答える。このとき、整数そのものではなく、12 で割った余りが同じ整数のかたまりを足している。かたまりから、どの整数を代表に選んでも、答えのかたまりは変わらない。だから、かたまりどうしの足し算ができる。</p>
+<p>
+  同じことを、正方形の群 $D_4$ で試してみよう。部分群 $H$ の左剰余類を 2 つ選び、$A$, $B$ とする。$A$ の要素と $B$ の要素を掛けた結果が、いつも同じ 1 つの剰余類に入れば、「$A$ 掛ける $B$ はこの剰余類」と言える。</p>
+
+<div class="widget" id="mix">
+  <p class="widget-title"><span class="tag">図 3.1 操作できます</span>剰余類どうしを掛ける</p>
+  <p class="note">行は $A$ の要素、列は $B$ の要素で、ます目に積を書いた。色は、積がどの剰余類に入るかを表す。色が 1 つにそろえば、剰余類どうしの積が決まる。</p>
+  <div class="row">
+    <label for="mix-h">部分群 H =</label>
+    <select id="mix-h">
+      <option value="0">{e, s}</option>
+      <option value="1">{e, r²}</option>
+      <option value="2">{e, r, r², r³}</option>
+      <option value="3">{e, r², s, r²s}</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="mix-a">A =</label>
+    <select id="mix-a"></select>
+    <label for="mix-b">B =</label>
+    <select id="mix-b"></select>
+  </div>
+  <svg id="mix-svg" viewBox="0 0 600 260" role="img" aria-label="A の要素と B の要素の積の表"></svg>
+  <p class="verdict" id="mix-verdict" role="status"></p>
+</div>
+
+<p>
+  $H = \{e, r^2\}$ では、どの $A$ と $B$ を選んでも、色は 1 つにそろう。$H = \{e, s\}$ では、2 つの色に分かれることがある。前の章で、この 2 つには別の違いもあった。左剰余類と右剰余類が一致するかどうかである。<strong>この 2 つの違いは、同じことの現れなのだろうか。</strong></p>
+
+<!-- ================================================================ -->
+<h2 id="history"><span class="sec-no">2</span>歴史: 要素から、構造へ</h2>
+
+<ol class="timeline">
+  <li>
+    <time>1832 年</time>
+    ガロアが、群の左右の切り分けが一致する特別な部分群に注目し、それが方程式を解くうえで決定的な役割をもつことに気づく。</li>
+  <li>
+    <time>1870 年</time>
+    ジョルダンが、著書『置換と代数方程式論』を出版する。このころの研究で、置換群のあいだの同型を定義し、群を段階的に分解する列を調べる。</li>
+  <li>
+    <time>1889 年</time>
+    ヘルダーが、方程式論の論文で、商群をはっきりした形で使い、群を分解してできる商群の列がただ 1 通りに決まることを示す。</li>
+  <li>
+    <time>1892 年</time>
+    「準同型」にあたる homomorph という言葉が、クラインによるものとして論文に現れる。</li>
+  <li>
+    <time>1927 年</time>
+    ネーターが、論文『代数的数体と関数体におけるイデアル論の抽象的構成』で、同型定理を一般的な形で述べる。</li>
+  <li>
+    <time>1930 年</time>
+    ファン・デル・ヴェルデンが『現代代数学』を出版する。群、環、体を構造から論じるやり方が、教科書を通して広まる。</li>
+</ol>
+
+<div class="box hist">
+  <p class="box-title"><span class="box-kind">背景</span>ネーターの講義</p>
+  <p>
+    エミー・ネーターは 1882 年に生まれ、1907 年にエルランゲン大学で博士号を得た。しかし、大学で教える資格を得る道は、女性には閉ざされていた。1915 年、ヒルベルトとクラインがゲッティンゲンに招く。資格が認められる 1919 年まで、ネーターの講義は、ヒルベルトの名前で予告されていた。</p>
+  <p>
+    1920 年代、ネーターのまわりで、抽象代数学が形を整えていく。1924 年にゲッティンゲンに来て学んだファン・デル・ヴェルデンは、のちに『現代代数学』を書いた。その第 2 巻の大部分は、ネーターの仕事から成っている。数や式の関係は、個々の対象から切り離して初めて、広く使える実り多いものになる。ファン・デル・ヴェルデンは、ネーターの考え方を、そのようにまとめている。</p>
+  <p>
+    1933 年 4 月、ナチス政権の下で、ユダヤ人であることを理由に、ネーターは職を追われた。アメリカに渡り、ブリンマー大学で教えたが、1935 年に手術の後に急死した。この章の定理は、いまでもネーターの同型定理と呼ばれることがある。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="hom"><span class="sec-no">3</span>準同型写像</h2>
+
+<p>
+  第 1 章の同型写像は、計算を保つ全単射だった。全単射であることを求めず、計算を保つことだけを残す。「線形代数」で、同型写像より先に線形写像を考えたのと同じである。</p>
+
+<div class="box def" id="def-hom">
+  <p class="box-title"><span class="box-kind">定義 3.1</span>準同型写像</p>
+  <p>$G, G'$ を群とする。写像 $f : G \to G'$ が、すべての $a, b \in G$ について次を満たすとき、$f$ を<span class="term">準同型写像</span>という。</p>
+  $$f(ab) = f(a)f(b)$$
+</div>
+
+<p>左辺の積は $G$ の積、右辺の積は $G'$ の積である。「掛けてから移す」ことと「移してから掛ける」ことが、同じ結果になる。</p>
+
+<div class="box ex" id="ex-hom">
+  <p class="box-title"><span class="box-kind">例 3.2</span>準同型写像の例</p>
+  <ul>
+    <li><strong>行列式。</strong>$\det : GL_n(\mathbb{R}) \to \mathbb{R}^\times$。$\det(AB) = \det A \det B$ だからである。</li>
+    <li><strong>符号。</strong>$\operatorname{sgn} : S_n \to \{1, -1\}$。$\operatorname{sgn}(\sigma\tau) = \operatorname{sgn}\sigma\operatorname{sgn}\tau$ だからである。</li>
+    <li><strong>余りをとる。</strong>$\mathbb{Z} \to \mathbb{Z}/n\mathbb{Z}$, $a \mapsto [a]$。$[a + b] = [a] + [b]$ は、足し算の定義である。</li>
+    <li><strong>累乗。</strong>群 $G$ の要素 $a$ について、$\mathbb{Z} \to G$, $k \mapsto a^k$。$a^{k+l} = a^ka^l$ だからである。</li>
+    <li><strong>数直線を円周に巻きつける。</strong>$\mathbb{R} \to \mathbb{C}^\times$, $x \mapsto \cos 2\pi x + i\sin 2\pi x$。三角関数の加法定理が、準同型であることを述べている。</li>
+    <li><strong>線形写像。</strong>足し算だけに注目すれば、線形写像は準同型写像である。</li>
+  </ul>
+</div>
+
+<div class="box thm" id="thm-hom">
+  <p class="box-title"><span class="box-kind">定理 3.3</span>準同型写像の基本性質</p>
+  <p>$f : G \to G'$ を準同型写像とし、$G, G'$ の単位元を $e, e'$ とする。</p>
+  <ul>
+    <li>(1) $f(e) = e'$ であり、$f(a^{-1}) = f(a)^{-1}$ である。</li>
+    <li>(2) $a$ の位数が有限なら、$f(a)$ の位数は $a$ の位数の約数である。</li>
+    <li>(3) $H$ が $G$ の部分群なら、$f(H)$ は $G'$ の部分群である。$H'$ が $G'$ の部分群なら、逆像 $f^{-1}(H')$ は $G$ の部分群である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $f(e)f(e) = f(ee) = f(e)$ の両辺から $f(e)$ を消去すると、$f(e) = e'$ である。$f(a)f(a^{-1}) = f(aa^{-1}) = e'$ なので、$f(a^{-1})$ は $f(a)$ の逆元である。</p>
+  <p>(2) $a^n = e$ なら、$f(a)^n = f(a^n) = e'$ である。定理 1.16 により、$n$ は $f(a)$ の位数の倍数である。</p>
+  <p>
+    (3) $f(a), f(b) \in f(H)$（$a, b \in H$）なら、$f(a)f(b)^{-1} = f(ab^{-1}) \in f(H)$ である。また、$f(a), f(b) \in H'$ なら、$f(ab^{-1}) = f(a)f(b)^{-1} \in H'$ である。どちらも空でないので、定理 1.10 により部分群である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box def" id="def-ker">
+  <p class="box-title"><span class="box-kind">定義 3.4</span>核と像</p>
+  <p>準同型写像 $f : G \to G'$ について、$G'$ の単位元に移る要素の全体を $f$ の<span class="term">核</span>、行き先の全体を $f$ の<span class="term">像</span>という。</p>
+  $$\operatorname{Ker} f = \{a \in G \mid f(a) = e'\}, \qquad \operatorname{Im} f = f(G)$$
+</div>
+
+<p>定理 3.3 (3) により、核は $G$ の部分群、像は $G'$ の部分群である。核は、$f$ で「見えなくなる」ものの集まりだが、ほかの要素がどう重なるかも、核がすべて決めている。</p>
+
+<div class="box thm" id="thm-ker">
+  <p class="box-title"><span class="box-kind">定理 3.5</span>同じ点に移る要素は、核の剰余類をなす</p>
+  <p>$f : G \to G'$ を準同型写像、$K = \operatorname{Ker} f$ とする。$f(a) = f(b)$ であることは、$aK = bK$ であることとも、$Ka = Kb$ であることとも同値である。とくに、$f$ が単射であることは、$K = \{e\}$ と同値である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f(a) = f(b)$ は、$f(a)^{-1}f(b) = f(a^{-1}b) = e'$、つまり $a^{-1}b \in K$ と同値である。定理 2.3 により、これは $aK = bK$ と同値である。また、$f(b)f(a)^{-1} = f(ba^{-1}) = e'$、つまり $ba^{-1} \in K$ とも同値で、これは $Ka = Kb$ と同値である。</p>
+  <p>$K = \{e\}$ なら、$aK = bK$ は $a = b$ ということなので、$f$ は単射である。逆に、$f$ が単射なら、$e'$ に移るのは $e$ だけである。<span class="qed">∎</span></p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 250" width="600" role="img" aria-label="G が核の剰余類に分かれ、それぞれが像の 1 点に移る"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--text)"/></marker></defs><rect class="panel" x="1" y="1" width="598" height="248" stroke-width="1"/><text x="160" y="28" font-size="17" text-anchor="middle" style="font-style:italic">G</text><text x="470" y="28" font-size="17" text-anchor="middle" style="font-style:italic">G'</text><ellipse class="line-muted" cx="470" cy="138" rx="85" ry="100" stroke-width="1.5"/><rect x="60" y="40" width="200" height="44" rx="6" class="c2" stroke-width="1.6" style="fill:var(--shade-2)"/><circle cx="130" cy="67" r="3.5" style="fill:var(--text)"/><circle cx="164" cy="57" r="3.5" style="fill:var(--text)"/><circle cx="198" cy="67" r="3.5" style="fill:var(--text)"/><circle cx="232" cy="57" r="3.5" style="fill:var(--text)"/><text x="88" y="68" font-size="16" text-anchor="middle" style="font-style:italic">K</text><line class="line" x1="268" y1="62" x2="428" y2="78" stroke-width="1.8" marker-end="url(#ar)"/><circle cx="438" cy="78" r="4.5" class="c2" style="fill:var(--accent-2)"/><text x="452" y="83" font-size="15" style="font-style:italic">e'</text><rect x="60" y="88" width="200" height="44" rx="6" class="c1" stroke-width="1.6" style="fill:var(--shade)"/><circle cx="130" cy="115" r="3.5" style="fill:var(--text)"/><circle cx="164" cy="105" r="3.5" style="fill:var(--text)"/><circle cx="198" cy="115" r="3.5" style="fill:var(--text)"/><circle cx="232" cy="105" r="3.5" style="fill:var(--text)"/><text x="88" y="116" font-size="16" text-anchor="middle" style="font-style:italic">aK</text><line class="line" x1="268" y1="110" x2="428" y2="116" stroke-width="1.8" marker-end="url(#ar)"/><circle cx="438" cy="116" r="4.5" class="c1" style="fill:var(--accent)"/><text x="452" y="121" font-size="15" style="font-style:italic">f(a)</text><rect x="60" y="136" width="200" height="44" rx="6" class="c1" stroke-width="1.6" style="fill:var(--shade)"/><circle cx="130" cy="163" r="3.5" style="fill:var(--text)"/><circle cx="164" cy="153" r="3.5" style="fill:var(--text)"/><circle cx="198" cy="163" r="3.5" style="fill:var(--text)"/><circle cx="232" cy="153" r="3.5" style="fill:var(--text)"/><text x="88" y="164" font-size="16" text-anchor="middle" style="font-style:italic">bK</text><line class="line" x1="268" y1="158" x2="428" y2="154" stroke-width="1.8" marker-end="url(#ar)"/><circle cx="438" cy="154" r="4.5" class="c1" style="fill:var(--accent)"/><text x="452" y="159" font-size="15" style="font-style:italic">f(b)</text><rect x="60" y="184" width="200" height="44" rx="6" class="c1" stroke-width="1.6" style="fill:var(--shade)"/><circle cx="130" cy="211" r="3.5" style="fill:var(--text)"/><circle cx="164" cy="201" r="3.5" style="fill:var(--text)"/><circle cx="198" cy="211" r="3.5" style="fill:var(--text)"/><circle cx="232" cy="201" r="3.5" style="fill:var(--text)"/><text x="88" y="212" font-size="16" text-anchor="middle" style="font-style:italic">cK</text><line class="line" x1="268" y1="206" x2="428" y2="192" stroke-width="1.8" marker-end="url(#ar)"/><circle cx="438" cy="192" r="4.5" class="c1" style="fill:var(--accent)"/><text x="452" y="197" font-size="15" style="font-style:italic">f(c)</text><circle cx="510" cy="208" r="4" class="line-muted" style="fill:none"/><circle cx="528" cy="176" r="4" class="line-muted" style="fill:none"/><text x="345" y="52" font-size="16" style="font-style:italic">f</text></svg></div>
+  <figcaption>
+    <b>図 3.2</b>準同型写像は、核 $K$ の剰余類を 1 つずつ、像の 1 点につぶす。どの点にも、同じ個数の要素が集まる。</figcaption>
+</figure>
+
+<p>この定理には、見のがせない副産物がある。<strong>核では、左剰余類と右剰余類がいつも一致する。</strong></p>
+
+<!-- ================================================================ -->
+<h2 id="normal"><span class="sec-no">4</span>正規部分群</h2>
+
+<div class="box def" id="def-normal">
+  <p class="box-title"><span class="box-kind">定義 3.6</span>正規部分群</p>
+  <p>群 $G$ の部分群 $N$ が、すべての $g \in G$ とすべての $n \in N$ について $gng^{-1} \in N$ を満たすとき、$N$ を $G$ の<span class="term">正規部分群</span>といい、$N \triangleleft G$ と書く。</p>
+</div>
+
+<p>
+  $gng^{-1}$ は、「$g$ だけ視点を変えて見た $n$」だと思えばよい。$D_4$ で、$x$ 軸についての裏返し $s$ を 90° 回した視点で見ると、$rsr^{-1} = r^2s$、つまり $y$ 軸についての裏返しになる。一方、180° の回転 $r^2$ は、どの視点から見ても 180° の回転である。正規部分群とは、視点を変えても全体として変わらない部分群である。</p>
+
+<div class="box thm" id="thm-normal">
+  <p class="box-title"><span class="box-kind">定理 3.7</span>正規部分群の言い換え</p>
+  <p>$G$ の部分群 $N$ について、次の 3 つは同値である。</p>
+  <ul>
+    <li>(1) $N$ は正規部分群である。</li>
+    <li>(2) すべての $g \in G$ について、$gNg^{-1} = N$ である。ただし、$gNg^{-1} = \{gng^{-1} \mid n \in N\}$ とする。</li>
+    <li>(3) すべての $g \in G$ について、$gN = Ng$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) ⇒ (2): (1) により $gNg^{-1} \subset N$ である。$g$ の代わりに $g^{-1}$ を使うと、$g^{-1}Ng \subset N$ である。つまり、$n \in N$ なら $n' = g^{-1}ng \in N$ で、$n = gn'g^{-1} \in gNg^{-1}$ となる。よって $N \subset gNg^{-1}$ である。</p>
+  <p>(2) ⇒ (3): $gn = (gng^{-1})g \in Ng$ なので、$gN \subset Ng$ である。また、$n \in N$ は $n = gn'g^{-1}$ と書けるので、$ng = gn' \in gN$ である。</p>
+  <p>(3) ⇒ (1): $gn \in gN = Ng$ なので、ある $n' \in N$ について $gn = n'g$ であり、$gng^{-1} = n' \in N$ である。<span class="qed">∎</span></p>
+</div>
+
+<div class="box ex" id="ex-normal">
+  <p class="box-title"><span class="box-kind">例 3.8</span>正規部分群の例</p>
+  <ul>
+    <li>$\{e\}$ と $G$ は、いつも正規部分群である。可換群の部分群は、$gng^{-1} = n$ なので、すべて正規である。</li>
+    <li>準同型写像の核は、正規部分群である。$f(gng^{-1}) = f(g)e'f(g)^{-1} = e'$ だからである。よって、$SL_n(\mathbb{R}) \triangleleft GL_n(\mathbb{R})$, $A_n \triangleleft S_n$ である。</li>
+    <li>指数 2 の部分群は、正規である（第 2 章の問 6）。$D_n$ の回転の全体 $\langle r \rangle$ がその例である。</li>
+    <li>$D_4$ で、$\{e, r^2\}$ は正規である。$sr^2s^{-1} = r^{-2} = r^2$ だからである。$\{e, s\}$ は正規でない。$rsr^{-1} = r^2s$ だからである。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="quotient"><span class="sec-no">5</span>商群</h2>
+
+<p>最初の問いに答えよう。剰余類どうしの積は、代表元の積で決めたい。それができるのは、ちょうど正規部分群のときである。</p>
+
+<div class="box thm" id="thm-quotient">
+  <p class="box-title"><span class="box-kind">定理と定義 3.9</span>商群</p>
+  <p>$N$ を群 $G$ の部分群とする。$G/N$ の上の積を次の式で定めることができる（代表元 $a, b$ の選び方によらない）ことは、$N$ が正規部分群であることと同値である。</p>
+  $$(aN)(bN) = abN$$
+  <p>このとき、$G/N$ はこの積について群になる。これを $G$ の $N$ による<span class="term">商群</span>という。また、$\pi(a) = aN$ で定まる $\pi : G \to G/N$ は、全射の準同型写像で、$\operatorname{Ker}\pi = N$ である。$\pi$ を<span class="term">自然な射影</span>という。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: 代表元を $a' = an$, $b' = bm$ に替えると、積は $anbm$ になる。間にはさまった $n$ を $b$ の右側に移すのに、正規であることを使う。</p>
+  <p>
+    <span class="proof-head">証明</span>$N$ が正規部分群であるとする。$aN = a'N$, $bN = b'N$ なら、$a' = an$, $b' = bm$（$n, m \in N$）と書ける。$b^{-1}nb \in N$ なので、次のようになり、積は代表元によらない。</p>
+  $$a'b' = anbm = ab(b^{-1}nb)m \in abN$$
+  <p>
+    逆に、積が代表元によらないとする。$g \in G$, $n \in N$ をとる。$nN = eN$ なので、$(nN)(gN)$ と $(eN)(gN)$ は等しくなければならない。よって $ngN = gN$、つまり $g^{-1}ng \in N$ である。$g$ は任意なので、$g$ を $g^{-1}$ に替えれば、$N$ が正規部分群であることが分かる。</p>
+  <p>
+    群の公理を確かめる。$((aN)(bN))(cN) = (ab)cN = a(bc)N = (aN)((bN)(cN))$ である。単位元は $eN = N$、$aN$ の逆元は $a^{-1}N$ である。$\pi(ab) = abN = \pi(a)\pi(b)$ なので、$\pi$ は準同型写像で、全射である。$aN = N$ は $a \in N$ と同値なので、核は $N$ である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>
+  $N$ が正規部分群なら $N$ は $\pi$ の核であり、逆に、核はいつも正規部分群だった。つまり、<strong>正規部分群とは、何かの準同型写像の核になる部分群のことである</strong>。$G$ が有限群なら、ラグランジュの定理により、$|G/N| = \frac{|G|}{|N|}$ である。</p>
+
+<div class="box ex" id="ex-quotient">
+  <p class="box-title"><span class="box-kind">例 3.10</span>商群の例</p>
+  <ul>
+    <li><strong>余りの群。</strong>$\mathbb{Z}$ の $n\mathbb{Z}$ による商群が、$\mathbb{Z}/n\mathbb{Z}$ である。記号は、初めからこのつもりで選ばれていた。</li>
+    <li><strong>正三角形の群。</strong>$D_3$ の $N = \langle r \rangle$ による商群は、$\{N, sN\}$ である。「回転 × 裏返し = 裏返し」「裏返し × 裏返し = 回転」となり、第 1 章の図 1.2 に見えた 4 つのかたまりは、この商群の演算表だった。</li>
+    <li><strong>正方形の群。</strong>$D_4$ の $N = \{e, r^2\}$ による商群の位数は 4 である。$(rN)^2 = r^2N = N$, $(sN)^2 = N$, $(rsN)^2 = N$ なので、クラインの四元群と同型である。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll">
+  <table class="cayley">
+    <thead><tr><th scope="col">$a \backslash b$</th><th scope="col" class="edge">$e$</th><th scope="col">$r^2$</th><th scope="col" class="edge">$r$</th><th scope="col">$r^3$</th><th scope="col" class="edge">$s$</th><th scope="col">$r^2s$</th><th scope="col" class="edge">$rs$</th><th scope="col">$r^3s$</th></tr></thead>
+    <tbody>
+    <tr class="edge"><th scope="row">$e$</th><td class="k0 edge">$e$</td><td class="k0">$r^2$</td><td class="k1 edge">$r$</td><td class="k1">$r^3$</td><td class="k2 edge">$s$</td><td class="k2">$r^2s$</td><td class="k3 edge">$rs$</td><td class="k3">$r^3s$</td></tr>
+    <tr><th scope="row">$r^2$</th><td class="k0 edge">$r^2$</td><td class="k0">$e$</td><td class="k1 edge">$r^3$</td><td class="k1">$r$</td><td class="k2 edge">$r^2s$</td><td class="k2">$s$</td><td class="k3 edge">$r^3s$</td><td class="k3">$rs$</td></tr>
+    <tr class="edge"><th scope="row">$r$</th><td class="k1 edge">$r$</td><td class="k1">$r^3$</td><td class="k0 edge">$r^2$</td><td class="k0">$e$</td><td class="k3 edge">$rs$</td><td class="k3">$r^3s$</td><td class="k2 edge">$r^2s$</td><td class="k2">$s$</td></tr>
+    <tr><th scope="row">$r^3$</th><td class="k1 edge">$r^3$</td><td class="k1">$r$</td><td class="k0 edge">$e$</td><td class="k0">$r^2$</td><td class="k3 edge">$r^3s$</td><td class="k3">$rs$</td><td class="k2 edge">$s$</td><td class="k2">$r^2s$</td></tr>
+    <tr class="edge"><th scope="row">$s$</th><td class="k2 edge">$s$</td><td class="k2">$r^2s$</td><td class="k3 edge">$r^3s$</td><td class="k3">$rs$</td><td class="k0 edge">$e$</td><td class="k0">$r^2$</td><td class="k1 edge">$r^3$</td><td class="k1">$r$</td></tr>
+    <tr><th scope="row">$r^2s$</th><td class="k2 edge">$r^2s$</td><td class="k2">$s$</td><td class="k3 edge">$rs$</td><td class="k3">$r^3s$</td><td class="k0 edge">$r^2$</td><td class="k0">$e$</td><td class="k1 edge">$r$</td><td class="k1">$r^3$</td></tr>
+    <tr class="edge"><th scope="row">$rs$</th><td class="k3 edge">$rs$</td><td class="k3">$r^3s$</td><td class="k2 edge">$s$</td><td class="k2">$r^2s$</td><td class="k1 edge">$r$</td><td class="k1">$r^3$</td><td class="k0 edge">$e$</td><td class="k0">$r^2$</td></tr>
+    <tr><th scope="row">$r^3s$</th><td class="k3 edge">$r^3s$</td><td class="k3">$rs$</td><td class="k2 edge">$r^2s$</td><td class="k2">$s$</td><td class="k1 edge">$r^3$</td><td class="k1">$r$</td><td class="k0 edge">$r^2$</td><td class="k0">$e$</td></tr>
+    </tbody></table>
+  </div>
+  <figcaption>
+    <b>図 3.3</b>$D_4$ の演算表を、$N = \{e, r^2\}$ の剰余類ごとに並べて塗り分けた。$2 \times 2$ のます目がどれも 1 色になり、ぼかして見ると、位数 4 の商群 $D_4/N$ の演算表が現れる。</figcaption>
+</figure>
+
+<!-- ================================================================ -->
+<h2 id="theorem"><span class="sec-no">6</span>準同型定理</h2>
+
+<p>
+  商群は、剰余類という集合を要素とする群で、そのままでは姿が見えにくい。次の定理は、商群を、よく知っている群に置き換える方法を与える。「集合と写像」の定理 3.17 に、演算の情報を加えたものである。</p>
+
+<div class="box thm" id="thm-first">
+  <p class="box-title"><span class="box-kind">定理 3.11</span>準同型定理</p>
+  <p>$f : G \to G'$ を準同型写像とし、$K = \operatorname{Ker} f$ とする。$\bar{f}(aK) = f(a)$ で定まる写像 $\bar{f} : G/K \to f(G)$ は、同型写像である。したがって、次が成り立つ。</p>
+  $$G/\operatorname{Ker} f \cong \operatorname{Im} f$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>定理 3.5 により、$aK = bK$ と $f(a) = f(b)$ は同値である。よって、$\bar{f}$ は代表元によらずに定まり、単射でもある。全射であることは明らかである。また、$\bar{f}((aK)(bK)) = f(ab) = f(a)f(b) = \bar{f}(aK)\bar{f}(bK)$ なので、準同型写像である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 440 210" width="440" role="img" aria-label="G から像への写像 f が、商群への射影と同型写像の合成に分かれる図式"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--text)"/></marker></defs><rect class="panel" x="1" y="1" width="438" height="208" stroke-width="1"/><text x="80" y="56" font-size="20" text-anchor="middle" style="font-style:italic">G</text><text x="345" y="56" font-size="20" text-anchor="middle" style="font-style:italic">f(G)</text><text x="212" y="178" font-size="20" text-anchor="middle" style="font-style:italic">G/K</text><line class="line" x1="100" y1="50" x2="312" y2="50" stroke-width="1.8" marker-end="url(#ar)"/><line class="line" x1="92" y1="68" x2="186" y2="154" stroke-width="1.8" marker-end="url(#ar)"/><line class="line" x1="236" y1="154" x2="330" y2="68" stroke-width="1.8" marker-end="url(#ar)"/><text x="206" y="40" font-size="17" text-anchor="middle" style="font-style:italic">f</text><text x="112" y="122" font-size="17" text-anchor="middle" style="font-style:italic">π</text><text x="306" y="122" font-size="17" text-anchor="middle" style="font-style:italic">f̄</text><text class="muted" x="112" y="142" font-size="12.5" text-anchor="middle">つぶす</text><text class="muted" x="326" y="142" font-size="12.5" text-anchor="middle">同型写像</text></svg></div>
+  <figcaption>
+    <b>図 3.4</b>どんな準同型写像も、核をつぶす射影 $\pi$ と、同型写像 $\bar{f}$ の合成に分かれる。</figcaption>
+</figure>
+
+<p>
+  使い方は、いつも同じである。<strong>$G/N$ の正体を知りたければ、核がちょうど $N$ になる準同型写像を探し、その像を見る。</strong>$G$ が有限群なら、$|G| = |\operatorname{Ker} f| \cdot |\operatorname{Im} f|$ も分かる。「線形代数」の次元定理（定理 5.8）と同じ形の式である。</p>
+
+<div class="box ex" id="ex-first">
+  <p class="box-title"><span class="box-kind">例 3.12</span>商群の正体</p>
+  <ul>
+    <li>$\det : GL_n(\mathbb{R}) \to \mathbb{R}^\times$ は全射で、核は $SL_n(\mathbb{R})$ なので、$GL_n(\mathbb{R})/SL_n(\mathbb{R}) \cong \mathbb{R}^\times$ である。</li>
+    <li>$n \ge 2$ なら、$\operatorname{sgn}$ は全射で、核は $A_n$ なので、$S_n/A_n \cong \{1, -1\}$ である。$|A_n| = \frac{n!}{2}$ が、もう一度出てくる。</li>
+    <li>$x \mapsto \cos 2\pi x + i\sin 2\pi x$ の核は $\mathbb{Z}$、像は絶対値 1 の複素数の全体、つまり単位円周である。よって、$\mathbb{R}/\mathbb{Z}$ は単位円周の群と同型である。「集合と写像」では全単射、「位相空間」では同相写像だった対応が、群の同型写像でもあることが分かった。</li>
+    <li>$a$ の位数が $n$ のとき、$\mathbb{Z} \to G$, $k \mapsto a^k$ の核は $n\mathbb{Z}$、像は $\langle a \rangle$ なので、$\mathbb{Z}/n\mathbb{Z} \cong \langle a \rangle$ である。定理 1.21 は、準同型定理の特別な場合だった。</li>
+  </ul>
+</div>
+
+<figure class="fig">
+  <div class="scroll"><svg viewBox="0 0 600 330" width="600" role="img" aria-label="数直線をらせんに巻き、真下の円周に落とす"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--text)"/></marker></defs><rect class="panel" x="1" y="1" width="598" height="328" stroke-width="1"/><path class="c1" stroke-width="2.4" style="fill:none" d="M211.0 164.4L207.5 164.9L204.3 165.4L201.4 165.9L198.8 166.5L196.5 167.1L194.6 167.7L193.0 168.3L191.7 169.0L190.8 169.6L190.2 170.3L190.0 170.9L190.1 171.6L190.6 172.2L191.5 172.9L192.6 173.5L194.2 174.2L196.0 174.8L198.2 175.4L200.8 175.9L203.6 176.5L206.8 177.0L210.2 177.5L213.9 177.9L217.9 178.3L222.2 178.6L226.7 179.0L231.5 179.2L236.5 179.4L241.6 179.6L247.0 179.7L252.5 179.7L258.2 179.7L264.0 179.7L270.0 179.5L276.0 179.3L282.1 179.1L288.3 178.8L294.5 178.4L300.7 177.9L306.9 177.4L313.1 176.9L319.3 176.2L325.3 175.5L331.4 174.8L337.3 174.0L343.1 173.1L348.7 172.1L354.2 171.1L359.5 170.1L364.7 169.0L369.6 167.8L374.3 166.6L378.8 165.4L383.0 164.1L386.9 162.7L390.6 161.3L394.0 159.9L397.1 158.5L399.8 157.0L402.3 155.5L404.4 154.0L406.2 152.4L407.6 150.8L408.8 149.3L409.5 147.7L409.9 146.1L410.0 144.5L409.7 142.9L409.0 141.3L408.1 139.7L406.7 138.1L405.0 136.6L403.0 135.0L400.7 133.5L398.0 132.0L395.0 130.6L391.7 129.1L388.2 127.7L384.3 126.4L380.2 125.1L375.8 123.8L371.2 122.6L366.3 121.4L361.3 120.3L356.0 119.2L350.6 118.2L345.0 117.2L339.2 116.3L333.3 115.5L327.4 114.7L321.3 114.0L315.2 113.3L309.0 112.7L302.8 112.2L296.5 111.7L290.3 111.3L284.2 111.0L278.0 110.7L272.0 110.5L266.0 110.4L260.1 110.3L254.4 110.3L248.8 110.3L243.4 110.4L238.2 110.5L233.1 110.7L228.3 111.0L223.7 111.2L219.3 111.6L215.2 112.0L211.4 112.4L207.9 112.9L204.6 113.4L201.7 113.9L199.0 114.4L196.7 115.0L194.8 115.6L193.1 116.2L191.8 116.9L190.9 117.5L190.3 118.2L190.0 118.9L190.1 119.5L190.6 120.2L191.4 120.8L192.5 121.5L194.0 122.1L195.8 122.7L198.0 123.3L200.5 123.9L203.3 124.4L206.4 124.9L209.8 125.4L213.5 125.8L217.5 126.2L221.7 126.6L226.2 126.9L231.0 127.2L235.9 127.4L241.1 127.6L246.4 127.7L251.9 127.7L257.6 127.7L263.4 127.7L269.3 127.5L275.3 127.4L281.4 127.1L287.6 126.8L293.8 126.4L300.0 126.0L306.2 125.5L312.4 124.9L318.6 124.3L324.7 123.6L330.7 122.9L336.6 122.1L342.4 121.2L348.1 120.2L353.6 119.3L358.9 118.2L364.1 117.1L369.0 116.0L373.8 114.8L378.3 113.5L382.5 112.2L386.5 110.9L390.2 109.5L393.6 108.1L396.7 106.6L399.5 105.2L402.0 103.7L404.2 102.1L406.0 100.6L407.5 99.0L408.6 97.4L409.4 95.8L409.9 94.2L410.0 92.6L409.7 91.0L409.1 89.5L408.2 87.9L406.9 86.3L405.2 84.7L403.3 83.2L401.0 81.7L398.3 80.2L395.4 78.7L392.1 77.3L388.6 75.9L384.8 74.5L380.7 73.2L376.3 71.9L371.7 70.7L366.9 69.5L361.8 68.4L356.6 67.3L351.2 66.3L345.6 65.3L339.9 64.4L334.0 63.6L328.0 62.8L322.0 62.1L315.8 61.4L309.7 60.8L303.5 60.3L297.2 59.8L291.0 59.4L284.8 59.0L278.7 58.8L272.6 58.5L266.7 58.4L260.8 58.3L255.0 58.3L249.4 58.3L244.0 58.4L238.7 58.5L233.7 58.7L228.8 58.9L224.2 59.2L219.8 59.5L215.7 59.9L211.8 60.3L208.3 60.8L205.0 61.3L202.0 61.8L199.3 62.4L197.0 63.0L195.0 63.6L193.3 64.2L191.9 64.8L191.0 65.5L190.3 66.1L190.0 66.8L190.1 67.4L190.5 68.1L191.2 68.8L192.4 69.4L193.8 70.0L195.6 70.6L197.7 71.2L200.2 71.8L202.9 72.4L206.0 72.9L209.4 73.4L213.1 73.8L217.0 74.2L221.2 74.6L225.7 74.9L230.4 75.2L235.3 75.4L240.5 75.6L245.8 75.7L251.3 75.7L256.9 75.7L262.7 75.7L268.6 75.6L274.7 75.4L280.7 75.1L286.9 74.8L293.1 74.5L299.3 74.1L305.5 73.6L311.7 73.0L317.9 72.4L324.0 71.7L330.0 71.0L336.0 70.1L341.8 69.3L347.5 68.4L353.0 67.4L358.4 66.3L363.5 65.2L368.5 64.1L373.3 62.9L377.8 61.6L382.1 60.4L386.1 59.0L389.8 57.6L393.2 56.2L396.4 54.8L399.2 53.3L401.8 51.8L404.0 50.3L405.8 48.7L407.4 47.2L408.5 45.6L409.4 44.0L409.9 42.4L410.0 40.8L409.8 39.2L409.2 37.6L408.3 36.0L407.0 34.5L405.4 32.9L403.5 31.4L401.2 29.8L398.6 28.3L395.7 26.9L392.5 25.4L389.0 24.0"/><ellipse class="c2" cx="300" cy="278" rx="110" ry="20" stroke-width="2.6" style="fill:none"/><line class="line-muted" x1="300" y1="74.0" x2="300" y2="292" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="300.0" cy="178.0" r="5" style="fill:var(--text)"/><text x="314.0" y="196.0" font-size="16" text-anchor="middle" font-weight="700">0</text><circle cx="300.0" cy="126.0" r="5" style="fill:var(--text)"/><text x="314.0" y="144.0" font-size="16" text-anchor="middle" font-weight="700">1</text><circle cx="300.0" cy="74.0" r="5" style="fill:var(--text)"/><text x="314.0" y="92.0" font-size="16" text-anchor="middle" font-weight="700">2</text><circle cx="300" cy="298" r="5" class="c2" style="fill:var(--accent-2)"/><text x="316" y="318" font-size="16" font-weight="700">1</text><text x="440" y="120" font-size="17">ℝ</text><text x="440" y="284" font-size="17">単位円周</text><line class="line" x1="520" y1="135" x2="520" y2="262" stroke-width="1.8" marker-end="url(#ar)"/><text x="530" y="205" font-size="17" style="font-style:italic">f</text></svg></div>
+  <figcaption>
+    <b>図 3.5</b>数直線をらせんに巻き、真下に落とすと円周になる。整数はすべて同じ点 1 に落ちる。$\mathbb{R}$ を $\mathbb{Z}$ でつぶしたものが、円周である。</figcaption>
+</figure>
+
+<p>商群の部分群は、もとの群の部分群から読み取れる。</p>
+
+<div class="box thm" id="thm-corr">
+  <p class="box-title"><span class="box-kind">定理 3.13</span>商群の部分群</p>
+  <p>$N \triangleleft G$ とする。</p>
+  <ul>
+    <li>(1) $N$ を含む $G$ の部分群 $H$ に、$G/N$ の部分群 $H/N$ を対応させると、$N$ を含む $G$ の部分群の全体と、$G/N$ の部分群の全体が、1 対 1 に対応する。</li>
+    <li>(2) この対応で、$H \triangleleft G$ と $H/N \triangleleft G/N$ は同値である。このとき、$(G/N)/(H/N) \cong G/H$ である。</li>
+  </ul>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>(1) $H/N = \pi(H)$ は、定理 3.3 (3) により $G/N$ の部分群である。逆に、$G/N$ の部分群 $L$ に、$\pi^{-1}(L)$ を対応させる。これは $G$ の部分群で、$\pi^{-1}(\{N\}) = N$ を含む。$\pi$ は全射なので、$\pi(\pi^{-1}(L)) = L$ である。また、$a \in \pi^{-1}(\pi(H))$ なら、ある $h \in H$ について $aN = hN$ なので、$a \in hN \subset H$ である。よって $\pi^{-1}(\pi(H)) = H$ である。2 つの対応は、互いに逆である。</p>
+  <p>
+    (2) $(gN)(hN)(gN)^{-1} = ghg^{-1}N$ である。(1) により、これが $H/N$ に属することは、$ghg^{-1} \in H$ と同値である。よって、前半が分かる。後半は、準同型写像 $G/N \to G/H$, $aN \mapsto aH$ を考える。$aN = bN$ なら $a^{-1}b \in N \subset H$ なので、代表元によらずに定まる。全射で、核は $\{aN \mid a \in H\} = H/N$ なので、準同型定理を使えばよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>(2) の式は、分数の約分のように見える。整数で言えば、12 で割った余りが分かれば、4 で割った余りも分かる、ということである。</p>
+
+<div class="box thm" id="thm-second">
+  <p class="box-title"><span class="box-kind">定理 3.14</span>部分群と正規部分群の積</p>
+  <p>$H$ を $G$ の部分群、$N$ を $G$ の正規部分群とし、$HN = \{hn \mid h \in H,\ n \in N\}$ とする。$HN$ は $G$ の部分群であり、次が成り立つ。</p>
+  $$H/(H \cap N) \cong HN/N$$
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$(hn)(h'n')^{-1} = hnn'^{-1}h'^{-1} = (hh'^{-1})\bigl(h'(nn'^{-1})h'^{-1}\bigr) \in HN$ なので、$HN$ は部分群である。$N$ は $G$ で正規なので、$N$ を含む $HN$ の中でも正規である。$f : H \to HN/N$ を $f(h) = hN$ で定めると、準同型写像である。$hnN = hN$ なので、全射である。$f(h) = N$ は $h \in N$ と同値なので、核は $H \cap N$ である。準同型定理を使えばよい。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>整数の場合に $H = 4\mathbb{Z}$, $N = 6\mathbb{Z}$ とすると、$4\mathbb{Z}/12\mathbb{Z} \cong 2\mathbb{Z}/6\mathbb{Z}$ となる。どちらも位数 3 の群である。</p>
+
+<!-- ================================================================ -->
+<h2 id="product"><span class="sec-no">7</span>直積</h2>
+
+<p>商群は、群を小さくする方法だった。逆に、2 つの群を組み合わせて、大きな群を作ることもできる。</p>
+
+<div class="box def" id="def-product">
+  <p class="box-title"><span class="box-kind">定義 3.15</span>直積</p>
+  <p>群 $G_1, G_2$ の直積集合 $G_1 \times G_2$ は、次の積について群になる。これを群の<span class="term">直積</span>という。</p>
+  $$(a_1, a_2)(b_1, b_2) = (a_1b_1, a_2b_2)$$
+</div>
+
+<p>
+  成分ごとに計算するだけなので、群の公理はすぐに確かめられる。単位元は $(e_1, e_2)$、位数は $|G_1| \cdot |G_2|$ である。平面 $\mathbb{R}^2$ は、足し算の群として $\mathbb{R} \times \mathbb{R}$ である。</p>
+<p>
+  では、$\mathbb{Z}/m\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$ は巡回群だろうか。次の図で、$([1], [1])$ を足し続けたときに、すべてのます目を訪れるかどうかを調べてほしい。</p>
+
+<div class="widget" id="grid">
+  <p class="widget-title"><span class="tag">図 3.6 操作できます</span>ななめに進む</p>
+  <p class="note">横が $\mathbb{Z}/m\mathbb{Z}$、縦が $\mathbb{Z}/n\mathbb{Z}$ である。左下の 0 から、毎回、右と上に 1 つずつ進む。端から出たら、反対側から入る。ます目の数は、何歩目に訪れたかを表す。</p>
+  <div class="row">
+    <label>m <input type="range" id="grid-m" min="2" max="9" value="5"><b id="grid-mv">5</b></label>
+    <label>n <input type="range" id="grid-n" min="2" max="7" value="3"><b id="grid-nv">3</b></label>
+  </div>
+  <svg id="grid-svg" viewBox="0 0 600 270" role="img" aria-label="m 列 n 行のます目と、ななめに進む道すじ"></svg>
+  <p class="verdict" id="grid-verdict" role="status"></p>
+</div>
+
+<div class="box thm" id="thm-zmzn">
+  <p class="box-title"><span class="box-kind">定理 3.16</span>巡回群の直積</p>
+  <p>$\mathbb{Z}/m\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$ が巡回群であることは、$\gcd(m, n) = 1$ と同値である。このとき、$\mathbb{Z}/mn\mathbb{Z}$ と同型である。</p>
+</div>
+
+<div class="proof">
+  <p>
+    <span class="proof-head">証明</span>$f : \mathbb{Z} \to \mathbb{Z}/m\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$, $f(k) = ([k], [k])$ は準同型写像で、核は、$m$ でも $n$ でも割り切れる整数の全体である。$\gcd(m, n) = 1$ なら、定理 1.13 (3) により、これは $mn\mathbb{Z}$ である。準同型定理により、像は $\mathbb{Z}/mn\mathbb{Z}$ と同型で、位数は $mn$ である。よって、像は全体に等しい。</p>
+  <p>
+    $d = \gcd(m, n) \gt 1$ とする。$l = \frac{mn}{d}$ は $m$ の倍数でも $n$ の倍数でもあるので、どの要素 $(x, y)$ も $l$ 倍すると単位元になる。よって、要素の位数は $l$ 以下で、$mn$ より小さい。位数 $mn$ の要素がないので、巡回群でない。<span class="qed">∎</span>
+  </p>
+</div>
+
+<p>次に、与えられた群が、部分群の直積に分かれているかどうかを見分ける方法を示す。</p>
+
+<div class="box thm" id="thm-internal">
+  <p class="box-title"><span class="box-kind">定理 3.17</span>直積に分かれる条件</p>
+  <p>$H, K$ を群 $G$ の正規部分群とし、$H \cap K = \{e\}$, $HK = G$ とする。このとき、$(h, k) \mapsto hk$ は、$H \times K$ から $G$ への同型写像である。</p>
+</div>
+
+<div class="proof">
+  <p class="proof-plan">方針: まず、$H$ の要素と $K$ の要素が交換できることを示す。$hkh^{-1}k^{-1}$ が、$H$ にも $K$ にも属することに注目する。</p>
+  <p>
+    <span class="proof-head">証明</span>$h \in H$, $k \in K$ とする。$hkh^{-1}k^{-1} = h(kh^{-1}k^{-1})$ は、$H$ が正規なので $H$ に属する。同じものは $(hkh^{-1})k^{-1}$ でもあるので、$K$ にも属する。よって $e$ に等しく、$hk = kh$ である。</p>
+  <p>
+    $f(h, k) = hk$ とする。$f(h, k)f(h', k') = hkh'k' = hh'kk' = f(hh', kk')$ なので、準同型写像である。$HK = G$ なので、全射である。$hk = e$ なら、$h = k^{-1} \in H \cap K$ なので、$h = k = e$ である。核が単位元だけなので、単射である。<span class="qed">∎</span>
+  </p>
+</div>
+
+<div class="box ex" id="ex-product">
+  <p class="box-title"><span class="box-kind">例 3.18</span>分かれる群、分かれない群</p>
+  <ul>
+    <li><strong>長方形の群。</strong>$\{e, h, v, r\}$ で、$H = \{e, h\}$, $K = \{e, v\}$ とすると、条件が成り立つ。よって、クラインの四元群は $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ と同型である。左右の裏返しと上下の裏返しは、互いに影響しない。</li>
+    <li><strong>0 でない実数。</strong>$\mathbb{R}^\times$ で、正の数の全体と $\{1, -1\}$ をとると、条件が成り立つ。0 でない実数は、絶対値と符号の組で表せる。</li>
+    <li><strong>正三角形の群。</strong>$D_3$ で、$H = \langle r \rangle$, $K = \{e, s\}$ とすると、$H \cap K = \{e\}$, $HK = D_3$ だが、$K$ は正規でない。もし $D_3 \cong H \times K$ なら、$D_3$ は可換になってしまう。$K$ も正規であるという条件は、省けない。</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="pitfalls"><span class="sec-no">8</span>よくある誤解と反例</h2>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 1</span>$gN = Ng$ とは、$g$ が $N$ のどの要素とも交換できることである</p>
+  <p>
+    正しくない。$gN = Ng$ は、集合として等しいことを述べているだけである。$gn = n'g$ となる $n' \in N$ があればよく、$n' = n$ とは限らない。$D_3$ の $N = \langle r \rangle$ は正規部分群だが、$sr = r^2s \ne rs$ である。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 2</span>正規部分群の正規部分群は、もとの群でも正規である</p>
+  <p>
+    正しくない。$D_4$ で、$M = \{e, r^2, s, r^2s\}$ とすると、指数 2 なので $M \triangleleft D_4$ である。$M$ は可換なので、$\{e, s\} \triangleleft M$ である。しかし、$\{e, s\}$ は $D_4$ の正規部分群でない（例 3.8）。<strong>正規かどうかは、どの群の中で見るかによる。</strong></p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 3</span>$G$ は $N \times G/N$ と同型である</p>
+  <p>
+    正しくない。$G = \mathbb{Z}/4\mathbb{Z}$, $N = \langle [2] \rangle$ とすると、$N$ も $G/N$ も位数 2 だが、$\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ には位数 4 の要素がない。$N$ と $G/N$ が分かっても、それらがどう組み合わさっているかという情報が足りない。</p>
+</div>
+
+<div class="box warn">
+  <p class="box-title"><span class="box-kind">誤解 4</span>商群 $G/N$ は、$G$ の部分群である</p>
+  <p>
+    正しくない。$G/N$ の要素は、$G$ の要素ではなく、$G$ の部分集合である。同型な部分群があるとも限らない。$\mathbb{Z}$ には、0 以外に位数が有限の要素がないので、$n \ge 2$ のとき、$\mathbb{Z}/n\mathbb{Z}$ と同型な部分群はない。</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="exercises"><span class="sec-no">9</span>演習</h2>
+
+<h3>確認</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 1</span>次の写像は準同型写像か。準同型写像なら、核と像を求めよ。</p>
+  <ol type="a">
+    <li>$\mathbb{R}^\times \to \mathbb{R}^\times$, $x \mapsto x^2$</li>
+    <li>$\mathbb{Z} \to \mathbb{Z}$, $n \mapsto n + 1$</li>
+    <li>$S_3 \to S_3$, $\sigma \mapsto \sigma^2$</li>
+    <li>$\mathbb{C}^\times \to \mathbb{R}^\times$, $z \mapsto |z|$</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) $(xy)^2 = x^2y^2$ なので、準同型写像である。核は $\{1, -1\}$、像は正の実数の全体である。</p>
+      <p>(b) 準同型写像でない。単位元 0 が 1 に移る。</p>
+      <p>(c) 準同型写像でない。$\sigma = (1\ 2)$, $\tau = (1\ 3)$ とすると、$\sigma^2\tau^2 = e$ だが、$\sigma\tau$ は長さ 3 の巡回置換なので、$(\sigma\tau)^2 \ne e$ である。</p>
+      <p>(d) $|zw| = |z||w|$ なので、準同型写像である。核は単位円周、像は正の実数の全体である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 2</span>$\mathbb{Z}/6\mathbb{Z}$ から $\mathbb{Z}/4\mathbb{Z}$ への準同型写像を、すべて求めよ。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>$f([1]) = [k]$ とすると、$f([a]) = a[k] = [ak]$ と決まる。代表元によらずに定まるためには、$[1]$ を 6 個足した $[0]$ の行き先が $[6k] = [0]$ であること、つまり $6k$ が 4 の倍数であることが必要で、$k \equiv 0, 2 \pmod 4$ となる。逆に、$k = 0, 2$ のとき、$a \equiv a' \pmod 6$ なら $ak \equiv a'k \pmod 4$ なので、$f$ は定まり、準同型写像である。よって、$[a] \mapsto [0]$ と $[a] \mapsto [2a]$ の 2 つである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 3</span>$S_3$ の部分群をすべて挙げ、正規部分群であるものを選べ。正規部分群のそれぞれについて、商群は何と同型か。</p>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        位数は 1, 2, 3, 6 のどれかで、位数が素数なら巡回群である。$\{e\}$、互換が生成する位数 2 の部分群 3 つ、$A_3 = \langle (1\ 2\ 3) \rangle$、$S_3$ の 6 個である。</p>
+      <p>
+        $\{e\}$ と $S_3$ は正規で、商群はそれぞれ $S_3$ と自明な群である。$A_3$ は指数 2 なので正規で、商群は $\mathbb{Z}/2\mathbb{Z}$ と同型である。$\{e, (1\ 2)\}$ は、$(1\ 3)(1\ 2)(1\ 3)^{-1} = (2\ 3)$ なので正規でない。ほかの 2 つも同じである。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 4</span>$G = \mathbb{Z}/4\mathbb{Z} \times \mathbb{Z}/6\mathbb{Z}$ について答えよ。</p>
+  <ol type="a">
+    <li>$([1], [1])$ と $([2], [3])$ の位数を求めよ。</li>
+    <li>$G$ は巡回群か。</li>
+    <li>位数 2 の要素は何個あるか。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>(a) 直積の要素の位数は、成分の位数の最小公倍数である。$([1], [1])$ は 4 と 6 の最小公倍数で 12、$([2], [3])$ は 2 と 2 の最小公倍数で 2 である。</p>
+      <p>(b) $\gcd(4, 6) = 2$ なので、定理 3.16 により、巡回群でない。</p>
+      <p>(c) 2 倍すると単位元になる要素は、第 1 成分が $[0], [2]$、第 2 成分が $[0], [3]$ の 4 個である。単位元を除いて、3 個ある。巡回群なら、位数 2 の要素は 1 個以下のはずなので、ここからも (b) が分かる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>標準</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 5</span>（中心）群 $G$ のすべての要素と交換できる要素の全体を $Z(G) = \{z \in G \mid \text{すべての } g \in G \text{ について } zg = gz\}$ と書き、$G$ の<span class="term">中心</span>という。</p>
+  <ol type="a">
+    <li>$Z(G)$ は $G$ の正規部分群であることを示せ。</li>
+    <li>$G/Z(G)$ が巡回群なら、$G$ は可換であることを示せ。</li>
+    <li>$D_4$ の中心を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $e \in Z(G)$ である。$z, w \in Z(G)$ なら、$zwg = zgw = gzw$ である。$zg = gz$ の両側から $z^{-1}$ を掛けると、$gz^{-1} = z^{-1}g$ となる。よって部分群である。$gzg^{-1} = zgg^{-1} = z$ なので、正規である。</p>
+      <p>
+        (b) $Z = Z(G)$ とし、$G/Z$ が $aZ$ で生成されるとする。$G$ のどの要素も、ある剰余類 $a^kZ$ に属するので、$a^kz$（$z \in Z$）と書ける。$a^kz$ と $a^lw$ の積は、$z, w$ が何とでも交換できるので、どちらの順でも $a^{k+l}zw$ である。よって、$G$ は可換である。<span class="qed">∎</span>
+      </p>
+      <p>(c) $r^i$ が $s$ と交換できるのは、$sr^i = r^{-i}s$ なので、$r^{2i} = e$ のとき、つまり $i = 0, 2$ のときである。$r^is$ は、$r(r^is) = r^{i+1}s$, $(r^is)r = r^{i-1}s$ なので、$r$ と交換できない。$r^2$ は $r$ とも $s$ とも交換できるので、$Z(D_4) = \{e, r^2\}$ である。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 6</span>$f : G \to G'$ を有限群のあいだの準同型写像とする。</p>
+  <ol type="a">
+    <li>$|f(G)|$ は、$|G|$ と $|G'|$ の公約数であることを示せ。</li>
+    <li>$\gcd(|G|, |G'|) = 1$ なら、$f$ はすべての要素を単位元に移すことを示せ。</li>
+    <li>$S_3$ から $\mathbb{Z}/3\mathbb{Z}$ への準同型写像は、すべての要素を単位元に移すものだけであることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $f(G)$ は $G'$ の部分群なので、位数は $|G'|$ の約数である。準同型定理により、$|f(G)| = |G/\operatorname{Ker} f| = \frac{|G|}{|\operatorname{Ker} f|}$ なので、$|G|$ の約数でもある。(b) (a) により、$|f(G)| = 1$ である。</p>
+      <p>
+        (c) 像の位数は 1 か 3 である。3 なら、核の位数は 2 で、核は正規部分群である。しかし、$S_3$ の位数 2 の部分群は正規でない（問 3）。よって、像の位数は 1 である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 7</span>$H, K$ を有限群 $G$ の部分群とする（どちらも正規とは限らない）。$HK = \{hk \mid h \in H,\ k \in K\}$ とする。</p>
+  <ol type="a">
+    <li>$|HK| = \dfrac{|H||K|}{|H \cap K|}$ を示せ。（ヒント: $hk = h'k'$ となるのはどんなときか。）</li>
+    <li>$HK$ が部分群でない例を、$S_3$ で挙げよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) 写像 $H \times K \to HK$, $(h, k) \mapsto hk$ は全射である。$hk = h'k'$ なら、$x = h^{-1}h' = kk'^{-1}$ は $H \cap K$ に属し、$h' = hx$, $k' = x^{-1}k$ である。逆に、$x \in H \cap K$ なら、$(hx)(x^{-1}k) = hk$ である。よって、$HK$ の各要素に移る組は、ちょうど $|H \cap K|$ 個ずつある。<span class="qed">∎</span>
+      </p>
+      <p>(b) $H = \{e, (1\ 2)\}$, $K = \{e, (1\ 3)\}$ とする。(a) により $|HK| = 4$ である。4 は 6 の約数でないので、$HK$ は部分群でない。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 8</span>（交換子群）群 $G$ の要素 $a, b$ について、$[a, b] = aba^{-1}b^{-1}$ を<span class="term">交換子</span>という。有限個の交換子の積で表せる要素の全体を $[G, G]$ と書き、<span class="term">交換子群</span>という。</p>
+  <ol type="a">
+    <li>$[G, G]$ は $G$ の正規部分群で、$G/[G, G]$ は可換であることを示せ。</li>
+    <li>$N \triangleleft G$ とする。$G/N$ が可換であることは、$[G, G] \subset N$ と同値であることを示せ。</li>
+    <li>$S_3$ の交換子群を求めよ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $e = [e, e]$ であり、積について閉じている。$[a, b]^{-1} = bab^{-1}a^{-1} = [b, a]$ なので、逆元についても閉じている。また、$g[a, b]g^{-1} = [gag^{-1}, gbg^{-1}]$ である。交換子の積 $c_1 \cdots c_k$ についても、$g(c_1 \cdots c_k)g^{-1} = (gc_1g^{-1}) \cdots (gc_kg^{-1})$ なので、正規である。商群では、$[a, b]$ が単位元になるので、$aba^{-1}b^{-1} = e$、つまり $ab = ba$ が成り立つ。</p>
+      <p>
+        (b) $G/N$ が可換であることは、すべての $a, b$ について $abN = baN$、つまり $(ba)^{-1}ab = a^{-1}b^{-1}ab \in N$ となることである。$a^{-1}b^{-1}ab = [a^{-1}, b^{-1}]$ で、$a, b$ は $G$ 全体を動くので、これは、すべての交換子が $N$ に属することと同値である。$N$ は部分群なので、$[G, G] \subset N$ と同値である。<span class="qed">∎</span>
+      </p>
+      <p>(c) $S_3/A_3$ は可換なので、(b) により $[S_3, S_3] \subset A_3$ である。$S_3$ は可換でないので、$[S_3, S_3] \ne \{e\}$ である。$A_3$ の位数は素数なので、$[S_3, S_3] = A_3$ である。</p>
+      <p>$G/[G, G]$ は、$G$ を可換にするために、必要なだけつぶしたものである。交換子群は、第 5 章で可解群を調べるときに、再び現れる。</p>
+    </div>
+  </details>
+</div>
+
+<h3>発展</h3>
+
+<div class="exercise">
+  <p><span class="ex-no">問 9</span>（自己同型）群 $G$ から $G$ 自身への同型写像を、$G$ の<span class="term">自己同型</span>という。その全体 $\operatorname{Aut}(G)$ は、合成について群になる。$g \in G$ について、$\iota_g(x) = gxg^{-1}$ とする。</p>
+  <ol type="a">
+    <li>$\iota_g$ は $G$ の自己同型であることを示せ。</li>
+    <li>$g \mapsto \iota_g$ は準同型写像であることを示し、その核を求めよ。像を $\operatorname{Inn}(G)$ と書くとき、$G/Z(G) \cong \operatorname{Inn}(G)$ であることを示せ。</li>
+    <li>$\operatorname{Aut}(\mathbb{Z}/n\mathbb{Z}) \cong (\mathbb{Z}/n\mathbb{Z})^\times$ であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\iota_g(x)\iota_g(y) = gxg^{-1}gyg^{-1} = gxyg^{-1} = \iota_g(xy)$ である。$\iota_{g^{-1}}$ が逆写像なので、全単射である。</p>
+      <p>
+        (b) $\iota_g(\iota_h(x)) = ghxh^{-1}g^{-1} = \iota_{gh}(x)$ なので、準同型写像である。$\iota_g$ が恒等写像であることは、すべての $x$ について $gx = xg$ となること、つまり $g \in Z(G)$ と同値である。よって核は $Z(G)$ で、準同型定理により $G/Z(G) \cong \operatorname{Inn}(G)$ である。</p>
+      <p>
+        (c) 自己同型 $f$ は、$f([1]) = [k]$ で決まり、$f([a]) = [ka]$ である。逆に、どの $k$ についても、この式は $\mathbb{Z}/n\mathbb{Z}$ から自分自身への準同型写像を定める。これが全単射であることは、$[k]$ が生成元であること、つまり $\gcd(n, k) = 1$ と同値である（定理 1.18）。$[k]$ 倍と $[l]$ 倍の合成は $[kl]$ 倍なので、$f \mapsto f([1])$ は $\operatorname{Aut}(\mathbb{Z}/n\mathbb{Z})$ から $(\mathbb{Z}/n\mathbb{Z})^\times$ への同型写像である。<span class="qed">∎</span>
+      </p>
+      <p>体の自己同型の群は、第 12 章のガロア理論の中心になる。</p>
+    </div>
+  </details>
+</div>
+
+<div class="exercise">
+  <p><span class="ex-no">問 10</span>（$\mathbb{Q}/\mathbb{Z}$）足し算の群 $\mathbb{Q}$ の、$\mathbb{Z}$ による商群を考える。</p>
+  <ol type="a">
+    <li>$\mathbb{Q}/\mathbb{Z}$ のどの要素の位数も有限だが、$\mathbb{Q}/\mathbb{Z}$ は無限群であることを示せ。</li>
+    <li>どの自然数 $n$ についても、$\mathbb{Q}/\mathbb{Z}$ の位数 $n$ の部分群は、ただ 1 つであることを示せ。</li>
+    <li>$\mathbb{Q}/\mathbb{Z}$ は、何乗かすると 1 になる複素数の全体（第 1 章の誤解 3）と同型であることを示せ。</li>
+  </ol>
+  <details class="answer">
+    <summary>解答</summary>
+    <div class="answer-body">
+      <p>
+        <span class="proof-head">証明</span>(a) $\frac{a}{b} + \mathbb{Z}$ を $b$ 倍すると、$a + \mathbb{Z} = \mathbb{Z}$ になるので、位数は有限である。$0 \le x \lt 1$ となる有理数 $x$ は、互いの差が整数にならないので、違う剰余類を定める。よって、無限個の要素がある。</p>
+      <p>
+        (b) $\frac{1}{n} + \mathbb{Z}$ の位数は $n$ なので、これが生成する部分群 $C_n$ の位数は $n$ である。$H$ を位数 $n$ の部分群とする。$x + \mathbb{Z} \in H$ なら、定理 2.6 により $nx \in \mathbb{Z}$ なので、$x = \frac{k}{n}$（$k$ は整数）と書け、$x + \mathbb{Z} \in C_n$ である。よって $H \subset C_n$ で、どちらも位数は $n$ なので、$H = C_n$ である。</p>
+      <p>
+        (c) $f : \mathbb{Q} \to \mathbb{C}^\times$, $f(x) = \cos 2\pi x + i\sin 2\pi x$ は準同型写像で、核は $\mathbb{Q} \cap \mathbb{Z} = \mathbb{Z}$ である。$f\left(\frac{a}{b}\right)^b = f(a) = 1$ なので、像の要素はどれも、何乗かすると 1 になる。逆に、$z^n = 1$ なら、$z$ の絶対値は 1 で、偏角は $\frac{2\pi k}{n}$（$k$ は整数）の形なので、$z = f\left(\frac{k}{n}\right)$ である。準同型定理により、同型である。<span class="qed">∎</span>
+      </p>
+    </div>
+  </details>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="summary"><span class="sec-no">10</span>まとめ</h2>
+
+<div class="summary">
+  <ul>
+    <li>準同型写像は、積を保つ写像である。単位元に移る要素の全体を核という。同じ点に移る要素は、核の 1 つの剰余類をなす。</li>
+    <li>正規部分群は、$gng^{-1} \in N$ を満たす部分群で、左剰余類と右剰余類が一致する。正規部分群であることと、ある準同型写像の核であることは同値である。</li>
+    <li>$N$ が正規部分群のとき、そのときに限って、$(aN)(bN) = abN$ により $G/N$ が群になる。</li>
+    <li>準同型定理: $G/\operatorname{Ker} f \cong \operatorname{Im} f$ である。商群の正体を知るには、核が $N$ になる準同型写像を探せばよい。</li>
+    <li>2 つの正規部分群 $H, K$ が $H \cap K = \{e\}$, $HK = G$ を満たせば、$G \cong H \times K$ である。</li>
+  </ul>
+</div>
+
+<p>
+  群は、図形を動かしたり、文字を並べ替えたりするものとして生まれた。公理によって群をそれ自身として調べられるようになったいま、もう一度、群が何かを動かす場面に戻ろう。同じ群が、頂点を、辺を、面を、色の塗り方を動かす。その動き方を数えるだけで、塗り分けが何通りあるかが分かり、群の内部の構造まで見えてくる。次の章では、群の作用を調べる。</p>
+
+<!-- ================================================================ -->
+<h2 id="refs"><span class="sec-no">11</span>出典</h2>
+
+<p>この章の歴史の記述は、次の資料と照らし合わせた。それぞれの下に、何を確かめたかを記す。</p>
+
+<ul class="refs">
+  <li>J. J. O'Connor, E. F. Robertson, "The development of group theory", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Development_group_theory/">mathshistory.st-andrews.ac.uk</a><span class="supports">ガロアが 1832 年に特別な部分群（正規部分群）の重要性に気づいたこと、ジョルダンの 1865 年から 1870 年の研究での同型の定義。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Marie Ennemond Camille Jordan", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Jordan/">mathshistory.st-andrews.ac.uk</a><span class="supports">1870 年の著書と、群を段階的に分解する列（組成列）の研究。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Ludwig Otto Hölder", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Holder/">mathshistory.st-andrews.ac.uk</a><span class="supports">1889 年の論文で商群の概念がはっきり現れることと、分解でできる商群の一意性。</span></li>
+  <li>"Homomorphism", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Homomorphism">en.wikipedia.org</a><span class="supports">「準同型」という言葉が 1892 年に、クラインによるものとして現れたこと。</span></li>
+  <li>"Isomorphism theorems", Wikipedia (English). <a href="https://en.wikipedia.org/wiki/Isomorphism_theorems">en.wikipedia.org</a><span class="supports">ネーターの 1927 年の論文での同型定理、ファン・デル・ヴェルデンの 1930 年の教科書。</span></li>
+  <li>J. J. O'Connor, E. F. Robertson, "Emmy Amalie Noether", MacTutor History of Mathematics Archive, University of St Andrews. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Noether_Emmy/">mathshistory.st-andrews.ac.uk</a><span class="supports">学位、1915 年の招き、1919 年の資格、ヒルベルトの名前での講義の予告、ファン・デル・ヴェルデンとの関わり、1933 年の免職と 1935 年の死。</span></li>
+</ul>
+
+
+<nav class="pager" aria-label="章の移動">
+  <div>
+    <small>前の章</small>
+    <a href="02-lagrange.html">第 2 章 剰余類とラグランジュの定理</a>
+  </div>
+  <div class="next">
+    <small>次の章</small>
+    <span class="pending">第 4 章 群の作用（準備中）</span>
+  </div>
+</nav><!-- site:footer (tools/site.py が生成。手で編集しない) -->
+<footer class="site-footer">
+  <p>© 2027 kittttttan ・ <a href="../about.html">この教材について</a></p>
+  <p>本文と図は <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、プログラムは <a href="https://github.com/kittttttan/math-note/blob/main/LICENSE-MIT.txt">MIT ライセンス</a>で公開している。</p>
+  <p>本文は生成 AI を使って作成した。誤りや分かりにくい箇所に気づいたら、<a href="https://github.com/kittttttan/math-note/issues">GitHub の Issues</a> で知らせてほしい。</p>
+</footer>
+<!-- /site:footer -->
+
+</main>
+</div>
+
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/main.js"></script>
+<script>
+/* ---- 図 3.1: 剰余類どうしの積 ---- */
+(function () {
+  var svg = document.getElementById("mix-svg"), verdict = document.getElementById("mix-verdict");
+  var sh = document.getElementById("mix-h"), sa = document.getElementById("mix-a"), sb = document.getElementById("mix-b");
+  /* r^i s^j を i + 4j で表す */
+  var NAME = ["e", "r", "r²", "r³", "s", "rs", "r²s", "r³s"];
+  var SUB = [[0, 4], [0, 2], [0, 1, 2, 3], [0, 2, 4, 6]];
+  var FILL = ["var(--shade)", "var(--shade-2)", "var(--thm-bg)", "var(--ex-bg)"];
+  var LINE = ["var(--accent)", "var(--accent-2)", "var(--thm)", "var(--ex)"];
+  var cosets, cls;
+  function mul(x, y) {
+    var i = x % 4, j = x >> 2, k = y % 4, l = y >> 2;
+    return (i + (j ? 4 - k : k)) % 4 + 4 * (j ^ l);
+  }
+  function names(c) { return "{" + c.map(function (g) { return NAME[g]; }).join(", ") + "}"; }
+  function setup() {
+    var H = SUB[+sh.value];
+    cosets = []; cls = [];
+    for (var a = 0; a < 8; a++) {
+      if (cls[a] !== undefined) continue;
+      var c = H.map(function (h) { return mul(a, h); });
+      c.forEach(function (g) { cls[g] = cosets.length; });
+      cosets.push(c);
+    }
+    [sa, sb].forEach(function (s) {
+      s.innerHTML = "";
+      cosets.forEach(function (c, i) { s.add(new Option(names(c), i)); });
+      s.value = 1;
+    });
+    draw();
+  }
+  function cell(x, y, w, h, g, head) {
+    var k = cls[g];
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="5" style="fill:' + (head ? "none" : FILL[k]) + ";stroke:" + (head ? "none" : LINE[k]) + ';stroke-width:1.6"/>' +
+      '<text' + (head ? ' class="muted"' : "") + ' x="' + (x + w / 2) + '" y="' + (y + h / 2 + 6) + '" font-size="18" text-anchor="middle" style="font-style:italic">' + NAME[g] + "</text>";
+  }
+  function draw() {
+    var A = cosets[+sa.value], B = cosets[+sb.value], n = A.length, w = 76, h = 42, hit = [], i, j;
+    var x0 = 300 - (n * (w + 6)) / 2 + 20, y0 = 130 - (n * (h + 6)) / 2 + 16;
+    var out = '<rect class="panel" x="1" y="1" width="598" height="258" stroke-width="1"/>';
+    for (i = 0; i < n; i++) {
+      out += cell(x0 - 62, y0 + i * (h + 6), 56, h, A[i], true) + cell(x0 + i * (w + 6), y0 - 36, w, 30, B[i], true);
+      for (j = 0; j < n; j++) {
+        var g = mul(A[i], B[j]);
+        if (hit.indexOf(cls[g]) < 0) hit.push(cls[g]);
+        out += cell(x0 + j * (w + 6), y0 + i * (h + 6), w, h, g, false);
+      }
+    }
+    svg.innerHTML = out;
+    var one = hit.length === 1;
+    verdict.className = "verdict " + (one ? "ok" : "ng");
+    verdict.textContent = one
+      ? "積はすべて " + names(cosets[hit[0]]) + " に入る。この A と B では、剰余類どうしの積が決まる。"
+      : "積が " + hit.map(function (k) { return names(cosets[k]); }).join(" と ") + " に分かれた。代表元の選び方で答えが変わるので、剰余類どうしの積は決まらない。";
+  }
+  sh.addEventListener("change", setup);
+  sa.addEventListener("change", draw);
+  sb.addEventListener("change", draw);
+  setup();
+})();
+
+/* ---- 図 3.6: Z/m × Z/n をななめに進む ---- */
+(function () {
+  var svg = document.getElementById("grid-svg"), verdict = document.getElementById("grid-verdict");
+  var sm = document.getElementById("grid-m"), sn = document.getElementById("grid-n");
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function draw() {
+    var m = +sm.value, n = +sn.value, d = gcd(m, n), l = m * n / d, c = 32, step = {}, k, x, y;
+    document.getElementById("grid-mv").textContent = m;
+    document.getElementById("grid-nv").textContent = n;
+    for (k = 0; k < l; k++) step[k % m + "," + k % n] = k;
+    var x0 = 300 - m * c / 2, y0 = 128 + n * c / 2;
+    var out = '<rect class="panel" x="1" y="1" width="598" height="268" stroke-width="1"/>';
+    for (x = 0; x < m; x++) {
+      out += '<text class="muted" x="' + (x0 + c * x + c / 2) + '" y="' + (y0 + 17) + '" font-size="12" text-anchor="middle">' + x + "</text>";
+      for (y = 0; y < n; y++) {
+        var s = step[x + "," + y];
+        out += '<rect x="' + (x0 + c * x) + '" y="' + (y0 - c * (y + 1)) + '" width="' + c + '" height="' + c + '" style="fill:' + (s === undefined ? "none" : "var(--shade)") + ';stroke:var(--muted);stroke-width:1"/>';
+        if (s !== undefined) out += '<text x="' + (x0 + c * x + c / 2) + '" y="' + (y0 - c * y - c / 2 + 5) + '" font-size="14" font-weight="700" text-anchor="middle">' + s + "</text>";
+      }
+    }
+    for (y = 0; y < n; y++) out += '<text class="muted" x="' + (x0 - 12) + '" y="' + (y0 - c * y - c / 2 + 4) + '" font-size="12" text-anchor="middle">' + y + "</text>";
+    svg.innerHTML = out;
+    verdict.className = "verdict" + (d === 1 ? " ok" : "");
+    verdict.textContent = l + " 歩で 0 に戻る。" + (d === 1
+      ? m + " と " + n + " の最大公約数は 1 で、" + m * n + " 個のます目をすべて訪れた。この群は巡回群である。"
+      : m + " と " + n + " の最大公約数は " + d + " で、" + m * n + " 個のうち " + l + " 個しか訪れない。ほかのどの進み方をしても、" + l + " 歩以内に 0 に戻るので、巡回群ではない。");
+  }
+  sm.addEventListener("input", draw);
+  sn.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
